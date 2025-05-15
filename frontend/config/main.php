@@ -1,0 +1,202 @@
+<?php
+
+use himiklab\sitemap\behaviors\SitemapBehavior;
+
+$params = array_merge(
+    require __DIR__ . '/../../common/config/params.php',
+    require __DIR__ . '/../../common/config/params-local.php',
+    require __DIR__ . '/params.php',
+    require __DIR__ . '/params-local.php'
+);
+
+return [
+    'id' => 'app-frontend',
+    'basePath' => dirname(__DIR__),
+    'language' => 'ru-RU',
+    'bootstrap' => [
+        'log',
+        'languagepicker',
+    ],
+    'controllerNamespace' => 'frontend\controllers',
+    'homeUrl' => '/',
+    'modules' => [
+        'sitemap' => [
+            'class' => 'himiklab\sitemap\Sitemap',
+            'urls' => [
+                [
+                    'loc' => '/',
+                    'priority' => 1,
+                ],
+                [
+                    'loc' => '/policy/osgo/calculate',
+                    'priority' => 0.9,
+                    'changefreq' => SitemapBehavior::CHANGEFREQ_DAILY,
+                    'lastmod' => time(),
+                ],
+                [
+                    'loc' => '/policy/travel/calculate',
+                    'priority' => 0.9,
+                    'changefreq' => SitemapBehavior::CHANGEFREQ_DAILY,
+                    'lastmod' => time(),
+                ],
+                [
+                    'loc' => '/policy/sport/calculate',
+                    'priority' => 0.9,
+                    'changefreq' => SitemapBehavior::CHANGEFREQ_DAILY,
+                    'lastmod' => time(),
+                ],
+                [
+                    'loc' => '/policy/accident/calculate',
+                    'priority' => 0.9,
+                    'changefreq' => SitemapBehavior::CHANGEFREQ_DAILY,
+                    'lastmod' => time(),
+                ],
+                [
+                    'loc' => '/policy/osgop/calculate',
+                    'priority' => 0.9,
+                    'changefreq' => SitemapBehavior::CHANGEFREQ_DAILY,
+                    'lastmod' => time(),
+                ],
+                [
+                    'loc' => '/policy/osgor/calculate',
+                    'priority' => 0.9,
+                    'changefreq' => SitemapBehavior::CHANGEFREQ_DAILY,
+                    'lastmod' => time(),
+                ],
+            ],
+        ],
+        'policy' => [
+            'class' => 'frontend\modules\policy\Module',
+        ],
+        'agent' => [
+            'class' => 'frontend\modules\agent\Module',
+        ],
+        'payment' => [
+            'class' => 'frontend\modules\payment\Module',
+        ],
+        'sms' => [
+            'class' => 'frontend\modules\sms\Module',
+        ],
+        'v1' => [
+            'class' => 'frontend\modules\v1\Module',
+        ],
+        'gridview' => [
+            'class' => 'kartik\grid\Module',
+        ],
+    ],
+    'components' => [
+        'request' => [
+//            'hostInfo' => (YII_ENV_DOMAIN == 'agent') ? 'https://agent.epolisi.uz' : 'https://epolisi.uz',
+            'csrfParam' => '_csrf-frontend',
+            'baseUrl' => '',
+        ],
+        'user' => [
+            'identityClass' => 'common\models\User',
+            'enableAutoLogin' => true,
+            'identityCookie' => ['name' => '_identity-frontend', 'httpOnly' => true],
+            'loginUrl' => ['/customer/login'], // Set your custom login URL here
+        ],
+        'session' => [
+            // this is the name of the session cookie used for login on the frontend
+            'name' => 'advanced-frontend',
+            'timeout' => 3600*24*7, //session expire 7 days
+        ],
+        'log' => [
+            'traceLevel' => YII_DEBUG ? 3 : 0,
+            'targets' => [
+                [
+                    'class' => 'yii\log\FileTarget',
+                    'levels' => ['error', 'warning'],
+                ],
+            ],
+        ],
+        'languagepicker' => [
+            'class' => 'common\components\languagepicker\Component',
+            'languages' => function () {
+                return \backend\modules\translatemanager\models\Language::getLanguageNames(true);
+            }
+        ],
+        'errorHandler' => [
+            'errorAction' => 'site/error',
+        ],
+        'view' => [
+            'theme' => [
+                'basePath' => '@app/themes/v1',
+                'baseUrl' => '@web/themes/v1',
+                'pathMap' => [
+                    '@app/views' => '@app/themes/v1',
+                ],
+            ],
+        ],
+        'urlManager' => [
+            'enablePrettyUrl' => true,
+            'showScriptName' => false,
+            'rules' => [
+                '<module:policy>/<controller:\w+>/<action:[\w\-]+>' => '<module>/<controller>/<action>',
+                '<module:agent>/<controller:\w+>/<action:[\w\-]+>' => '<module>/<controller>/<action>',
+                '<module:payment>/<controller:\w+>/<action:\w+>' => '<module>/<controller>/<action>',
+                '<controller:\w+>/<action:\w+>/<slug:\w+>' => '<controller>/<action>',
+                '<controller:\w+>/<action:\w+>/<id:\d+>' => '<controller>/<action>',
+                '<controller:\w+>/<action:\w+>' => '<controller>/<action>',
+                '<controller:a>/<code:[^/]+>' => '<controller>/index',
+                '<controller:p>/<p:[^/]+>' => '<controller>/index',
+                '<controller:rules>/<slug:[^/]+>' => '<controller>/view',
+                ['pattern' => 'sitemap', 'route' => 'sitemap/default/index', 'suffix' => '.xml'],
+            ],
+        ],
+        'assetManager' => [
+            'bundles' => [
+                'yii\web\JqueryAsset' => [
+                    'sourcePath' => '@webroot/themes/v1',
+                    'js' => [
+                        'assets/script/jquery-3.6.3.js',
+                    ]
+                ],
+                'yii\bootstrap\BootstrapAsset' => [
+                    'sourcePath' => '@webroot/themes/v1',
+                    'css' => [
+                        'assets/styles/bootstrap.min.css'
+                    ],
+                    'js' => [
+                        'assets/script/bootstrap.bundle.min.js'
+                    ],
+                ],
+                'yii\bootstrap\BootstrapPluginAsset' => [
+                    'sourcePath' => '@webroot/themes/v1',
+                    'css' => [
+                        'assets/styles/bootstrap.min.css'
+                    ],
+                    'js' => [
+//                        'assets/script/bootstrap.bundle.min.js'
+                    ],
+                ],
+                'yii\bootstrap4\BootstrapAsset' => [
+                    'sourcePath' => '@webroot/themes/v1',
+                    'css' => [
+                        'assets/styles/bootstrap.min.css'
+                    ],
+                    'js' => [
+                        'assets/script/bootstrap.bundle.min.js'
+                    ],
+                ],
+                'yii\bootstrap4\BootstrapPluginAsset' => [
+                    'sourcePath' => '@webroot/themes/v1',
+                    'css' => [
+                        'assets/styles/bootstrap.min.css'
+                    ],
+                    'js' => [
+                        'assets/script/bootstrap.bundle.min.js'
+                    ],
+                ],
+            ],
+        ],
+    ],
+    'params' => $params,
+    'on beforeRequest' => function ($event) {
+        if (!empty(Yii::$app->params['maintenance']) && (Yii::$app->request->pathInfo !== 'site/maintenance')) {
+            Yii::$app->response->redirect(['/site/maintenance'])->send();
+            Yii::$app->end();
+        }
+    },
+
+];

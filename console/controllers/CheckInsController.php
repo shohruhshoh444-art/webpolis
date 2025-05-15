@@ -1,0 +1,708 @@
+<?php
+namespace console\controllers;
+
+use backend\modules\handbook\models\HandbookOked;
+use backend\modules\policy\models\CheckPolicy;
+use backend\modules\policy\models\Company;
+use backend\modules\policy\models\HandbookCountry;
+use backend\modules\policy\models\HandBookIns;
+use backend\modules\policy\models\PolicyOsgo;
+use backend\modules\policy\models\PolicySportList;
+use backend\modules\policy\models\PolicySportProgram;
+use backend\modules\policy\models\PolicySportRate;
+use backend\modules\policy\models\PolicyTravelAbroadType;
+use backend\modules\policy\models\PolicyTravelMultiDays;
+use backend\modules\policy\models\PolicyTravelProgram;
+use backend\modules\policy\models\PolicyTravelProgramToCountry;
+use backend\modules\policy\models\PolicyTravelProgramToRisk;
+use backend\modules\policy\models\PolicyTravelPurpose;
+use backend\modules\policy\models\PolicyTravelRisk;
+use common\library\payment\models\PaymentTransaction;
+use Yii;
+use yii\console\Controller;
+use yii\db\Expression;
+use yii\httpclient\Client;
+
+/**
+ * This command echoes the first argument that you have entered.
+ *
+ * This command is provided as an example for you to learn how to create console commands.
+ *
+ * @author Qiang Xue <qiang.xue@gmail.com>
+ * @since 2.0
+ */
+class CheckInsController extends Controller
+{
+    public $lang = 'ru';
+    public $param;
+    public $type = 'additional';
+    public $days = 10;
+
+    public function options($actionID)
+    {
+        return ['lang', 'param', 'type', 'days'];
+    }
+
+    public function optionAliases()
+    {
+        return ['l' => 'lang', 'p' => 'param', 't' => 'type', 'd' => 'days'];
+    }
+
+    /**
+     * This command echoes what you have entered as the message.
+     * @param string $message the message to be echoed.
+     */
+    public function actionIndex($message = 'hello world')
+    {
+        echo $this->lang . "\n";
+    }
+
+    public function actionCheckAnketaStatus()
+    {
+        $null = new Expression('NULL');
+        $days = intval($this->days);
+        $a_day_ago = ($this->type == 'force') ? 0 : (time() - $days * 24 * 60 * 60);
+        $models = PolicyOsgo::find()
+            ->where(['is not', 'ins_anketa_id', $null])
+            ->andWhere(['is', 'policy_series', $null])
+            ->andWhere(['>', 'created_at', $a_day_ago])
+            ->all();
+        $counter = 0;
+        if (!empty($models)) {
+            /* @var $model PolicyOsgo */
+            foreach ($models as $model) {
+                if (!empty($model->policyOrder)) {
+                    $_h_tmp = _model_encrypt($model);
+                    $response = CheckPolicy::_checkPayment($_h_tmp);
+                    if (!empty($response['status'])) {
+                        $counter++;
+                    }
+                }
+            }
+        }
+
+
+        $message = "CRON job worked\n{$counter} items updated\n";
+
+        if ($counter) {
+            sendTelegramData('sendMessage', [
+                'chat_id' => CHAT_ID_ME,
+                'text' => $message,
+                'parse_mode' => 'HTML'
+            ]);
+        }
+
+        echo $message;
+
+        $countrer = PolicyOsgo::checkOrders();
+        if ($countrer) {
+            $message = "<br>";
+            $message .= "{$countrer} ta order yangilandi";
+            echo $message;
+        }
+
+        return 0;
+    }
+
+    public function actionCheckPolicyPeriod()
+    {
+        $null = new Expression('NULL');
+        $before = date('Y-m-d');
+        $after = date('Y-m-d', strtotime("+3 days"));
+        $models = PolicyOsgo::find()
+            ->where(['is not', 'policy_series', $null])
+            ->andWhere(['between', 'end_date', $before, $after])
+            ->orderBy(['end_date' => SORT_ASC])
+            ->all();
+        $after20 = date('Y-m-d', strtotime("+20 days"));
+        $models20 = PolicyOsgo::find()
+            ->where(['is not', 'policy_series', $null])
+            ->andWhere(['end_date' => $after20])
+            ->orderBy(['end_date' => SORT_ASC])
+            ->all();
+        $counter = 0;
+        if (!empty($models)) {
+            /* @var $model PolicyOsgo */
+            foreach ($models as $model) {
+                if (!empty($model->botUser->status) && $model->sendPolicyPeriodInfoMessage()) {
+                    $counter++;
+                }
+            }
+        }
+
+        if (!empty($models20)) {
+            /* @var $model PolicyOsgo */
+            foreach ($models20 as $model) {
+                if (!empty($model->botUser->status) && $model->sendPolicyPeriodInfoMessage()) {
+                    $counter++;
+                }
+            }
+        }
+
+        $message = "CRON job worked\n{$counter} policy ened\n For dates: {$before} - {$after}";
+
+        if ($counter) {
+            sendTelegramData('sendMessage', [
+                'chat_id' => CHAT_ID_ME,
+                'text' => $message,
+                'parse_mode' => 'HTML'
+            ]);
+        }
+
+        echo $message;
+        return 0;
+    }
+
+    public function actionCheckBirthdays()
+    {
+        $null = new Expression('NULL');
+        $a_day_ago = ($this->type=='force') ? 0 :  (time()-24*60*60*30);
+        $models = PolicyOsgo::find()
+            ->where(['is not', 'ins_anketa_id', $null])
+            ->andWhere(['is', 'policy_series', $null])
+            ->andWhere(['>', 'created_at', $a_day_ago])
+            ->all();
+        $counter = 0;
+        if (!empty($models)) {
+            foreach ($models as $model) {
+                if (!empty($model->policyOrder)) {
+                    $_h_tmp = _model_encrypt($model);
+                    $response = CheckPolicy::_checkPayment($_h_tmp);
+                    if (!empty($response['status'])) {
+                        $counter++;
+                    }
+                }
+            }
+        }
+
+        $message = "CRON job worked\n{$counter} items updated\n";
+
+        if ($counter) {
+            sendTelegramData('sendMessage', [
+                'chat_id' => CHAT_ID_ME,
+                'text' => $message,
+                'parse_mode' => 'HTML'
+            ]);
+        }
+
+        echo $message;
+        return 0;
+    }
+
+    public function actionHandbookUpdater(): int
+    {
+        $company = Company::findOne(Company::COMPANY_KS);
+        $date=date('d.m.Y H:i:s');
+        $message_full = "CRON job worked at <b>{$date}</b>\n";
+        $message = null;
+
+        $handBookService = new HandBookIns();
+        $handBookService->setBaseUrl(EBASE_URL_INS_V2);
+        $handBookService->setLogin($company->login);
+        $handBookService->setPassword($company->password);
+
+        // GET MULTI DAYS
+        $handBookService->setMethod(HandBookIns::METHOD_GET_TRAVEL_MULTI_DAYS);
+        $handBookService->setLanguage($this->lang);
+        $data = $handBookService->sendRequestIns();
+        if (!empty($data) && is_array($data) && (empty($data['error']) || empty($data['result']))) {
+            $name_field = 'name';
+            $name_field .= '_'.$this->lang;
+            $counter = 0;
+            foreach ($data as $key_r => $dataItem) {
+                $dataItem = array_change_key_case($dataItem,CASE_UPPER);
+                if (isset($dataItem['ID']) && !is_null($dataItem['ID'])) {
+                    $ins_id = $dataItem['ID'];
+                    $ins_name = trim($dataItem['NAME']);
+                    $condition = ['ins_id' => $ins_id];
+                    $model = PolicyTravelMultiDays::findOne($condition) ?:
+                        new PolicyTravelMultiDays([
+                            'ins_id' => $ins_id,
+                            $name_field => $ins_name,
+                            'days' => ($dataItem['DAYS']),
+                            'weight' => $key_r,
+                            'status' => PolicyTravelMultiDays::STATUS_ACTIVE,
+                        ]);
+
+                    $model->days = intval($dataItem['DAYS']);
+                    $model->$name_field = $ins_name;
+                    if ($model->isNewRecord || $model->isAttributeChanged($name_field) || $model->isAttributeChanged('days')) {
+                        if ($model->save()) {
+                            $counter++;
+                        } else {
+                            $title = "CheckInsController actionHandbookTravelIns MultiDays model saved";
+                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            echo json_encode($model->errors);
+                        }
+                    }
+                }
+            }
+            if ($counter) {
+                $message .="<b>{$counter}</b> travel MULTI DAYS items updated\n";
+            }
+        }
+
+        // GET ABROAD TYPES
+        $handBookService->setMethod(HandBookIns::METHOD_GET_TRAVEL_ABROAD_TYPE);
+        $handBookService->setLanguage($this->lang);
+        $data = $handBookService->sendRequestIns();
+        if (!empty($data) && is_array($data) && (empty($data['error']) || empty($data['result']))) {
+            $name_field = 'name';
+            $name_field .= '_'.$this->lang;
+            $counter = 0;
+            foreach ($data as $key_r => $dataItem) {
+                $dataItem = array_change_key_case($dataItem,CASE_UPPER);
+                if (isset($dataItem['ID']) && !is_null($dataItem['ID'])) {
+                    $ins_id = $dataItem['ID'];
+                    $ins_name = trim($dataItem['NAME']);
+                    $condition = ['ins_id' => $ins_id];
+                    $model = PolicyTravelAbroadType::findOne($condition) ?:
+                        new PolicyTravelAbroadType([
+                            'ins_id' => $ins_id,
+                            $name_field => $ins_name,
+                            'weight' => $key_r,
+                            'status' => PolicyTravelAbroadType::STATUS_ACTIVE,
+                        ]);
+
+                    $model->$name_field = $ins_name;
+                    if ($model->isNewRecord || $model->isAttributeChanged($name_field)) {
+                        if ($model->save()) {
+                            $counter++;
+                        } else {
+                            $title = "CheckInsController actionHandbookTravelIns ABROAD TYPES model saved";
+                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            echo json_encode($model->errors);
+                        }
+                    }
+                }
+            }
+            if ($counter) {
+                $message .="<b>{$counter}</b> travel ABROAD TYPES items updated\n";
+            }
+        }
+
+        // GET ABROAD_ACTIVITY
+        $handBookService->setMethod(HandBookIns::METHOD_GET_TRAVEL_ABROAD_ACTIVITY);
+        $handBookService->setLanguage($this->lang);
+        $data = $handBookService->sendRequestIns();
+        if (!empty($data) && is_array($data) && (empty($data['error']) || empty($data['result']))) {
+            $name_field = 'name';
+            $name_field .= '_'.$this->lang;
+            $counter = 0;
+            foreach ($data as $key_r => $dataItem) {
+                $dataItem = array_change_key_case($dataItem,CASE_UPPER);
+                if (isset($dataItem['ID']) && !is_null($dataItem['ID'])) {
+                    $ins_id = $dataItem['ID'];
+                    $ins_name = trim($dataItem['NAME']);
+                    $condition = ['ins_id' => $ins_id];
+                    $model = PolicyTravelPurpose::findOne($condition) ?:
+                        new PolicyTravelPurpose([
+                            'ins_id' => $ins_id,
+                            $name_field => $ins_name,
+                            'rate' => ($dataItem['RATE']),
+                            'weight' => $key_r,
+                            'status' => PolicyTravelPurpose::STATUS_ACTIVE,
+                        ]);
+
+                    $model->rate = floatval($dataItem['RATE']);
+                    $model->$name_field = $ins_name;
+                    if ($model->isNewRecord || $model->isAttributeChanged($name_field) || $model->isAttributeChanged('rate')) {
+                        if ($model->save()) {
+                            $counter++;
+                        } else {
+                            $title = "CheckInsController actionHandbookTravelIns ABROAD_ACTIVITY model saved";
+                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            echo json_encode($model->errors);
+                        }
+                    }
+                }
+
+            }
+            if ($counter) {
+                $message .="<b>{$counter}</b> travel ABROAD_ACTIVITY items updated\n";
+            }
+        }
+
+        // POST ABROAD_PROGRAMS
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+        $handBookService->setMethod(HandBookIns::METHOD_POST_TRAVEL_PROGRAMS);
+        $handBookService->setLanguage($this->lang);
+        $handBookService->setParams([
+            'countries' => [260],
+        ]);
+
+        $data = $handBookService->sendRequestIns();
+        if (!empty($data) && is_array($data) && (empty($data['error']) || empty($data['result']))) {
+            $name_field = 'name';
+            $name_field .= '_'.$this->lang;
+            $counter = 0;
+            foreach ($data as $key_r => $dataItem) {
+                $dataItem = array_change_key_case($dataItem,CASE_UPPER);
+                if (isset($dataItem['ID']) && !is_null($dataItem['ID'])) {
+                    $ins_id = $dataItem['ID'];
+                    $ins_name = trim($dataItem['NAME']);
+                    $condition = ['ins_id' => $ins_id];
+                    $program_risks = [];
+                    if (!empty($dataItem['MEDEX'])) {
+                        $program_risks['MEDEX'] = intval($dataItem['MEDEX']);
+                    }
+                    if (!empty($dataItem['ACCIDENT'])) {
+                        $program_risks['ACCIDENT'] = intval($dataItem['ACCIDENT']);
+                    }
+                    if (!empty($dataItem['TICKET'])) {
+                        $program_risks['TICKET'] = intval($dataItem['TICKET']);
+                    }
+                    $model = PolicyTravelProgram::findOne($condition) ?:
+                        new PolicyTravelProgram([
+                            'ins_id' => $ins_id,
+                            $name_field => $ins_name,
+                            'weight' => $key_r,
+                            'status' => PolicyTravelProgram::STATUS_ACTIVE,
+                        ]);
+
+                    $model->$name_field = $ins_name;
+                    if ($model->isNewRecord || $model->isAttributeChanged($name_field) || 1) {
+                        if ($model->save()) {
+                            $changed = false;
+                            foreach ($program_risks as $index_p => $risk_value) {
+                                $modelTravelRisk = PolicyTravelRisk::findOne(['key' => $index_p]);
+                                if (!empty($modelTravelRisk->id)) {
+                                    $condition = ['policy_travel_program_id' => $model->id, 'policy_travel_risk_id' => $modelTravelRisk->id];
+                                    $modelPR = PolicyTravelProgramToRisk::findOne($condition) ?:
+                                        new PolicyTravelProgramToRisk([
+                                            'policy_travel_risk_id' => $modelTravelRisk->id,
+                                            'policy_travel_program_id' => $model->id,
+                                            'value' => $risk_value,
+                                        ]);
+
+                                    $modelPR->value = $risk_value;
+                                    if ($modelPR->isNewRecord || $modelPR->isAttributeChanged('value')) {
+                                        if (!$modelPR->save()) {
+                                            $title = "CheckInsController actionHandbookTravelIns PolicyTravelProgramToRisk model saved";
+                                            _send_error($title,json_encode($modelPR->errors, JSON_UNESCAPED_UNICODE));
+                                            echo json_encode($modelPR->errors);
+                                        }
+                                        $changed =true;
+                                    }
+                                }
+                            }
+
+                            if ($changed) {
+                                $counter++;
+                            }
+                        } else {
+                            $title = "CheckInsController actionHandbookTravelIns ABROAD_PROGRAMS model saved";
+                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            echo json_encode($model->errors);
+                        }
+                    }
+                }
+
+            }
+            if ($counter) {
+                $message .="<b>{$counter}</b> travel ABROAD_PROGRAMS items updated\n";
+            }
+        }
+
+
+        // GET TRAVEL_COUNTRIES
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
+        $handBookService->setMethod(HandBookIns::METHOD_GET_TRAVEL_COUNTRIES);
+        $handBookService->setLanguage($this->lang);
+
+        $data = $handBookService->sendRequestIns();
+        if (!empty($data) && is_array($data) && (empty($data['error']) || empty($data['result']))) {
+            $name_field = 'name';
+            $name_field .= '_'.$this->lang;
+            $counter = 0;
+            foreach ($data as $key_r => $dataItem) {
+                $dataItem = array_change_key_case($dataItem,CASE_UPPER);
+                if (isset($dataItem['ID']) && !is_null($dataItem['ID'])) {
+                    $suffix = ', SCHENGEN';
+                    switch ($this->lang) {
+                        case 'uz' : $suffix = ', SHENGEN';
+                            break;
+                        case 'ru' : $suffix = ', ШЕНГЕН';
+                            break;
+                    }
+                    $ins_id = $dataItem['ID'];
+                    $ins_name = trim($dataItem['NAME']);
+                    $country_programs = !empty($dataItem['PROGRAMS']) ? $dataItem['PROGRAMS'] : [];
+                    $condition = ['ins_id' => $ins_id];
+                    $is_shengen = false;
+                    if (!empty($dataItem['SCHENGEN'])) {
+                        $is_shengen = true;
+                        $ins_name .= $suffix;
+                    }
+                    $model = HandbookCountry::findOne($condition) ?:
+                        new HandbookCountry([
+                            'ins_id' => $ins_id,
+                            $name_field => $ins_name,
+                            'is_shengen' => $is_shengen,
+                            'status' => HandbookCountry::STATUS_ACTIVE,
+                        ]);
+
+                    if (!empty($model)) {
+                        $model->is_shengen = $is_shengen;
+                        $model->$name_field = $ins_name;
+                        if ($model->isNewRecord || $model->isAttributeChanged($name_field) || $model->isAttributeChanged('is_shengen')) {
+                            if ($model->save()) {
+                                if (!empty($country_programs)) {
+                                    foreach ($country_programs as $index_p => $program_id) {
+                                        $modelTravelProgram = PolicyTravelProgram::findOne(['ins_id' => $program_id]);
+                                        if (!empty($modelTravelProgram->id)) {
+                                            $condition = ['policy_travel_program_id' => $modelTravelProgram->id, 'country_id' => $model->id];
+                                            $modelPC = PolicyTravelProgramToCountry::findOne($condition);
+                                            if (empty($modelPC)) {
+                                                $modelPC = new PolicyTravelProgramToCountry([
+                                                    'country_id' => $model->id,
+                                                    'policy_travel_program_id' => $modelTravelProgram->id,
+                                                ]);
+                                                if (!$modelPC->save()) {
+                                                    $title = "CheckInsController actionHandbookTravelIns PolicyTravelProgramToCountry model saved";
+                                                    _send_error($title,json_encode($modelPC->errors, JSON_UNESCAPED_UNICODE));
+                                                    echo json_encode($modelPC->errors);
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                $counter++;
+                            } else {
+                                $title = "CheckInsController actionHandbookTravelIns TRAVEL_COUNTRIES model saved";
+                                _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                                echo json_encode($model->errors);
+                            }
+                        }
+                    }
+
+                }
+
+            }
+            if ($counter) {
+                $message .="<b>{$counter}</b> TRAVEL_COUNTRIES items updated\n";
+            }
+        }
+
+
+        if ($message) {
+            $message_full .= $message;
+//            sendTelegramData('sendMessage', [
+//                'chat_id' => CHAT_ID_ME,
+//                'text' => $message_full,
+//                'parse_mode' => 'HTML'
+//            ]);
+        }
+        echo $message_full;
+        return 0;
+    }
+
+    public function actionHandbookUpdaterSport()
+    {
+
+        $date=date('d.m.Y H:i:s');
+        $message_full = "CRON job worked at <b>{$date}</b>\n";
+        $message = null;
+
+        $handBookService = new HandBookIns();
+        $handBookService->setBaseUrl(EBASE_URL_INS_V1);
+        $handBookService->setBearer(EBASE_URL_INS_V1_TOKEN);
+
+        // GET SPORT PROGRAMS
+        $handBookService->setMethod(HandBookIns::METHOD_GET_ACCIDENT_SPORT_PROGRAM);
+        $handBookService->setLanguage($this->lang);
+        $data = $handBookService->sendRequestIns();
+        if (!empty($data) && is_array($data) && empty($data['ERROR'])) {
+            $name_field = 'name';
+            $name_field .= '_'.$this->lang;
+            $counter = 0;
+            foreach ($data as $key_r => $dataItem) {
+                if (isset($dataItem['ID']) && !is_null($dataItem['ID'])) {
+                    $ins_id = $dataItem['ID'];
+                    $ins_name = trim($dataItem['NAME']);
+                    $condition = ['ins_id' => $ins_id];
+                    $model = PolicySportProgram::findOne($condition) ?:
+                        new PolicySportProgram([
+                            'ins_id' => $ins_id,
+                            $name_field => $ins_name,
+                            'weight' => $key_r,
+                            'status' => PolicySportProgram::STATUS_ACTIVE,
+                        ]);
+
+                    $model->$name_field = $ins_name;
+                    if ($model->isNewRecord || $model->isAttributeChanged($name_field)) {
+                        if ($model->save()) {
+                            $counter++;
+                        } else {
+                            $title = "CheckInsController actionHandbookUpdaterSport SPORT PROGRAMS model not saved";
+                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            echo json_encode($model->errors);
+                        }
+                    }
+                }
+
+            }
+            if ($counter) {
+                $message .="<b>{$counter}</b> Accident SPORT PROGRAMS items updated\n";
+            }
+        }
+
+        // GET SPORT LIST
+        $handBookService->setMethod(HandBookIns::METHOD_GET_ACCIDENT_SPORT_LIST);
+        $handBookService->setLanguage($this->lang);
+        $data = $handBookService->sendRequestIns();
+        if (!empty($data) && is_array($data) && empty($data['ERROR'])) {
+            $name_field = 'name';
+            $name_field .= '_'.$this->lang;
+            $counter = 0;
+            foreach ($data as $key_r => $dataItem) {
+                if (isset($dataItem['ID']) && !is_null($dataItem['ID'])) {
+                    $ins_id = $dataItem['ID'];
+                    $ins_name = trim($dataItem['NAME']);
+                    $modelProgram = PolicySportProgram::findOne(['ins_id' => $dataItem['PROGRAM_ID']]);
+                    $condition = ['ins_id' => $ins_id];
+                    $model = PolicySportList::findOne($condition) ?:
+                        new PolicySportList([
+                            'ins_id' => $ins_id,
+                            $name_field => $ins_name,
+                            'program_id' => $modelProgram->id ?? null,
+                            'weight' => $key_r,
+                            'status' => PolicySportList::STATUS_ACTIVE,
+                        ]);
+
+                    $model->$name_field = $ins_name;
+                    $model->program_id = $modelProgram->id ?? $model->program_id;
+                    if ($model->isNewRecord || $model->isAttributeChanged($name_field) || $model->isAttributeChanged('program_id')) {
+                        if ($model->save()) {
+                            $counter++;
+                        } else {
+                            $title = "CheckInsController actionHandbookUpdaterSport SPORT LIST model not saved";
+                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            echo json_encode($model->errors);
+                        }
+                    }
+                }
+
+            }
+            if ($counter) {
+                $message .="<b>{$counter}</b> Accident SPORT LIST items updated\n";
+            }
+        }
+
+        // GET SPORT RATE
+        $handBookService->setMethod(HandBookIns::METHOD_GET_ACCIDENT_SPORT_RATE);
+        $handBookService->setLanguage($this->lang);
+        $data = $handBookService->sendRequestIns();
+        if (!empty($data) && is_array($data) && empty($data['ERROR'])) {
+            $counter = 0;
+            foreach ($data as $key_r => $dataItem) {
+                if (isset($dataItem['ID']) && !is_null($dataItem['ID'])) {
+                    $ins_id = $dataItem['ID'];
+                    $modelProgram = PolicySportProgram::findOne(['ins_id' => $dataItem['PROGRAM_ID']]);
+                    $condition = ['ins_id' => $ins_id];
+                    $model = PolicySportRate::findOne($condition) ?:
+                        new PolicySportRate([
+                            'ins_id' => $ins_id,
+                            'program_id' => $modelProgram->id ?? null,
+                            'insurance_prem' => floatval(trim($dataItem['PREM'])),
+                            'insurance_sum' => floatval(trim($dataItem['OTV'])),
+                            'weight' => $key_r,
+                            'status' => PolicySportRate::STATUS_ACTIVE,
+                        ]);
+
+                    $model->program_id = $modelProgram->id ?? $model->program_id;
+                    $model->insurance_prem = floatval(trim($dataItem['PREM'])) ?? $model->insurance_prem;
+                    $model->insurance_sum = floatval(trim($dataItem['OTV'])) ?? $model->insurance_sum;
+
+                    if ($model->isNewRecord || $model->isAttributeChanged('insurance_prem') || $model->isAttributeChanged('insurance_sum') || $model->isAttributeChanged('program_id')) {
+                        if ($model->save()) {
+                            $counter++;
+                        } else {
+                            $title = "CheckInsController actionHandbookUpdaterSport SPORT RATE model not saved";
+                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            echo json_encode($model->errors);
+                        }
+                    }
+                }
+
+            }
+            if ($counter) {
+                $message .="<b>{$counter}</b> Accident SPORT RATE items updated\n";
+            }
+        }
+
+
+        if ($message) {
+            $message_full .= $message;
+            sendTelegramData('sendMessage', [
+                'chat_id' => CHAT_ID_ME,
+                'text' => $message_full,
+                'parse_mode' => 'HTML'
+            ]);
+        }
+        echo $message_full;
+        return 0;
+    }
+
+    public function actionHandbookUpdaterOkedList()
+    {
+
+        $date=date('d.m.Y H:i:s');
+        $message_full = "CRON job worked at <b>{$date}</b>\n";
+        $message = null;
+
+        $handBookService = new HandBookIns();
+        $handBookService->setBaseUrl(EBASE_URL_INS_V1);
+        $handBookService->setBearer(EBASE_URL_INS_V1_TOKEN);
+
+        // GET SPORT PROGRAMS
+        $handBookService->setMethod(HandBookIns::METHOD_OSGOR_GET_OKED_LIST);
+        $handBookService->setLanguage('ru');
+        $data = $handBookService->sendRequestIns();
+        if (!empty($data) && is_array($data) && empty($data['ERROR'])) {
+            $name_field = 'name';
+            $name_field .= '_'.$this->lang;
+            $counter = 0;
+            foreach ($data as $key_r => $dataItem) {
+                if (isset($dataItem['ID']) && !is_null($dataItem['ID'])) {
+                    $ins_id = $dataItem['ID'];
+                    $ins_name = trim($dataItem['NAME']);
+                    $condition = ['ins_id' => $ins_id];
+                    $model = HandbookOked::findOne($condition) ?:
+                        new HandbookOked([
+                            'ins_id' => $ins_id,
+                            $name_field => $ins_name,
+                            'weight' => $key_r,
+                            'status' => HandbookOked::STATUS_ACTIVE,
+                        ]);
+
+                    $model->$name_field = $ins_name;
+                    if ($model->isNewRecord || $model->isAttributeChanged($name_field)) {
+                        if ($model->save()) {
+                            $counter++;
+                        } else {
+                            $title = "CheckInsController actionHandbookUpdaterOkedList HANDBOOK OKED model not saved";
+                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            echo json_encode($model->errors);
+                        }
+                    }
+                }
+
+            }
+            if ($counter) {
+                $message .="<b>{$counter}</b> HANDBOOK OKED items updated\n";
+            }
+        }
+
+        if ($message) {
+            $message_full .= $message;
+            sendTelegramData('sendMessage', [
+                'chat_id' => CHAT_ID_ME,
+                'text' => $message_full,
+                'parse_mode' => 'HTML'
+            ]);
+        }
+        echo $message_full;
+        return 0;
+    }
+}

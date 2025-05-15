@@ -1,0 +1,54 @@
+<?php
+
+/* @var $this yii\web\View */
+/* @var $title string */
+/* @var $logo string */
+/* @var $metaKeywords string */
+/* @var $metaDescription string */
+/* @var $footerText string */
+/* @var $result array */
+/* @var $slider \backend\models\sliders\Sliders */
+/* @var $home_about_us_part \backend\models\parts\HtmlParts */
+/* @var $why_choose_us \backend\models\post\PostCategories */
+/* @var $companies_served \backend\models\post\PostCategories */
+/* @var $partners \backend\models\post\PostCategories */
+/* @var $comments \backend\models\comment\Comments */
+/* @var $latest_news \backend\models\post\PostCategories */
+/* @var $how_services \backend\models\post\PostCategories */
+/* @var $modelOsgo \backend\modules\policy\models\PolicyOsgo */
+/* @var $companies \backend\modules\policy\models\Company */
+/* @var $product_list_online \backend\models\insurance\InsuranceProduct */
+
+$this->title = $title;
+
+$this->params['meta_type'] = 'page';
+$this->params['meta_url'] = Yii::$app->request->hostInfo;
+$this->params['meta_image'] = $logo;
+if ($metaKeywords !== null)
+    $this->params['meta_keywords'] = $metaKeywords;
+if ($metaDescription !== null)
+    $this->params['meta_description'] = $metaDescription;
+
+if ($footerText !== null)
+    $this->params['footer_text'] = $footerText;
+
+?>
+
+<?php if (!empty($companies)): ?>
+    <!--SECTION LATEST NEWS-->
+    <?= $this->render('inc/_block_product_list', [
+        'model' => $modelOsgo,
+        'companies' => $companies,
+        'result' => $result,
+        'product_list_online' => $product_list_online,
+    ]) ?>
+    <!--SECTION LATEST NEWS END-->
+<?php endif; ?>
+
+<?php if (!empty($partners)): ?>
+    <!--SECTION LATEST NEWS-->
+    <?= $this->render('inc/_block_partners', [
+        'model' => $partners,
+    ]) ?>
+    <!--SECTION LATEST NEWS END-->
+<?php endif; ?>

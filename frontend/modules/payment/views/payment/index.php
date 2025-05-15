@@ -1,0 +1,194 @@
+<?php
+
+use backend\modules\policy\models\PolicyAccident;
+use backend\modules\policy\models\PolicyTravel;
+use yii\helpers\Html;
+use yii\helpers\Url;
+use yii\widgets\Breadcrumbs;
+
+/* @var $this yii\web\View */
+/* @var $payment_type_list array */
+/* @var $program array */
+/* @var $h string */
+/* @var $model backend\modules\policy\models\PolicyOsgo */
+/* @var $handBookDocType \backend\modules\handbook\models\HandbookDocType */
+
+$this->title = Yii::t('policy', 'Выберите способ оплаты');
+$product_name = $model->policyOrder->productName;
+$this->params['breadcrumbs'][] = $this->title;
+?>
+<main class="middle">
+    <div class="policy-payment">
+        <div class="container mt-3 pt-3">
+            <div class="flex-center-block bg-white p-4 rounded-3 payment-page__container mb-3">
+                <div class="payment-page__container" style="">
+                    <div class="payment-page">
+                        <div class="payment-page__info modal-cont-alt">
+
+                            <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
+                                <div class="col-6 calculator-card__label fw-bold">
+                                    <?= Yii::t('policy', 'ORDER ID'); ?>
+                                </div>
+                                <div class="col-6 calculator-card__value text-primary">
+                                    <span><?= $model->ins_anketa_id; ?></span>
+                                </div>
+                            </div>
+
+                            <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
+                                <div class="col-6 calculator-card__label fw-bold">
+                                    <?= Yii::t('policy', 'FIO'); ?>
+                                </div>
+                                <?php if ($model instanceof PolicyTravel || $model instanceof PolicyAccident): ?>
+                                    <div class="col-6 calculator-card__value text-primary">
+                                        <span><?= $model->appFullName ?></span>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="col-6 calculator-card__value text-primary">
+                                        <span><?= $model->owner_orgname ?></span>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+
+                            <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
+                                <div class="col-6 calculator-card__label fw-bold">
+                                    <?= Yii::t('policy', 'PHONE'); ?>
+                                </div>
+                                <div class="col-6 calculator-card__value text-primary">
+                                    <span><?= mask_to_phone_format($model->app_phone); ?></span>
+                                </div>
+                            </div>
+
+                            <?php if (!empty($model->policyAccident->ins_anketa_id)): ?>
+                                <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
+                                    <div class="col-6 calculator-card__label fw-bold">
+                                        <?= Yii::t('policy', 'Period'); ?>
+                                    </div>
+                                    <div class="col-6 calculator-card__value text-primary">
+                                        <span><?= date('d.m.Y', strtotime($model->start_date)) ?> - <?= date('d.m.Y', strtotime($model->end_date)) ?></span>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+
+                        </div>
+                        <div class="payment-page__info modal-cont-alt">
+
+                            <?php if (!empty($program['name'])): ?>
+                                <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
+                                    <div class="col-6 calculator-card__label fw-bold">
+                                        <?= Yii::t('policy', 'Program'); ?>
+                                    </div>
+                                    <div class="col-6 calculator-card__value text-primary">
+                                        <span>
+                                            <?= ($program['name']) ?: Yii::t('policy', 'Program not selected') ?>
+                                        </span>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+
+                            <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
+                                <div class="col-6 calculator-card__label fw-bold">
+                                    <?= Yii::t('policy', 'Полис нархи'); ?>
+                                </div>
+                                <div class="col-6 calculator-card__value text-primary">
+                                    <span id="policy_price"><?= number_format($model->amount_uzs, 2, '.', ' ') ?></span>
+                                    <span class="currency"><?= Yii::t('policy', 'сўм'); ?></span>
+                                </div>
+                            </div>
+
+
+                            <?php if (!empty($model->policyAccident->ins_anketa_id)): ?>
+
+                                <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
+                                    <div class="col-6 calculator-card__label fw-bold">
+                                        <?= Yii::t('policy', '{product_name} страховая цена', [
+                                            'product_name' => !empty($handBookDocType) ? $handBookDocType->nameLocale : null
+                                        ]); ?>
+                                    </div>
+                                    <div class="col-6 calculator-card__value text-primary">
+                                        <span id="policy_price"><?= number_format($model->policyAccident->amount_uzs, 2, '.', ' ') ?></span>
+                                        <span class="currency"><?= Yii::t('policy', 'сўм'); ?></span>
+                                    </div>
+                                </div>
+
+                                <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
+                                    <div class="col-6 calculator-card__label fw-bold">
+                                        <?= Yii::t('policy', 'Итого:'); ?>
+                                    </div>
+                                    <div class="col-6 calculator-card__value text-primary">
+                                        <span id="policy_price"><?= number_format(($model->policyOrder->totalAmountPolicy), 2, '.', ' ') ?></span>
+                                        <span class="currency"><?= Yii::t('policy', 'сўм'); ?></span>
+                                    </div>
+                                </div>
+
+                            <?php else: ?>
+                                <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
+                                    <div class="col-6 calculator-card__label fw-bold">
+                                        <?= Yii::t('policy', 'Period'); ?>
+                                    </div>
+                                    <div class="col-6 calculator-card__value text-primary">
+                                        <span><?= date('d.m.Y', strtotime($model->start_date)) ?> - <?= date('d.m.Y', strtotime($model->end_date)) ?></span>
+                                    </div>
+                                </div>
+
+                            <?php endif; ?>
+
+
+                        </div>
+                    </div>
+
+                    <div class="modal__container">
+                        <div>
+                            <div class="text-start payment-page__label">
+                                <p class="fw-bold my-2"><?= Yii::t('policy', 'Оплатите через'); ?>:</p>
+                            </div>
+                            <div class="flex-wrap flex-row justify-content-center justify-content-sm-start d-flex align-items-stretch gap-2">
+                                <?php foreach ($payment_type_list as $key => $item): ?>
+                                    <label class="d-flex checkbox w-200 modal-img">
+                                        <a href="<?= $item['url'] ?>" target="_blank" class="d-flex align-items-center shadow p-3 bg-light rounded shadow-hover transition-ease-in-out card p-3 justify-content-center " style="width: 10rem;">
+                                            <?= $item['name'] ?>
+                                        </a>
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
+
+                            <?php
+                            $_id = $h;
+                            $url = '/policy/check/status';
+                            $urlAjax = '/policy/check/check-payment';
+                            $_url = Url::to([$url, 'h' => $h,]);
+                            $_urlAjax = Url::to([$urlAjax, 'h' => $h,]);
+                            $is_tg_bot = !empty($model->botUser->t_id) ? 1 : 0;
+                            $js = <<<JS
+
+$(function () {
+    setInterval(function(){
+        var response = myCheckTransAjaxCall('$_urlAjax','$h');
+        if (response.status) {
+            if ($is_tg_bot) {
+                window.Telegram.WebApp.close();
+            }
+            window.location.href = "$_url";
+        } else {
+            console.log(response);
+        }
+    }, 10000);
+});
+JS;
+                            $this->registerJs($js);
+
+                            ?>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="row align-items-center mx-0 modal__container mt-3 w-100"><!--modal__mid-->
+                <div class="col-xl-6 col-lg-6 col-md-6 field col-12  modal__field ms-auto  order-1 order-md-1">
+                    <?= Html::a(Yii::t('policy', 'Проверить оплату'), Url::current(), ['class' => 'cursor-pointer btn btn-primary mt-md-2 w-100 mt-2 run-loader rounded-3',]) ?>
+                </div>
+                <div class="col-xl-6 col-lg-6 col-md-6 field col-12  modal__field ms-auto  order-2 order-md-1">
+                    <?= Html::a(Yii::t('policy', 'Служба поддержки'), 'https://t.me/oooepolis', ['target' => '_blank', 'class' => 'cursor-pointer btn btn-secondary mt-md-2 w-100 mt-2 rounded-3',]) ?>
+                </div>
+            </div>
+        </div>
+</main>

@@ -1,0 +1,635 @@
+<?php
+namespace common\models;
+
+use backend\modules\handbook\models\InsAgent;
+use backend\modules\policy\models\PolicyOsgoDriver;
+use backend\modules\translatemanager\models\Language;
+use backend\modules\user\models\UserProduct;
+use mdm\admin\components\UserStatus;
+use Yii;
+use yii\base\NotSupportedException;
+use yii\behaviors\TimestampBehavior;
+use yii\data\ActiveDataProvider;
+use yii\db\ActiveRecord;
+use yii\db\Query;
+use yii\helpers\ArrayHelper;
+use yii\helpers\Url;
+use yii\web\Cookie;
+use yii\web\IdentityInterface;
+use yii\web\UnauthorizedHttpException;
+
+/**
+ * User model
+ *
+ * @property integer $id
+ * @property string $username
+ * @property string $password_hash
+ * @property string $password_reset_token
+ * @property string $verification_token
+ * @property string $first_name
+ * @property string $last_name
+ * @property string $middle_name
+ * @property string $birthday
+ * @property string $pinfl
+ * @property string $pass_sery
+ * @property string $pass_number
+ * @property string $image
+ * @property string $email
+ * @property string $phone
+ * @property string $info
+ * @property string $address
+ * @property string $auth_key
+ * @property string $github
+ * @property string $google
+ * @property string $facebook
+ * @property string $access_token
+ * @property string $expire_at
+ * @property integer $status
+ * @property integer $created_at
+ * @property integer $updated_at
+ * @property integer $user_id
+ * @property integer $parent_user_id
+ * @property string $password write-only password
+ *
+ *
+ * @property User $agent
+ * @property User[] $subAgents
+ * @property UserProduct[] $userProducts
+ */
+class User extends ActiveRecord implements IdentityInterface
+{
+    const STATUS_DELETED = 0;
+    const STATUS_INACTIVE = 9;
+    const STATUS_ACTIVE = 10;
+
+    const STATUS_PROFILE_NEW = 1;
+    const STATUS_PROFILE_VERIFIED = 2;
+    const STATUS_PROFILE_PREMIUM = 5;
+
+    const EXPIRE_TIME = 86400*360; //token expiration time, 7 days valid
+
+    /**
+     * @var mixed|string|null
+     */
+    public $firstName;
+
+
+    /**
+     * {@inheritdoc}
+     */
+    public static function tableName()
+    {
+        return '{{%user}}';
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function behaviors()
+    {
+        return [
+            TimestampBehavior::className(),
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function rules()
+    {
+        return [
+            ['status', 'default', 'value' => self::STATUS_INACTIVE],
+            ['status', 'in', 'range' => [self::STATUS_ACTIVE, self::STATUS_INACTIVE, self::STATUS_DELETED]],
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public static function findIdentity($id)
+    {
+        return static::findOne(['id' => $id, 'status' => self::STATUS_ACTIVE]);
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public static function findIdentityByAccessToken($token, $type = null)
+    {
+//        throw new NotSupportedException('"findIdentityByAccessToken" is not implemented.');
+        $user = static::findOne(['access_token' => $token, 'status' => self::STATUS_ACTIVE]);
+        if (!$user) {
+            return false;
+        }
+        if ($user->expire_at < time()) {
+            throw new UnauthorizedHttpException('the access - token expired ', -1);
+        } else {
+            return $user;
+        }
+    }
+
+    /**
+     * Finds user by username
+     *
+     * @param string $username
+     * @return static|null
+     */
+    public static function findByUsername($username)
+    {
+        return static::findOne(['username' => $username, 'status' => self::STATUS_ACTIVE]);
+    }
+
+    /**
+     * Finds user by password reset token
+     *
+     * @param string $token password reset token
+     * @return static|null
+     */
+    public static function findByPasswordResetToken($token)
+    {
+        if (!static::isPasswordResetTokenValid($token)) {
+            return null;
+        }
+
+        return static::findOne([
+            'password_reset_token' => $token,
+            'status' => self::STATUS_ACTIVE,
+        ]);
+    }
+
+    /**
+     * Finds user by verification email token
+     *
+     * @param string $token verify email token
+     * @return static|null
+     */
+    public static function findByVerificationToken($token) {
+        return static::findOne([
+            'verification_token' => $token,
+            'status' => self::STATUS_INACTIVE
+        ]);
+    }
+
+    /**
+     * Finds out if password reset token is valid
+     *
+     * @param string $token password reset token
+     * @return bool
+     */
+    public static function isPasswordResetTokenValid($token)
+    {
+        if (empty($token)) {
+            return false;
+        }
+
+        $timestamp = (int) substr($token, strrpos($token, '_') + 1);
+        $expire = Yii::$app->params['user.passwordResetTokenExpire'];
+        return $timestamp + $expire >= time();
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getId()
+    {
+        return $this->getPrimaryKey();
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getAuthKey()
+    {
+        return $this->auth_key;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function validateAuthKey($authKey)
+    {
+        return $this->getAuthKey() === $authKey;
+    }
+
+    /**
+     * Validates password
+     *
+     * @param string $password password to validate
+     * @return bool if password provided is valid for current user
+     */
+    public function validatePassword($password)
+    {
+        return Yii::$app->security->validatePassword($password, $this->password_hash);
+    }
+
+    /**
+     * Generates password hash from password and sets it to the model
+     *
+     * @param string $password
+     */
+    public function setPassword($password)
+    {
+        $this->password_hash = Yii::$app->security->generatePasswordHash($password);
+    }
+
+    /**
+     * Generates "remember me" authentication key
+     */
+    public function generateAuthKey()
+    {
+        $this->auth_key = Yii::$app->security->generateRandomString();
+    }
+
+    /**
+     * Generate accessToken string
+     * @throws \yii\base\Exception
+     */
+    public function generateAccessToken()
+    {
+        $this->access_token = Yii::$app->security->generateRandomString(64);
+        $this->expire_at = time()+self::EXPIRE_TIME;
+        return $this->access_token;
+    }
+
+    /**
+     * Generates new password reset token
+     */
+    public function generatePasswordResetToken()
+    {
+        $this->password_reset_token = Yii::$app->security->generateRandomString() . '_' . time();
+    }
+
+    /**
+     * Generates new token for email verification
+     */
+    public function generateEmailVerificationToken()
+    {
+        $this->verification_token = Yii::$app->security->generateRandomString() . '_' . time();
+    }
+
+    /**
+     * Removes password reset token
+     */
+    public function removePasswordResetToken()
+    {
+        $this->password_reset_token = null;
+    }
+
+    public static function getStatusArray($status = null)
+    {
+        $statuses =  [
+            self::STATUS_ACTIVE => Yii::t('policy','АКТИВНЫЙ'),
+            self::STATUS_INACTIVE => Yii::t('policy','НЕАКТИВНЫЙ'),
+        ];
+
+        return !empty($status) ? $statuses[$status] : $statuses;
+    }
+
+    /**
+     * Status Name
+     * @return string
+     */
+    public function getStatusName()
+    {
+        $array = [
+            self::STATUS_ACTIVE => '<span class="text-bold text-green">' . self::getStatusArray(self::STATUS_ACTIVE) . '</span>',
+            self::STATUS_INACTIVE => '<span class="text-bold text-red">' . self::getStatusArray(self::STATUS_INACTIVE) . '</span>',
+        ];
+
+        return isset($array[$this->status]) ? $array[$this->status] : $this->status;
+    }
+
+    /**
+     * Gets query for [[UserProducts]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getUserProducts()
+    {
+        return $this->hasMany(UserProduct::className(), ['user_id' => 'id']);
+    }
+
+
+    /**
+     * Gets query for [[UserProducts]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getSubAgents()
+    {
+        return $this->hasMany(self::className(), ['user_id' => 'id']);
+    }
+
+    /**
+     * Gets query for [[UserProducts]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getAgent()
+    {
+        return $this->hasOne(self::className(), ['id' => 'user_id']);
+    }
+
+
+    /**
+     * @return ActiveDataProvider
+     */
+    public function getItemsDataProvider()
+    {
+        $query = new ActiveDataProvider([
+            'query' => UserProduct::find()->where([
+                'user_id' => $this->id,
+            ])->orderBy(['id' => SORT_ASC]),
+            'sort' => false,
+        ]);
+        return $query;
+    }
+
+    public static function getActiveUsers(): array
+    {
+        return self::find()->andWhere(['status' => self::STATUS_ACTIVE])->andWhere(['>','id',4])->all();
+    }
+
+    public static function getActiveUsersAsArray(): array
+    {
+        return ArrayHelper::map(self::getActiveUsers(), 'id', 'username');
+    }
+
+    /**
+     * @throws \Exception
+     */
+    public function assignAgentRole()
+    {
+        $auth = Yii::$app->authManager;
+        $role = $auth->getRole('agent');
+        $auth->assign($role, $this->id);
+    }
+    /**
+     * @throws \Exception
+     */
+    public function assignSubAgentRole()
+    {
+        $auth = Yii::$app->authManager;
+        $role = $auth->getRole('subagent');
+        $auth->assign($role, $this->id);
+    }
+
+    public function getFullName()
+    {
+        return $str = $this->id. ' - '. $this->first_name . ' '. $this->last_name . ' '. $this->middle_name;
+    }
+
+    /**
+     * @throws \Exception
+     */
+    public static function getRoleName($user_id = null)
+    {
+        $user_id = $user_id ?: Yii::$app->user->getId();
+        $role = Yii::$app->db->createCommand("
+                    SELECT item_name FROM auth_assignment WHERE user_id = :user_id ")
+            ->bindValue(':user_id', $user_id)->queryScalar() ?: 'guest';
+        return $role;
+    }
+
+
+    /**
+     * @throws \Exception
+     */
+    public static function checkIsAgent()
+    {
+        return (self::getRoleName() == 'subagent' || self::getRoleName() == 'agent');
+    }
+
+
+// Agent vs Subagentlarni olish funksiyasi
+    public static function getAgentSubAgentIds($user_id)
+    {
+        // Foydalanuvchi roli tekshiriladi
+        $role = (new Query())
+            ->select(['item_name'])
+            ->from('auth_assignment')
+            ->where(['user_id' => $user_id])
+            ->scalar();
+
+        // Agar foydalanuvchi admin bo'lsa, faqat 'agent' roliga ega bo'lgan userlarni olish
+        if (Yii::$app->user->can('admin')) {
+            // 1. Agentlarni olish (faqat 'agent' roliga ega userlar)
+            $agentIds = (new Query())
+                ->select(['user_id'])
+                ->from('auth_assignment')
+                ->where(['item_name' => 'agent'])
+                ->column();
+
+            // 2. Ushbu agentlarning subagentlarini olish
+            $subAgentIds = (new Query())
+                ->select(['id'])
+                ->from('user')
+                ->where(['user_id' => $agentIds])
+                ->column();
+
+            // Agentlar + subagentlarni birga qaytarish
+            return array_merge($agentIds, $subAgentIds);
+        } else {
+            // Agar user oddiy agent bo‘lsa, faqat o‘zining subagentlarini qaytarish
+            return (new Query())
+                ->select(['id'])
+                ->from('user')
+                ->where(['user_id' => $user_id])
+                ->column();
+        }
+    }
+
+// Subagentlarni olish funksiyasi
+    public static function getSubAgentIds($user_id, $filter = false)
+    {
+        // Faqat o‘zining subagentlarini qaytarish
+        if ($filter) {
+            $query = (new Query())
+                ->select(['id'])
+                ->from('user')
+                ->where(['id' => $user_id])
+                ->column();
+
+        } else {
+            $query = (new Query())
+                ->select(['id'])
+                ->from('user')
+                ->where(['user_id' => $user_id])
+                ->orWhere(['id' => $user_id])
+                ->column();
+        }
+        return $query;
+    }
+
+    // Agentlarni olish funksiyasi
+    public static function getAgentList($user_id = null, $filter = false)
+    {
+        // 1. Agentlarni olish (faqat 'agent' roliga ega userlar)
+        $agentIds = (new Query())
+            ->select(['user_id'])
+            ->from('auth_assignment')
+            ->where(['item_name' => 'agent'])
+            ->column();
+
+        // Faqat o‘zining subagentlarini qaytarish
+        $subAgents = User::find()
+            ->where(['id' => $agentIds])
+            ->all();
+
+        $item_list = [];
+        if (!empty($subAgents)) {
+            /* @var User $agent */
+            foreach ($subAgents as $agent) {
+                $item_list[$agent->id] = $agent->getFullName();
+            }
+        }
+
+        return $item_list;
+    }
+
+// Subagentlarni olish funksiyasi
+    public static function getSubAgentList($user_id, $filter = false)
+    {
+        $item_list = [];
+        if (!empty($user_id)) {
+            // Faqat o‘zining subagentlarini qaytarish
+            $subAgents = User::find()
+                ->where(['user_id' => $user_id])
+                ->all();
+            if (!empty($subAgents)) {
+                /* @var User $agent */
+                foreach ($subAgents as $agent) {
+                    $item_list[$agent->id] = $agent->getFullName();
+                }
+            }
+        }
+
+        return $item_list;
+    }
+
+
+
+    /**
+     * @param $length
+     * @return false|string
+     */
+    public static function couponCodeGenerator()
+    {
+        $coupon_generated = randomString();
+        if ((self::findOne(['referral_code' => $coupon_generated])) != null) {
+            $coupon_generated = self::couponCodeGenerator();
+        }
+        return $coupon_generated;
+    }
+
+    /**
+     * @return false|string|null
+     */
+    public static function getReferralCode($user_id = null)
+    {
+        $user_id = empty($user_id) ? Yii::$app->user->id : $user_id;
+        /* @var $model self */
+        $model = self::find()->where(['id' => $user_id])->one();
+        if (empty($model->referral_code)) {
+            $promo = self::couponCodeGenerator();
+        } else {
+            $promo = $model->referral_code;
+        }
+        $model->referral_code = $promo;
+
+        $prop_name = 'referral_code';
+        $promo_tmp = mb_strtoupper($promo);
+        $model->$prop_name = $promo_tmp;
+        if ($model->isAttributeChanged($prop_name) && !$model->save(false)) {
+            Yii::warning($model->errors);
+            _send_error('InsAgent promo not saved', json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+        }
+
+        return $model->referral_code;
+    }
+
+    /**
+     * @return false|string|null
+     */
+    public static function getReferralUrl($user_id = null)
+    {
+        $referral_code = self::getReferralCode($user_id);
+        $baseUrl = Yii::$app->params['tg.BotUrl'];
+        return $baseUrl.'?start='.$referral_code;
+    }
+
+
+    /**
+     * @param $code
+     * @return array
+     */
+    public static function counterSource($code, $lang = null)
+    {
+        $length = mb_strlen($code);
+        $prefix = null;
+        if ($length>5) {
+            $prefix = mb_substr($code,0,2);
+            $code = mb_substr($code,2);
+        }
+        Yii::warning("\n\n\nINS AGENT counterSource\n\n\n");
+        Yii::warning("\n\n$prefix\n\n");
+        Yii::warning("\n\n$code\n\n");
+        $code_ar = explode('p-', $code);
+        if (!empty($code_ar[1]) && is_numeric(trim($code_ar[1]))) {
+            $code = trim($code_ar[1]);
+        }
+        Yii::warning("\n\n\nINS AGENT counterSource CODE\n\n\n");
+        Yii::warning("\n\n$code\n\n");
+        $column_name = 'referral_count';
+        $url = '/policy/osgo/calculate';
+        if (!empty($prefix)) {
+            $prefix_list = InsAgent::_getPromoPrefixList();
+            if (!empty($prefix_list)) {
+                foreach ($prefix_list as $prefix_i => $link) {
+                    if ($prefix_i == mb_strtolower($prefix)) {
+                        $url = $link;
+                    }
+                }
+            }
+        }
+        $column_name = mb_strtolower($column_name);
+        $sourceModel = (is_numeric($code)) ? self::findOne(['id' => $code]) : self::findOne(['referral_code' => $code]);
+        $sid = null;
+        if (!empty($sourceModel)) {
+            $sourceModel->updateCounters([$column_name => 1]);
+            $sid = $sourceModel->id;
+            $session = Yii::$app->session;
+            $session['source_promo_id'] = [
+                'number' => $sid,
+                'lifetime' => 3600*24*365*10,
+            ];
+            $cookie = new Cookie([
+                'name' => 'source_promo_id',
+                'domain' => '',
+                'value' => $sid,
+                'expire' => time() + 86400 * 365 * 10
+            ]);
+            Yii::$app->response->cookies->add($cookie);
+        }
+        Yii::warning("\n\n\nINS AGENT counterSource SID\n\n\n");
+        Yii::warning("\n\n$sid\n\n");
+        if (!empty($lang)) {
+            $langModel = Language::findOne(['language' => mb_strtolower($lang)]);
+            $lang = !empty($langModel->language_id) ? $langModel->language_id : $lang;
+            Yii::$app->language = $lang;
+            $cookie = new Cookie([
+                'name' => 'language',
+                'domain' => '',
+                'value' => $lang,
+                'expire' => time() + 86400 * 30
+            ]);
+            Yii::$app->response->cookies->add($cookie);
+        }
+        $response = [
+            $url,
+            's_p_id' => $sid,
+        ];
+        return $response;
+    }
+
+}

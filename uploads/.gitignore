@@ -1,0 +1,7 @@
+*
+!.gitignore
+!.htaccess
+!favicon.png
+!favicon.ico
+!/users
+!/users/default.png

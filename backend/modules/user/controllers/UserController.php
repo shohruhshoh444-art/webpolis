@@ -1,0 +1,295 @@
+<?php
+
+namespace backend\modules\user\controllers;
+
+use backend\models\insurance\InsuranceProduct;
+use backend\modules\policy\models\Company;
+use backend\modules\policy\models\search\PolicyOrderSearch;
+use backend\modules\user\models\SignupForm;
+use backend\modules\user\models\UserProduct;
+use common\base\Model;
+use Exception;
+use Yii;
+use common\models\User;
+use backend\modules\user\models\UserSearch;
+use yii\web\Controller;
+use yii\web\NotFoundHttpException;
+use yii\filters\VerbFilter;
+
+/**
+ * UserController implements the CRUD actions for User model.
+ */
+class UserController extends Controller
+{
+    /**
+     * {@inheritdoc}
+     */
+    public function behaviors()
+    {
+        return [
+            'verbs' => [
+                'class' => VerbFilter::className(),
+                'actions' => [
+                    'delete' => ['POST'],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Lists all User models.
+     * @return mixed
+     */
+    public function actionIndex()
+    {
+        $searchModel = new UserSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+
+        return $this->render('index', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+        ]);
+    }
+
+    /**
+     * Displays a single User model.
+     * @param integer $id
+     * @return mixed
+     * @throws NotFoundHttpException if the model cannot be found
+     */
+    public function actionView($id)
+    {   
+        $searchModel = new PolicyOrderSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams,$id);
+        return $this->render('view', [
+            'model' => $this->findModel($id),
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+        ]);
+    }
+
+    /**
+     * Creates a new User model.
+     * If creation is successful, the browser will be redirected to the 'view' page.
+     * @return mixed
+     */
+    public function actionCreate()
+    {
+        $session = Yii::$app->session;
+        if (!$session->isActive) $session->open();
+
+        $model = new SignupForm();
+        $products = InsuranceProduct::find()->where(['status' => InsuranceProduct::STATUS_ACTIVE])->orderBy(['weight' => SORT_ASC])->all();
+        $companies = Company::find()->where(['status' => Company::STATUS_ACTIVE])->orderBy(['weight' => SORT_ASC])->all();
+        $modelItems = null;
+        if (!empty($products)) {
+            foreach ($products as $key => $product) {
+                $modelItems[$key] = new UserProduct(['product_id' => $product->id, 'agent_percent' => 0]);
+                $modelItems[$key]->loadDefaultValues();
+            }
+        }
+
+        if ($model->load(Yii::$app->request->post())) {
+            if (1) {
+                $modelItems = Model::createMultiple(UserProduct::classname());
+                Model::loadMultiple($modelItems, Yii::$app->request->post());
+                $company_percents = Yii::$app->request->post()['UserProduct'];
+//                dd($company_percents);
+
+                // validate all models
+                $valid = $model->validate();
+                $valid = Model::validateMultiple($modelItems) && $valid;
+
+                if ($valid) {
+                    $title_error = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+                    $transaction = \Yii::$app->db->beginTransaction();
+                    try {
+
+                        if (($user = $model->signup())) {
+                            if (Yii::$app->user->can('accessAdmin')) {
+                                $user->assignAgentRole();
+                            }
+                            elseif (Yii::$app->user->can('agent')) {
+                                $user->assignSubAgentRole();
+                            }
+                            /* @var $modelItem UserProduct */
+                            foreach ($company_percents as $product_id => $product_data) {
+                                $user_id = $user->id;
+                                if (!empty($product_data['product_id'])) {
+                                    foreach ($product_data as $company_id => $agent_data) {
+                                        if (is_numeric($company_id) && !is_null($agent_data['agent_percent'])) {
+                                            $modelItem = new UserProduct([
+                                                'user_id' => $user_id,
+                                                'product_id' => $product_id,
+                                                'company_id' => $company_id,
+                                                'agent_percent' => $agent_data['agent_percent'],
+                                            ]);
+                                            if (!($flag = $modelItem->save(false))) {
+                                                $session->addFlash('error', _generate_error($modelItem->errors));
+                                                $transaction->rollBack();
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (!empty($flag)) {
+                                $transaction->commit();
+                                return $this->redirect(['view', 'id' => $user->id], 301);
+                            } else {
+                                $session->addFlash('error', _generate_error($model->errors));
+                            }
+                        } else {
+                            $session->addFlash('error', _generate_error($model->errors));
+                            $session->addFlash('error', $title_error);
+                            $transaction->rollBack();
+                        }
+                    } catch (Exception $e) {
+                        _send_error($title_error, $e->getMessage());
+                        $session->addFlash('error', $title_error);
+                        $transaction->rollBack();
+                    }
+                } else {
+                    $session->addFlash('error', _generate_error($model->errors));
+                }
+            }
+        } elseif ($model->load(Yii::$app->request->post())) {
+            $session->addFlash('error', _generate_error($model->errors));
+        }
+
+        return $this->render('create', [
+            'model' => $model,
+            'products' => $products,
+            'modelItems' => $modelItems,
+            'companies' => $companies,
+            'oldData' => null,
+        ]);
+    }
+
+    /**
+     * Updates an existing User model.
+     * If update is successful, the browser will be redirected to the 'view' page.
+     * @param integer $id
+     * @return mixed
+     * @throws NotFoundHttpException if the model cannot be found
+     */
+    public function actionUpdate($id)
+    {
+        $session = Yii::$app->session;
+        if (!$session->isActive) $session->open();
+
+        $user = $this->findModel($id);
+        $model = new SignupForm(['scenario' => SignupForm::SCENARIO_USER_UPDATE]);
+        $model->loadUpdateInformation($user);
+
+        $products = InsuranceProduct::find()->where(['status' => InsuranceProduct::STATUS_ACTIVE])->orderBy(['weight' => SORT_ASC])->all();
+        $companies = Company::find()->where(['status' => Company::STATUS_ACTIVE])->orderBy(['weight' => SORT_ASC])->all();
+        $modelItems = null;
+        $oldDataDeleteId = null;
+        $oldData = null;
+        if (!empty($products)) {
+            $oldDataDeleteId = UserProduct::getCurrentUserProductsIdAsArray($id);
+            $oldData = UserProduct::getCurrentUserProductsAsArray($id);
+            foreach ($products as $key => $product) {
+                $modelItems[$key] = UserProduct::find()->where(['user_id' => $id])->andWhere(['product_id' => $product->id])->limit(1)->one() ?: new UserProduct(['product_id' => $product->id, 'agent_percent' => 0]);
+            }
+        }
+        if ($model->load(Yii::$app->request->post()) && $model->updateUserInformation($user)) {
+            $modelItems = Model::createMultiple(UserProduct::classname());
+            Model::loadMultiple($modelItems, Yii::$app->request->post());
+            $company_percents = Yii::$app->request->post()['UserProduct'];
+//                dd($company_percents);
+
+            // validate all models
+            $valid = $model->validate();
+            $valid = Model::validateMultiple($modelItems) && $valid;
+
+            if ($valid) {
+                $title_error = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+                $transaction = \Yii::$app->db->beginTransaction();
+                try {
+
+                    /* @var $modelItem UserProduct */
+                    foreach ($company_percents as $product_id => $product_data) {
+                        $user_id = $user->id;
+                        if (!empty($product_data['product_id'])) {
+                            foreach ($product_data as $company_id => $agent_data) {
+                                if (is_numeric($company_id) && !is_null($agent_data['agent_percent'])) {
+                                    $modelItem = new UserProduct([
+                                        'user_id' => $user_id,
+                                        'product_id' => $product_id,
+                                        'company_id' => $company_id,
+                                        'agent_percent' => $agent_data['agent_percent'],
+                                    ]);
+                                    if (!($flag = $modelItem->save(false))) {
+                                        $session->addFlash('error', _generate_error($modelItem->errors));
+                                        $transaction->rollBack();
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (!empty($flag)) {
+                        $transaction->commit();
+                        UserProduct::deleteAll(['id' => $oldDataDeleteId]);
+                        return $this->redirect(['view', 'id' => $user->id], 301);
+                    } else {
+                        $session->addFlash('error', _generate_error($model->errors));
+                    }
+                } catch (Exception $e) {
+                    _send_error($title_error, $e->getMessage());
+                    $session->addFlash('error', $title_error);
+                    $transaction->rollBack();
+                }
+            } else {
+                $session->addFlash('error', _generate_error($model->errors));
+            }
+        }
+
+        return $this->render('update', [
+            'model' => $model,
+            'products' => $products,
+            'modelItems' => $modelItems,
+            'companies' => $companies,
+            'oldData' => $oldData,
+        ]);
+    }
+
+    /**
+     * Deletes an existing User model.
+     * If deletion is successful, the browser will be redirected to the 'index' page.
+     * @param integer $id
+     * @return mixed
+     * @throws NotFoundHttpException if the model cannot be found
+     */
+    public function actionDelete($id)
+    {
+        $this->findModel($id)->delete();
+
+        return $this->redirect(['index']);
+    }
+
+    /**
+     * Finds the User model based on its primary key value.
+     * If the model is not found, a 404 HTTP exception will be thrown.
+     * @param integer $id
+     * @return User the loaded model
+     * @throws NotFoundHttpException if the model cannot be found
+     */
+    protected function findModel($id)
+    {
+        $userID = Yii::$app->user->id;
+        if (Yii::$app->user->can('accessAdmin') && ($model = User::findOne($id)) !== null) {
+            return $model;
+        } elseif (Yii::$app->user->can('agent') && ($model = User::findOne(['id' => $id, 'user_id' => $userID])) !== null) {
+            return $model;
+        } elseif (($model = User::findOne($id)) !== null) {
+            return $model;
+        }
+
+        throw new NotFoundHttpException(Yii::t('model', 'The requested page does not exist.'));
+    }
+}
