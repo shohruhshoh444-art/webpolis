@@ -72,6 +72,9 @@ class User extends ActiveRecord implements IdentityInterface
      * @var mixed|string|null
      */
     public $firstName;
+    public $github;
+    public $google;
+    public $facebook;
 
 
     /**
