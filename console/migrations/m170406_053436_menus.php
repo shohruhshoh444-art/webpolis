@@ -65,7 +65,7 @@ class m170406_053436_menus extends Migration
                 [1, 4, 'Permissions', '/admin/permission', 'fa fa-key', '', '', 3, MenuItems::STATUS_ACTIVE, time(), time()],
                 [1, 4, 'Routes', '/admin/route', 'fa fa-link', '', '', 4, MenuItems::STATUS_ACTIVE, time(), time()],
                 [1, 4, 'Rules', '/admin/rule', 'fa fa-thumb-tack', '', '', 5, MenuItems::STATUS_ACTIVE, time(), time()],
-                [1, NULL, 'Translate manager', '#', 'fa fa-recycle', '', '', 1, MenuItems::STATUS_ACTIVE, time(), time()],
+                [1, NULL, 'Translate manager', '#', 'fa fa-recycle', '', '', 200, MenuItems::STATUS_ACTIVE, time(), time()],
                 [1, 10, 'Languages', '/translatemanager/language/list', 'fa fa-language', '', '', 1, MenuItems::STATUS_ACTIVE, time(), time()],
                 [1, 10, 'Optimizer', '/translatemanager/language/optimizer', 'fa fa-spinner', '', '', 2, MenuItems::STATUS_ACTIVE, time(), time()],
                 [1, 10, 'Scan', '/translatemanager/language/scan', 'fa fa-search', '', '', 3, MenuItems::STATUS_ACTIVE, time(), time()],

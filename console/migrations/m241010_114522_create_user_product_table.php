@@ -95,7 +95,7 @@ class m241010_114522_create_user_product_table extends Migration
         $this->insert(MenuItems::tableName(), [
             'menu_id' => 1,
             'parent_id' => null,
-            'label' => 'Users',
+            'label' => 'Agentlar',
             'url' => '/user/user/index',
             'class' => 'fa fa-users',
             'icon' => '',

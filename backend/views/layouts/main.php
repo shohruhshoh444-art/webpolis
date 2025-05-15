@@ -45,6 +45,9 @@ AppAsset::register($this);
         <?= $this->render('header.php') ?>
         <?= $this->render('left.php') ?>
         <?= $this->render('content.php', ['content' => $content]) ?>
+        <div class="overlay">
+            <div class="spinner"></div>
+        </div>
 
     </div>
     <div id="overlay"></div>

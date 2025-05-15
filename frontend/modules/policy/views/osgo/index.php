@@ -14,7 +14,7 @@ use yii\widgets\Pjax;
 
 ?>
 <?php if (!empty($companies)): ?>
-    <!--==================== CALCULATOR | Omonjon ====================-->
+    <!--==================== CALCULATOR | Shohrux ====================-->
     <section class="calculator-section py-5" id="purchase">
         <div class="container">
             <div class="calculator-box p-5 mx-auto">

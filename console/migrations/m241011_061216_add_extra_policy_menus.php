@@ -33,13 +33,13 @@ class m241011_061216_add_extra_policy_menus extends Migration
         $this->batchInsert(MenuItems::tableName(),
             ['menu_id', 'parent_id', 'label', 'url', 'class', 'icon', 'description', 'weight', 'status', 'created_at', 'updated_at'],
             [
-                [1, NULL, 'Report', '/policy/report/index', 'fa fa-calculator', '', '', 151, MenuItems::STATUS_ACTIVE, time(), time()],
-                [1, NULL, 'Agentlar kesimida hisobot', '/policy/report/agent', 'fa fa-calculator', '', '', 155, MenuItems::STATUS_ACTIVE, time(), time()],
+                [1, NULL, 'Report', '/policy/report/index', 'fa fa-calculator', '', '', 151, MenuItems::STATUS_INACTIVE, time(), time()],
+                [1, NULL, 'Agentlar kesimida hisobot', '/policy/report/agent', 'fa fa-calculator', '', '', 155, MenuItems::STATUS_INACTIVE, time(), time()],
 
-                [1, 120, 'Osgor', '/policy/policy-osgo/index?product_type=osgor', 'fa fa-circle-o', '', '', -99, MenuItems::STATUS_ACTIVE, time(), time()],
-                [1, 120, 'Osgop', '/policy/policy-osgo/index?product_type=osgop', 'fa fa-circle-o', '', '', -98, MenuItems::STATUS_ACTIVE, time(), time()],
-                [1, 120, 'Sayohat', '/policy/policy-travel/index', 'fa fa-circle-o', '', '', -97, MenuItems::STATUS_ACTIVE, time(), time()],
-                [1, 120, 'Sport', '/policy/policy-accident/index?type='. PolicyAccident::TYPE_SPORT, 'fa fa-circle-o', '', '', -96, MenuItems::STATUS_ACTIVE, time(), time()],
+                [1, 120, 'Osgor', '/policy/policy-osgo/index?product_type=osgor', 'fa fa-circle-o', '', '', -99, MenuItems::STATUS_INACTIVE, time(), time()],
+                [1, 120, 'Osgop', '/policy/policy-osgo/index?product_type=osgop', 'fa fa-circle-o', '', '', -98, MenuItems::STATUS_INACTIVE, time(), time()],
+                [1, 120, 'Sayohat', '/policy/policy-travel/index', 'fa fa-circle-o', '', '', -97, MenuItems::STATUS_INACTIVE, time(), time()],
+                [1, 120, 'Sport', '/policy/policy-accident/index?type='. PolicyAccident::TYPE_SPORT, 'fa fa-circle-o', '', '', -96, MenuItems::STATUS_INACTIVE, time(), time()],
             ]);
 
         $authManager = $this->getAuthManager();
@@ -52,6 +52,8 @@ class m241011_061216_add_extra_policy_menus extends Migration
                 ['subagent', 1, 'Role Subagent', NULL, NULL, time(), time()],
                 ['/policy/report/index', 2, NULL, NULL, NULL, time(), time()],
                 ['/policy/report/agent', 2, NULL, NULL, NULL, time(), time()],
+                ['/payment/payment/*', 2, NULL, NULL, NULL, time(), time()],
+                ['/policy/osgo/*', 2, NULL, NULL, NULL, time(), time()],
                 ['/policy/policy-osgo/index?product_type=osgor', 2, NULL, NULL, NULL, time(), time()],
                 ['/policy/policy-osgo/index?product_type=osgop', 2, NULL, NULL, NULL, time(), time()],
                 ['/policy/policy-travel/index', 2, NULL, NULL, NULL, time(), time()],
@@ -62,8 +64,12 @@ class m241011_061216_add_extra_policy_menus extends Migration
         $this->batchInsert($authManager->itemChildTable,
             ['parent', 'child'],
             [
+                ['agent', '/payment/payment/*'],
+                ['agent', '/policy/osgo/*'],
                 ['agent', '/policy/report/index'],
                 ['agent', '/policy/report/agent'],
+                ['accessAdmin', '/payment/payment/*'],
+                ['accessAdmin', '/policy/osgo/*'],
                 ['accessAdmin', '/policy/report/agent'],
                 ['accessAdmin', '/policy/report/index'],
                 ['accessAdmin', '/policy/policy-osgo/index?product_type=osgor'],

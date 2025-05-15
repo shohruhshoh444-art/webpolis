@@ -44,6 +44,9 @@ return [
         'policy' => [
             'class' => 'backend\modules\policy\Module',
         ],
+        'payment' => [
+            'class' => 'frontend\modules\payment\Module',
+        ],
         'telegram' => [
             'class' => 'backend\modules\telegram\Module',
         ],
@@ -97,6 +100,48 @@ return [
             'bundles' => [
                 'backend\extensions\adminlte\assets\AdminLteAsset' => [
                     'skin' => 'skin-blue',
+                ],
+                'yii\web\JqueryAsset' => [
+                    'sourcePath' => '@webroot/themes/v1',
+                    'js' => [
+                        'assets/script/jquery-3.6.3.js',
+                    ]
+                ],
+                'yii\bootstrap\BootstrapAsset' => [
+                    'sourcePath' => '@webroot/themes/v1',
+                    'css' => [
+                        'assets/styles/bootstrap.min.css'
+                    ],
+                    'js' => [
+                        'assets/script/bootstrap.bundle.min.js'
+                    ],
+                ],
+                'yii\bootstrap\BootstrapPluginAsset' => [
+                    'sourcePath' => '@webroot/themes/v1',
+                    'css' => [
+                        'assets/styles/bootstrap.min.css'
+                    ],
+                    'js' => [
+//                        'assets/script/bootstrap.bundle.min.js'
+                    ],
+                ],
+                'yii\bootstrap4\BootstrapAsset' => [
+                    'sourcePath' => '@webroot/themes/v1',
+                    'css' => [
+                        'assets/styles/bootstrap.min.css'
+                    ],
+                    'js' => [
+                        'assets/script/bootstrap.bundle.min.js'
+                    ],
+                ],
+                'yii\bootstrap4\BootstrapPluginAsset' => [
+                    'sourcePath' => '@webroot/themes/v1',
+                    'css' => [
+                        'assets/styles/bootstrap.min.css'
+                    ],
+                    'js' => [
+                        'assets/script/bootstrap.bundle.min.js'
+                    ],
                 ],
             ],
         ],

@@ -1,7 +1,7 @@
-/* Google Fonts | Omonjon */
+/* Google Fonts | Shohrux */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Manrope:wght@200;300;400;500;600;700;800&display=swap');
 
-/* Bootstrap tools | Omonjon */
+/* Bootstrap tools | Shohrux */
 * {
     margin: 0;
     padding: 0;
@@ -363,7 +363,7 @@ a {
     text-decoration: none;
 }
 
-/* ==================== HEADER | Omonjon ==================== */
+/* ==================== HEADER | Shohrux ==================== */
 .sticky {
     position: fixed;
     top: 0;
@@ -373,7 +373,7 @@ a {
     box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px;
 }
 
-/* ==================== CALCULATOR SECTION | Omonjon ==================== */
+/* ==================== CALCULATOR SECTION | Shohrux ==================== */
 .calculator-box {
     max-width: 1080px;
     width: 100%;
@@ -447,13 +447,13 @@ a {
     font-size: 2rem;
 }
 
-/* ==================== VIDEO PLAYER | Omonjon ==================== */
+/* ==================== VIDEO PLAYER | Shohrux ==================== */
 .footer-linkBg {
     background: rgba(255, 255, 255, 0.05);
     padding: 12px;
 }
 
-/*=============== SCROLL BAR | Omonjon ===============*/
+/*=============== SCROLL BAR | Shohrux ===============*/
 ::-webkit-scrollbar {
     width: .6rem;
     border-radius: .5rem;
@@ -469,7 +469,7 @@ a {
     background-color: var(--bs-secondary);
 }
 
-/*=============== SCROLL UP | Omonjon ===============*/
+/*=============== SCROLL UP | Shohrux ===============*/
 .scroll_up {
     position: fixed;
     right: 3.5rem;

@@ -45,7 +45,7 @@ if ($footerText !== null)
     <!--SECTION LATEST NEWS END-->
 <?php endif; ?>
 
-<?php if (!empty($partners)): ?>
+<?php if (!empty($partners) && 0): ?>
     <!--SECTION LATEST NEWS-->
     <?= $this->render('inc/_block_partners', [
         'model' => $partners,

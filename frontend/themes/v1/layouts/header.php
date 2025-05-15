@@ -36,7 +36,7 @@ function isUrl()
 
 }
 ?>
-<!--================ MENUS MODAL | Omonjon ================-->
+<!--================ MENUS MODAL | Shohrux ================-->
 <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-fullscreen">
         <div class="modal-content">
@@ -64,9 +64,9 @@ function isUrl()
     </div>
 </div>
 
-<!--==================== HEADER | Omonjon ====================-->
+<!--==================== HEADER | Shohrux ====================-->
 <header class="header">
-    <nav class="py-3 <?= isAgentModule() ? 'bg-white':'bg-dark' ?> " id="myHeader">
+    <nav class="py-3 <?= isAgentModule() ? 'bg-white':'bg-light' ?> " id="myHeader">
         <div class=" <?= isAgentModule() ? 'container-fluid':'container' ?> ">
             <div class="d-flex align-items-center justify-content-between">
                 <?= Html::a(Html::img(Settings::getLogoValue(),
@@ -80,23 +80,6 @@ function isUrl()
                         <?= \common\widgets\LanguageSwitcherWidget::widget(['is_front' => true, 'flag' => true, 'container_tag' => 'a', 'container_class' => 'dropdown-item dropdown-item-language', 'anchor_class' => isAgentModule() ? 'text-black' : 'text-white ']) ?>
                         <!-- End Language -->
                     </div>
-                    <?php if (Yii::$app->user->isGuest): ?>
-                        <a href="<?= Url::to('/customer/login') ?>" class="btn btn-primary py-sm-2 px-sm-3 py-1 px-2">
-                            <span class="d-lg-block d-none"><?= Yii::t('frontend', 'Kirish') ?></span>
-                            <i class="bx bx-user d-lg-none d-block"></i>
-                        </a>
-                    <?php else: ?>
-                        <a href="<?= Url::to(['/agent/dashboard']) ?>"
-                           class="btn btn-primary py-sm-2 px-sm-3 py-1 px-2 d-flex justify-content-center align-items-center"
-                           rel="noopener">
-                            <i class="bx bx-user fs-5 lh-1 me-1 d-sm-block"></i>
-                            <span class="d-lg-block d-md-none d-none">
-                                <?php echo Yii::t('frontend', "Xush kelibsiz <b>{username}</b>",[
-                                    'username' => Yii::$app->user->identity['first_name']. ' '. Yii::$app->user->identity['last_name'],
-                                ]); ?>
-                            </span>
-                        </a>
-                    <?php endif; ?>
                 </div>
                 <button type="button"
                         class="outline-none border-none bg-transparent d-lg-none d-flex align-items-center justify-content-center"

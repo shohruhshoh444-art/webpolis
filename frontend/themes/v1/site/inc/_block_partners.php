@@ -11,7 +11,7 @@ use yii\helpers\Url;
 $modelItems = $model->getActivePosts()->orderBy(['weight' => SORT_ASC, 'title' => SORT_ASC])->limit(PostCategories::ACTIVE_CHILD_LIMIT)->all();
 ?>
 <?php if (!empty($modelItems)): ?>
-    <!--==================== PARTNERS | Omonjon ====================-->
+    <!--==================== PARTNERS | Shohrux ====================-->
     <section style="background-color: #F3F6FF;" class="py-lg-5 py-4">
         <div class="container">
             <h4 class="text-black fw-bold fs-3 text-center mb-5"><?= $model->name; ?> </h4>

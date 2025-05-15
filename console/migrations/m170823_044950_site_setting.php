@@ -41,15 +41,15 @@ class m170823_044950_site_setting extends Migration
         ]);
 
         $items = [
-            ['logo',	'Logo',	'/themes/v1/assets/images/epolis_logo_hrz.svg',	1,	1,	time(),	time()],
+            ['logo',	'Logo',	'/themes/v1/assets/images//logo/logo.png',	1,	1,	time(),	time()],
             ['site_name',	'Site Name',	'WEBPOLIS WEBPOLIS.uz | Tezlik bilan sug’urta himoyasiga ega bo’ling',	0,	1,	time(),	time()],
             ['home_page_footer_text',	'Home Page Footer Text',	'<p><span style=\"font-size:12px;\"><strong>WEBPOLIS WEBPOLIS.uz - Insurance Company in Uzbekistan, Tashkent.</strong></span></p>',	3,	1,	time(),	time()],
             ['home_page_meta_keywords',	'Home Page Meta Keywords',	'WEBPOLIS WEBPOLIS',	0,	1,	time(),	time()],
             ['home_page_meta_description',	'Home Page Meta Description',	'Tezlik bilan sug’urta himoyasiga ega bo’ling.',	2,	1,	time(),	time()],
             ['offer_text',	'Offer text',	'<p>&nbsp;</p><p align=\"center\">Публичная оферта </p><div><p align=\"center\">Конец формы</p></div>',	3,	1,	time(),	time()],
-            ['logo_png',	'Logo in PDF',	'/themes/v1/assets/images/epolis_logo_hrz.svg',	1,	1,	time(),	time()],
-            ['logo_meta_png',	'Logo Meta',	'/themes/v1/assets/images/epolis_logo_hrz.svg',	1,	1,	time(),	time()],
-            ['footer_logo',	'Footer logo',	'/themes/v1/assets/images/epolis_logo_hrz.svg',	1,	1,	time(),	time()],
+            ['logo_png',	'Logo in PDF',	'/themes/v1/assets/images//logo/logo.png',	1,	1,	time(),	time()],
+            ['logo_meta_png',	'Logo Meta',	'/themes/v1/assets/images//logo/logo.png',	1,	1,	time(),	time()],
+            ['footer_logo',	'Footer logo',	'/themes/v1/assets/images//logo/logo.png',	1,	1,	time(),	time()],
             ['main_phone',	'Main phone',	'(+998) 90-123-45-68',	1,	1,	time(),	time()],
             ['main_email',	'Main email',	'info@WEBPOLIS.uz',	1,	1,	time(),	time()],
             ['main_telegram',	'Main telegram',	'https://t.me',	1,	1,	time(),	time()],

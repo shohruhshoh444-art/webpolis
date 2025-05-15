@@ -49,11 +49,7 @@ $gridColumns = [
             }
             return $full_str;
         },
-        'visible' => in_array($productType, [
-            PolicyOsgo::PRODUCT_TYPE_OSGO,
-            PolicyOsgo::PRODUCT_TYPE_OSGOR,
-            PolicyOsgo::PRODUCT_TYPE_OSGOP
-        ]),
+        'visible' => false,
         'contentOptions' => ['style'=>'vertical-align: middle;'],
         'filter' => User::getAgentList(),
     ],
@@ -319,7 +315,7 @@ $gridColumns = [
 
                         <?php $controller_name = Yii::$app->controller->id; ?>
                         <?php $report_name = 'Report_'.$controller_name.'_'.date('Y-m-d_-_H_i_s'); ?>
-                        <div class="action-buttons">
+                        <div class="action-buttons d-none">
 
                             <?= ExportMenu::widget([
                                 'dataProvider' => $dataProvider,

@@ -15,7 +15,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
 /*dd($modelOrders);*/
 ?>
-<!--================ EDIT MODAL | Omonjon ================-->
+<!--================ EDIT MODAL | Shohrux ================-->
 <div class="modal fade" id="exampleModalEdit" tabindex="-1" aria-labelledby="exampleModalLabel"
      aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -50,7 +50,7 @@ $this->params['breadcrumbs'][] = $this->title;
         </div>
     </div>
 </div>
-<!--================ PROFILE | Omonjon ================-->
+<!--================ PROFILE | Shohrux ================-->
 <section class="profile py-5">
     <div class="container px-xl-5 row-gap-5">
         <div class="d-flex flex-wrap justify-content-md-between justify-content-center align-items-center column-gap-2 row-gap-3 mx-xl-5 px-xl-4 mb-5">

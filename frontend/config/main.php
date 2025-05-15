@@ -86,7 +86,7 @@ return [
     ],
     'components' => [
         'request' => [
-//            'hostInfo' => (YII_ENV_DOMAIN == 'agent') ? 'https://agent.epolisi.uz' : 'https://epolisi.uz',
+            'hostInfo' => 'https://webpolis.uz',
             'csrfParam' => '_csrf-frontend',
             'baseUrl' => '',
         ],

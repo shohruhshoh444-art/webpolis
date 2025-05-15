@@ -126,7 +126,7 @@ a.desc:after {
 }
 
 .main-header .navbar .lang-menu .header-language-picker .language-picker.dropdown-list {
-    margin-top: 2rem;
+    margin-right: 1rem;
 }
 
 .required label:after,
@@ -159,4 +159,36 @@ label.required:after {
 }
 ul.treeview-menu li a span {
     white-space: normal; !important;
+}
+.d-none {
+    display: none !important;
+}
+.align-items-center.justify-content-center {
+    text-align: center;
+}
+
+ul.nav.navbar-nav {
+    float: left;
+    position: relative;
+    display: inline-block;
+}
+
+ul.nav.navbar-nav:before {
+    display: table;
+    content: " ";
+}
+
+ul.nav.navbar-nav li.dropdown,
+ul.nav.navbar-nav li.dropdown {
+    float: left;
+}
+ul.nav.navbar-nav li.dropdown.lang-menu.mt-2 {
+    margin-right: 15px;
+}
+span.input-group-addon {
+    width: 25px;
+    display: flex;
+    align-content: center;
+    justify-content: center;
+    vertical-align: middle;
 }

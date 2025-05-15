@@ -1,7 +1,7 @@
-/* Google Fonts | Omonjon */
+/* Google Fonts | Shohrux */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap');
 
-/* Bootstrap tools | Omonjon */
+/* Bootstrap tools | Shohrux */
 * {
     margin: 0;
     padding: 0;
@@ -286,7 +286,7 @@ a {
     text-decoration: none;
 }
 
-/* ==================== LOADER | Omonjon ==================== */
+/* ==================== LOADER | Shohrux ==================== */
 .load {
     position: fixed;
     top: 0;
@@ -306,7 +306,7 @@ a {
     height: 100%;
 }
 
-/* ==================== HEADER | Omonjon ==================== */
+/* ==================== HEADER | Shohrux ==================== */
 .sticky {
     position: fixed;
     top: 0;
@@ -317,7 +317,7 @@ a {
 }
 
 
-/* ==================== PROGRESS 1 | Omonjon ==================== */
+/* ==================== PROGRESS 1 | Shohrux ==================== */
 .progress {
     width: 45px;
     height: 45px;
@@ -427,7 +427,7 @@ a {
 }
 
 
-/* ==================== PROGRESS 2 | Omonjon ==================== */
+/* ==================== PROGRESS 2 | Shohrux ==================== */
 
 .circular-progress {
     position: relative;
@@ -565,7 +565,7 @@ a {
     }
 }
 
-/* ==================== PROGRESS 3 | Omonjon ==================== */
+/* ==================== PROGRESS 3 | Shohrux ==================== */
 .progress3 {
     width: 45px;
     height: 45px;
@@ -674,7 +674,7 @@ a {
     }
 }
 
-/* ==================== HOW WORKS | Omonjon ==================== */
+/* ==================== HOW WORKS | Shohrux ==================== */
 .how-works .swiper-slide {
     margin-bottom: 4rem;
 }
@@ -706,14 +706,14 @@ a {
     opacity: initial;
 }
 
-/* ==================== PARTNERS | Omonjon ==================== */
+/* ==================== PARTNERS | Shohrux ==================== */
 /*.partner-wh {
     width: 140px !important;
     height: 30px;
 }*/
 
 
-/*=============== SCROLL BAR | Omonjon ===============*/
+/*=============== SCROLL BAR | Shohrux ===============*/
 ::-webkit-scrollbar {
     width: .6rem;
     border-radius: .5rem;
@@ -729,7 +729,7 @@ a {
     background-color: var(--bs-primary);
 }
 
-/*=============== SCROLL UP | Omonjon ===============*/
+/*=============== SCROLL UP | Shohrux ===============*/
 .scroll_up {
     position: fixed;
     right: 3.5rem;

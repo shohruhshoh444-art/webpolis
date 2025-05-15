@@ -13,13 +13,15 @@ class AppAsset extends AssetBundle
     public $basePath = '@webroot';
     public $baseUrl = '@web';
     public $css = [
+        'datepicker/dist/datepicker.css',
         'css/site.css',
-        'agent/css/sidebars.css',
+        'themes/v1/assets/styles/main.css',
     ];
     public $js = [
+        'datepicker/dist/datepicker.js',
         'js/jquery.mask.min.js',
         'js/main.js',
-        'agent/js/sidebars.js',
+        'themes/v1/assets/script/main.js',
     ];
     public $depends = [
         'backend\extensions\adminlte\assets\AdminLteAsset'

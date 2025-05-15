@@ -579,8 +579,8 @@ if (!function_exists('encrypt_decrypt')) {
     function encrypt_decrypt($string, $action = 'encrypt')
     {
         $encrypt_method = "AES-256-CBC"; // !!! DO NoT CHANGE THIS METHOD
-        $secret_key = 'AA74CDCC2BBRT935136HH7B63Cpf'; // user define private key !!! DO NoT CHANGE THIS KEY
-        $secret_iv = '5fgf5HJ5gpf'; // user define secret key !!! DO NoT CHANGE THIS IV
+        $secret_key = 'AA74CDCC2BBRT935136HH7B63CWP'; // user define private key !!! DO NoT CHANGE THIS KEY
+        $secret_iv = '5fgw5HJ5gwP'; // user define secret key !!! DO NoT CHANGE THIS IV
         $key = hash('sha256', $secret_key);
         $iv = substr(hash('sha256', $secret_iv), 0, 16); // sha256 is hash_hmac_algo
         if ($action == 'encrypt') {

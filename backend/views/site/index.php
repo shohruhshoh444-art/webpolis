@@ -9,7 +9,7 @@ $this->title = Yii::$app->name;
 
     <div class="jumbotron">
         <div class="container">
-            <div class="row row-gap-4">
+            <div class="row row-gap-4 d-none" style="display: none">
                 <div class="col-xl-5 col-md-5">
                     <div class="d-flex align-items-center justify-content-center w-100 h-100">
                         <canvas id="doughnutChart"></canvas>

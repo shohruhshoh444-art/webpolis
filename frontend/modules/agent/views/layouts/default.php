@@ -26,7 +26,7 @@ use common\models\Settings;
 $phone = Settings::getValueByKey(Settings::KEY_MAIN_PHONE);
 
 ?>
-<!--================ MENUS MODAL | Omonjon ================-->
+<!--================ MENUS MODAL | Shohrux ================-->
 <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-fullscreen">
         <div class="modal-content">
@@ -54,7 +54,7 @@ $phone = Settings::getValueByKey(Settings::KEY_MAIN_PHONE);
     </div>
 </div>
 
-<!--==================== HEADER | Omonjon ====================-->
+<!--==================== HEADER | Shohrux ====================-->
 <header class="header">
     <nav class="py-3 bg-white" id="myHeader">
         <div class="container">

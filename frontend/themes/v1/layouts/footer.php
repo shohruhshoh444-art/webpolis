@@ -13,7 +13,7 @@ $location = HtmlParts::getItemByKey(HtmlParts::KEY_MAIN_LOCATION);
 
 ?>
 <!--================| FOOTER |================-->
-<footer class="footer py-5 bg-dark">
+<footer class="footer py-5 bg-light">
     <div class="container">
         <div class="d-flex flex-column align-items-center row-gap-4">
             <a href="#!" class="mb-4">

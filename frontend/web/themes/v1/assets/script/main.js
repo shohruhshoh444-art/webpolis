@@ -2,7 +2,7 @@ let csrfParam = $('meta[name="csrf-param"]').attr("content");
 let csrfToken = $('meta[name="csrf-token"]').attr("content");
 let lang = $('html').attr('lang')
 let overlay = jQuery('.overlay');
-/*=============== Loader | Omonjon ===============*/
+/*=============== Loader | Shohrux ===============*/
 document.addEventListener('DOMContentLoaded', function (eventObject) {
     $('.load').fadeIn('slow');
 })

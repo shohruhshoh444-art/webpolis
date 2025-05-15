@@ -19,7 +19,7 @@ use common\components\languagepicker\widgets\LanguagePicker;
 
         <?= Html::button('<span class="sr-only"></span>', [
             'role' => 'button',
-            'class' => 'sidebar-toggle',
+            'class' => 'sidebar-toggle py-1 px-3',
             'data-toggle' => 'offcanvas',
             'onclick' => '$.ajax({type : "GET", url : "' . Url::to(['/site/session-sidebar']) . '"}); return false;',
         ]) ?>
@@ -27,7 +27,7 @@ use common\components\languagepicker\widgets\LanguagePicker;
         <div class="navbar-custom-menu">
             <ul class="nav navbar-nav">
                 <?php if (Yii::$app->params['multiLanguages']) { ?>
-                    <li class="dropdown lang-menu mt-2">
+                    <li class="dropdown lang-menu">
                         <div class="header-language-picker">
                             <?= LanguagePicker::widget([
                                 'skin' => LanguagePicker::SKIN_DROPDOWN,

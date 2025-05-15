@@ -242,14 +242,14 @@ class m230215_132355_create_policy_accident_table extends Migration
 
         $this->insert(MenuItems::tableName(), [
             'menu_id' => 1,
-            'parent_id' => 120,
+            'parent_id' => null,
             'label' => 'Accident',
             'url' => '/policy/policy-accident/index',
             'class' => 'fa fa-circle-o',
             'icon' => '',
             'description' => '',
             'weight' => -56,
-            'status' => MenuItems::STATUS_ACTIVE,
+            'status' => MenuItems::STATUS_INACTIVE,
             'created_at' => time(),
             'updated_at' => time()
         ]);
