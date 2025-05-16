@@ -359,11 +359,6 @@ class m170320_062434_rbac extends Migration
                 ['agent', 'accessSubagent'],
                 ['agent', 'accessDashboard'],
 
-                ['accessAdmin', '/user/user/index'],
-                ['accessAdmin', '/user/user/view'],
-                ['accessAdmin', '/user/user/create'],
-                ['accessAdmin', '/user/user/update'],
-
                 ['translatemanager', 'accessDashboard'],
                 ['translatemanager', 'accessTranslate'],
 
