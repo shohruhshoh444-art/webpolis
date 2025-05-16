@@ -38,9 +38,15 @@ class LoginForm extends Model
     {
         if (parent::beforeValidate()) {
             if ((Yii::$app->id != 'app-backend')){
-                // Faqat raqamlar yoki + bilan boshlanuvchi raqamlar bo‘lsa tozalash
-                if (preg_match('/^\+?\d+$/', $this->username)) {
-                    $this->username = clear_phone_full($this->username);
+                // Agar username faqat raqam va + belgilaridan iborat bo‘lsa — bu telefon raqam
+                $rawUsername = $this->username;
+
+                // Belgilardan tozalangan shaklni olish
+                $digitsOnly = preg_replace('/\D/', '', $rawUsername);
+
+                // Agar tozalangan shakl 12 ta raqamdan iborat bo‘lsa (998 bilan boshlansa), telefon deb qabul qilamiz
+                if (strlen($digitsOnly) >= 9 && strlen($digitsOnly) <= 12) {
+                    $this->username = clear_phone_full($rawUsername);
                 }
             }
             return true;
