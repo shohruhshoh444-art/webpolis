@@ -3,9 +3,9 @@
     IndexIgnore */*
     RewriteEngine On
 
-#    RewriteCond %{HTTPS} off
-#    RewriteCond %{HTTP:X-Forwarded-Proto} !https
-#    RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R,L]
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R,L]
 
     # End the processing, if a rewrite already occurred
     RewriteRule ^(frontend|backend)/web/ - [L]

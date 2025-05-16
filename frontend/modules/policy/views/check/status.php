@@ -75,15 +75,6 @@ $this->params['breadcrumbs'][] = $this->title;
                                         </td>
                                     </tr>
                                 <?php endif; ?>
-                                <tr>
-                                    <th class="text-left"><?= Yii::t('policy','Telegram orqali yuklab olish')?></th>
-                                    <td>
-                                        <?php $baseUrlBot = Yii::$app->params['tg.BotUrl']; ?>
-                                        <a href="<?= $baseUrlBot ?>?start=<?= $model->formName() ?>-<?= $model->id ?>" target="_blank">
-                                            <?= Yii::t('policy','Download'); ?>
-                                        </a>
-                                    </td>
-                                </tr>
                             <?php endif;?>
 
                         </table>
