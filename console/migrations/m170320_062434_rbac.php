@@ -353,8 +353,8 @@ class m170320_062434_rbac extends Migration
                 ['accessAdmin', '/policy/policy-travel/index'],
                 ['accessAdmin', '/policy/policy-accident/index?type='. PolicyAccident::TYPE_SPORT],
 
-                ['subagagent', 'accessSubagent'],
-                ['subagagent', 'accessDashboard'],
+                ['subagent', 'accessSubagent'],
+                ['subagent', 'accessDashboard'],
 
                 ['agent', 'accessSubagent'],
                 ['agent', 'accessDashboard'],
