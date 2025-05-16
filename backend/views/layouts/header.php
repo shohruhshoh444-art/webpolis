@@ -40,7 +40,7 @@ use common\components\languagepicker\widgets\LanguagePicker;
 
                 <?php if (!Yii::$app->user->isGuest) { ?>
                     <li class="dropdown user user-menu">
-                        <a href="javascript:void(0)" class="dropdown-toggle" data-toggle="dropdown">
+                        <a href="javascript:void(0)" id="dropdownMenuButton1" data-bs-toggle="dropdown" class="dropdown-toggle" data-toggle="dropdown">
                             <i class="fa fa-user"></i>
                             <span class="hidden-xs">
                                 <?php echo Yii::t('frontend', "Xush kelibsiz <b>{username}</b>",[
