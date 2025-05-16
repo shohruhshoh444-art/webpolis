@@ -38,7 +38,10 @@ class LoginForm extends Model
     {
         if (parent::beforeValidate()) {
             if ((Yii::$app->id != 'app-backend')){
-                $this->username = clear_phone_full($this->username);
+                // Faqat raqamlar yoki + bilan boshlanuvchi raqamlar bo‘lsa tozalash
+                if (preg_match('/^\+?\d+$/', $this->username)) {
+                    $this->username = clear_phone_full($this->username);
+                }
             }
             return true;
         } else {
