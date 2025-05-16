@@ -42,42 +42,6 @@ class m241011_061216_add_extra_policy_menus extends Migration
                 [1, 120, 'Sport', '/policy/policy-accident/index?type='. PolicyAccident::TYPE_SPORT, 'fa fa-circle-o', '', '', -96, MenuItems::STATUS_INACTIVE, time(), time()],
             ]);
 
-        $authManager = $this->getAuthManager();
-        $this->db = $authManager->db;
-
-        $this->batchInsert($authManager->itemTable,
-            ['name', 'type', 'description', 'rule_name', 'data', 'created_at', 'updated_at'],
-            [
-                ['agent', 1, 'Role Agent', NULL, NULL, time(), time()],
-                ['subagent', 1, 'Role Subagent', NULL, NULL, time(), time()],
-            ]
-        );
-
-        $this->batchInsert($authManager->itemChildTable,
-            ['parent', 'child'],
-            [
-                ['agent', '/payment/payment/*'],
-                ['agent', '/policy/osgo/*'],
-                ['agent', '/policy/check/*'],
-                ['agent', '/policy/report/index'],
-                ['agent', '/policy/report/agent'],
-                ['accessAdmin', '/payment/payment/*'],
-                ['accessAdmin', '/policy/check/*'],
-                ['accessAdmin', '/policy/osgo/*'],
-                ['accessAdmin', '/policy/report/agent'],
-                ['accessAdmin', '/policy/report/index'],
-                ['accessAdmin', '/policy/policy-osgo/index?product_type=osgor'],
-                ['accessAdmin', '/policy/policy-osgo/index?product_type=osgop'],
-                ['accessAdmin', '/policy/policy-travel/index'],
-                ['accessAdmin', '/policy/policy-accident/index?type='. PolicyAccident::TYPE_SPORT],
-
-                ['agent', 'accessDashboard'],
-//                ['agent', '/user/user/index'],
-//                ['agent', '/user/user/view'],
-//                ['agent', '/user/user/create'],
-//                ['agent', '/user/user/update'],
-            ]
-        );
     }
 
     /**
@@ -86,33 +50,6 @@ class m241011_061216_add_extra_policy_menus extends Migration
      */
     public function safeDown()
     {
-        $authManager = $this->getAuthManager();
-        $this->db = $authManager->db;
-
-        $this->delete($authManager->itemChildTable,['parent' => 'accessAdmin','child' => '/policy/policy-accident/index?type='. PolicyAccident::TYPE_SPORT]);
-        $this->delete($authManager->itemChildTable,['parent' => 'accessAdmin','child' => '/policy/policy-travel/index']);
-        $this->delete($authManager->itemChildTable,['parent' => 'accessAdmin','child' => '/policy/policy-osgo/index?product_type=osgop']);
-        $this->delete($authManager->itemChildTable,['parent' => 'accessAdmin','child' => '/policy/policy-osgo/index?product_type=osgor']);
-        $this->delete($authManager->itemChildTable,['parent' => 'accessAdmin','child' => '/policy/report/index']);
-
-        $this->delete($authManager->itemChildTable,['parent' => 'agent', 'child' => 'accessDashboard',]);
-        $this->delete($authManager->itemChildTable,['parent' => 'agent','child' => '/policy/report/agent']);
-        $this->delete($authManager->itemChildTable,['parent' => 'accessAdmin','child' => '/policy/report/agent']);
-
-//        $this->delete($authManager->itemChildTable, ['parent' => 'agent', 'child' => '/user/user/index',]);
-//        $this->delete($authManager->itemChildTable, ['parent' => 'agent', 'child' => '/user/user/view',]);
-//        $this->delete($authManager->itemChildTable, ['parent' => 'agent', 'child' => '/user/user/create',]);
-//        $this->delete($authManager->itemChildTable, ['parent' => 'agent', 'child' => '/user/user/update',]);
-
-        $this->delete($authManager->itemTable,['name' => 'subagent']);
-        $this->delete($authManager->itemTable,['name' => 'agent']);
-        $this->delete($authManager->itemTable,['name' => '/policy/report/index']);
-        $this->delete($authManager->itemTable,['name' => '/policy/report/agent']);
-        $this->delete($authManager->itemTable,['name' => '/policy/policy-accident/index?type='. PolicyAccident::TYPE_SPORT]);
-        $this->delete($authManager->itemTable,['name' => '/policy/policy-travel/index']);
-        $this->delete($authManager->itemTable,['name' => '/policy/policy-osgo/index?product_type=osgop']);
-        $this->delete($authManager->itemTable,['name' => '/policy/policy-osgo/index?product_type=osgor']);
-
         $this->delete(MenuItems::tableName(),['url' => '/policy/policy-accident/index?type='. PolicyAccident::TYPE_SPORT]);
         $this->delete(MenuItems::tableName(),['url' => '/policy/policy-travel/index']);
         $this->delete(MenuItems::tableName(),['url' => '/policy/policy-osgo/index?product_type=osgop']);
