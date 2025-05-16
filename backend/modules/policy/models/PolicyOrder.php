@@ -118,7 +118,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
             'id' => Yii::t('policy','ID'),
             'company_id' => Yii::t('policy', 'Company'),
             'parent_user_id' => Yii::t('policy','Agent'),
-            'user_id' => Yii::t('policy','Agent (subagent)'),
+            'user_id' => Yii::t('policy','Agent ()'),
             'session_id' => Yii::t('policy','Session ID'),
             'revision_id' => Yii::t('policy','Revision ID'),
             'revision_model' => Yii::t('policy','Revision Model'),

@@ -64,15 +64,15 @@ class m240527_025658_create_insurance_product_table extends Migration
         $row_data = [
             ['ОСГО ВТС (OSAGO)', 'osgo_vts', 1, 'OSAGO (VIP - г.Ташкент и Ташкентская область)', '', 'bx bxs-car-crash fs-1', null, 'ОСГО ВТС', '/policy/osgo/form',  -200, 1, time(), time()],
 
-            ['Страхование  выезжающих за рубеж (ВЗР)', 'travel', 1, 'TRAVEL', '', 'bx bxs-plane-take-off fs-1', null, null, '/policy/travel/calculate',  -100, 1, time(), time()],
+            ['Страхование  выезжающих за рубеж (ВЗР)', 'travel', 0, 'TRAVEL', '', 'bx bxs-plane-take-off fs-1', null, null, '/policy/travel/calculate',  -100, 1, time(), time()],
 
-            ['Страхование спортсменов', 'accident_insurance', 0, 'SPORT', '', 'bx bx-run fs-1', null, null, '/policy/sport/calculate',  -50, 1, time(), time()],
+            ['Страхование спортсменов', 'accident_insurance', 0, 'SPORT', '', 'bx bx-run fs-1', null, null, '/policy/sport/calculate',  -50, 0, time(), time()],
 
-            ['Страхование от несчастных случаев', 'accident_insurance', 0, 'Несчастных случаев', '', 'bx bx-handicap fs-1', null, null, '/policy/accident/calculate',  0, 1, time(), time()],
+            ['Страхование от несчастных случаев', 'accident_insurance', 0, 'Несчастных случаев', '', 'bx bx-handicap fs-1', null, null, '/policy/accident/calculate',  0, 0, time(), time()],
 
-            ['ОСГОР (Страхование гражданской ответственности работодателя)', 'osgor', 1, 'ОСГОР', '', 'bx bx-briefcase-alt-2 fs-1', null, null, '/policy/osgor/calculate',  50, 1, time(), time()],
+            ['ОСГОР (Страхование гражданской ответственности работодателя)', 'osgor', 0, 'ОСГОР', '', 'bx bx-briefcase-alt-2 fs-1', null, null, '/policy/osgor/calculate',  50, 1, time(), time()],
 
-            ['ОСГОП (Обязательное страхование гражданской ответственности перевозчика)', 'osgop', 1, 'ОСГОП', '', 'bx bx-bus fs-1', null, null, '/policy/osgop/calculate',  100, 1, time(), time()],
+            ['ОСГОП (Обязательное страхование гражданской ответственности перевозчика)', 'osgop', 0, 'ОСГОП', '', 'bx bx-bus fs-1', null, null, '/policy/osgop/calculate',  100, 1, time(), time()],
 
             ['КАСКО (Добровольное страхование наземных транспортных средств)', 'kasko', 0, 'КАСКО', '', 'bx bxs-car-crash fs-1', null, null, '#',  200, 0, time(), time()],
 

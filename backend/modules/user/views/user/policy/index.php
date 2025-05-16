@@ -18,8 +18,6 @@ use yii\widgets\Pjax;
 /* @var $searchModel backend\modules\policy\models\search\PolicyOrderSearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */
 $allModel = $dataProvider->getModels();
-//$totalAmount = PolicyOrder::getTotalAmount($allModel);
-//$totalCalculatedAmount = PolicyOrder::getCalculatedTotalAmount($allModel);
 $gridColumns = [
     ['class' => 'yii\grid\SerialColumn'],
 
@@ -29,16 +27,6 @@ $gridColumns = [
         'footer' => 'Total',
         'visible' => (Yii::$app->user->can('administrator')),
     ],
-//    [
-////        'attribute' => 'user_id',
-//        'label' => 'Username',
-//        'format' => 'raw',
-//        'footer' => 'Total',
-////        'filter' => Html::activeDropDownList($searchModel, 'user_id', User::getActiveUsersAsArray(), ['class' => 'form-control', 'prompt' => '']),
-//        'value' => function (PolicyOrder $model) {
-//            return $model->user->username;
-//        }
-//    ],
     [
         'attribute' => 'user_id',
         'value' => function (PolicyOrder $model) {
@@ -46,6 +34,7 @@ $gridColumns = [
         },
         'format' => 'raw',
         'filter' => false,
+        'visible' => (Yii::$app->user->can('administrator')),
     ],
     [
         'attribute' => 'revision_id',
