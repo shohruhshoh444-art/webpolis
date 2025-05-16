@@ -463,7 +463,7 @@ class BotUser extends \yii\db\ActiveRecord
         }
         $message = Yii::t('telegram', 'Sizda {n,plural,=0{mavjud polislar topilmadi} =1{ta polis topildi} other{# ta polis topildi}}!', ['n' => $count]);
         if ($is_agent) {
-            $message .= "\n".Yii::t('telegram', "Polislarni ko'rish uchun quydagi havolaga kirishingiz mumkin: {link}", ['link' => 'agent.epolisi.uz']);;
+            $message .= "\n".Yii::t('telegram', "Polislarni ko'rish uchun quydagi havolaga kirishingiz mumkin: {link}", ['link' => 'webpolis.uz']);;
         }
         return $message;
     }

@@ -7,8 +7,8 @@ return [
     'senderName' => 'Example.com mailer',
     'user.passwordResetTokenExpire' => 3600,
     'user.passwordMinLength' => 8,
-    'tg.policyBaseUrl' => "https://epolisi.uz/policy",
-    'tg.referralUrl' => "https://epolisi.uz/p",
-    'tg.BotUrl' => "https://t.me/epolisinsurancebot",
+    'tg.policyBaseUrl' => "https://webpolis.uz/policy",
+    'tg.referralUrl' => "https://webpolis.uz/p",
+    'tg.BotUrl' => "https://t.me/webpolisbot",
     'multiLanguages' => true,
 ];

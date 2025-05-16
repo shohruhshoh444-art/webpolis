@@ -441,7 +441,7 @@ $(function () {
                             },
                             timer: 70000,
                             confirmButtonText: 'Повторить',
-                            footer: "<button class='swal-button swal-button--cancel'><a class='text-light' href='https://t.me/oooepolis'>Служба поддержки</a></button>",
+                            footer: "<button class='swal-button swal-button--cancel'><a class='text-light' href='https://t.me/webpolis_support'>Служба поддержки</a></button>",
                             showCloseButton: true,
                         }).then((result) => {
                             if (result.isConfirmed) {
@@ -662,7 +662,7 @@ $(function () {
                             },
                             timer: 70000,
                             confirmButtonText: 'Повторить',
-                            footer: "<button class='swal-button swal-button--cancel'><a class='text-light' href='https://t.me/oooepolis'>Служба поддержки</a></button>",
+                            footer: "<button class='swal-button swal-button--cancel'><a class='text-light' href='https://t.me/webpolis_support'>Служба поддержки</a></button>",
                             showCloseButton: true,
                         }).then((result) => {
                             if (result.isConfirmed) {
@@ -822,7 +822,7 @@ $(function () {
                             },
                             timer: 70000,
                             confirmButtonText: 'Повторить',
-                            footer: "<button class='swal-button swal-button--cancel'><a class='text-light' href='https://t.me/oooepolis'>Служба поддержки</a></button>",
+                            footer: "<button class='swal-button swal-button--cancel'><a class='text-light' href='https://t.me/webpolis_support'>Служба поддержки</a></button>",
                             showCloseButton: true,
                         }).then((result) => {
                             if (result.isConfirmed) {

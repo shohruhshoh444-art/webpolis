@@ -64,7 +64,7 @@ class m170418_104813_pages extends Migration
 2. <a href="https://drive.google.com/file/d/1VLnTavVqhnsMp3j_h9im_N-QtlCirmes/preview">Лицензия</a>
 ', 'О нас', Pages::STATUS_ACTIVE, time(), time(),],
                 ['contact_bot', 'Связаться с нами', 'Наш адрес: 100125, Республика Узбекистан, город Ташкент, Мирзо Улугбекский район, улица Мирзо Улугбек, дом 122/1
-1. <a href="https://t.me/oooepolis">Тех. поддержка</a>
+1. <a href="https://t.me/webpolis_support">Тех. поддержка</a>
 2. E-mail: <a href="mailto: t9630600@gmail.com">t9630600@gmail.com</a>
 3. Контактные номер: +998(97)434-0435, +998(71)208-8558
 ', 'Связаться с нами', Pages::STATUS_ACTIVE, time(), time(),
