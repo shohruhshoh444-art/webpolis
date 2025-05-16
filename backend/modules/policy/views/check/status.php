@@ -1,8 +1,6 @@
 <?php
 
-use app\common\library\payment\models\PaymentTransaction;
-use app\common\widgets\CustomAlert;
-use app\widgets\ActionsWidget;
+use common\library\payment\models\PaymentTransaction;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\widgets\ActiveForm;
