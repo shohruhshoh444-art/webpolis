@@ -50,15 +50,6 @@ class m241011_061216_add_extra_policy_menus extends Migration
             [
                 ['agent', 1, 'Role Agent', NULL, NULL, time(), time()],
                 ['subagent', 1, 'Role Subagent', NULL, NULL, time(), time()],
-                ['/policy/report/index', 2, NULL, NULL, NULL, time(), time()],
-                ['/policy/report/agent', 2, NULL, NULL, NULL, time(), time()],
-                ['/payment/payment/*', 2, NULL, NULL, NULL, time(), time()],
-                ['/policy/osgo/*', 2, NULL, NULL, NULL, time(), time()],
-                ['/policy/check/*', 2, NULL, NULL, NULL, time(), time()],
-                ['/policy/policy-osgo/index?product_type=osgor', 2, NULL, NULL, NULL, time(), time()],
-                ['/policy/policy-osgo/index?product_type=osgop', 2, NULL, NULL, NULL, time(), time()],
-                ['/policy/policy-travel/index', 2, NULL, NULL, NULL, time(), time()],
-                ['/policy/policy-accident/index?type='. PolicyAccident::TYPE_SPORT, 2, NULL, NULL, NULL, time(), time()],
             ]
         );
 

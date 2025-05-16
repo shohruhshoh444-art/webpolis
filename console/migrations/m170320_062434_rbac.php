@@ -1,5 +1,6 @@
 <?php
 
+use backend\modules\policy\models\PolicyAccident;
 use yii\db\Migration;
 use yii\rbac\DbManager;
 use yii\base\InvalidConfigException;
@@ -214,12 +215,26 @@ class m170320_062434_rbac extends Migration
                 ['/policy/company/create', 2, NULL, NULL, NULL, time(), time()],
                 ['/policy/company/update', 2, NULL, NULL, NULL, time(), time()],
 
+                ['/policy/report/index', 2, NULL, NULL, NULL, time(), time()],
+                ['/policy/report/agent', 2, NULL, NULL, NULL, time(), time()],
+                ['/payment/payment/*', 2, NULL, NULL, NULL, time(), time()],
+                ['/policy/osgo/*', 2, NULL, NULL, NULL, time(), time()],
+                ['/policy/check/*', 2, NULL, NULL, NULL, time(), time()],
+                ['/policy/policy-osgo/index?product_type=osgor', 2, NULL, NULL, NULL, time(), time()],
+                ['/policy/policy-osgo/index?product_type=osgop', 2, NULL, NULL, NULL, time(), time()],
+                ['/policy/policy-travel/index', 2, NULL, NULL, NULL, time(), time()],
+                ['/policy/policy-accident/index?type='. PolicyAccident::TYPE_SPORT, 2, NULL, NULL, NULL, time(), time()],
+
                 ['accessTranslate', 2, 'Permission translate', NULL, NULL, time(), time()],
                 ['accessAdministrator', 2, 'Permission Administrator', NULL, NULL, time(), time()],
                 ['accessAdmin', 2, 'Permission Admin', NULL, NULL, time(), time()],
                 ['accessModerator', 2, 'Permission Moderator', NULL, NULL, time(), time()],
                 ['accessDashboard', 2, 'Permission Dashboard', NULL, NULL, time(), time()],
+                ['accessSubagent', 2, 'Permission Subagent', NULL, NULL, time(), time()],
+                ['accessAgent', 2, 'Permission Agent', NULL, NULL, time(), time()],
 
+                ['subagent', 1, 'Role Subagent', NULL, NULL, time(), time()],
+                ['agent', 1, 'Role Agent', NULL, NULL, time(), time()],
                 ['translatemanager', 1, 'Role translatemanager', NULL, NULL, time(), time()],
                 ['administrator', 1, 'Role Administrator', NULL, NULL, time(), time()],
                 ['admin', 1, 'Role Admin', NULL, NULL, time(), time()],
@@ -316,6 +331,38 @@ class m170320_062434_rbac extends Migration
                 ['accessTranslate', '/translatemanager/language/translate?language_id=ru-RU'],
                 ['accessTranslate', '/translatemanager/language/translate?language_id=en-US'],
                 ['accessTranslate', '/translatemanager/language/save'],
+
+                ['accessSubagent', '/payment/payment/*'],
+                ['accessSubagent', '/policy/osgo/*'],
+                ['accessSubagent', '/policy/check/*'],
+                ['accessSubagent', '/policy/report/index'],
+                ['accessSubagent', '/policy/policy-osgo/index'],
+                ['accessSubagent', '/policy/policy-osgo/view'],
+                ['accessSubagent', '/policy/policy-accident/index'],
+                ['accessSubagent', '/policy/policy-accident/view'],
+                ['accessSubagent', '/policy/travel/index'],
+                ['accessSubagent', '/policy/travel/view'],
+
+                ['accessAdmin', '/payment/payment/*'],
+                ['accessAdmin', '/policy/check/*'],
+                ['accessAdmin', '/policy/osgo/*'],
+                ['accessAdmin', '/policy/report/agent'],
+                ['accessAdmin', '/policy/report/index'],
+                ['accessAdmin', '/policy/policy-osgo/index?product_type=osgor'],
+                ['accessAdmin', '/policy/policy-osgo/index?product_type=osgop'],
+                ['accessAdmin', '/policy/policy-travel/index'],
+                ['accessAdmin', '/policy/policy-accident/index?type='. PolicyAccident::TYPE_SPORT],
+
+                ['subagagent', 'accessSubagent'],
+                ['subagagent', 'accessDashboard'],
+
+                ['agent', 'accessSubagent'],
+                ['agent', 'accessDashboard'],
+
+                ['accessAdmin', '/user/user/index'],
+                ['accessAdmin', '/user/user/view'],
+                ['accessAdmin', '/user/user/create'],
+                ['accessAdmin', '/user/user/update'],
 
                 ['translatemanager', 'accessDashboard'],
                 ['translatemanager', 'accessTranslate'],
