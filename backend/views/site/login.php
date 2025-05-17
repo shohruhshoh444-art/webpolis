@@ -7,34 +7,46 @@
 use yii\helpers\Html;
 use yii\bootstrap\ActiveForm;
 
-$this->title = 'Login';
+$this->title = 'Tizimga kirish';
 $this->params['breadcrumbs'][] = $this->title;
+
 ?>
-<div class="site-login">
-    <div class="login-box">
-        <div class="login-box-body">
-            <div class="login-logo">
-                <h1><?= Html::encode($this->title) ?></h1>
-            </div>
 
-            <p>Please fill out the following fields to login:</p>
+<div class="container-full">
+    <div class="left-section">
+        <img src="/themes/v1/img/image.png" alt="">
+    </div>
+    <div class="right-section">
+        <div class="login-box">
+            <h2><?= Html::encode($this->title) ?></h2>
 
-            <div class="row">
-                <div class="col-lg-12">
-                    <?php $form = ActiveForm::begin(['id' => 'login-form']); ?>
+            <?php $form = ActiveForm::begin(['id' => 'login-form']); ?>
 
-                    <?= $form->field($model, 'username')->textInput(['autofocus' => true]) ?>
+                <?= $form->field($model, 'username')->textInput([
+                    'autofocus' => true,
+                    'placeholder' => 'Email kiriting...',
+                    'class' => 'form-control'
+                ])->label(false) ?><br>
 
-                    <?= $form->field($model, 'password')->passwordInput() ?>
+                <?= $form->field($model, 'password')->passwordInput([
+                    'placeholder' => 'Parol kiriting...',
+                    'class' => 'form-control'
+                ])->label(false) ?>
 
+                <div class="form-check mb-3" style="padding-left: 0">
                     <?= $form->field($model, 'rememberMe')->checkbox() ?>
-
-                    <div class="form-group">
-                        <?= Html::submitButton('Login', ['class' => 'btn btn-primary', 'name' => 'login-button']) ?>
-                    </div>
-
-                    <?php ActiveForm::end(); ?>
                 </div>
+
+                <div class="form-group d-grid">
+                    <?= Html::submitButton('Kirish', ['class' => 'btn btn-secondary btn-block', 'name' => 'login-button']) ?>
+                </div>
+
+            <?php ActiveForm::end(); ?>
+
+            <div class="social-links">
+                <a href="#" class="text-primary"><?=Yii::t('frontend','Telegram')?></a>
+                <a href="#" class="text-danger"><?=Yii::t('frontend','Instagram')?></a>
+                <a href="tel:+998999999999" class="text-success">+998 (99) 999-99-99</a>
             </div>
         </div>
     </div>
