@@ -44,9 +44,9 @@ $this->params['breadcrumbs'][] = $this->title;
             <?php ActiveForm::end(); ?>
 
             <div class="social-links">
-                <a href="#" class="text-primary"><?=Yii::t('frontend','Telegram')?></a>
+                <a href="https://www.t.me/Otabek_071" target="_blank" class="text-primary"><?=Yii::t('frontend','Telegram')?></a>
                 <a href="#" class="text-danger"><?=Yii::t('frontend','Instagram')?></a>
-                <a href="tel:+998999999999" class="text-success">+998 (99) 999-99-99</a>
+                <a href="tel:+998919424343" class="text-success">+998 (91) 942-43-43</a>
             </div>
         </div>
     </div>
