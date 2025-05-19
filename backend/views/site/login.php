@@ -14,7 +14,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
 <div class="container-full">
     <div class="left-section">
-        <img src="<?=Yii::getAlias('/themes/v1/img/image.png')?>" alt="">
+        <img src="https://webpolis.uz/themes/v1/img/logo.png" alt="Logo">
     </div>
     <div class="right-section">
         <div class="login-box">
