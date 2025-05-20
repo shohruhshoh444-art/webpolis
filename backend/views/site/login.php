@@ -24,7 +24,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
                 <?= $form->field($model, 'username')->textInput([
                     'autofocus' => true,
-                    'placeholder' => 'Email kiriting...',
+                    'placeholder' => 'Username kiriting...',
                     'class' => 'form-control'
                 ])->label(false) ?><br>
 
