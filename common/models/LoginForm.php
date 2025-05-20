@@ -62,7 +62,7 @@ class LoginForm extends Model
     {
         return [
             'rememberMe' => Yii::t('models','Запомни меня'),
-            'username' => Yii::t('models','Username'),
+            'username' => Yii::t('models','Telefon'),
             'password' => Yii::t('models','Пароль'),
         ];
     }
