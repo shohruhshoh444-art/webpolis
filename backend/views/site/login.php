@@ -45,8 +45,8 @@ $this->params['breadcrumbs'][] = $this->title;
 
             <div class="social-links">
                 <a href="https://www.t.me/Otabek_071" target="_blank" class="text-primary"><?=Yii::t('frontend','Telegram')?></a>
-                <a href="#" class="text-danger"><?=Yii::t('frontend','Instagram')?></a>
-                <a href="tel:+998919424343" class="text-success">+998 (91) 942-43-43</a>
+                <a href="https://www.instagram.com/webpolis.uz" target="_blank" class="text-danger"><?=Yii::t('frontend','Instagram')?></a>
+                <a href="tel:+998919424343" class="text-success">+998 (78) 120-00-07</a>
             </div>
         </div>
     </div>
