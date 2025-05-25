@@ -109,15 +109,18 @@ class SiteController extends Controller
         $modelOsgo->_loadDefaultValues();
         $companies = Company::find()->where(['status' => Company::STATUS_ACTIVE])->orderBy(['rate' => SORT_DESC])->all();
         $result = null;
+        $type = 'osgo';
         $session = Yii::$app->session;
         if (!$session->isActive) $session->open();
 
-        if ($modelOsgo->load(Yii::$app->request->post()) && Yii::$app->request->isAjax) {
+        if ($modelOsgo->load(Yii::$app->request->post()) && Yii::$app->request->isAjax && $modelOsgo->validate()) {
             $session_osgo_calc = [
                 'vehicle_gov_number' => !empty($modelOsgo->vehicle_gov_number) ? $modelOsgo->vehicle_gov_number : null,
                 'tech_pass_series' => !empty($modelOsgo->tech_pass_series) ? $modelOsgo->tech_pass_series : null,
                 'tech_pass_number' => !empty($modelOsgo->tech_pass_number) ? $modelOsgo->tech_pass_number : null,
                 'driver_limit_id' => !is_null($modelOsgo->driver_limit_id) ? $modelOsgo->driver_limit_id : PolicyOsgo::DEFAULT_DRIVER_LIMIT,
+                'vehicle_owner_type' => !empty($modelOsgo->vehicle_owner_type) ? $modelOsgo->vehicle_owner_type : null,
+                'region_id' => !empty($modelOsgo->region_id) ? $modelOsgo->region_id : null,
             ];
 
             $items = [
@@ -126,24 +129,37 @@ class SiteController extends Controller
                 'vehicle_gov_number' => mb_strtoupper($session_osgo_calc['vehicle_gov_number']),
             ];
 
-
-            $out = Provider::_getTechPassData($items, $modelOsgo);
-            if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
-                $result = $modelOsgo->calculatePremPrice();
-            } else {
-                $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
-                $modelOsgo->vehicle_gov_number = null;
-                $modelOsgo->tech_pass_series = null;
-                $modelOsgo->tech_pass_number = null;
+            if($session->has(PolicyOsgo::MODEL_CAR_VALIDATE)){
+                $result['osgo'] = $modelOsgo->calculatePremPrice();
+            }else{
+                if ($modelOsgo->checkVehicleDataAuto()) {
+                    $out = PolicyOsgo::_getTechPassData($items, $modelOsgo);
+                    if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
+                        $result['osgo'] = $modelOsgo->calculatePremPrice();
+                    } else {
+                        $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
+                    }
+                } else {
+                    $result['osgo'] = $modelOsgo->calculatePremPrice();
+                }
             }
 
-            if (!empty($result['prem'])) {
+            $use_territory_id = PolicyOsgo::USE_TERRITORY_REGION_CITY;
+            if (!empty($out['USE_TERRITORY']))
+            {
+                $use_territory_id = $modelOsgo->_getUseTerritoryId($out['USE_TERRITORY']);
+            }
+
+            if (!empty($result['osgo']['prem'])) {
                 $session_osgo_calc = [
                     'vehicle_gov_number' => !empty($modelOsgo->vehicle_gov_number) ? $modelOsgo->vehicle_gov_number : null,
                     'tech_pass_series' => !empty($modelOsgo->tech_pass_series) ? $modelOsgo->tech_pass_series : null,
                     'tech_pass_number' => !empty($modelOsgo->tech_pass_number) ? $modelOsgo->tech_pass_number : null,
                     'driver_limit_id' => !is_null($modelOsgo->driver_limit_id) ? $modelOsgo->driver_limit_id : PolicyOsgo::DEFAULT_DRIVER_LIMIT,
+                    'vehicle_owner_type' => !empty($modelOsgo->vehicle_owner_type) ? $modelOsgo->vehicle_owner_type : null,
+                    'region_id' => !empty($out['USE_TERRITORY']) ? $out['USE_TERRITORY'] : null,
                 ];
+
 
                 $session['model_osgo_calc'] = $session_osgo_calc;
 
@@ -154,6 +170,7 @@ class SiteController extends Controller
             } else {
                 $result = null;
             }
+
             return $this->renderAjax('index', [
                 'title' => Settings::getSettingValue(Settings::KEY_SITE_NAME),
                 'logo' => Yii::$app->request->hostInfo . Settings::getLogoValue(),
@@ -172,6 +189,7 @@ class SiteController extends Controller
                 'modelOsgo' => $modelOsgo,
                 'companies' => $companies,
                 'result' => $result,
+                'type' => $type,
                 'product_list_online' => InsuranceProduct::_getOnlineItems(),
             ]);
         }
@@ -184,6 +202,8 @@ class SiteController extends Controller
                 $modelOsgo->attributes = (array)$attrs;
             }
         }
+        
+        
         return $this->render('index', [
             'title' => Settings::getSettingValue(Settings::KEY_SITE_NAME),
             'logo' => Yii::$app->request->hostInfo . Settings::getLogoValue(),
@@ -202,6 +222,7 @@ class SiteController extends Controller
             'modelOsgo' => $modelOsgo,
             'companies' => $companies,
             'result' => $result,
+            'type' => $type,
             'product_list_online' => InsuranceProduct::_getOnlineItems(),
         ]);
     }

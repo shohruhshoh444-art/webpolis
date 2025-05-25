@@ -26,7 +26,7 @@ use yii\behaviors\TimestampBehavior;
  */
 class SliderItems extends ActiveRecord
 {
-    const LIMIT_SLIDER_ITEMS = 1;
+    const LIMIT_SLIDER_ITEMS = 3;
 
     /**
      * @inheritdoc

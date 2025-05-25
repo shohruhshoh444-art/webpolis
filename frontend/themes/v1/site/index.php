@@ -34,9 +34,20 @@ if ($footerText !== null)
 
 ?>
 
+<?= $this->render('inc/_block_header_intro', [
+    'slider' => $slider
+]) ?>
+
+<?= $this->render('@frontend/modules/policy/views/osgo/_form_osgo', [
+    'model' => $modelOsgo,
+    'companies' => $companies,
+
+]) ?>
+
+
 <?php if (!empty($companies)): ?>
     <!--SECTION LATEST NEWS-->
-    <?= $this->render('inc/_block_product_list', [
+    <?= $this->render('inc/_block_product_list_with_company', [
         'model' => $modelOsgo,
         'companies' => $companies,
         'result' => $result,
@@ -44,7 +55,7 @@ if ($footerText !== null)
     ]) ?>
     <!--SECTION LATEST NEWS END-->
 <?php endif; ?>
-
+<?= $this->render('inc/_block_about_us') ?>
 <?php if (!empty($partners) && 0): ?>
     <!--SECTION LATEST NEWS-->
     <?= $this->render('inc/_block_partners', [

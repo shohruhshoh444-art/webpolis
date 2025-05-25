@@ -41,7 +41,7 @@ class m170823_044950_site_setting extends Migration
         ]);
 
         $items = [
-            ['logo',	'Logo',	'/themes/v1/assets/images//logo/logo.png',	1,	1,	time(),	time()],
+            ['logo',	'Logo',	'/themes/v1/assets/images/logo/logo.png',	1,	1,	time(),	time()],
             ['site_name',	'Site Name',	'WEBPOLIS WEBPOLIS.uz | Tezlik bilan sug’urta himoyasiga ega bo’ling',	0,	1,	time(),	time()],
             ['home_page_footer_text',	'Home Page Footer Text',	'<p><span style=\"font-size:12px;\"><strong>WEBPOLIS WEBPOLIS.uz - Insurance Company in Uzbekistan, Tashkent.</strong></span></p>',	3,	1,	time(),	time()],
             ['home_page_meta_keywords',	'Home Page Meta Keywords',	'WEBPOLIS WEBPOLIS',	0,	1,	time(),	time()],

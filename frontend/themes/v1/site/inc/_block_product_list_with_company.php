@@ -1,318 +1,118 @@
-<?php
 
-use yii\helpers\ArrayHelper;
-use yii\helpers\Html;
-use yii\helpers\Url;
-use yii\widgets\ActiveForm;
-use yii\widgets\Pjax;
+<section class="polisi">
+    <div class="container-lg container-fluid">
+        <div class="d-flex flex-column align-items-center justify-content-between">
+            <div class="kalkulator-title text-center mb-4">
+                <h1 class="fw-bold"><?=Yii::t('frontend','5 daqiqada polisni rasmiylashtirish')?></h1>
+            </div>
 
-/* @var $model \backend\modules\policy\models\PolicyOsgo */
-/* @var $companies \backend\modules\policy\models\Company */
-/* @var $company \backend\modules\policy\models\Company */
-/* @var $result array */
-
-?>
-<?php if (!empty($companies)): ?>
-    <!--==================== CALCULATOR | Shohrux ====================-->
-    <section class="calculator-section py-5" id="purchase">
-        <div class="container">
-            <div class="calculator-box p-5 mx-auto">
-                <?php Pjax::begin(['id' => 'pjax_policy_osgo_calc_result', 'enablePushState' => false,]); ?>
-                <h4 class="text-black fw-bold fs-3 text-center"><?= Yii::t('frontend','Calculator'); ?></h4>
-                <div class="mt-md-5 mt-4 row align-items-center justify-content-center">
-                    <ul class="nav nav-tabs column-gap-3 column-gap-sm-4 border-none justify-content-center"
-                        id="myTab" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="home-tab" data-bs-toggle="tab"
-                                    data-bs-target="#home-tab-pane" type="button" role="tab"
-                                    aria-controls="home-tab-pane" aria-selected="true">
-                                <i class="bx bxs-car-crash text-white fs-5"></i>
-                                <span class="d-none d-sm-block"><?= Yii::t('frontend','ОСАГО'); ?></span>
-                            </button>
-                        </li>
-                        <li class="nav-item position-relative" role="presentation">
-                            <p class="fs-9 bg-danger-subtle rounded-3 px-1 text-danger fw-normal position-absolute"
-                               style="right: 15px; top: -23px;">
-                                <?= Yii::t('frontend', 'Скоро!') ?>
-                            </p>
-                            <button class="nav-link disabled-button" id="profile-tab" data-bs-toggle="tab"
-                                    data-bs-target="#profile-tab-pane" type="button" role="tab"
-                                    aria-controls="profile-tab-pane" aria-selected="false">
-                                <i class="bx bx-briefcase-alt-2 fs-5"></i>
-                                    <span class="d-none d-sm-block"><?= Yii::t('frontend','Путешествие'); ?></span>
-                            </button>
-                        </li>
-                    </ul>
-                    <div class="tab-content mt-4" id="myTabContent">
-                        <div class="tab-pane fade show active" id="home-tab-pane" role="tabpanel"
-                             aria-labelledby="home-tab" tabindex="0">
-
-                            <!--| PJAX BEGIN |-->
-
-
-                            <?php $form = ActiveForm::begin([
-                                'id' => 'policy-osgo-form',
-                                'options' => [
-                                    'data-pjax' => true,
-                                    'enableAjaxValidation' => true,
-                                    'class' => 'row justify-content-between row-gap-2',
-                                ]
-                            ]); ?>
-
-                            <?php
-                            // necessary for update action.
-                            if (!$model->isNewRecord) {
-                                echo Html::activeHiddenInput($model, "id");
-                            }
-                            ?>
-                            <div class="col-lg-2 col-md-6 col-sm-4 col-12">
-                                <?php $label = $model->getAttributeLabel('vehicle_gov_number'); ?>
-                                <?= $form->field($model, 'vehicle_gov_number')
-                                    ->textInput(['type' => 'text',
-                                        'maxlength' => 8,
-                                        'autocomplete' => 'off',
-                                        'class' => 'field__input form-control on-change-vehicle form__anketa latin_letters_and_number',
-                                        'oninput' => 'this.value = this.value.toUpperCase()',
-                                        'placeholder' => Yii::t('policy', '01A001AA'),
-                                    ])->label($label, ['class' => 'control-label fs-7 fw-bold text-black my-2']) ?>
-                            </div>
-                            <div class="col-lg-2 col-md-3 col-sm-3 col-4 tech_series">
-                                <?php $label = Yii::t('policy', 'Texnik pasport seriyasi va raqami'); ?>
-                                <?= $form->field($model, 'tech_pass_series', ['options' => ['class' => 'form-group']])->textInput([
-                                    'maxlength' => 3,
-                                    'autocomplete' => 'off',
-//                                    'value' => !empty($model->tech_pass_series),
-                                    'class' => 'field__input form-control latin_letters_no_number  on-change-vehicle form__anketa',
-                                    'oninput' => 'this.value = this.value.toUpperCase()',
-                                    'placeholder' => Yii::t('policy', 'AAF'),
-                                ])->label($label, ['class' => 'control-label d-block w-100 overflow-visible visible ws-nowrap fs-7 fw-bold text-black my-2']) ?>
-                            </div>
-                            <div class="col-lg-3 col-md-4 col-sm-5 col-7">
-                                <?php $label = $model->getAttributeLabel('tech_pass_number'); ?>
-                                <?= $form->field($model, 'tech_pass_number', ['options' => ['class' => 'form-group']])->textInput([
-                                    'maxlength' => 7,
-                                    'autocomplete' => 'off',
-//                                    'value' => !empty($model->tech_pass_number),
-                                    'class' => 'field__input form-control only_number on-change-vehicle form__anketa',
-                                    'placeholder' => Yii::t('policy', '0000000'),
-                                    'onkeypress' => 'return (event.charCode >= 48 && event.charCode <= 57)',
-                                ])->label('label', ['class' => 'control-label invisible  my-2']) ?>
-                            </div>
-                            <div class="col-lg-3 col-md-6 col-sm-6 col-12">
-                                <div class="row justify-content-start">
-                                    <div class="col-12 position-relative">
-                                        <?php $label = $model->getAttributeLabel('driver_limit_id'); ?>
-                                        <?= $form->field($model, "driver_limit_id", ['options' => ['class' => 'form-group ']])->dropDownList($model->_getDriverLimitList(), [
-                                            'multiple' => false,
-                                            'maximumSelectionLength' => 1,
-                                            'class' => 'field__input change-driver_limit form-control get-calc-ajax',
-                                        ])->label($label, ['class' => 'control-label d-block w-100 overflow-visible visible ws-nowrap fs-7 fw-bold text-black my-2']) ?>
-                                        <span class="arrow-down">
-                                            <i class='bx bx-chevron-down'></i>
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-lg-2 col-md-6 col-sm-6 col-12">
-                                <div class="h-100 ">
-                                    <label class="control-label d-block w-100 invisible ws-nowrap fs-7 fw-bold text-black my-2">button</label>
-                                    <div class="cursor-responsive-calculate-js <?= (!empty($result['prem'])) ? 'cursor-not-allowed' : '' ?>">
-                                        <button type="submit"
-                                                class="btn btn-primary calculate-result-js scrollButton-js fs-7 fw-bold w-100 <?= (!empty($result['prem'])) ? 'disabled' : '' ?>">
-                                            <?= Yii::t('frontend', 'Расчет') ?>
-
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                            <?php ActiveForm::end(); ?>
-                            <div class="row gx-5 gy-3 justify-content-between mt-4">
-                                <?php if (!empty($companies)): ?>
-
-                                    <?php foreach ($companies as $key => $company): ?>
-                                        <div class="col-12 col-lg-6">
-                                            <div class="organization h-100">
-                                                <div class="row row-gap-3 align-items-center justify-content-center bg-white primary-shadow rounded-3 py-3 border border-1 h-100">
-                                                    <div class="col-md-4 col-sm-3 col-5 pe-0">
-                                                        <div class="calculator-w d-flex align-items-center justify-content-center">
-                                                            <img class="ins-img w-100" src="<?= $company->logo ?>"
-                                                                 alt="">
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-8 col-sm-9 col-12">
-                                                        <div class="row align-items-center justify-content-between">
-                                                            <div class="col-3 d-none invisible <?= (!empty($result['prem'])) ? '' : 'ms-auto' ?>">
-                                                                <div class="circular-progress <?= (!empty($result['prem'])) ? '' : 'ms-auto' ?>"
-                                                                     style="background:
-                                                                             conic-gradient(#479179 calc(<?= $company->rate ?>deg*3.6), #e9ecef calc(<?= $company->rate ?>deg*3.6));">
-                                                                    <div class="value-container"><?= $company->rate ?>
-                                                                        %
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                            <?php if (!empty($result['prem'])): ?>
-                                                                <div class="row align-items-center mx-auto">
-                                                                    <div class="col-xl-7 col-md-7 col-sm-7 col-7">
-                                                                        <div class="fs-7 fw-bold text-black text-sm-end ms-lg-3 ms-sm-2 ms-0 d-flex flex-wrap justify-content-between align-items-center">
-                                                                            <div class=""><?= Yii::t('frontend', 'UZS') ?> <?= number_format($result['prem']) ?></div>
-                                                                            <div class="text-black d-md-block"><?= Yii::t('frontend', '1 yil') ?></div>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="col-xl-5 col-md-5 col-sm-5 col-5">
-                                                                        <div class="ms-auto d-flex justify-content-end">
-                                                                            <div class="d-inline-block cursor-responsive-js">
-                                                                                <a href="<?= Url::to(['/policy/osgo/form', 'cid' => $company->id]) ?>"
-                                                                                   class="btn-primary d-flex align-items-center justify-content-between py-2 px-2 run-loader fs-8 buy-now-js ms-auto"
-                                                                                   style="width: max-content"
-                                                                                   data-pjax="0">
-                                                                                    <span class=" d-lg-block"><?= Yii::t('frontend', 'Купить') ?></span>
-                                                                                    <i class="bx bx-cart-add bx-sm d-inline-block d-lg-none"></i>
-                                                                                </a>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            <?php endif; ?>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    <?php endforeach; ?>
-
-                                <?php endif; ?>
-                            </div>
-
+            <div class="row justify-content-between">
+                <div class="col-xl-3 col-lg-4 col-md-6 col-12 mb-4">
+                    <div class="polisi-card d-flex flex-column align-items-center justify-content-center">
+                        <div class="polisi-image pb-4">
+                            <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/polisi-person.svg" alt="">
                         </div>
-                        <div class="tab-pane fade" id="profile-tab-pane" role="tabpanel"
-                             aria-labelledby="profile-tab"
-                             tabindex="0">
-                            <form class="row justify-content-center row-gap-3" action="" method="post">
-                                <div class="col-12 col-md-3 col-sm-4">
-                                    <label for="exampleInputEmail2" class="form-label fs-7 fw-bold text-black">Car
-                                        number</label>
-                                    <input required type="text" autocomplete="off" class="form-control"
-                                           id="exampleInputEmail2" placeholder="01S213BU"
-                                           aria-describedby="emailHelp">
-                                </div>
-                                <div class="col-12 col-md-3 col-sm-4">
-                                    <label for="exampleInputPassword3" class="form-label fs-7 fw-bold text-black">Passport</label>
-                                    <input required type="text" autocomplete="off" class="form-control"
-                                           placeholder="AA3344566" id="exampleInputPassword3">
-                                </div>
-                                <div class="col-12 col-md-3 col-sm-4">
-                                    <label for="exampleInputPassword4"
-                                           class="form-label fs-7 fw-bold text-black">Type</label>
-                                    <select class="form-select" id="exampleInputPassword4"
-                                            aria-label="Default select example">
-                                        <option selected>Select</option>
-                                        <option value="1">One</option>
-                                        <option value="2">Two</option>
-                                        <option value="3">Three</option>
-                                    </select>
-                                </div>
-                                <div class="col-12 col-md-3 col-sm-4">
-                                    <div class="d-flex align-items-end h-100">
-                                        <button type="submit" class="btn btn-primary fs-7 fw-bold w-100">Submit
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
-
-                            <div class="row gx-5 gy-3 justify-content-between mt-4">
-
-                                <div class="col-12 col-lg-6">
-                                    <div class="organization">
-                                        <div class="row row-gap-3 align-items-center justify-content-between bg-white primary-shadow rounded-3 py-3 border  border-1">
-                                            <div class="col-lg-3 col-12 pe-0">
-                                                <div class="calculator-w me-auto">
-                                                    <img class="ins-img w-100"
-                                                         src="/themes/v1/images/oson/partners/kapitalS.png" alt="">
-                                                </div>
-                                            </div>
-                                            <div class="col-lg-9 col-12">
-                                                <div class="row align-items-center justify-content-between">
-                                                    <div class="col-12 ">
-                                                        <div class="row align-items-center justify-content-center">
-                                                            <div class="col-xl-7 col-md-7 col-12 mt-md-0 mt-3">
-                                                                <div class="fs-7 fw-bold text-black text-sm-end ms-lg-3 ms-sm-2 ms-0 d-flex flex-wrap justify-content-between align-items-center">
-                                                                    <div class="">UZS 168,000</div>
-                                                                    <div class="text-black d-md-block">1 yil</div>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-xl-5 col-md-5 col-12 mt-md-0 mt-3">
-                                                                <div class="ms-auto d-flex justify-content-end">
-                                                                    <div class="d-inline-block cursor-responsive-js">
-                                                                        <a href="#!"
-                                                                           class="btn-primary d-flex align-items-center justify-content-between py-2 px-2 run-loader fs-8 buy-now-js ms-auto"
-                                                                           style="width: max-content" data-pjax="0">
-                                                                            <span class=" d-lg-block">Купить</span>
-                                                                            <i class="bx bx-cart-add bx-sm d-inline-block d-lg-none"></i>
-                                                                        </a>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-12 col-lg-6">
-                                    <div class="organization">
-                                        <div class="row row-gap-3 align-items-center justify-content-between bg-white primary-shadow rounded-3 py-3 border  border-1">
-                                            <div class="col-lg-3 col-12 pe-0">
-                                                <div class="calculator-w me-auto">
-                                                    <img class="ins-img w-100"
-                                                         src="/themes/v1/images/oson/partners/inson.png" alt="">
-                                                </div>
-                                            </div>
-                                            <div class="col-lg-9 col-12">
-                                                <div class="row align-items-center justify-content-between">
-                                                    <div class="col-12 ">
-                                                        <div class="row align-items-center justify-content-center">
-                                                            <div class="col-xl-7 col-md-7 col-12 mt-md-0 mt-3">
-                                                                <div class="fs-7 fw-bold text-black text-sm-end ms-lg-3 ms-sm-2 ms-0 d-flex flex-wrap justify-content-between align-items-center">
-                                                                    <div class="">UZS 168,000</div>
-                                                                    <div class="text-black d-md-block">1 yil</div>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-xl-5 col-md-5 col-12 mt-md-0 mt-3">
-                                                                <div class="ms-auto d-flex justify-content-end">
-                                                                    <div class="d-inline-block cursor-responsive-js">
-                                                                        <a href="#!"
-                                                                           class="btn-primary d-flex align-items-center justify-content-between py-2 px-2 run-loader fs-8 buy-now-js ms-auto"
-                                                                           style="width: max-content" data-pjax="0">
-                                                                            <span class=" d-lg-block">Купить</span>
-                                                                            <i class="bx bx-cart-add bx-sm d-inline-block d-lg-none"></i>
-                                                                        </a>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="text-start text-gray mt-3 w-100" style="font-size: 14px;">
-                                    *Компании сортируются по покрытию продаваемого страхового полиса и уровню выплаты
-                                    страховой премии клиентам.
-                                </div>
-                            </div>
+                        <div class="plisi-body text-center">
+                            <h4 class="pb-2 fw-semibold"><?=Yii::t('frontend','Shaxsiy ma’lumotlar')?></h4>
+                            <p class="fw-normal"><?=Yii::t('frontend','Avtomobil va haydovchi ma\'lumotlarini kiriting')?></p>
                         </div>
                     </div>
                 </div>
 
-                <?php Pjax::end(); ?>
+                <div class="col-xl-3 col-lg-4 col-md-6 col-12 mb-4">
+                    <div class="polisi-card d-flex flex-column align-items-center justify-content-center">
+                        <div class="polisi-image pb-4">
+                            <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/polisi-prise.svg" alt="">
+                        </div>
+                        <div class="plisi-body text-center">
+                            <h4 class="pb-2 fw-semibold"><?=Yii::t('frontend','Narxlarni tanlash')?></h4>
+                            <p class="fw-normal"><?=Yii::t('frontend','Narxlarni solishtiring va eng yaxshisini tanlang')?></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-12 mb-4">
+                    <div class="polisi-card d-flex flex-column align-items-center justify-content-center">
+                        <div class="polisi-image pb-4">
+                            <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/polisi-pay.svg" alt="">
+                        </div>
+                        <div class="plisi-body text-center">
+                            <h4 class="pb-2 fw-semibold"><?=Yii::t('frontend','To‘lov jarayoni')?></h4>
+                            <p class="fw-normal"><?=Yii::t('frontend','Polisga to\'lov qiling')?></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-lg-4 col-md-6 col-12 mb-4">
+                    <div class="polisi-card d-flex flex-column align-items-center justify-content-center">
+                        <div class="polisi-image pb-4">
+                            <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/polisi-take.svg" alt="">
+                        </div>
+                        <div class="plisi-body text-center">
+                            <h4 class="pb-2 fw-semibold"><?=Yii::t('frontend','Polisni olish')?></h4>
+                            <p class="fw-normal"><?=Yii::t('frontend','To\'lovdan so\'ng darhol polisni oling')?></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+<section class="online-polisi">
+    <div class="container-lg container-fluid d-flex justify-content-center">
+        <div class="online-polisi-in">
+            <div class="header-text-in d-flex align-items-center mb-4 align-items-sm-start">
+                <h6 class="header-title fw-bold text-center text-sm-start"><?=Yii::t('frontend','Onlayn sug‘urta afzalliklari')?></h6>
+            </div>
+
+            <div class="row align-items-center justify-content-between">
+                <div class="col-12 col-lg-6 d-md-flex flex-lg-column">
+                    <div class="flex-columns me-sm-4 me-lg-0 mb-4">
+                        <div class="online-image me-4 mb-3 mb-lg-0">
+                            <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/time.svg" alt="">
+                        </div>
+                        <div class="online-title ">
+                            <h4 class="fw-semibold mb-2"><?=Yii::t('frontend','Vaqt tejalishi')?></h4>
+                            <p class="fw-normal"><?=Yii::t('frontend','Onlayn sug‘urta polisi rasmiylashtirilishiga o‘rtacha 3 daqiqa
+                                kifoya. Eskichasiga polis sotib olinishiga 2 soatgacha vaqt yo‘qotilishi mumkin')?>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex-columns me-4 me-lg-0 mb-4">
+                        <div class="online-image me-sm-4 mb-3 mb-lg-0">
+                            <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/comfortable.svg" alt="">
+                        </div>
+                        <div class="online-title ">
+                            <h4 class="fw-semibold mb-2"><?=Yii::t('frontend','Ortiqcha bosimsiz va yugur yugurlarsiz')?></h4>
+                            <p class="fw-normal"><?=Yii::t('frontend','Onlayn polisga nima yetsin! Qimmat tarifni tiqishtiradigan
+                                agentlardan sizni holi qilamiz. Xohlagan tarifingizni tanlang')?></p>
+                        </div>
+                    </div>
+
+                    <div class="flex-columns mb-4">
+                        <div class="online-image me-sm-4 mb-3 mb-lg-0">
+                            <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/disappear.svg" alt="">
+                        </div>
+                        <div class="online-title ">
+                            <h4 class="fw-semibold mb-2"><?=Yii::t('frontend','Polis yo\'qolmaydi')?></h4>
+                            <p class="fw-normal"><?=Yii::t('frontend','Polisingiz har doim siz bilan. Endi, kerakli vaqt uni
+                                qidirishga hojat yo\'q. Shaxsiy kabinetingizda kiring, u sizni intizorlik bilan
+                                kutadi')?></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-6">
+                    <div class="online-polisi-right ">
+                        <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets//image/mask-group.svg" class="" alt="">
+                    </div>
+                </div>
             </div>
         </div>
-    </section>
-
-<?php endif; ?>
+    </div>
+</section>
 
 <?php
 $progressValue = 0;

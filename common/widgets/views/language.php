@@ -24,7 +24,7 @@ use yii\helpers\Url;
         $lang_name = ($short) ? $language : $lang_name;
         ?>
         <?php if ($flag): ?>
-            <?php $img = Html::img('@web/themes/v1/images/svg/group-top/flag-' . $language . '.svg', ['alt' => '', 'class' => 'nav-icon-flag--svg', 'width' => 30]); ?>
+            <?php $img = Html::img('@web/themes/v1/images/svg/group-top/flag-' . $language . '.svg', ['alt' => '', 'class' => 'nav-icon-flag--svg',]); ?>
             <?= Html::a($img . ' ' . $lang_name, Url::current(['language-picker-language' => $language_key])); ?>
         <?php else: ?>
             <?= Html::a($lang_name, Url::current(['language-picker-language' => $language_key])); ?>
@@ -40,7 +40,7 @@ use yii\helpers\Url;
     $lang_name = ($short) ? mb_strtoupper($cur_lang) : ($lang_name);
     ?>
 
-    <a class="nav-link-sm d-flex align-items-center fw-bold column-gap-2 dropdown-toggle dropdown-arrow dropdown-toggle-not pe-3 <?= $anchor_class ?>"
+    <a class="nav-link-sm d-flex align-items-center fw-bold column-gap-2 dropdown-toggle dropdown-arrow dropdown-toggle-not pe-3 text-dark <?= $anchor_class ?>"
        href="#"
        id="navbarDropdownLang" role="button" data-bs-toggle="dropdown" aria-expanded="false">
         <?php if ($flag): ?>

@@ -13,38 +13,100 @@ $location = HtmlParts::getItemByKey(HtmlParts::KEY_MAIN_LOCATION);
 
 ?>
 <!--================| FOOTER |================-->
-<footer class="footer py-5 bg-light">
-    <div class="container">
-        <div class="d-flex flex-column align-items-center row-gap-4">
-            <a href="#!" class="mb-4">
-                <?= Html::img(Settings::getLogoValue(), ['class' => 'header-nav-logo d-none', 'alt' => 'footer-logo']) ?>
-            </a>
-            <?= $this->render('inc/menu-footer-links') ?>
-            <ul class="d-flex flex-wrap justify-content-center column-gap-3 row-gap-3 mb-5">
-                <?= SocialNetworksWidget::widget(['has_image' => true]) ?>
-                <li class="d-flex align-items-center">
-                    <a href="<?= Url::to(['/page/view/privacy']) ?>"
-                       class="primary-hover transition fs-7 fw-bold text-white"><?= Yii::t('footer', 'Политика конфиденциальности') ?></a>
-                </li>
-                <li class="d-flex align-items-center ms-md-3 ms-0">
-                    <a href="<?= Url::to(['/page/view/terms_of_service']) ?>"
-                       class="primary-hover transition fs-7 fw-bold text-white"><?= Yii::t('footer', 'Условия обслуживания') ?></a>
-                </li>
-            </ul>
+<footer>
+    <section class="footer">
+        <div class="container-lg container-fluid d-flex align-items-center justify-content-center">
+            <div class="footer-menu">
+                <div class="row">
+                    <div class="col-xl-3 col-md-4 col-sm-7 col-12 mb-5">
+                        <div class="footer-logo">
+                            <?= Html::a(Html::img(Settings::getLogoValue(),
+                                ['class' => 'header-nav-logo me-3', 'alt' => 'logo']),
+                                [isAgentModule() ? Url::to("/agent/dashboard") : Yii::$app->homeUrl],
+                                ['class' => 'd-flex align-items-center column-gap-2']) ?>
+                            <p class="fw-medium"><?= Yii::t('frontend', 'Siz hayotingizga ishonch bilan <br> qarang, biz sizni himoya qilamiz.') ?></p>
+                        </div>
+                    </div>
+                    <div class="col-xl-2 col-md-3 col-sm-5 col-12 mb-5">
+                        <ul class="navbar-na d-block ms-auto me-auto my-lg-0">
+                            <li class="nav-item mx-md-3 d-flex align-items-center">
+                                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/kasko-logo.svg" alt="">
+                                <a class="colors position-relative fw-medium ms-2" aria-current="page"
+                                   href="#about"><?=Yii::t('frontend','KASKO')?></a>
+                            </li>
+                            <li class="nav-item mx-md-3 d-flex align-items-center">
+                                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/osago-logo.svg" alt="">
+                                <a class="colors position-relative fw-medium ms-2" href="#risks"><?=Yii::t('frontend','OSAGO')?></a>
+                            </li>
+                            <li class="nav-item mx-md-3 d-flex align-items-center">
+                                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/sayohat-logo.svg" alt="">
+                                <a class="colors position-relative fw-medium ms-2"
+                                   href="#conpanie-about"><?=Yii::t('frontend','Sayohat')?></a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-xl-3 col-md-5 col-12 mb-5">
+                        <button class="header-navbar-button fw-medium me-4" data-bs-toggle="modal" data-bs-target="#SendmessageModal" data-bs-whatever="@fat">
+                            <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/teligram-logo.svg" class="me-2" alt="">
+                            <?=Yii::t('frontend','Biz bilan bog‘lanish')?>
+                        </button>
+                    </div>
+
+                    <div class="col-xl-4 col-12 mb-5">
+                        <div class="icone-groups">
+                            <div class="icons d-flex align-items-center mb-3">
+                                <a href="">
+                                    <i class="fa-brands fa-facebook-f text-black  d-flex align-items-center justify-content-center me-3"></i>
+                                </a>
+                                <a href="">
+                                    <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/Social.svg" class="me-3" alt="">
+                                </a>
+                                <a href="">
+                                    <i class="fa-brands fa-x-twitter text-black d-flex align-items-center justify-content-center"></i>
+                                </a>
+                            </div>
+
+                            <div class="application">
+                                <h4 class="mb-3 fw-medium"><?=Yii::t('frontend','Mobil ilovani yuklab oling!')?></h4>
+                                <div class="application-text">
+                                    <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/Google Play.svg"
+                                         alt="">
+                                    <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/Play Store.svg"
+                                         alt="">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!--            --><?php //= $this->render('inc/menu-footer-links') ?>
+            <!--            <ul class="d-flex flex-wrap justify-content-center column-gap-3 row-gap-3 mb-5">-->
+            <!--                --><?php //= SocialNetworksWidget::widget(['has_image' => true]) ?>
+            <!--                <li class="d-flex align-items-center">-->
+            <!--                    <a href="--><?php //= Url::to(['/page/view/privacy']) ?><!--"-->
+            <!--                       class="primary-hover transition fs-7 fw-bold text-white">-->
+            <?php //= Yii::t('footer', 'Политика конфиденциальности') ?><!--</a>-->
+            <!--                </li>-->
+            <!--                <li class="d-flex align-items-center ms-md-3 ms-0">-->
+            <!--                    <a href="--><?php //= Url::to(['/page/view/terms_of_service']) ?><!--"-->
+            <!--                       class="primary-hover transition fs-7 fw-bold text-white">-->
+            <?php //= Yii::t('footer', 'Условия обслуживания') ?><!--</a>-->
+            <!--                </li>-->
+            <!--            </ul>-->
         </div>
-    </div>
+    </section>
     <div class="container">
-        <div class="row my-3 row-gap-2">
-            <ul class="col-md-6">
-                <li class="fs-8 text-light fw-normal text-center" style="max-width: 855px;width: 100%;">
+        <div class="web-polis-footer mb-4 ">
+            <ul class="">
+                <li class="" style="">
                     &copy; <?= Html::encode(Yii::$app->name) ?> <?= date('Y') ?>
                     . <?= Yii::t('app', 'Все права защищены.') ?>
                 </li>
             </ul>
-            <ul class="col-md-6">
-                <li class="d-flex justify-content-center w-100">
+            <ul class="">
+                <li class="">
                     <a href="http://triger.uz/"
-                       class="primary-hover transition fs-7 fw-bold text-white"
+                       class=""
                        rel="nofollow"
                        target="_blank"><?= Yii::t('footer', 'Developed by {companyName}', ['companyName' => 'TRIGGER']) ?></a>
                 </li>

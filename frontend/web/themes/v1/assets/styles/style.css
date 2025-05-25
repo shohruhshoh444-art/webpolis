@@ -1,0 +1,1123 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    /* Gorizontal scrollni olib tashlaydi */
+}
+
+ul {
+    list-style: none;
+}
+
+a {
+    text-decoration: none;
+}
+
+.sticky {
+    position: sticky;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100px;
+    background: white;
+    padding: 200px auto;
+    z-index: 9999;
+    box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px;
+}
+
+.navbar .logo img {
+    width: 229px;
+    height: 60px;
+}
+
+.navbar {
+    margin-bottom: 100px;
+    margin-top: 37px;
+}
+
+.footer-menu .nav-item a,
+.navbar-nav .nav-item a {
+    font-size: 17px;
+    font-family: 'Poppins', serif;
+    color: rgba(33, 40, 50, 1);
+    line-height: 100%;
+}
+
+.module .trigger {
+    position: relative;
+    height: auto;
+}
+
+.location {
+    position: absolute;
+    /* overflow: hidden; */
+    /*transform-origin: (top);*/
+    transform: scaley(0);
+    cursor: pointer;
+    background: white;
+    border-radius: 10px;
+    transition: 0.2s all;
+}
+
+.location img {
+    width: 17px;
+    height: 17px;
+    border-radius: 4px;
+}
+
+.show .location {
+    transform: scaley(1);
+}
+
+#menu-icon {
+    font-size: 35px;
+    color: #B63734;
+    cursor: pointer;
+    z-index: 1001;
+}
+
+.selected {
+    font-size: 17px;
+    font-family: 'Poppins', sans-serif;
+    line-height: 100%;
+    letter-spacing: 0%;
+    color: rgba(33, 40, 50, 1);
+}
+
+.language {
+    cursor: pointer;
+}
+
+.header-navbar-button {
+    width: 255px;
+    height: 60px;
+    background: rgba(182, 55, 52, 1);
+    border-radius: 10px;
+    border: none;
+    font-size: 18px;
+    color: rgba(255, 255, 255, 1);
+    box-shadow: rgba(255, 230, 230, 1) 0px 25px 20px -20px;
+}
+
+.navbar-nav .header-navbar-button {
+    display: none;
+}
+
+.header-exit-button {
+    width: 102px;
+    height: 40px;
+    border-radius: 5px;
+    border: 1px solid rgba(33, 40, 50, 1);
+    color: rgba(33, 40, 50, 1);
+    font-size: 17px;
+    font-family: 'Poppins', serif;
+    line-height: 100%;
+}
+
+/* header */
+.header-bg {
+    background: linear-gradient(0deg, #FFE6E6, transparent);
+    height: 780px;
+}
+
+.navbar-all {
+    width: 1186px;
+}
+
+.header-dectop {
+    width: 1186px;
+}
+
+.header-text-in {
+    width: 752px;
+    height: 484px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-bottom: 5rem;
+}
+
+.header-text-in p.header-title {
+    font-size: 20px;
+    font-family: 'Poppins', serif;
+    color: rgba(182, 55, 52, 1);
+}
+
+.header-text-in h6 {
+    font-size: 55px;
+    font-family: 'Poppins', serif;
+    line-height: 70px;
+    letter-spacing: 2%;
+    color: rgba(24, 30, 75, 1);
+}
+
+.header-text-in p {
+    font-size: 16px;
+    font-family: 'Poppins', serif;
+    color: rgba(94, 98, 130, 1);
+    width: 588px;
+}
+
+.header-text-in button,
+.kalkulator-input .kalkulator-akkardion {
+    width: 170px;
+    height: 60px;
+    border-radius: 10px;
+    background: rgba(182, 55, 52, 1);
+    font-size: 18px;
+    font-family: 'Poppins', serif;
+    color: white;
+    box-shadow: rgba(241, 41, 1, 0.15) 0px 10px 15px 0px;
+}
+
+/* kalkulator */
+.group-image {
+    top: 24px;
+    right: 24px;
+}
+
+.bottom-image img {
+    bottom: 75px;
+    left: 35px;
+
+}
+
+.kalkulator-polis {
+    background: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 36px;
+    transform: translateY(-110px);
+    box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px;
+    width: 1186px;
+}
+
+.kalkulator-title {
+    font-size: 30px;
+    font-family: 'Poppins', serif;
+    color: rgba(20, 24, 62, 1);
+}
+
+.kalkulator-button button {
+    width: 125px;
+    height: 50px;
+    border-radius: 10px;
+    border: 1px solid #D9D9D9;
+    color: #14183E;
+    font-size: 22px;
+    font-family: 'Poppins', serif;
+}
+
+.error-message {
+    color: #dc3545;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+    position: relative;
+    display: block;
+    justify-content: center;
+}
+
+.input-error {
+    border-color: #dc3545 !important;
+}
+
+.kalkulator-input label {
+    color: #5E6282;
+}
+
+.kalkulator-input label span {
+    color: #B63734;
+}
+
+.kalkulator-input input,
+.kalkulator-dropown button {
+    height: 60px;
+    border-radius: 16px;
+    font-size: 24px;
+    font-weight: 600;
+    font-family: 'Poppins', serif;
+    color: rgba(20, 24, 62, 1);
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+}
+
+.kalkulator-input .form-aag {
+    width: 95px;
+}
+
+.kalkulator-input .kalkulator-input .form-aag {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-top-left-radius: 16px;
+    border-bottom-left-radius: 16px;
+}
+
+.kalkulator-input .kalkulator-input input {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.kalkulator-number {
+    width: 252px;
+}
+
+.kalkulator-dropown button {
+    font-size: 16px;
+    font-weight: 500;
+    color: #14183E;
+    border: 1px solid #D9D9D9;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+.custom-dropdown-select {
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 500;
+    color: rgba(20, 24, 62, 1);
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+    padding-left: 24px;
+    padding-right: 24px;
+    height: 60px;
+    width: 250px;
+
+}
+
+.btn-option.active {
+    color: rgba(182, 55, 52, 1);
+    border: 1px solid rgba(182, 55, 52, 1);
+}
+
+.header-row,
+.content-row {
+    padding: 10px;
+}
+
+.column {
+    flex: 1;
+}
+
+.company-line {
+    width: 90%;
+}
+
+.column-insurance,
+.kalkulator-image-insurace {
+    width: 250px;
+    padding-left: 24px;
+}
+
+.column-term {
+    flex: 1;
+}
+
+.column-price {
+    width: 365px;
+}
+
+.header-row div {
+    font-size: 16px;
+    font-family: 'POppins', serif;
+    color: rgba(94, 98, 130, 1);
+}
+
+.content-row h4 {
+    font-size: 18px;
+    font-family: 'Poppins', serif;
+    color: rgba(20, 24, 62, 1);
+}
+
+.insurance-company .header-row,
+.insurance-company .content-row {
+    width: 925px;
+}
+
+.insurance-company .content-row {
+    height: 90px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 1);
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+    padding: 0 24px;
+}
+
+.content-row button {
+    width: 119px;
+    height: 42px;
+    border-radius: 10px;
+    background: rgba(182, 55, 52, 1);
+    font-size: 13px;
+    font-family: 'Poppins', serif;
+    color: rgba(255, 255, 255, 1);
+}
+
+/* polisi */
+.polisi-card {
+    width: 267px;
+    height: 270px;
+    border-radius: 30px;
+    border: 1px solid rgba(254, 192, 206, 1);
+    background: rgba(255, 243, 244, 1);
+}
+
+.plisi-body h4 {
+    font-size: 20px;
+    font-family: 'Poppins', serif;
+    color: rgba(30, 29, 76, 1);
+}
+
+.plisi-body p {
+    font-family: 'Poppins', serif;
+    color: rgba(94, 98, 130, 1);
+    line-height: 26px;
+}
+
+/* online-polisi */
+.online-polisi {
+    margin-top: 80px;
+}
+
+.online-polisi .header-text-in {
+    height: auto;
+    margin-bottom: 0;
+}
+
+.online-polisi-in {
+    width: 1186px;
+}
+
+.flex-columns {
+    display: flex;
+}
+
+.online-title h4 {
+    font-size: 20px;
+    font-family: 'Poppins', serif;
+    color: rgba(20, 24, 62, 1);
+}
+
+.online-title p {
+    font-family: 'Poppins', serif;
+    color: rgba(94, 98, 130, 1);
+    width: 402px;
+}
+
+.online-polisi-right img {
+    width: 100%;
+    height: 100%;
+}
+
+/* about */
+.about {
+    margin-top: 100px;
+}
+
+.about .we {
+    width: 1186px;
+    height: 407px;
+    background: rgba(223, 215, 249, 0.2);
+    border-radius: 20px;
+    border-top-left-radius: 129px;
+}
+
+.we-image {
+    width: 100%;
+    height: 100%;
+}
+
+.we h2 {
+    font-size: 40px;
+    font-family: 'Poppins', serif;
+    letter-spacing: -2%;
+    line-height: 50px;
+    color: rgba(24, 30, 75, 1);
+}
+
+.we p {
+    line-height: 30px;
+    color: rgba(94, 98, 130, 1);
+    font-family: 'Poppins', serif;
+}
+
+.we .circle-top {
+    top: 0px;
+    right: 0px;
+}
+
+.we .circle-bottom {
+    bottom: 0px;
+    left: -85px;
+}
+
+.about-plus {
+    right: 30px;
+    bottom: -70px;
+}
+
+/* partner */
+.partner {
+    margin-top: 80px;
+}
+
+.partner-in {
+    width: 1145px;
+}
+
+.partner-in h1 {
+    color: rgba(20, 24, 62, 1);
+}
+
+.marquee {
+    position: relative;
+    padding: 30px 0;
+    overflow: hidden;
+}
+
+.all-insuranse-cards {
+    margin-top: 100px;
+    width: 1186px;
+}
+
+.all-description {
+    width: 270px;
+}
+
+.all-description h3 {
+    font-size: 24px;
+    font-family: 'Poppins', serif;
+    color: rgba(24, 30, 75, 1);
+    line-height: 40px;
+}
+
+.all-description p {
+    font-size: 14px;
+    font-family: 'Poppins', serif;
+    color: rgba(94, 98, 130, 1);
+}
+
+
+.all-insurance-card {
+    width: 100%;
+    height: 319px;
+    border-radius: 40px;
+    background: rgba(244, 246, 250, 1);
+    overflow: hidden;
+}
+
+.card-all-image img {
+    width: 375px;
+    height: 271px;
+    right: -80px;
+    top: 15px;
+}
+
+.card-all-image .fit {
+    right: 0;
+    top: 0;
+    height: 303px;
+    width: auto;
+}
+
+.all-description button {
+    width: 119px;
+    height: 42px;
+    border-radius: 10px;
+    background: rgba(182, 55, 52, 1);
+    border: none;
+    font-size: 13px;
+    font-family: 'Poppins', serif;
+    color: rgba(255, 255, 255, 1);
+    box-shadow: rgba(241, 41, 1, 0.15) 0px 4px 12px;
+}
+
+/* complete */
+.full-complete {
+    width: 1186px;
+    margin-top: 100px;
+}
+
+.experience {
+    gap: 30px;
+    display: flex;
+}
+
+.experience div {
+    width: 260px;
+    /* height: 100px; */
+    border: 1px solid rgba(254, 192, 206, 1);
+    background: rgba(255, 243, 244, 1);
+    border-radius: 20px;
+}
+
+.experience div h3 {
+    font-size: 32px;
+    font-family: 'Poppins', serif;
+    color: rgba(182, 55, 52, 1);
+}
+
+.experience div p {
+    font-size: 14px;
+    font-family: 'Poppins', serif;
+    color: rgba(182, 55, 52, 1);
+}
+
+.users-description {
+    width: 550px;
+    border-radius: 20px;
+    background: rgba(182, 55, 52, 1);
+}
+
+.full-complete .image {
+    margin-bottom: 50px;
+}
+
+.complete-description h3 {
+    font-size: 40px;
+    font-family: 'Poppins', serif;
+    color: rgba(20, 24, 62, 1);
+}
+
+.complete-description p {
+    font-family: 'Poppins', serif;
+    line-height: 30px;
+    color: rgba(94, 98, 130, 1);
+}
+
+/* reference */
+.reference-in {
+    width: 1186px;
+    height: auto;
+    padding: 30px;
+    border-radius: 20px;
+    border-top-left-radius: 130px;
+    background: rgba(223, 215, 249, .2);
+    margin-top: 80px;
+}
+
+.reference-in .header-text-in {
+    width: auto;
+    height: auto;
+    margin-bottom: 30px;
+}
+
+.reference-in .header-text-in h6 {
+    font-size: 40px;
+}
+
+.accordion-item {
+    width: 1072px;
+}
+
+.value__accordion-title {
+    font-size: 30px;
+    font-family: 'Poppins';
+    color: rgba(20, 24, 62, 1);
+}
+
+.value__accordion-header {
+    cursor: pointer;
+}
+
+.accordion-open {
+    box-shadow: 0 12px 32px hsla(228, 66%, 45%, .1);
+}
+
+.accordion-open .value__accordion-icon {
+    box-shadow: 0 4px 4px hsla(228, 66%, 45%, .1);
+}
+
+.accordion-open .value__accordion-arrow img {
+    transform: rotate(-180deg);
+}
+
+.value__accordion-item {
+    background: rgba(255, 255, 255, 1);
+    margin: auto 40px;
+    border-radius: 30px;
+}
+
+.value__accordion-content {
+    height: 0;
+    overflow: hidden;
+    transition: all .25s ease;
+}
+
+.value__accordion-description {
+    font-size: 20px;
+    font-family: 'Poppins', serif;
+    color: rgba(94, 98, 130, 1);
+}
+
+.accordion-image {
+    right: 0;
+    top: 0;
+}
+
+.accordion-bottom {
+    bottom: 0;
+    left: -80px;
+}
+
+/* footer */
+.footer-menu {
+    margin-top: 100px;
+    width: 1186px;
+}
+
+.footer-logo p {
+    font-size: 13px;
+    font-family: 'Poppins', serif;
+    color: rgba(94, 98, 130, 1);
+}
+
+.footer-menu .header-navbar-button {
+    box-shadow: rgba(241, 41, 1, 0.15) 0px 35px 50px -15px;
+}
+
+.icons i {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    box-shadow: rgba(0, 0, 0, 0.15) 0px 5px 15px 0px;
+}
+
+.application h4 {
+    font-size: 20px;
+    font-family: 'Poppins', serif;
+    color: rgba(94, 98, 130, 1);
+    letter-spacing: 0.5%;
+}
+
+.application-text img {
+    cursor: pointer;
+}
+
+@media screen and (max-width: 1400px) {
+    .bottom-image img {
+        left: -35px;
+    }
+
+    .about-plus {
+        right: -70px;
+        bottom: -70px;
+    }
+}
+
+@media screen and (max-width: 1320px) {
+    .header-text-in {
+        width: 500px;
+    }
+
+    .header-text-in h6 {
+        font-size: 35px;
+    }
+
+    .header-text-in p {
+        width: 450px;
+    }
+
+    .image img {
+        width: 100%;
+        height: auto;
+    }
+
+    .bottom-image {
+        display: none;
+    }
+
+    .about-plus {
+        display: none;
+    }
+
+    .all-insuranse-cards {
+        width: auto;
+    }
+}
+
+@media screen and (max-width: 1200px) {
+    .navbar-nav {
+        position: absolute;
+        top: 100%;
+        left: -100%;
+        width: auto;
+        height: auto;
+        background: white;
+        border-radius: 10px;
+        border-top-right-radius: 0;
+        padding: 24px;
+        transition: all .50s ease;
+        z-index: 9999;
+    }
+
+    .navbar-nav.open {
+        left: 0;
+    }
+
+    .header-navbar-button {
+        display: none;
+    }
+
+    .navbar-nav .header-navbar-button {
+        display: block;
+    }
+
+    .header-dectop {
+        width: auto;
+    }
+
+    .header-text-in {
+        width: 500px;
+    }
+
+    .header-text-in h6 {
+        font-size: 35px;
+    }
+
+    .header-text-in p {
+        width: 450px;
+    }
+
+    .navbar-all,
+    .kalkulator-polis {
+        width: 100%;
+    }
+
+    .polisi-card {
+        width: auto;
+        padding: 0 24px;
+    }
+
+    .online-polisi-right img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .online-title p {
+        width: 370px;
+    }
+
+    .footer-menu {
+        width: 100%;
+    }
+
+    .about .we,
+    .partner-in {
+        width: auto;
+    }
+
+    .all-description {
+        width: 350px;
+    }
+}
+
+@media screen and (max-width: 992px) {
+    .insurance-company .header-row,
+    .insurance-company .content-row {
+        width: 768px;
+    }
+
+    .column-insurance,
+    .kalkulator-image-insurace {
+        width: 280px;
+    }
+
+    .column-price {
+        width: 260px;
+    }
+
+    .kalkulator-input input {
+        height: 50px;
+        width: 160px;
+        font-size: 18px;
+        text-transform: uppercase;
+    }
+
+    .kalkulator-dropown button {
+        height: 50px;
+        width: 200px;
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .kalkulator-dropown ul {
+        width: 200px;
+    }
+
+    .kalkulator-input .form-aag {
+        width: 80px;
+    }
+
+    .online-polisi-right img {
+        display: none;
+    }
+
+    .online-title p {
+        width: auto;
+    }
+
+    .flex-columns {
+        flex-direction: column;
+    }
+
+    .we h2 {
+        font-size: 35px;
+        line-height: 40px;
+    }
+
+    .value__accordion-title {
+        font-size: 25px;
+    }
+}
+
+
+@media screen and (max-width: 930px) {
+    .header-text-in {
+        width: 420px;
+        height: 400px;
+    }
+
+    .header-text-in h6 {
+        font-size: 30px;
+        line-height: 50px;
+    }
+
+    .header-text-in p {
+        width: 420px;
+    }
+
+    .insurance-company .header-row,
+    .insurance-company .content-row {
+        width: 660px;
+    }
+
+    .column-insurance,
+    .kalkulator-image-insurace {
+        width: 220px;
+    }
+
+    .column-price {
+        width: 240px;
+    }
+
+    .group-image img,
+    .bottom-image {
+        display: none;
+    }
+
+    .kalkulator-polis {
+        transform: translateY(-200px);
+    }
+}
+
+@media screen and (min-width: 768px) {
+    .card-all-image img {
+        position: absolute;
+    }
+
+    .all-insurance-card {
+        position: relative;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .header-bg {
+        height: 600px;
+    }
+
+    .header-text-in {
+        width: 100%;
+        height: auto;
+    }
+
+    .header-text-in h6 {
+        font-size: 30px;
+        line-height: 50px;
+    }
+
+    .header-text-in p {
+        width: 100%;
+    }
+
+    .image img {
+        display: flex;
+        justify-content: center;
+    }
+
+    .navbar {
+        margin-bottom: 50px;
+    }
+
+    .insurance-company .content-row {
+        height: auto;
+        width: auto;
+        padding: 15px;
+    }
+
+    .about .we {
+        height: auto;
+        padding: 24px;
+    }
+
+    .all-insurance-card {
+        height: auto;
+    }
+
+    .all-description {
+        width: auto;
+    }
+
+    .experience {
+        flex-direction: column;
+    }
+
+    .users-description,
+    .experience div {
+        width: 100%;
+    }
+
+    .value__accordion-title {
+        font-size: 20px;
+    }
+
+    .value__accordion-item {
+        margin: auto 0;
+    }
+}
+
+@media screen and (max-width: 577px) {
+    .sticky {
+        padding: 20px auto;
+    }
+
+    .nav-header-info,
+    .logo {
+        width: 100%;
+    }
+
+    .navbar-nav {
+        width: 100%;
+    }
+
+    .kalkulator-polis {
+        transform: translateY(-50px);
+    }
+
+    .flex-columns {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .we-image img {
+        width: 100%;
+        height: 100%;
+    }
+
+    .circle-bottom {
+        width: 100%;
+        height: auto;
+    }
+
+    .we h2 {
+        font-size: 20px;
+        line-height: 30px;
+    }
+
+    .kalkulator-button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .kalkulator-button button {
+        width: 140px;
+    }
+}
+
+@media screen and (max-width: 425px) {
+
+    .reference-in .header-text-in h6,
+    .header-text-in h6 {
+        font-size: 25px;
+        line-height: 40px;
+    }
+
+    .header-text-in p.header-title {
+        font-size: 18px;
+    }
+
+    .card-all-image img {
+        width: 300px;
+        height: 236px;
+    }
+
+    .value__accordion-description {
+        font-size: 16px;
+    }
+
+}
+
+.marquee {
+    overflow: hidden;
+    width: 100%;
+    padding: 20px 0;
+    position: relative;
+}
+
+.marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee-animation 10s linear infinite;
+}
+
+.card__article {
+    flex: 0 0 auto;
+    margin: 0 40px;
+    /* ms-5 me-5 o‘rniga */
+}
+
+.card__image {
+    width: 150px;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card__img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+@keyframes marquee-animation {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(-50%);
+    }
+}
+.web-polis-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+}
+.web-polis-footer ul li {
+    font-size: 14px;
+    font-family: 'Poppins', serif;
+    color: rgba(94, 98, 130, 1);
+    line-height: 125%;
+}
+.web-polis-footer a {
+    font-size: 14px;
+    font-family: 'Poppins', serif;
+    color: rgba(94, 98, 130, 1);
+    line-height: 125%;
+}

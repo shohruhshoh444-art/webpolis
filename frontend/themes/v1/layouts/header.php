@@ -35,58 +35,76 @@ function isUrl()
     return Url::to("/agent/dashboard");
 
 }
+
 ?>
-<!--================ MENUS MODAL | Shohrux ================-->
-<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-fullscreen">
-        <div class="modal-content">
-            <div class="modal-header">
-                <div class="container-sm container-fluid d-flex">
-                    <button type="button" class="btn-close box-shadow-none text-black px-0" data-bs-dismiss="modal"
-                            aria-label="Close"></button>
-                </div>
-            </div>
-            <div class="modal-body bg-white pt-md-5 pt-sm-3 pt-3">
-                <div class="container-sm container-fluid">
-                    <div class="row row-gap-3">
-                        <div class="col-12">
-                            <div class="d-flex flex-column align-items-center row-gap-2">
-                                <h3 class="fs-5 text-black">
-                                    <?= Yii::$app->name; ?>
-                                </h3>
-                                <?= $this->render('inc/menu-top-mobile') ?>
-                            </div>
+<style>
+    .lang-switcher {
+        gap: 5px;
+    }
+</style>
+<nav class="navbar navbar-expand-lg" id="myHeader">
+    <div class="container-lg container-fluid justify-content-between">
+        <div class="logo mb-4 mb-sm-0">
+            <?= Html::a(Html::img(Settings::getLogoValue(),
+                ['class' => 'header-nav-logo me-3', 'alt' => 'logo']),
+                [isAgentModule() ? Url::to("/agent/dashboard") : Yii::$app->homeUrl],
+                ['class' => 'd-flex align-items-center column-gap-2']) ?>
+        </div>
+        <ul class="navbar-nav d-xl-flex align-items-start gap-3 ms-auto me-auto my-md-2 my-lg-0 navbar-nav-scroll">
+            <li class="nav-item mx-md-3 d-flex align-items-center">
+                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/kasko-logo.svg" alt="">
+                <a class="colors position-relative fw-medium active ps-1" aria-current="page"
+                   href=""><?= Yii::t('frontend', 'OSAGO') ?></a>
+            </li>
+            <li class="nav-item mx-md-3 d-flex align-items-center">
+                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/osago-logo.svg" alt="">
+                <a class="colors position-relative fw-medium ps-1" href=""><?= Yii::t('frontend', 'OSGOR') ?></a>
+            </li>
+            <li class="nav-item mx-md-3 d-flex align-items-center">
+                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/sayohat-logo.svg" alt="">
+                <a class="colors position-relative fw-medium ps-1" href=""><?= Yii::t('frontend', 'Sayohat') ?></a>
+            </li>
+        </ul>
+        <!--            --><?php //= $this->render('inc/menu-top-main') ?>
+        <button class="header-navbar-button fw-medium me-4" data-bs-toggle="modal"
+                data-bs-target="#SendmessageModal" data-bs-whatever="@fat">
+            <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/teligram-logo.svg" class="me-2"
+                 alt=""><?= Yii::t('frontend', 'Biz bilan bog‘lanish') ?>
+        </button>
+
+        <div class="nav-header-info justify-content-between d-flex align-items-center">
+            <?php if (Yii::$app->user->isGuest): ?>
+                <button class="header-exit-button bg-transparent fw-medium me-4"
+                        onclick="window.location.href='<?= Url::to('/customer/login') ?>'">
+                    <?= Yii::t('frontend', 'Kirish') ?>
+                    <i class="bx bx-user d-lg-none d-block"></i>
+                </button>
+
+
+            <?php else: ?>
+                <a href="<?= Url::to(['/agent/dashboard']) ?>"
+                   class="header-exit-button bg-transparent fw-medium me-4 "
+                   rel="noopener">
+                    <i class="bx bx-user fs-5 lh-1 me-1 d-sm-block"></i>
+                    <span class="d-lg-block d-md-none d-none">
+                                <?php echo Yii::t('frontend', "Xush kelibsiz <b>{username}</b>", [
+                                    'username' => Yii::$app->user->identity['first_name'] . ' ' . Yii::$app->user->identity['last_name'],
+                                ]); ?>
+                            </span>
+                </a>
+            <?php endif; ?>
+            <div class="d-flex align-items-center">
+
+                <div class="module me-2">
+                    <div class="trigger">
+
+                        <div class="dropdown">
+                            <?= \common\widgets\LanguageSwitcherWidget::widget(['is_front' => true, 'flag' => true, 'container_tag' => 'a', 'container_class' => 'laguage dropdown-item d-flex align-items-center lang-switcher']) ?>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-</div>
+</nav>
 
-<!--==================== HEADER | Shohrux ====================-->
-<header class="header">
-    <nav class="py-3 <?= isAgentModule() ? 'bg-white':'bg-light' ?> " id="myHeader">
-        <div class=" <?= isAgentModule() ? 'container-fluid':'container' ?> ">
-            <div class="d-flex align-items-center justify-content-between">
-                <?= Html::a(Html::img(Settings::getLogoValue(),
-                    ['class' => 'header-nav-logo me-3', 'alt' => 'logo']),
-                    [isAgentModule() ? Url::to("/agent/dashboard") : Yii::$app->homeUrl],
-                    ['class' => 'd-flex align-items-center column-gap-2']) ?>
-                <?= $this->render('inc/menu-top-main') ?>
-                <div class="d-flex align-items-center column-gap-sm-3 column-gap-2 ms-3">
-                    <div class="nav-item-top dropdown">
-                        <!-- Language -->
-                        <?= \common\widgets\LanguageSwitcherWidget::widget(['is_front' => true, 'flag' => true, 'container_tag' => 'a', 'container_class' => 'dropdown-item dropdown-item-language', 'anchor_class' => isAgentModule() ? 'text-black' : 'text-white ']) ?>
-                        <!-- End Language -->
-                    </div>
-                </div>
-                <button type="button"
-                        class="outline-none border-none bg-transparent d-lg-none d-flex align-items-center justify-content-center"
-                        data-bs-toggle="modal" data-bs-target="#exampleModal">
-                    <i class="fs-3 text-primary bx bx-menu"></i>
-                </button>
-            </div>
-        </div>
-    </nav>
-</header>
+

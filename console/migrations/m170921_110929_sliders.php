@@ -64,7 +64,10 @@ class m170921_110929_sliders extends Migration
         $this->batchInsert('slider_items',
             ['slider_id', 'title', 'subtitle', 'description', 'link', 'image', 'weight', 'status', 'created_at', 'updated_at'],
             [
-                [1, 'Что-то неожиданное случилось по дороге?', '', 'С сервисом LiTRO вы никогда не останетесь с проблемой наедине.', '/policy/osgo/calculate', '/themes/v1/assets/images/intro-img.png', 0, SliderItems::STATUS_ACTIVE, time(), time()],
+                [1, 'sayohatning lazzatini tating ', 'Barcha noma’lum xavflarni qoplovchi sayohat sug‘urtasi bilan jahon bo‘ylab sayohat qiling! Bevosita tibbiy yordam, reys bekor qilinishi, yo‘qolgan bagaj va boshqalarga qarshi mukammal himoya.', 'Sayohatingiz himoyada — Ishonch bilan sayohat qiling!', '#', '/themes/v1/assets/image/trevel-exprt.svg', 0, SliderItems::STATUS_ACTIVE, time(), time()],
+                [1, 'sayohatning lazzatini tating ', 'Barcha noma’lum xavflarni qoplovchi sayohat sug‘urtasi bilan jahon bo‘ylab sayohat qiling! Bevosita tibbiy yordam, reys bekor qilinishi, yo‘qolgan bagaj va boshqalarga qarshi mukammal himoya.', 'Sayohatingiz himoyada — Ishonch bilan sayohat qiling!', '#', '/themes/v1/assets/image/trevel-exprt.svg', 0, SliderItems::STATUS_ACTIVE, time(), time()],
+                [1, 'sayohatning lazzatini tating ', 'Barcha noma’lum xavflarni qoplovchi sayohat sug‘urtasi bilan jahon bo‘ylab sayohat qiling! Bevosita tibbiy yordam, reys bekor qilinishi, yo‘qolgan bagaj va boshqalarga qarshi mukammal himoya.', 'Sayohatingiz himoyada — Ishonch bilan sayohat qiling!', '#', '/themes/v1/assets/image/trevel-exprt.svg', 0, SliderItems::STATUS_ACTIVE, time(), time()],
+
             ]
         );
     }

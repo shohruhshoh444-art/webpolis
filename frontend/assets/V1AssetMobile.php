@@ -13,24 +13,20 @@ class V1AssetMobile extends AssetBundle
     public $basePath = '@webroot/themes/v1';
     public $baseUrl = '@web/themes/v1';
     public $css = [
-        'datepicker/dist/datepicker.css',
-        'styles/nice-select2.css',
-        'styles/swiper-bundle.min.css',
-        'styles/box-icons.min.css',
-        'styles/self/pretty-checkbox.css',
-        'styles/self/icon.css',
-        'styles/self/aos.css',
         'assets/styles/main.css',
-        'assets/styles/breakpoints.css',
+
+        'assets/styles/bootstrap.min.css',
+        'assets/styles/root.css',
+        'assets/styles/style.css',
+        'assets/styles/swiper-bundle.min.css',
     ];
     public $js = [
         'datepicker/dist/datepicker.js',
-        'scripts/self/swiper-bundle.min.js',
-        'scripts/box-icons.min.js',
-        'scripts/nice-select2.js',
-        'js/jquery.mask.min.js',
-        'scripts/self/lottie-player.js',
-        'assets/script/main.js',
+
+        'assets/js/bootstrap.bundle.min.js',
+        'assets/js/main.js',
+        'assets/js/swiper-bundle.min.js',
+
     ];
     public $depends = [
         'yii\web\YiiAsset',
