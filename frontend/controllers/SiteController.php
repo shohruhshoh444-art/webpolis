@@ -194,15 +194,6 @@ class SiteController extends Controller
             ]);
         }
 
-
-        if ($session->has('model_osgo_calc')) {
-            $session_model = $session->get('model_osgo_calc');
-            if (!empty($session_model)) {
-                $attrs = ($session_model);
-                $modelOsgo->attributes = (array)$attrs;
-            }
-        }
-        
         
         return $this->render('index', [
             'title' => Settings::getSettingValue(Settings::KEY_SITE_NAME),
