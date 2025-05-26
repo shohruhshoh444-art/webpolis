@@ -46,10 +46,12 @@ $location = HtmlParts::getItemByKey(HtmlParts::KEY_MAIN_LOCATION);
                         </ul>
                     </div>
                     <div class="col-xl-3 col-md-5 col-12 mb-5">
+                        <a href="https://www.t.me/Otabek_071" target="_blank">
                         <button class="header-navbar-button fw-medium me-4" data-bs-toggle="modal" data-bs-target="#SendmessageModal" data-bs-whatever="@fat">
                             <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/teligram-logo.svg" class="me-2" alt="">
                             <?=Yii::t('frontend','Biz bilan bog‘lanish')?>
                         </button>
+                        </a>
                     </div>
 
                     <div class="col-xl-4 col-12 mb-5">
@@ -58,7 +60,7 @@ $location = HtmlParts::getItemByKey(HtmlParts::KEY_MAIN_LOCATION);
                                 <a href="">
                                     <i class="fa-brands fa-facebook-f text-black  d-flex align-items-center justify-content-center me-3"></i>
                                 </a>
-                                <a href="">
+                                <a href="https://www.instagram.com/webpolis.uz" target="_blank">
                                     <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/Social.svg" class="me-3" alt="">
                                 </a>
                                 <a href="">

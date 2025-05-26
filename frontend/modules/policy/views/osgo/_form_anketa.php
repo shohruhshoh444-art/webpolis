@@ -723,7 +723,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                 <?php if(!($model->owner_fy == PolicyOsgo::LEGAL_TYPE_YUR && $model->driver_limit_id == PolicyOsgo::DEFAULT_DRIVER_LIMIT)): ?>
                                     <div class="pull-right- page-footer-button mb-3">
                                         <button type="button"
-                                                class="add-item-driver btn btn-primary py-2 px-3">
+                                                class="add-item-driver btn text-white py-2 px-3" style="background-color:  rgba(182, 55, 52, 1);border-color: rgba(182, 55, 52, 1)">
                                             <?= ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED) ? Yii::t('policy', 'Добавить водителя') : Yii::t('policy', 'Добавить родственник') ?>
                                         </button>
                                     </div>
@@ -772,7 +772,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                             <div class="">
                                 <div class="page-footer-button">
                                     <div class="form-group d-flex justify-content-start">
-                                        <?= Html::submitButton(Yii::t('policy', 'Перейти к просмотру'), ['class' => 'text-white fs-7 btn btn-primary rounded-3 py-2 px-3 run-loader submitForm w-100Mb']) ?>
+                                        <?= Html::submitButton(Yii::t('policy', 'Перейти к просмотру'), ['class' => 'text-white fs-7 btn rounded-3 py-2 px-3 run-loader submitForm w-100Mb', 'style' => 'background: rgba(182, 55, 52, 1); border-color: rgba(182, 55, 52, 1);']) ?>
                                     </div>
                                 </div>
                             </div>

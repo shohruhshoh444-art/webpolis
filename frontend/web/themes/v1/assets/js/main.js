@@ -34,13 +34,8 @@ menuLinks.forEach(link => {
 
 
 
-const dropdown = document.querySelector('.module');
-const list = document.querySelector('.trigger');
 const selected = document.querySelector('.location');
 
-dropdown.addEventListener('click', () => {
-    list.classList.toggle('show')
-});
 
 
 
@@ -114,43 +109,43 @@ document.addEventListener('DOMContentLoaded', () => {
     const accordion = document.getElementById('collapseExample');
   
     // Maskalar
-    IMask(carNumberInput, {
-            mask:'00 A 000 AA',
-      blocks: {
-        A: {
-          mask: /^[A-Z]$/,
-          prepare: (str) => str.toUpperCase().slice(0, 1),
-        },
-      },
-    //   lazy: false,
-      overwrite: true,
-    });
+    // IMask(carNumberInput, {
+    //         mask:'00 A 000 AA',
+    //   blocks: {
+    //     A: {
+    //       mask: /^[A-Z]$/,
+    //       prepare: (str) => str.toUpperCase().slice(0, 1),
+    //     },
+    //   },
+    // //   lazy: false,
+    //   overwrite: true,
+    // });
   
-    IMask(passportSeriesInput, {
-      mask: 'AAA',
-      blocks: {
-        A: {
-          mask: /^[A-Z]$/,
-          prepare: (str) => str.toUpperCase().slice(0, 1),
-        },
-      },
-      lazy: false,
-      overwrite: true,
-    });
-  
-    IMask(passportNumberInput, {
-      mask: '0000000',
+    // IMask(passportSeriesInput, {
+    //   mask: 'AAA',
+    //   blocks: {
+    //     A: {
+    //       mask: /^[A-Z]$/,
+    //       prepare: (str) => str.toUpperCase().slice(0, 1),
+    //     },
+    //   },
     //   lazy: false,
-      overwrite: true,
-    });
+    //   overwrite: true,
+    // });
+  
+    // IMask(passportNumberInput, {
+    //   mask: '0000000',
+    // //   lazy: false,
+    //   overwrite: true,
+    // });
   
     // Enter bosilganda keyingi inputga o'tish
-    carNumberInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        passportSeriesInput.focus();
-      }
-    });
+    // carNumberInput.addEventListener('keydown', (e) => {
+    //   if (e.key === 'Enter') {
+    //     e.preventDefault();
+    //     passportSeriesInput.focus();
+    //   }
+    // });
   
     passportSeriesInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
@@ -230,19 +225,9 @@ const toggleItem = (item) =>{
         item.classList.remove('accordion-open')
     }else{
         accordionContent.style.height = accordionContent.scrollHeight + 'px'
-        item.classList.add('accordion-open') 
+        item.classList.add('accordion-open')
     }
 }
-
-
-document.querySelectorAll('.dropdown-item').forEach(item => {
-    item.addEventListener('click', function (e) {
-      e.preventDefault();
-      const value = this.getAttribute('data-value');
-      document.getElementById('driver-count').textContent = `${value} nafar haydovchi`;
-      clearError(document.getElementById('driver-count'));
-    });
-});
 
 
 

@@ -41,7 +41,7 @@ if ($footerText !== null)
 <?= $this->render('@frontend/modules/policy/views/osgo/_form_osgo', [
     'model' => $modelOsgo,
     'companies' => $companies,
-
+    'result' => $result,
 ]) ?>
 
 

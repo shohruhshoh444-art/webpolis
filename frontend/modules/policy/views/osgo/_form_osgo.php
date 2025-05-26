@@ -36,9 +36,6 @@ $isShow = !empty($result['osgo']['prem']);
                 <button id="btn-osago" class="bg-transparent btn-option fw-medium mb-3">
                     <?= Yii::t('frontend', 'OSAGO') ?>
                 </button>
-                <button id="btn-osgor" class="ms-sm-3 me-sm-3 btn-option bg-transparent fw-medium mb-3">
-                    <?= Yii::t('frontend', 'OSGOR') ?>
-                </button>
             </div>
 
 
@@ -129,8 +126,8 @@ $isShow = !empty($result['osgo']['prem']);
                 </div>
             </div>
 
-            <div class="collapse show mb-5 " id="collapseExample">
-                <?php if (!empty($companies)): ?>
+            <div class="collapse mb-5 <?= $isShow ? 'show' : '' ?>" id="collapseExample">
+                <?php if (!empty($companies)):?>
                     <div class="insurance-company d-flex flex-column align-items-center">
                         <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/company-line.svg"
                              class="company-line" alt="">
@@ -149,9 +146,7 @@ $isShow = !empty($result['osgo']['prem']);
                                 </div>
                             </div>
 
-                            <?php foreach ($companies as $company):
-
-                                ?>
+                            <?php foreach ($companies as $company):?>
                                 <div class="col-md-12 col-sm-6 col-12 mb-4">
                                     <div class="kalkulator-sugurta d-flex flex-column align-items-center">
                                         <div class="content-row d-md-flex align-items-center justify-content-between">
@@ -162,7 +157,7 @@ $isShow = !empty($result['osgo']['prem']);
                                             </div>
                                             <h4 class="column fw-medium mb-3 mb-md-0"><?= Yii::t('frontend', '1 yil') ?></h4>
                                             <h4 class="column fw-medium mb-3 mb-md-0">
-                                                <?= Yii::t('frontend', 'UZS') ?> <?= number_format($result['osgo']['prem'] ?? 0) ?>
+                                                <?= isset($result['osgo']['prem']) ? number_format($result['osgo']['prem']) : '' ?> <?= Yii::t('frontend', 'UZS') ?>
                                             </h4>
                                             <a href="<?= Url::to(['/policy/osgo/form', 'cid' => $company->id]) ?>" class="text-white" data-pjax="0">
                                                 <button class="colu border-0 fw-medium">

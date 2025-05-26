@@ -66,12 +66,13 @@ function isUrl()
             </li>
         </ul>
         <!--            --><?php //= $this->render('inc/menu-top-main') ?>
-        <button class="header-navbar-button fw-medium me-4" data-bs-toggle="modal"
-                data-bs-target="#SendmessageModal" data-bs-whatever="@fat">
-            <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/teligram-logo.svg" class="me-2"
-                 alt=""><?= Yii::t('frontend', 'Biz bilan bog‘lanish') ?>
-        </button>
-
+        <a href="https://www.t.me/Otabek_071" target="_blank">
+            <button class="header-navbar-button fw-medium me-4" data-bs-toggle="modal"
+                    data-bs-target="#SendmessageModal" data-bs-whatever="@fat">
+                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/teligram-logo.svg" class="me-2" alt="">
+                <?= Yii::t('frontend', 'Biz bilan bog‘lanish') ?>
+            </button>
+        </a>
         <div class="nav-header-info justify-content-between d-flex align-items-center">
             <?php if (Yii::$app->user->isGuest): ?>
                 <button class="header-exit-button bg-transparent fw-medium me-4"
@@ -79,8 +80,6 @@ function isUrl()
                     <?= Yii::t('frontend', 'Kirish') ?>
                     <i class="bx bx-user d-lg-none d-block"></i>
                 </button>
-
-
             <?php else: ?>
                 <a href="<?= Url::to(['/agent/dashboard']) ?>"
                    class="header-exit-button bg-transparent fw-medium me-4 "
@@ -93,18 +92,13 @@ function isUrl()
                             </span>
                 </a>
             <?php endif; ?>
-            <div class="d-flex align-items-center">
-
-                <div class="module me-2">
-                    <div class="trigger">
-
+            <div class="d-flex align-items-center lang-selector">
                         <div class="dropdown">
                             <?= \common\widgets\LanguageSwitcherWidget::widget(['is_front' => true, 'flag' => true, 'container_tag' => 'a', 'container_class' => 'laguage dropdown-item d-flex align-items-center lang-switcher']) ?>
                         </div>
-                    </div>
-                </div>
             </div>
         </div>
+    </div>
 </nav>
 
 
