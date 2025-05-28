@@ -137,7 +137,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                     <div class="col-md-2 col-3 series-two-things-right-last-btn">
                                                         <label class="invisible main-form-label control-label main-form-label small label-color my-1 ms-2">hide</label>
                                                         <button type="button" id="check-owner"
-                                                                class="ms-auto check-button btn btn-primary d-flex align-items-center justify-content-center anketa__check">
+                                                                class="ms-auto check-button btn d-flex align-items-center justify-content-center anketa__check" style="background-color: rgba(182, 55, 52, 1);">
                                                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
                                                                  xmlns="http://www.w3.org/2000/svg" class="check-icon">
                                                                 <path fill-rule="evenodd" clip-rule="evenodd"
@@ -258,7 +258,8 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                 <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-3 series-two-things-right-last-btn ms-auto">
                                                     <label for="" class="control-label invisible">btn</label>
                                                     <button type="button" id="check-applicant"
-                                                            class="ms-auto p-0 btn search-btn bg-primary d-flex align-items-center justify-content-center border-0 text-capitalize check-button <?= ($model->isNewRecord) ? 'check' : 'clear' ?>">
+                                                            class="ms-auto p-0 btn search-btn d-flex align-items-center justify-content-center border-0 text-capitalize check-button <?= ($model->isNewRecord) ? 'check' : 'clear' ?>">
+                                                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                                                         <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
                                                              xmlns="http://www.w3.org/2000/svg" class="check-icon">
                                                             <path fill-rule="evenodd" clip-rule="evenodd"

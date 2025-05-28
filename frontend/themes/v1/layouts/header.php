@@ -82,15 +82,15 @@ function isUrl()
                 </button>
             <?php else: ?>
                 <a href="<?= Url::to(['/agent/dashboard']) ?>"
-                   class="header-exit-button bg-transparent fw-medium me-4 "
+                   class="header-exit-button bg-transparent fw-medium me-4 d-flex align-items-center justify-content-center"
+                   style="height: 40px; width: 100px; border: 1px solid #000; border-radius: 6px;"
                    rel="noopener">
                     <i class="bx bx-user fs-5 lh-1 me-1 d-sm-block"></i>
                     <span class="d-lg-block d-md-none d-none">
-                                <?php echo Yii::t('frontend', "Xush kelibsiz <b>{username}</b>", [
-                                    'username' => Yii::$app->user->identity['first_name'] . ' ' . Yii::$app->user->identity['last_name'],
-                                ]); ?>
-                            </span>
+                        <?= Yii::t('frontend', "Agent"); ?>
+                    </span>
                 </a>
+
             <?php endif; ?>
             <div class="d-flex align-items-center lang-selector">
                         <div class="dropdown">
