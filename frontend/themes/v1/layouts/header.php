@@ -80,7 +80,7 @@ function isUrl()
                     <i class="bx bx-user d-lg-none d-block"></i>
                 </button>
             <?php else: ?>
-                <a href="<?= Url::to(['/agent/dashboard']) ?>"
+                <a href=""
                    class="header-exit-button bg-transparent fw-medium me-4 d-flex align-items-center justify-content-center"
                    style="height: 40px; width: 100px; border: 1px solid #000; border-radius: 6px;"
                    rel="noopener">
