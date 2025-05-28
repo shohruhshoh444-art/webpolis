@@ -74,24 +74,23 @@ function isUrl()
             </button>
         </a>
         <div class="nav-header-info justify-content-between d-flex align-items-center">
-<!--            --><?php //if (Yii::$app->user->isGuest): ?>
-<!--                <button class="header-exit-button bg-transparent fw-medium me-4"-->
-<!--                        onclick="window.location.href='--><?php //= Url::to('/customer/login') ?>
-<!--//                    --><?php ////= Yii::t('frontend', 'Kirish') ?>
-<!--                    <i class="bx bx-user d-lg-none d-block"></i>-->
-<!--                </button>-->
-<!--            --><?php //else: ?>
-<!--                <a href="--><?php //= Url::to(['/agent/dashboard']) ?><!--"-->
-<!--                   class="header-exit-button bg-transparent fw-medium me-4 d-flex align-items-center justify-content-center"-->
-<!--                   style="height: 40px; width: 100px; border: 1px solid #000; border-radius: 6px;"-->
-<!--                   rel="noopener">-->
-<!--                    <i class="bx bx-user fs-5 lh-1 me-1 d-sm-block"></i>-->
-<!--                    <span class="d-lg-block d-md-none d-none">-->
-<!--                        --><?php //= Yii::t('frontend', "Agent"); ?>
-<!--                    </span>-->
-<!--                </a>-->
-<!---->
-<!--            --><?php //endif; ?>
+            <?php if (Yii::$app->user->isGuest): ?>
+                <button class="header-exit-button bg-transparent fw-medium me-4">
+                    <?= Yii::t('frontend', 'Kirish') ?>
+                    <i class="bx bx-user d-lg-none d-block"></i>
+                </button>
+            <?php else: ?>
+                <a href="<?= Url::to(['/agent/dashboard']) ?>"
+                   class="header-exit-button bg-transparent fw-medium me-4 d-flex align-items-center justify-content-center"
+                   style="height: 40px; width: 100px; border: 1px solid #000; border-radius: 6px;"
+                   rel="noopener">
+                    <i class="bx bx-user fs-5 lh-1 me-1 d-sm-block"></i>
+                    <span class="d-lg-block d-md-none d-none">
+                        <?= Yii::t('frontend', "Agent"); ?>
+                    </span>
+                </a>
+
+            <?php endif; ?>
             <div class="d-flex align-items-center lang-selector">
                         <div class="dropdown">
                             <?= \common\widgets\LanguageSwitcherWidget::widget(['is_front' => true, 'flag' => true, 'container_tag' => 'a', 'container_class' => 'laguage dropdown-item d-flex align-items-center lang-switcher']) ?>
