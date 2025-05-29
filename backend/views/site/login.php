@@ -21,7 +21,7 @@ $companies = Company::find()->where(['status' => 1])->all();
         <div class="company-logos">
             <?php foreach ($companies as $company): ?>
                 <?php if ($company->logo): ?>
-                    <img src="<?= Yii::getAlias('@web' . $company->logo) ?>" alt="Company Logo">
+<!--                    <img src="--><?php //= Yii::getAlias('@web' . $company->logo) ?><!--" alt="Company Logo">-->
                 <?php endif; ?>
             <?php endforeach; ?>
         </div>
