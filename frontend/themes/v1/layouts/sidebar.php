@@ -8,6 +8,7 @@ use yii\helpers\Url;
 $menus = Menus::findOne(['key' => 'agent_menu']);
 $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere(['status' => MenuItems::STATUS_ACTIVE])->all();
 ?>
+<link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 <div class="flex-shrink-0 py-3 px-2">
     <ul class="list-unstyled ps-0">
         <li class="mb-1">
@@ -15,7 +16,7 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
                 <svg class="d-none" width="30" height="24">
                     <use xlink:href="#bootstrap"/>
                 </svg>
-                <span class="fs-6 fw-semibold text-primary ms-2">
+                <span class="fs-6 fw-semibold text-danger ms-2">
                     <i class="bx bx-home fs-5 lh-1 me-1"></i>
                     <?= Yii::t('frontend', 'Home') ?>
                 </span>
@@ -35,7 +36,7 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
                             <?php foreach ($items as $index => $item): ?>
                                 <li>
                                     <a href="#"
-                                       class="link-body-emphasis d-inline-flex m-0 w-100 py-2 text-decoration-none rounded text-primary"
+                                       class="link-body-emphasis d-inline-flex m-0 w-100 py-2 text-decoration-none rounded text-danger"
                                        data-bs-toggle="collapse"
                                        data-bs-target="#submenu-<?= mb_strtolower($item->id) ?>"
                                        aria-expanded="false">
@@ -46,7 +47,7 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
                                         <ul class="list-unstyled ps-3">
                                             <li class="py-1" style="cursor: pointer;">
                                                 <a href="<?= $item->url ?>" class="text-muted text-decoration-none d-flex align-items-center ">
-                                                    <box-icon type="solid" name="shopping-bag" size="1.1em" color="rgba(24,166,57,0.78)" style="margin-bottom: 5px;"></box-icon>
+                                                    <box-icon type="solid" name="shopping-bag" size="1.1em" color="rgba(182, 55, 52, 1)" style="margin-bottom: 5px;"></box-icon>
                                                     <span class="ms-2" style="display: inline-flex; align-items: center;"><?= Yii::t('frontend', 'Portfel') ?></span>
                                                 </a>
                                             </li>

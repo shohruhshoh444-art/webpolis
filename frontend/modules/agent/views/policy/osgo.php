@@ -32,6 +32,14 @@ $gridColumns = [
         'visible' => (Yii::$app->user->can('administrator')),
     ],
     [
+        'attribute' => 'company_id',
+        'format' => 'raw',
+        'value' => 'company.name',
+        'visible' => $productType == PolicyOsgo::PRODUCT_TYPE_OSGO,
+        'contentOptions' => ['style'=>'vertical-align: middle;'],
+        'filter' => ArrayHelper::map(PolicyOsgo::find()->with(['company'])->where(['not', ['company_id' => null]])->all(),'company_id','company.name'),
+    ],
+    [
         'attribute' => 'policy_series',
         'format' => 'raw',
         'value' => function (PolicyOsgo $model) {
@@ -156,14 +164,7 @@ $gridColumns = [
     //'vehicle_body_number',
     //'vehicle_engine_number',
     //'source',
-    [
-        'attribute' => 'company_id',
-        'format' => 'raw',
-        'value' => 'company.name',
-        'visible' => $productType == PolicyOsgo::PRODUCT_TYPE_OSGO,
-        'contentOptions' => ['style'=>'vertical-align: middle;'],
-        'filter' => ArrayHelper::map(PolicyOsgo::find()->with(['company'])->where(['not', ['company_id' => null]])->all(),'company_id','company.name'),
-    ],
+
 //    'ins_anketa_id',
     //'ins_policy_id',
     //'uuid_fond',
