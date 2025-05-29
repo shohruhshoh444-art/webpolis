@@ -55,7 +55,7 @@ class m220917_173620_create_company_table extends Migration
                 ['NEO Insurance', '/themes/v1/images/oson/partners/neologo.svg', 'https://api.neoinsurance.uz/api/', 'https://neoinsurance.uz/', 'do-it', 'c87e3636670322417419468fc00aceb5', '', '', '', '', 27, 1, 0, _date_current(), _date_current()],
                 ['Inson', '/themes/v1/images/oson/partners/inson.png', 'https://api.insonline.uz/', 'https://insuranceon.uz/', 'epolis_api', 'ep0l|$#@p|101%', '509fec060b07da178266ad5de962bfbc', '', '', '', 27, 0, 0, _date_current(), _date_current()],
                 ['My Insurance', '/themes/v1/images/oson/partners/my_insurance_logo.png', 'https://e-mi.uz/', 'https://myinsurance.uz/', 'webpolis', 'dBv2jzChHq9F8%7sv', '', '', '', '', 66, 1, 1, _date_current(), _date_current()],
-                ['ALSKOM', '/themes/v1/images/oson/partners/alskom_logo.svg', 'https://api-osgo.alskom.uz/api/', 'https://alskom.uz/', 'WEB_POLIS', 'WEB321', '', '', '', '', 66, 1, 1, _date_current(), _date_current()],
+                ['ALSKOM', '/themes/v1/images/oson/partners/alskom_logo.svg', 'https://api-test-osgo.alskom.uz/api/', 'https://alskom.uz/', 'WEB_POLIS', 'WEB321', '', '', '', '', 66, 1, 1, _date_current(), _date_current()],
             ]
         );
 

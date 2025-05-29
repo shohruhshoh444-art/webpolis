@@ -14,16 +14,14 @@ class V1Asset extends AssetBundle
     public $baseUrl = '@web/themes/v1';
     public $css = [
         'datepicker/dist/datepicker.css',
-        'styles/nice-select2.css',
         'styles/swiper-bundle.min.css',
-        'styles/box-icons.min.css',
-        'styles/self/pretty-checkbox.css',
-        'styles/self/icon.css',
-        'styles/self/aos.css',
         'assets/styles/main.css',
-        'assets/styles/breakpoints.css',
-        'styles/select2.min.css',
-//        'styles/self/additionalClasses.css',
+        'assets/styles/bootstrap.min.css',
+        'assets/styles/main.css',
+        'assets/styles/root.css',
+        'assets/styles/style.css',
+        'assets/styles/swiper-bundle.min.css',
+
     ];
     public $js = [
         'datepicker/dist/datepicker.js',

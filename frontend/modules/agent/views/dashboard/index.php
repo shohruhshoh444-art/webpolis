@@ -180,43 +180,43 @@ $gridColumns = [
                     </div>
                     <?php  ActiveForm::end(); ?>
                 </div>
-                <div class="col-lg-3 col-md-3 col-sm-3">
-                    <div class="text-right">
-                        <label class="form-label has-star"><span> &nbsp;</span></label>
-                        <?php echo ExportMenu::widget([
-                            'dataProvider' => $dataProvider,
-                            'bsVersion' => '3.x',
-                            'asDropdown' => false,
-                            'columns' => $gridColumns,
-                            'filename' => 'report_agent',
-                            'exportConfig' => [
-                                ExportMenu::FORMAT_HTML => false,
-                                ExportMenu::FORMAT_TEXT => false,
-                                ExportMenu::FORMAT_PDF => false,
-                                ExportMenu::FORMAT_CSV => false,
-                                ExportMenu::FORMAT_EXCEL => false,
-                                ExportMenu::FORMAT_EXCEL_X => [
-                                    'label' => '<i class="fa fa-download"></i>&nbsp&nbsp&nbsp'. Yii::t('policy','Yuklab olish'),
-                                    'icon' => 'file-code-o',
-                                    'iconOptions' => ['class' => 'text-primary'],
-                                    'linkOptions' => [
-                                        'class' => 'btn btn-success',
-                                        'target' => '_blank'
-                                    ],
-                                    'alertMsg' => 'The export file will be generated for download.',
-                                    'showConfirmAlert' => false,
-                                ]
-                            ],
-                        ]); ?>
-                    </div>
-                </div>
+<!--                <div class="col-lg-3 col-md-3 col-sm-3">-->
+<!--                    <div class="text-right">-->
+<!--                        <label class="form-label has-star"><span> &nbsp;</span></label>-->
+<!--                        --><?php //echo ExportMenu::widget([
+//                            'dataProvider' => $dataProvider,
+//                            'bsVersion' => '3.x',
+//                            'asDropdown' => false,
+//                            'columns' => $gridColumns,
+//                            'filename' => 'report_agent',
+//                            'exportConfig' => [
+//                                ExportMenu::FORMAT_HTML => false,
+//                                ExportMenu::FORMAT_TEXT => false,
+//                                ExportMenu::FORMAT_PDF => false,
+//                                ExportMenu::FORMAT_CSV => false,
+//                                ExportMenu::FORMAT_EXCEL => false,
+//                                ExportMenu::FORMAT_EXCEL_X => [
+//                                    'label' => '<i class="fa fa-download"></i>&nbsp&nbsp&nbsp'. Yii::t('policy','Yuklab olish'),
+//                                    'icon' => 'file-code-o',
+//                                    'iconOptions' => ['class' => 'text-primary'],
+//                                    'linkOptions' => [
+//                                        'class' => 'btn btn-success',
+//                                        'target' => '_blank'
+//                                    ],
+//                                    'alertMsg' => 'The export file will be generated for download.',
+//                                    'showConfirmAlert' => false,
+//                                ]
+//                            ],
+//                        ]); ?>
+<!--                    </div>-->
+<!--                </div>-->
                 <div class="col-lg-5 col-md-5 col-sm-5">
                     <p> &nbsp; </p>
-                    <div class="flex flex-row justify-content-start align-bottom code-container">
-                        <b><?php echo Yii::t('policy', "Referral havola")?>: </b> &nbsp;
-                        <code id="myText" class="me-5"><?php echo $referral_url?></code> &nbsp;
-                        <button class="copy-btn" onclick="copyText()"><box-icon name='copy'></box-icon></button>
-                    </div>
+<!--                    <div class="flex flex-row justify-content-start align-bottom code-container">-->
+<!--                        <b>--><?php //echo Yii::t('policy', "Referral havola")?><!--: </b> &nbsp;-->
+<!--                        <code id="myText" class="me-5">--><?php //echo $referral_url?><!--</code> &nbsp;-->
+<!--                        <button class="copy-btn" onclick="copyText()"><box-icon name='copy'></box-icon></button>-->
+<!--                    </div>-->
                     <script>
                         function copyText() {
                             const text = document.getElementById("myText").textContent;
@@ -259,11 +259,6 @@ $gridColumns = [
             </div>
         </div>
         <div class="row row-gap-4">
-            <div class="col-xl-5 col-md-5">
-                <div class="d-flex align-items-center justify-content-center w-100 h-100">
-                    <canvas id="doughnutChart"></canvas>
-                </div>
-            </div>
             <div class="col-xl-7 col-md-7">
                 <div class="d-flex align-items-center justify-content-center w-100 h-100 table-responsive">
                     <table class="table table-bordered">
@@ -290,13 +285,13 @@ $gridColumns = [
                                     <td><?= PolicyOrder::getProductsListAsArrayFiltered(($value_a['type_group']))?></td>
                                     <td><?= number_format(($value_a['total_sold']), 0, '.', ' ')?></td>
                                     <td><?= number_format(($value_a['total_agent_earning']), 0, '.', ' ')?></td>
-                                    <td>
-                                        <div class="d-flex justify-content-end">
-                                            <a href="<?= Url::to(['/policy/'.PolicyOrder::getProductsListGroup($value_a['type_group']).'/calculate']);?>" class="btn mt-auto btn-primary">
-                                                <?= Yii::t('frontend', 'Оформить полис') ?>
-                                            </a>
-                                        </div>
-                                    </td>
+<!--                                    <td>-->
+<!--                                        <div class="d-flex justify-content-end">-->
+<!--                                            <a href="--><?php //= Url::to(['/policy/'.PolicyOrder::getProductsListGroup($value_a['type_group']).'/calculate']);?><!--" class="btn mt-auto btn-primary">-->
+<!--                                                --><?php //= Yii::t('frontend', 'Оформить полис') ?>
+<!--                                            </a>-->
+<!--                                        </div>-->
+<!--                                    </td>-->
                                 </tr>
                             <?php endforeach;?>
                         <?php endif;?>
@@ -309,13 +304,13 @@ $gridColumns = [
                                         <td><?= PolicyOrder::getProductsListAsArrayFiltered($key_b)?></td>
                                         <td>0</td>
                                         <td>0</td>
-                                        <td>
-                                            <div class="d-flex justify-content-end">
-                                                <a href="<?= Url::to(['/policy/'.PolicyOrder::getProductsListGroup($key_b).'/calculate']);?>" class="btn mt-auto btn-primary">
-                                                    <?= Yii::t('frontend', 'Оформить полис') ?>
-                                                </a>
-                                            </div>
-                                        </td>
+<!--                                        <td>-->
+<!--                                            <div class="d-flex justify-content-end">-->
+<!--                                                <a href="--><?php //= Url::to(['/policy/'.PolicyOrder::getProductsListGroup($key_b).'/calculate']);?><!--" class="btn mt-auto btn-primary">-->
+<!--                                                    --><?php //= Yii::t('frontend', 'Оформить полис') ?>
+<!--                                                </a>-->
+<!--                                            </div>-->
+<!--                                        </td>-->
                                     </tr>
                                 <?php endif;?>
                             <?php endforeach;?>
@@ -352,35 +347,35 @@ $gridColumns = [
         </div>
     </div>
 
-<div class="policy-order-index fs-9">
-    <div class="table-responsive fs-9 mt-2">
-        <?php
-        $gridColumns = array_merge($gridColumns,
-            [[
-                'label' => Yii::t('policy', 'Download Policy'),
-                'format' => 'raw',
-                'value' => function (PolicyOrder $model) {
-                    $policy_pdf_link = (!empty($model->policyModel->downloadPolicyFondUrlView)) ? $model->policyModel->downloadPolicyFondUrlView : null;
-                    return $policy_pdf_link ? Html::a(
-                        Yii::t('policy', 'Download'),
-                        $policy_pdf_link,
-                        [
-                            'class' => 'btn btn-primary btn-sm',
-                            'target' => '_blank',
-                            'data-pjax' => '0',
-                        ]
-                    ) : '';
-                },
-            ]]);
-        ?>
-        <?= GridView::widget([
-            'dataProvider' => $dataProvider,
-            'filterModel' => $searchModel,
-            'showFooter' => false,
-            'columns' => $gridColumns,
-        ]); ?>
-    </div>
-</div>
+<!--<div class="policy-order-index fs-9">-->
+<!--    <div class="table-responsive fs-9 mt-2">-->
+<!--        --><?php
+//        $gridColumns = array_merge($gridColumns,
+//            [[
+//                'label' => Yii::t('policy', 'Download Policy'),
+//                'format' => 'raw',
+//                'value' => function (PolicyOrder $model) {
+//                    $policy_pdf_link = (!empty($model->policyModel->downloadPolicyFondUrlView)) ? $model->policyModel->downloadPolicyFondUrlView : null;
+//                    return $policy_pdf_link ? Html::a(
+//                        Yii::t('policy', 'Download'),
+//                        $policy_pdf_link,
+//                        [
+//                            'class' => 'btn btn-primary btn-sm',
+//                            'target' => '_blank',
+//                            'data-pjax' => '0',
+//                        ]
+//                    ) : '';
+//                },
+//            ]]);
+//        ?>
+<!--        --><?php //= GridView::widget([
+//            'dataProvider' => $dataProvider,
+//            'filterModel' => $searchModel,
+//            'showFooter' => false,
+//            'columns' => $gridColumns,
+//        ]); ?>
+<!--    </div>-->
+<!--</div>-->
 <?php
 $css = <<<CSS
     .content li {

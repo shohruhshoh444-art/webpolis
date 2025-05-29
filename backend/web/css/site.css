@@ -222,10 +222,20 @@ body, html {
 }
 
 .left-section img {
-    max-width: 650px;
-    margin-bottom: 30px;
+    max-width: 550px;
+}
+.company-logos {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
 }
 
+.company-logos img {
+    height: 80px;
+    width: 200px;
+    background-color: #0a0a0a;
+    object-fit: contain;
+}
 .right-section {
     background-color: #ffffff;
     flex: 1.2;

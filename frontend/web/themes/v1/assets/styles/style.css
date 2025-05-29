@@ -38,8 +38,8 @@ a {
 }
 
 .navbar {
-    margin-bottom: 100px;
-    margin-top: 37px;
+    margin-bottom: 20px;
+    margin-top: 20px;
 }
 
 .footer-menu .nav-item a,
@@ -125,6 +125,7 @@ a {
 .header-bg {
     background: linear-gradient(0deg, #FFE6E6, transparent);
     height: 780px;
+    margin-top: 100px;
 }
 
 .navbar-all {

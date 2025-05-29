@@ -40,6 +40,13 @@ class m241011_061216_add_extra_policy_menus extends Migration
                 [1, 120, 'Osgop', '/policy/policy-osgo/index?product_type=osgop', 'fa fa-circle-o', '', '', -98, MenuItems::STATUS_INACTIVE, time(), time()],
                 [1, 120, 'Sayohat', '/policy/policy-travel/index', 'fa fa-circle-o', '', '', -97, MenuItems::STATUS_INACTIVE, time(), time()],
                 [1, 120, 'Sport', '/policy/policy-accident/index?type='. PolicyAccident::TYPE_SPORT, 'fa fa-circle-o', '', '', -96, MenuItems::STATUS_INACTIVE, time(), time()],
+
+                [4, NULL, 'Policy', '#', 'fa fa-circle-o', '', '', -91, MenuItems::STATUS_ACTIVE, time(), time()],
+                [4, 132, 'Osago', '/agent/policy/osgo', 'fa fa-circle-o', '', '', -96, MenuItems::STATUS_ACTIVE, time(), time()],
+                [4, 132, 'Osgor', '/agent/policy/osgo?product_type=osgor', 'fa fa-circle-o', '', '', -95, MenuItems::STATUS_ACTIVE, time(), time()],
+                [4, 132, 'Osgop', '/agent/policy/osgo?product_type=osgop', 'fa fa-circle-o', '', '', -94, MenuItems::STATUS_ACTIVE, time(), time()],
+                [4, 132, 'Kasko', '/agent/policy/osgo?product_type=kasko', 'fa fa-circle-o', '', '', -93, MenuItems::STATUS_INACTIVE, time(), time()],
+                [4, 132, 'Travel', '/agent/policy/travel', 'fa fa-circle-o', '', '', -92, MenuItems::STATUS_INACTIVE, time(), time()],
             ]);
 
     }

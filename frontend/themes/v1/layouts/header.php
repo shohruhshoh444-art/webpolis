@@ -66,7 +66,7 @@ function isUrl()
             </li>
         </ul>
         <!--            --><?php //= $this->render('inc/menu-top-main') ?>
-        <a href="https://www.t.me/Otabek_071" target="_blank">
+        <a href="tel:+998781200007" target="_blank">
             <button class="header-navbar-button fw-medium me-4" data-bs-toggle="modal"
                     data-bs-target="#SendmessageModal" data-bs-whatever="@fat">
                 <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/teligram-logo.svg" class="me-2" alt="">
@@ -75,22 +75,21 @@ function isUrl()
         </a>
         <div class="nav-header-info justify-content-between d-flex align-items-center">
             <?php if (Yii::$app->user->isGuest): ?>
-                <button class="header-exit-button bg-transparent fw-medium me-4"
-                        onclick="window.location.href='<?= Url::to('/customer/login') ?>'">
+                <button class="header-exit-button bg-transparent fw-medium me-4">
                     <?= Yii::t('frontend', 'Kirish') ?>
                     <i class="bx bx-user d-lg-none d-block"></i>
                 </button>
             <?php else: ?>
-                <a href="<?= Url::to(['/agent/dashboard']) ?>"
-                   class="header-exit-button bg-transparent fw-medium me-4 "
+                <a href=""
+                   class="header-exit-button bg-transparent fw-medium me-4 d-flex align-items-center justify-content-center"
+                   style="height: 40px; width: 100px; border: 1px solid #000; border-radius: 6px;"
                    rel="noopener">
                     <i class="bx bx-user fs-5 lh-1 me-1 d-sm-block"></i>
                     <span class="d-lg-block d-md-none d-none">
-                                <?php echo Yii::t('frontend', "Xush kelibsiz <b>{username}</b>", [
-                                    'username' => Yii::$app->user->identity['first_name'] . ' ' . Yii::$app->user->identity['last_name'],
-                                ]); ?>
-                            </span>
+                        <?= Yii::t('frontend', "Agent"); ?>
+                    </span>
                 </a>
+
             <?php endif; ?>
             <div class="d-flex align-items-center lang-selector">
                         <div class="dropdown">

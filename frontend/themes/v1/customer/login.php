@@ -32,11 +32,11 @@ $this->params['container_class'] = 'page-si';
                     <div class="mt-4 my-2">
                         <?= $form->field($model, 'rememberMe')->checkbox(['template' => '<label class="checkbox primary-check-input d-flex align-items-center justify-content-center gap-1">{input}<i></i>{labelTitle}</label>']) ?>
                     </div>
-                    <p><?= Html::a(Yii::t('frontend', 'Забыли пароль?'), ['request-password-reset'], ['class' => 'text-primary']) ?></p>
+                    <p><?= Html::a(Yii::t('frontend', 'Забыли пароль?'), ['request-password-reset'], ['class' => 'text-danger']) ?></p>
                     <br>
 
                     <div class="form-group">
-                        <?= Html::submitButton(Yii::t('frontend', 'Войти'), ['class' => 'btn btn-primary', 'name' => 'login-button']) ?>
+                        <?= Html::submitButton(Yii::t('frontend', 'Войти'), ['class' => 'btn text-white', 'name' => 'login-button','style'=>'background-color:  rgba(182, 55, 52, 1);border-color: rgba(182, 55, 52, 1)']) ?>
                     </div>
                 </div>
             </div>
