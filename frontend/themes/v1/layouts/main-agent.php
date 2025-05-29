@@ -74,7 +74,7 @@ AgentAsset::register($this);
 <?= $this->render('header') ?>
 <div class="container-fluid">
     <div class="row px-0">
-        <div class="col-xxl-2 col-lg-3 pe-lg-0">
+        <div class="col-xxl-2 col-lg-3 pe-lg-0 d-flex flex-column" style="height: 90vh;">
             <?= $this->render('sidebar') ?>
         </div>
         <div class="col-xxl-10 col-lg-9 px-0">

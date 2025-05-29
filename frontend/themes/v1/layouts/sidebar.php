@@ -76,11 +76,18 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
                 </li>
             <?php endif; ?>
         <?php endforeach ?>
-        <li class="mb-1">
-            <?= Html::a('<i class="bx bx-log-out fs-xl opacity-60 me-2"></i>' . Yii::t('frontend', 'Chiqish'),
-                ['/site/logout'], ['data-method' => 'POST', 'class' => 'fs-7 d-flex align-items-center text-danger fw-bold border border-1 border-danger rounded-3 py-2 px-4']) ?>
-        </li>
     </ul>
+
+</div>
+<div class="mt-auto px-2 pb-3">
+    <?= Html::a(
+        '<i class="bx bx-log-out fs-xl opacity-60 me-2"></i>' . Yii::t('frontend', 'Chiqish'),
+        ['/site/logout'],
+        [
+            'data-method' => 'POST',
+            'class' => 'fs-7 d-flex align-items-center text-danger fw-bold border border-1 border-danger rounded-3 py-2 px-4 w-100 text-center'
+        ]
+    ) ?>
 </div>
 
 <div class="b-example-divider b-example-vr"></div>

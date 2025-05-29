@@ -50,6 +50,7 @@ class m170406_053436_menus extends Migration
                 ['admin_menu', 'Admin menu', '', Menus::STATUS_ACTIVE, time(), time(),],
                 ['front_header', 'Front header menu', '', Menus::STATUS_ACTIVE, time(), time(),],
                 ['front_footer', 'Front footer menu', '', Menus::STATUS_ACTIVE, time(), time(),],
+                ['agent_menu', 'Agent_menu', '', Menus::STATUS_ACTIVE, time(), time(),],
             ]
         );
 

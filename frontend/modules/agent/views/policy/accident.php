@@ -16,7 +16,7 @@ $this->title = $title;
 ?>
 <div class="policy-accident-index fs-9 mt-4">
     <div class="d-flex justify-content-end">
-        <a href="<?= Url::to(['/policy/'.$productType.'/calculate']);?>" class="btn mt-auto btn-primary">
+        <a href="<?= Url::to(['/policy/'.$productType.'/calculate']);?>" class="btn mt-auto btn-danger">
             <?= Yii::t('frontend', 'Оформить полис') ?>
         </a>
     </div>

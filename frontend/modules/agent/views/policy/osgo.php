@@ -240,7 +240,7 @@ $gridColumns = [
 ?>
 <div class="policy-osgo-index">
     <div class="d-flex justify-content-end">
-        <a href="<?= Url::to(['/policy/'.$productType.'/calculate']);?>" class="btn mt-auto btn-primary">
+        <a href="<?= Url::to(['/policy/'.$productType.'/calculate']);?>" class="btn mt-auto btn-danger">
             <?= Yii::t('frontend', 'Оформить полис') ?>
         </a>
     </div>

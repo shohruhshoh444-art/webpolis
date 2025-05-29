@@ -158,7 +158,7 @@ $gridColumns = [
 <div class="policy-travel-index fs-9">
 
     <div class="d-flex justify-content-end">
-        <a href="<?= Url::to(['/policy/travel/calculate']);?>" class="btn mt-auto btn-primary">
+        <a href="<?= Url::to(['/policy/travel/calculate']);?>" class="btn mt-auto btn-danger">
             <?= Yii::t('frontend', 'Оформить полис') ?>
         </a>
     </div>
