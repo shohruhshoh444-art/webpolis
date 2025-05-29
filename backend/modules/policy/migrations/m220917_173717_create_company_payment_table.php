@@ -54,7 +54,10 @@ class m220917_173717_create_company_payment_table extends Migration
                 [2, 'click', '19667', '11623', '22507', 'vXsj86bxIlKr9f', NULL, 1, _date_current(), _date_current()],
                 [2, 'payme', null, '624d763684f6e7534c9c46d0', NULL, NULL, 't7h5vRkBNq8?Br69cuRtmhZdzHEi0nRfr2gV', 1, _date_current(), _date_current()],
 
-                [4, 'click', '23529', '16444', 'bwqHdRvE3zam', 'vXsj86bxIlKr9f', NULL, 1, _date_current(), _date_current()],
+                [3, 'click', '21204', '8412', '22507', NULL, NULL, 1, _date_current(), _date_current()],
+                [3, 'payme', null, '61263a070c26abd7a63a50fb', NULL, NULL, '', 1, _date_current(), _date_current()],
+
+                [4, 'click', '73021', '39861', 'LX9xgL8gbYgaQC', 'vXsj86bxIlKr9f', NULL, 1, _date_current(), _date_current()],
                 [4, 'payme', null, '61d52eff294a641eee22c627', NULL, NULL, NULL, 1, _date_current(), _date_current()],
 
                 [5, 'click', '27456', '119', 'bwqHdRvE3zam', 'vXsj86bxIlKr9f', NULL, 1, _date_current(), _date_current()],
