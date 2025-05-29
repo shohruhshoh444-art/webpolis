@@ -4,18 +4,29 @@
 /* @var $form yii\bootstrap\ActiveForm */
 /* @var $model \common\models\LoginForm */
 
+use backend\modules\policy\models\Company;
 use yii\helpers\Html;
 use yii\bootstrap\ActiveForm;
 
 $this->title = 'Tizimga kirish';
 $this->params['breadcrumbs'][] = $this->title;
+$companies = Company::find()->where(['status' => 1])->all();
 
 ?>
 
 <div class="container-full">
     <div class="left-section">
-        <img src="https://webpolis.uz/themes/v1/img/logo.png" alt="">
+        <img src="https://webpolis.uz/themes/v1/img/logo.png" alt="Main Logo">
+
+        <div class="company-logos">
+            <?php foreach ($companies as $company): ?>
+                <?php if ($company->logo): ?>
+                    <img src="<?= Yii::getAlias('@web' . $company->logo) ?>" alt="Company Logo">
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </div>
     </div>
+
     <div class="right-section">
         <div class="login-box">
             <h2><?= Html::encode($this->title) ?></h2>
