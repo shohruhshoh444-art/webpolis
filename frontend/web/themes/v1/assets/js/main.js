@@ -18,21 +18,6 @@ let menu = document.querySelector('#menu-icon')
 let navbar = document.querySelector('.navbar-nav')
 let menuLinks = document.querySelectorAll('.nav-item')
 
-menu.onclick = () => {
-    menu.classList.toggle('bx-x')
-    navbar.classList.toggle('open')
-}
-
-menuLinks.forEach(link => {
-    link.addEventListener('click', () => {
-        menu.classList.toggle('bx-x')
-        navbar.classList.toggle('open')
-    });
-});
-
-
-
-
 
 const selected = document.querySelector('.location');
 
