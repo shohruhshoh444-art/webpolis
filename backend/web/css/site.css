@@ -221,20 +221,22 @@ body, html {
     margin-bottom: 30px;
 }
 
-.left-section img {
-    max-width: 550px;
+.left-section > img:first-child {
+    width: 60%;
 }
 .company-logos {
     display: flex;
     gap: 20px;
     justify-content: center;
+    flex-wrap: wrap;
 }
 
 .company-logos img {
-    height: 80px;
-    width: 200px;
-    background-color: #0a0a0a;
+    height: 60px;
+    width: 160px;
     object-fit: contain;
+    padding: 5px;
+    border-radius: 5px;
 }
 .right-section {
     background-color: #ffffff;

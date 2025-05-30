@@ -16,12 +16,12 @@ $companies = Company::find()->where(['status' => 1])->all();
 
 <div class="container-full">
     <div class="left-section">
-        <img src="https://webpolis.uz/themes/v1/img/logo.png" alt="Main Logo">
+        <img src="<?= Yii::$app->params['frontendUrl'] . '/themes/v1/img/logo.png' ?>" alt="Main Logo">
 
         <div class="company-logos">
             <?php foreach ($companies as $company): ?>
                 <?php if ($company->logo): ?>
-<!--                    <img src="--><?php //= Yii::getAlias('@web' . $company->logo) ?><!--" alt="Company Logo">-->
+                    <img src="<?= Yii::$app->params['frontendUrl'] . $company->logo ?>" alt="Company Logo">
                 <?php endif; ?>
             <?php endforeach; ?>
         </div>
