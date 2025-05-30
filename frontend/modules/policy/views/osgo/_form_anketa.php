@@ -460,14 +460,8 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                 <h5 class="panel-title pull-left panel-title-driver contact-us-page__label"><?= ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED) ? (Yii::t('policy', 'Водитель: <span class="index">{0}</span>', [$i + 1])) : (Yii::t('policy', 'Родственник: <span class="index">{0}</span>', [$i + 1])) ?></h5>
                                                 <div class="pull-right page-footer-button">
                                                     <button type="button"
-                                                            class="remove-item-driver btn btn-primary border-0 text-white btn-xs d-flex align-items-center justify-content-center"
+                                                            class="remove-item-driver btn btn-danger border-0 text-white btn-xs d-flex align-items-center justify-content-center"
                                                             title="<?= Yii::t('policy', 'Delete') ?>">
-                                                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
-                                                             xmlns="http://www.w3.org/2000/svg" class="check-icon">
-                                                            <path fill-rule="evenodd" clip-rule="evenodd"
-                                                                  d="M3.33366 9.16675C3.33366 5.94509 5.94533 3.33341 9.16699 3.33341C12.3887 3.33341 15.0003 5.94509 15.0003 9.16675C15.0003 10.7384 14.3788 12.1648 13.3682 13.2137C13.3396 13.2357 13.3122 13.2597 13.2861 13.2858C13.2599 13.312 13.2359 13.3394 13.214 13.3679C12.1651 14.3786 10.7386 15.0001 9.16699 15.0001C5.94533 15.0001 3.33366 12.3884 3.33366 9.16675ZM13.8484 15.0267C12.5653 16.053 10.9378 16.6667 9.16699 16.6667C5.02486 16.6667 1.66699 13.3089 1.66699 9.16675C1.66699 5.02461 5.02486 1.66675 9.16699 1.66675C13.3091 1.66675 16.667 5.02461 16.667 9.16675C16.667 10.9376 16.0533 12.5651 15.0269 13.8482L18.0896 16.9108C18.415 17.2363 18.415 17.7639 18.0896 18.0893C17.7641 18.4148 17.2365 18.4148 16.9111 18.0893L13.8484 15.0267Z"
-                                                                  fill="white"/>
-                                                        </svg>
                                                         <i class='bx bx-minus bx-sm'></i>
 
                                                     </button>
