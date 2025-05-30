@@ -913,7 +913,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                         <div class="calculator-card__label text-bold mb-1 h5">
                             <?php echo Yii::t('policy', 'Полис нархи'); ?>:
                         </div>
-                        <div class="calculator-card__value mb-2 fw-bold fs-1-self text-primary">
+                        <div class="calculator-card__value mb-2 fw-bold fs-1-self text-danger">
                             <span id="policy_price"><?= number_format($model->amount_uzs, 0, '.', ' ') ?></span>
                             <span class="currency"><?= Yii::t('policy', 'сўм'); ?></span>
 
@@ -924,7 +924,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                         <div class="calculator-card__label text-bold mb-1 h5">
                             <?php echo Yii::t('policy', 'Суғурта суммаси'); ?>:
                         </div>
-                        <div class="calculator-card__value mb-2 fw-bold fs-1-self text-primary">
+                        <div class="calculator-card__value mb-2 fw-bold fs-1-self text-danger">
                             <span id="policy_price"><?= number_format($model->_ins_amount, 0, '.', ' ') ?></span>
                             <span class="currency"><?= Yii::t('policy', 'сўм'); ?></span>
 
