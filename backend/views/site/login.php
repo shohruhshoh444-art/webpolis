@@ -17,14 +17,6 @@ $companies = Company::find()->where(['status' => 1])->all();
 <div class="container-full">
     <div class="left-section">
         <img src="<?= Yii::$app->params['frontendUrl'] . '/themes/v1/img/logo.png' ?>" alt="Main Logo">
-
-        <div class="company-logos">
-            <?php foreach ($companies as $company): ?>
-                <?php if ($company->logo): ?>
-                    <img src="<?= Yii::$app->params['frontendUrl'] . $company->logo ?>" alt="Company Logo">
-                <?php endif; ?>
-            <?php endforeach; ?>
-        </div>
     </div>
 
     <div class="right-section">
@@ -59,6 +51,14 @@ $companies = Company::find()->where(['status' => 1])->all();
                 <a href="https://www.instagram.com/webpolis.uz" target="_blank" class="text-danger"><?=Yii::t('frontend','Instagram')?></a>
                 <a href="tel:+998919424343" class="text-success">+998 (78) 120-00-07</a>
             </div>
+            <div class="company-logos">
+                <?php foreach ($companies as $company): ?>
+                    <?php if ($company->logo): ?>
+                        <img src="<?= Yii::$app->params['frontendUrl'] . $company->logo ?>" alt="Company Logo">
+                    <?php endif; ?>
+                <?php endforeach; ?>
+            </div>
         </div>
+
     </div>
 </div>
