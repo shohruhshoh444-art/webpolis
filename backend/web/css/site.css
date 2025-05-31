@@ -225,10 +225,6 @@ body, html {
     max-width: 650px
 }
 .company-logos {
-    display: flex;
-    gap: 25px;
-    justify-content: center;
-    flex-wrap: wrap;
     margin-top: 100px;
 }
 
@@ -238,6 +234,17 @@ body, html {
     object-fit: contain;
     padding: 5px;
     border-radius: 5px;
+}
+
+.carousel-item {
+    text-align: center;
+}
+
+.logo-group {
+    display: flex;
+    gap: 25px;
+    justify-content: center;
+    flex-wrap: wrap;
 }
 .right-section {
     background-color: #ffffff;

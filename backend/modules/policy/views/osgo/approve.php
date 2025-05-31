@@ -346,7 +346,7 @@ $model->_ins_plus_amount = PolicyOsgo::INSURANCE_PLUS_SUM;
                         </div>
 
                         <div class="col-sm-6 field col-12  modal__field ms-auto order-1 order-md-2 px-0Mb pe-sm-0"><!--modal__field-col-->
-                            <?= Html::submitButton(Yii::t('policy', 'Перейти к оплате'), ['class' => 'cursor-pointer  btn btn-success mt-md-2 w-100 mt-2 submitForm pay_link disabled run-loader', 'data-pjax' => false,]) ?>
+                            <?= Html::submitButton(Yii::t('policy', 'Перейти к оплате'), ['class' => 'cursor-pointer  btn btn-danger mt-md-2 w-100 mt-2 submitForm pay_link disabled run-loader', 'data-pjax' => false,]) ?>
                         </div>
                     </div>
                 </div>
