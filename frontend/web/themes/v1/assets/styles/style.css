@@ -50,6 +50,11 @@ a {
     line-height: 100%;
 }
 
+.footer-menu .nav-item a:hover,
+.navbar-nav .nav-item a:hover {
+    color: rgba(182, 55, 52, 1) !important;
+}
+
 .module .trigger {
     position: relative;
     height: auto;
@@ -103,7 +108,12 @@ a {
     border: none;
     font-size: 18px;
     color: rgba(255, 255, 255, 1);
-    box-shadow: rgba(255, 230, 230, 1) 0px 25px 20px -20px;
+    box-shadow: rgba(255, 230, 230, 1) 0 25px 20px -20px;
+    transition: background-color 0.3s ease-in-out;
+}
+
+.header-navbar-button:hover, .header-text-in button:hover, .kalkulator-input .kalkulator-akkardion:hover, .all-description button:hover {
+    background: rgba(145, 23, 20, 1);
 }
 
 .navbar-nav .header-navbar-button {
@@ -119,6 +129,61 @@ a {
     font-size: 17px;
     font-family: 'Poppins', serif;
     line-height: 100%;
+    background: transparent;
+    transition: all 0.4s ease-in-out;
+}
+
+.header-exit-button:hover {
+    border-color: transparent;
+    color: #fff;
+    background: rgba(182, 55, 52, 1) !important;
+}
+
+.nav-link-sm.d-flex.align-items-center.fw-bold.column-gap-2.dropdown-toggle.dropdown-arrow.dropdown-toggle-not.pe-3.text-dark {
+    padding: 4px 8px;
+    border-radius: 12px;
+    transition: all 0.5s ease-in-out;
+}
+
+.nav-link-sm.d-flex.align-items-center.fw-bold.column-gap-2.dropdown-toggle.dropdown-arrow.dropdown-toggle-not.pe-3.text-dark:hover {
+    background: #e7e7e7;
+
+}
+
+.custom-select-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.custom-select-wrapper select {
+    appearance: none; /* remove default arrow */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    padding-right: 30px; /* joy qoldirish */
+}
+
+.custom-select-wrapper::after {
+    content: "\e998";
+    font-family: boxicons !important;
+    font-weight: 400;
+    font-style: normal;
+    font-variant: normal;
+    line-height: 1;
+    text-rendering: auto;
+    display: inline-block;
+    text-transform: none;
+    speak: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+
+    height: 16px;
+    pointer-events: none;
+    position: absolute;
+    right: 16px;
+    top: 54px;
+    transform-origin: 50% 50%;
+    width: 16px;
 }
 
 /* header */
@@ -176,6 +241,7 @@ a {
     font-family: 'Poppins', serif;
     color: white;
     box-shadow: rgba(241, 41, 1, 0.15) 0px 10px 15px 0px;
+    transition: background-color 0.3s ease-in-out;
 }
 
 /* kalkulator */
@@ -277,6 +343,7 @@ a {
     padding-left: 24px;
     padding-right: 24px;
 }
+
 .custom-dropdown-select {
     border-radius: 16px;
     font-size: 16px;
@@ -534,6 +601,7 @@ a {
     font-family: 'Poppins', serif;
     color: rgba(255, 255, 255, 1);
     box-shadow: rgba(241, 41, 1, 0.15) 0px 4px 12px;
+    transition: background-color 0.3s ease-in-out;
 }
 
 /* complete */
@@ -1105,17 +1173,20 @@ a {
         transform: translateX(-50%);
     }
 }
+
 .web-polis-footer {
     display: flex;
     align-items: center;
     justify-content: space-around;
 }
+
 .web-polis-footer ul li {
     font-size: 14px;
     font-family: 'Poppins', serif;
     color: rgba(94, 98, 130, 1);
     line-height: 125%;
 }
+
 .web-polis-footer a {
     font-size: 14px;
     font-family: 'Poppins', serif;

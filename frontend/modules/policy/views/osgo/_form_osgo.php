@@ -20,7 +20,8 @@ $isShow = !empty($result['osgo']['prem']);
     <!--==================== CALCULATOR | Shohrux ====================-->
     <div class="container-lg container-fluid ps-0 pe-0 d-flex justify-content-center position-relative">
         <div class="bottom-image">
-            <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/rectangle.svg" class="z-n1 position-absolute" alt="">
+            <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/rectangle.svg" class="z-n1 position-absolute"
+                 alt="">
         </div>
 
         <div class="kalkulator-polis d-flex align-items-center flex-column position-relative z-3">
@@ -102,12 +103,14 @@ $isShow = !empty($result['osgo']['prem']);
 
                 <!-- Driver Limit Dropdown -->
                 <div class="input-wrapper kalkulator-dropown d-flex align-items-center align-items-md-start flex-column">
-                    <?= $form->field($model, 'driver_limit_id', [
-                        'options' => ['class' => 'form-group w-100'],
-                    ])->dropDownList(
-                        $model->_getDriverLimitList(),
-                        ['class' => 'form-control get-calc-ajax custom-dropdown-select']
-                    )->label($model->getAttributeLabel('driver_limit_id'), ['class' => 'form-label fw-medium ms-1']) ?>
+                    <div class="custom-select-wrapper">
+                        <?= $form->field($model, 'driver_limit_id', [
+                            'options' => ['class' => 'form-group w-100'],
+                        ])->dropDownList(
+                            $model->_getDriverLimitList(),
+                            ['class' => 'form-control get-calc-ajax custom-dropdown-select']
+                        )->label($model->getAttributeLabel('driver_limit_id'), ['class' => 'form-label fw-medium ms-1']) ?>
+                    </div>
                 </div>
 
                 <?php ActiveForm::end(); ?>
@@ -127,7 +130,7 @@ $isShow = !empty($result['osgo']['prem']);
             </div>
 
             <div class="collapse mb-5 <?= $isShow ? 'show' : '' ?>" id="collapseExample">
-                <?php if (!empty($companies)):?>
+                <?php if (!empty($companies)): ?>
                     <div class="insurance-company d-flex flex-column align-items-center">
                         <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/company-line.svg"
                              class="company-line" alt="">
@@ -146,20 +149,22 @@ $isShow = !empty($result['osgo']['prem']);
                                 </div>
                             </div>
 
-                            <?php foreach ($companies as $company):?>
+                            <?php foreach ($companies as $company): ?>
                                 <div class="col-md-12 col-sm-6 col-12 mb-4">
                                     <div class="kalkulator-sugurta d-flex flex-column align-items-center">
                                         <div class="content-row d-md-flex align-items-center justify-content-between">
                                             <div class="kalkulator-image-insurace mb-3 mb-md-0 ps-0">
                                                 <div class="column">
-                                                    <img style="height: 30px" src="<?= $company->logo ?>" alt="<?= $company->name ?>">
+                                                    <img style="height: 30px" src="<?= $company->logo ?>"
+                                                         alt="<?= $company->name ?>">
                                                 </div>
                                             </div>
                                             <h4 class="column fw-medium mb-3 mb-md-0"><?= Yii::t('frontend', '1 yil') ?></h4>
                                             <h4 class="column fw-medium mb-3 mb-md-0">
                                                 <?= isset($result['osgo']['prem']) ? number_format($result['osgo']['prem']) : '' ?> <?= Yii::t('frontend', 'UZS') ?>
                                             </h4>
-                                            <a href="<?= Url::to(['/policy/osgo/form', 'cid' => $company->id]) ?>" class="text-white" data-pjax="0">
+                                            <a href="<?= Url::to(['/policy/osgo/form', 'cid' => $company->id]) ?>"
+                                               class="text-white" data-pjax="0">
                                                 <button class="colu border-0 fw-medium">
                                                     <?= Yii::t('frontend', 'sotib olish') ?>
                                                 </button>

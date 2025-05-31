@@ -452,11 +452,11 @@ a {
 ::-webkit-scrollbar {
     width: .6rem;
     border-radius: .5rem;
-    background-color: hsla(93, 36%, 26%, 0.71)
+    background-color: rgba(182, 55, 52, 0.2);
 }
 
 ::-webkit-scrollbar-thumb {
-    background-color: var(--bs-primary);
+    background-color: rgba(182, 55, 52, 1);
     border-radius: .5rem;
 }
 
