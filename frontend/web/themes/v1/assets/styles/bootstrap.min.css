@@ -10001,6 +10001,13 @@ fieldset:disabled .btn {
     z-index: 3 !important
 }
 
+.form-group.field-policyosgo-tech_pass_series.required.has-error .help-block {
+    position: fixed;
+    margin-top: 16px;
+}
+#policyosgo-tech_pass_series {
+    margin-right:2px;
+}
 @media (min-width: 576px) {
     .float-sm-start {
         float: left !important
