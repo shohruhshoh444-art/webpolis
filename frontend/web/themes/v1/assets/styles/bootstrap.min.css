@@ -3873,10 +3873,10 @@ fieldset:disabled .btn {
     content: "";
     display: block;
     height: 6px;
-    margin-top: -4px;
+    margin-top: -6px;
     pointer-events: none;
     position: absolute;
-    right: 2px;
+    right: 8px;
     top: 55%;
     transform-origin: 66% 66%;
     transform: rotate(45deg);
@@ -10003,11 +10003,13 @@ fieldset:disabled .btn {
 
 .form-group.field-policyosgo-tech_pass_series.required.has-error .help-block {
     position: fixed;
-    margin-top: 16px;
+    margin-top: 12px;
 }
+
 #policyosgo-tech_pass_series {
-    margin-right:2px;
+    margin-right: 2px;
 }
+
 @media (min-width: 576px) {
     .float-sm-start {
         float: left !important
