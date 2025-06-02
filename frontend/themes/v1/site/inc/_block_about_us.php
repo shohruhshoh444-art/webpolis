@@ -118,7 +118,7 @@ use yii\helpers\Url;
 
             <div class="container-fluid container-lg all-insuranse-cards">
                 <div class="row g-xl-5 g-4 g-0 justify-content-center">
-                    <div class="col-xl-6 col-lg-8 col-md-11 col-9">
+                    <div class="col-xl-6 col-lg-8 col-md-11 col-11">
                         <div class="all-insurance-card  p-4 d-md-flex align-items-center">
                             <div class="all-description d-flex flex-column align-items-center align-items-md-start">
                                 <h3 class="fw-bold text-center text-md-start"><?= Yii::t('frontend', 'Avtomobil sug‘urtasi') ?></h3>
@@ -135,8 +135,7 @@ use yii\helpers\Url;
                             </div>
                         </div>
                     </div>
-
-                    <div class="col-xl-6 col-lg-8 col-md-11 col-9">
+                    <div class="col-xl-6 col-lg-8 col-md-11 col-11">
                         <div class="all-insurance-card  p-4 d-md-flex align-items-center">
                             <div class="all-description d-flex flex-column align-items-center align-items-md-start">
                                 <h3 class="fw-bold text-center text-md-start"><?= Yii::t('frontend', 'Sayohat sug\'urtasi') ?></h3>
@@ -153,8 +152,7 @@ use yii\helpers\Url;
                             </div>
                         </div>
                     </div>
-
-                    <div class="col-xl-6 col-lg-8 col-md-11 col-9">
+                    <div class="col-xl-6 col-lg-8 col-md-11 col-11">
                         <div class="all-insurance-card  p-4 d-md-flex align-items-center">
                             <div class="all-description d-flex flex-column align-items-center align-items-md-start">
                                 <h3 class="fw-bold text-center text-md-start"><?= Yii::t('frontend', 'Tibbiy sug\'urta') ?></h3>
@@ -171,8 +169,7 @@ use yii\helpers\Url;
                             </div>
                         </div>
                     </div>
-
-                    <div class="col-xl-6 col-lg-8 col-md-11 col-9">
+                    <div class="col-xl-6 col-lg-8 col-md-11 col-11">
                         <div class="all-insurance-card  p-4 d-md-flex align-items-center">
                             <div class="all-description d-flex flex-column align-items-center align-items-md-start">
                                 <h3 class="fw-bold mb-4 text-center text-md-start"><?= Yii::t('frontend', 'Sug‘urta orqali qancha tejashingiz mumkinligini ko‘ring') ?></h3>
