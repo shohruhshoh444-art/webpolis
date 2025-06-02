@@ -254,3 +254,60 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
+    const carousel = document.querySelector('#carouselExampleSlidesOnly');
+    let startX = 0;
+
+    // 🖱️ Mouse - bosish boshlanganida
+    carousel.addEventListener('mousedown', (e) => {
+    startX = e.clientX;
+    carousel.classList.add('dragging');
+});
+
+    // 🖱️ Mouse - bosish tugaganda
+    carousel.addEventListener('mouseup', (e) => {
+    let endX = e.clientX;
+    let diff = startX - endX;
+    carousel.classList.remove('dragging');
+
+    if (Math.abs(diff) > 50) {
+    if (diff > 0) {
+    bootstrap.Carousel.getInstance(carousel).next(); // o‘ngga
+} else {
+    bootstrap.Carousel.getInstance(carousel).prev(); // chapga
+}
+}
+});
+
+    // 🔒 Mouse tashqarida ko‘tarilsa ham cursor qaytsin
+    document.addEventListener('mouseup', () => {
+    carousel.classList.remove('dragging');
+});
+
+    // 📱 Touch - boshlanishi
+    let touchStartX = 0;
+    carousel.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX;
+    carousel.classList.add('dragging');
+});
+
+    // 📱 Touch - tugashi
+    carousel.addEventListener('touchend', (e) => {
+    let touchEndX = e.changedTouches[0].clientX;
+    let diff = touchStartX - touchEndX;
+    carousel.classList.remove('dragging');
+
+    if (Math.abs(diff) > 50) {
+    if (diff > 0) {
+    bootstrap.Carousel.getInstance(carousel).next();
+} else {
+    bootstrap.Carousel.getInstance(carousel).prev();
+}
+}
+});
+document.querySelectorAll('#carouselExampleSlidesOnly img').forEach(img => {
+    img.setAttribute('draggable', 'false');
+});
+
+
+

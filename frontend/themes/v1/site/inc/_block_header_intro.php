@@ -49,7 +49,7 @@ use yii\helpers\Url;
                                 </div>
                                 <div class="col-xl-7 col-lg-8 col-md-7 col-12 d-none d-md-block">
                                     <div class="image ms-3">
-                                        <img src="<?= $sliderItem->image ?>" alt="">
+                                        <img src="<?= $sliderItem->image ?>" alt="" draggable="false">
                                     </div>
                                 </div>
                             </div>

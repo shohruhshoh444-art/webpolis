@@ -25,7 +25,7 @@ a {
     top: 0;
     left: 0;
     width: 100%;
-    height: 100px;
+    min-height: 100px;
     background: white;
     padding: 200px auto;
     z-index: 9999;
@@ -84,8 +84,14 @@ a {
 #menu-icon {
     font-size: 35px;
     color: #B63734;
-    cursor: pointer;
     z-index: 1001;
+}
+.carousel.dragging {
+    cursor: grabbing !important;
+    user-select: none;
+}
+.carousel {
+    cursor: grab;
 }
 
 .selected {
@@ -112,7 +118,7 @@ a {
     transition: background-color 0.3s ease-in-out;
 }
 
-.header-navbar-button:hover, .header-text-in button:hover, .kalkulator-input .kalkulator-akkardion:hover, .all-description button:hover {
+.header-navbar-button:hover, .header-text-in button:hover, .kalkulator-input .kalkulator-akkardion:hover, .all-description button:hover,.content-row button:hover {
     background: rgba(145, 23, 20, 1);
 }
 
@@ -547,7 +553,8 @@ a {
 }
 
 .all-insuranse-cards {
-    margin-top: 100px;
+    /*margin-top: 100px;*/
+    margin-top: 76px;
     width: 1186px;
 }
 
