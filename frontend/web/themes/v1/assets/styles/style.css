@@ -1070,10 +1070,23 @@ a {
         padding: 20px auto;
     }
 
-    .nav-header-info,
-    .logo {
+    .accordion-bottom {
         width: 100%;
     }
+    /*.row.g-xl-5.g-4.justify-content-center {*/
+    /*    width: 100%;*/
+    /*}*/
+
+    .all-insuranse-cards {
+        width: 100%;
+    }
+    .navbar .logo img {
+        width: 150px;
+    }
+    /*.nav-header-info,*/
+    /*.logo {*/
+    /*    width: 100%;*/
+    /*}*/
 
     .navbar-nav {
         width: 100%;
@@ -1114,7 +1127,11 @@ a {
         width: 140px;
     }
 }
-
+@media screen and (max-width: 575px) {
+    .header-exit-button {
+        width: 48px;
+    }
+}
 @media screen and (max-width: 425px) {
 
     .reference-in .header-text-in h6,

@@ -44,7 +44,7 @@ function isUrl()
 </style>
 <nav class="navbar navbar-expand-lg" id="myHeader">
     <div class="container-lg container-fluid justify-content-between">
-        <div class="logo mb-4 mb-sm-0">
+        <div class="logo mb-md-4 mb-sm-0 mb-0">
             <?= Html::a(Html::img(Settings::getLogoValue(),
                 ['class' => 'header-nav-logo me-3', 'alt' => 'logo']),
                 [isAgentModule() ? Url::to("/agent/dashboard") : Yii::$app->homeUrl],
@@ -75,9 +75,11 @@ function isUrl()
         </a>
         <div class="nav-header-info justify-content-between d-flex align-items-center">
             <?php if (Yii::$app->user->isGuest): ?>
-                <button class="header-exit-button bg-transparent fw-medium me-4">
-                    <?= Yii::t('frontend', 'Kirish') ?>
+                <button class="header-exit-button bg-transparent fw-medium me-sm-4 me-1 d-flex align-items-center justify-content-center gap-1">
                     <i class="bx bx-user d-lg-none d-block"></i>
+                    <span class="d-lg-block d-md-block d-sm-block d-none">
+                        <?= Yii::t('frontend', 'Kirish') ?>
+                    </span>
                 </button>
             <?php else: ?>
                 <a href=""
@@ -92,9 +94,9 @@ function isUrl()
 
             <?php endif; ?>
             <div class="d-flex align-items-center lang-selector">
-                        <div class="dropdown">
-                            <?= \common\widgets\LanguageSwitcherWidget::widget(['is_front' => true, 'flag' => true, 'container_tag' => 'a', 'container_class' => 'laguage dropdown-item d-flex align-items-center lang-switcher']) ?>
-                        </div>
+                <div class="dropdown">
+                    <?= \common\widgets\LanguageSwitcherWidget::widget(['is_front' => true, 'flag' => true, 'container_tag' => 'a', 'container_class' => 'laguage dropdown-item d-flex align-items-center lang-switcher']) ?>
+                </div>
             </div>
         </div>
     </div>
