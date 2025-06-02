@@ -1046,3 +1046,19 @@ li:has(> button.disabled-button) {
     bottom: -10px; /* matndan pastroqqa */
     pointer-events: none;
 }
+
+@media (max-width: 480px) {
+    .first-word::after {
+        width: 100px;
+        height: 20px;
+        bottom: -2px; /* rasm holatini ham moslab o‘zgartir */
+    }
+}
+
+@media (max-width: 320px) {
+    .first-word::after {
+        width: 80px;
+        height: 16px;
+        bottom: -1px;
+    }
+}
