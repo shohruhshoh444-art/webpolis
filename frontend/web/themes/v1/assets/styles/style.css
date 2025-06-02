@@ -271,6 +271,7 @@ a {
     transform: translateY(-110px);
     box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px;
     width: 1186px;
+    margin-top: 48px;
 }
 
 .kalkulator-title {

@@ -370,11 +370,11 @@ a {
 
 /* ==================== CALCULATOR SECTION | Shohrux ==================== */
 .calculator-box {
-    max-width: 1080px;
-    width: 100%;
-    border-radius: 20px;
-    background: var(--bs-white);
-    box-shadow: -7px 21px 96px 0px rgba(35, 33, 75, 0.13);
+    /*max-width: 1080px;*/
+    /*width: 100%;*/
+    /*border-radius: 20px;*/
+    /*background: var(--bs-white);*/
+    /*box-shadow: -7px 21px 96px 0px rgba(35, 33, 75, 0.13);*/
 }
 
 .nav-tabs .nav-link {
