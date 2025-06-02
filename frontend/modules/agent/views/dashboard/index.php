@@ -259,8 +259,8 @@ $gridColumns = [
             </div>
         </div>
         <div class="row row-gap-4">
-            <div class="col-xl-7 col-md-7">
-                <div class="d-flex align-items-center justify-content-center w-100 h-100 table-responsive">
+            <div class="">
+                <div class="d-flex align-items-center justify-content-center w-200 h-100 table-responsive">
                     <table class="table table-bordered">
                         <thead>
                             <tr>

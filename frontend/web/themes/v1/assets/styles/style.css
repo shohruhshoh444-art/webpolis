@@ -1218,3 +1218,15 @@ a {
     color: rgba(94, 98, 130, 1);
     line-height: 125%;
 }
+
+.checkbox-bg-primary:checked{
+    background-color: rgba(182, 55, 52, 1) !important;
+    border-color: rgba(182, 55, 52, 1) !important;
+}
+
+.form-check-input:focus {
+    box-shadow: none;
+}
+.breadcrumb-item a{
+    color: rgba(182, 55, 52, 1);
+}

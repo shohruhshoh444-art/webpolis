@@ -97,7 +97,7 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
             <?php endforeach ?>
         </nav>
     </div>
-
+</div>
     <!-- Sidebar Footer -->
     <div class="sidebar-footer px-2 pb-3 mt-auto">
         <div class="dropdown dropup w-100">
@@ -108,9 +108,9 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
                     </div>
                     <div class="flex-grow-1 text-start">
                         <div class="fw-semibold">' .  Yii::$app->user->identity->first_name . '</div>
-                        <small class="text-muted">' . Yii::t('frontend', 'Tizimdan chiqish') . '</small>
+                        <small class="text-muted">' . Yii::t('frontend', 'Sozlamalar') . '</small>
                     </div>
-                    <i class="bx bx-chevron-up fs-6"></i>
+                    <i class="bx bx-dots-vertical-rounded fs-6"></i>
                 </div>',
                 [
                     'class' => 'logout-button w-100 border-0 bg-transparent p-3 rounded-3',
@@ -186,7 +186,7 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
             </ul>
         </div>
     </div>
-</div>
+
 
 <div class="modal fade" id="confirmLogoutModal" tabindex="-1" aria-labelledby="confirmLogoutModalLabel"
      aria-hidden="true">
