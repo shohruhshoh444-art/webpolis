@@ -3491,9 +3491,9 @@ fieldset:disabled .btn {
     --bs-btn-color: #fff;
     --bs-btn-bg: #165AB7;
     --bs-btn-border-color: #165AB7;
-    --bs-btn-hover-color: rgba(182, 55, 52, 1);
-    --bs-btn-hover-bg: rgba(182, 55, 52, 1);
-    --bs-btn-hover-border-color: rgba(182, 55, 52, 1);
+    --bs-btn-hover-color:  #165AB7;
+    --bs-btn-hover-bg:  #165AB7;
+    --bs-btn-hover-border-color:  #165AB7;
     --bs-btn-focus-shadow-rgb: 49, 132, 253;
     --bs-btn-active-color: #fff;
     --bs-btn-active-bg: #0a58ca;

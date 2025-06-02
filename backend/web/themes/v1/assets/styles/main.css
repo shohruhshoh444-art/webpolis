@@ -144,7 +144,7 @@ button[aria-expanded^="true"] i {
 .btn-primary {
     border-radius: 10px;
     color: var(--bs-white);
-    background: var(--bs-primary);
+    background: rgba(182, 55, 52, 1);
 }
 
 .box-shadow-none {
@@ -309,7 +309,7 @@ button {
 
 .btn-primary:hover,
 .btn-primary:focus {
-    background: var(--bs-primary) !important;
+    background:rgba(182, 55, 52, 1)!important;
 }
 
 .btn-danger:hover,

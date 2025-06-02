@@ -88,16 +88,16 @@ if (!$model->isNewRecord) {
         </div>
     </div>
 </div>
-<div class="col-lg-2 col-md-5 col-sm-6 col-12">
-    <div class="h-100 ">
-        <label class="control-label d-sm-block d-none w-100 invisible fs-7 fw-bold text-black my-2">button</label>
-        <div class="cursor-responsive-calculate-js <?= (!empty($result['osgo']['prem'])) ? 'cursor-not-allowed' : '' ?>">
-            <button type="submit" class="btn btn-primary primary-radius py-2 fs-7 fw-bold w-100 mt-2 mt-sm-0 <?= (!empty($result['osgo']['prem'])) ? 'disabled' : '' ?>">
-                <?= Yii::t('frontend', 'Расчет') ?>
-            </button>
-        </div>
+<div class="col-lg-2 col-md-5 col-sm-6 col-12 d-flex align-items-end">
+    <div class="w-100 cursor-responsive-calculate-js <?= (!empty($result['osgo']['prem'])) ? 'cursor-not-allowed' : '' ?>">
+        <button type="submit"
+                class="btn primary-radius py-2 fs-7 fw-bold w-100 text-white <?= (!empty($result['osgo']['prem'])) ? 'disabled' : '' ?>"
+                style="background-color: rgba(182, 55, 52, 1)">
+            <?= Yii::t('frontend', 'Расчет') ?>
+        </button>
     </div>
 </div>
+
 <?php ActiveForm::end(); ?>
 <div class="row gx-5 gy-3 justify-content-between mt-4">
     <?php if (!empty($companies)): ?>

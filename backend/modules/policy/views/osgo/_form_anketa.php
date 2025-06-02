@@ -136,7 +136,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                     <div class="col-md-2 col-3 series-two-things-right-last-btn">
                                                         <label class="invisible main-form-label control-label main-form-label small label-color my-1 ms-2">hide</label>
                                                         <button type="button" id="check-owner"
-                                                                class="ms-auto check-button btn btn-primary d-flex align-items-center justify-content-center anketa__check">
+                                                                class="ms-auto check-button btn btn-primary d-flex align-items-center justify-content-center anketa__check" style="background-color: #165AB7">
                                                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
                                                                  xmlns="http://www.w3.org/2000/svg" class="check-icon">
                                                                 <path fill-rule="evenodd" clip-rule="evenodd"

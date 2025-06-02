@@ -88,7 +88,7 @@ AgentAsset::register($this);
     <div class="spinner"></div>
 </div>
 <!-- //content -->
-<?= $this->render('footer') ?>
+<?php //= $this->render('footer') ?>
 
 <!--================| SCROLL UP |======================-->
 <a href="#" class="scroll_up btn" id="scroll-up">
