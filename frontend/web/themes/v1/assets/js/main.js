@@ -22,25 +22,22 @@ let menuLinks = document.querySelectorAll('.nav-item')
 const selected = document.querySelector('.location');
 
 
-
-
 const accordionItems = document.querySelectorAll('.value__accordion-item')
 
-accordionItems.forEach((item)=>{
+accordionItems.forEach((item) => {
     const accordionHeader = item.querySelector('.value__accordion-header')
 
-    accordionHeader.addEventListener('click', ()=>{
+    accordionHeader.addEventListener('click', () => {
 
         const openItem = document.querySelector('.accordion-open')
 
         toggleItem(item)
 
-        if(openItem && openItem!==item){
-        toggleItem(openItem)
+        if (openItem && openItem !== item) {
+            toggleItem(openItem)
         }
     })
 })
-
 // const carNumberInput = document.getElementById('car-number');
 
 // const maskOptions = {
@@ -76,14 +73,13 @@ accordionItems.forEach((item)=>{
 const buttons = document.querySelectorAll('.btn-option');
 
 buttons.forEach(button => {
-  button.addEventListener('click', () => {
-    // oldingi active ni olib tashlaymiz
-    buttons.forEach(btn => btn.classList.remove('active'));
-    // shu tugmaga active beramiz
-    button.classList.add('active');
-  });
+    button.addEventListener('click', () => {
+        // oldingi active ni olib tashlaymiz
+        buttons.forEach(btn => btn.classList.remove('active'));
+        // shu tugmaga active beramiz
+        button.classList.add('active');
+    });
 });
-
 
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -92,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const passportNumberInput = document.querySelector('.pasport-namber:not(#car-number)');
     const calculateBtn = document.getElementsByClassName('.kalkulator-akkardion');
     const accordion = document.getElementById('collapseExample');
-  
+
     // Maskalar
     // IMask(carNumberInput, {
     //         mask:'00 A 000 AA',
@@ -105,7 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // //   lazy: false,
     //   overwrite: true,
     // });
-  
+
     // IMask(passportSeriesInput, {
     //   mask: 'AAA',
     //   blocks: {
@@ -117,13 +113,13 @@ document.addEventListener('DOMContentLoaded', () => {
     //   lazy: false,
     //   overwrite: true,
     // });
-  
+
     // IMask(passportNumberInput, {
     //   mask: '0000000',
     // //   lazy: false,
     //   overwrite: true,
     // });
-  
+
     // Enter bosilganda keyingi inputga o'tish
     // carNumberInput.addEventListener('keydown', (e) => {
     //   if (e.key === 'Enter') {
@@ -131,91 +127,88 @@ document.addEventListener('DOMContentLoaded', () => {
     //     passportSeriesInput.focus();
     //   }
     // });
-  
-    passportSeriesInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        passportNumberInput.focus();
-      }
-    });
-  
-    passportNumberInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-      }
-    });
-  });
 
-  document.addEventListener('DOMContentLoaded', () => {
+    passportSeriesInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            passportNumberInput.focus();
+        }
+    });
+
+    passportNumberInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+        }
+    });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
     const calculateBtn = document.querySelector('.kalkulator-akkardion');
     const carNumberInput = document.getElementById('car-number');
     const passportSeriesInput = document.querySelector('.form-aag');
     const passportNumberInput = document.querySelector('.pasport-namber');
-  
-    const inputs = [carNumberInput, passportSeriesInput, passportNumberInput];
-  
-    function clearErrors() {
-      inputs.forEach(input => {
-        input.classList.remove('input-error');
-        const errorEl = input.parentNode.querySelector('.error-message');
-        if (errorEl) errorEl.remove();
-      });
-    }
-  
-    function showError(input, message) {
-      input.classList.add('input-error');
-  
-      // Agar xatolik xabari yo'q bo'lsa, qo'shamiz
-      if (!input.parentNode.querySelector('.error-message')) {
-        const errorMsg = document.createElement('div');
-        errorMsg.classList.add('error-message');
-        errorMsg.textContent = message;
-        input.parentNode.appendChild(errorMsg);
-      }
-    }
-  
-    calculateBtn.addEventListener('click', () => {
-      clearErrors();
-  
-      let hasError = false;
-  
-      if (carNumberInput.value.trim() === '') {
-        showError(carNumberInput, 'To\'ldirish majburiy');
-        hasError = true;
-      }
-      if (passportSeriesInput.value.trim() === '') {
-        showError(passportSeriesInput, '');
-        hasError = true;
-      }
-      if(passportNumberInput.value.trim() === '') {
-        showError(passportNumberInput, 'To\'ldirish majburiy');
-        hasError = true;
-      }
-  
-      if (hasError) return;
-  
-      // Akardionni ochamiz
-      const collapseEl = document.getElementById('collapseExample');
-      const bsCollapse = new bootstrap.Collapse(collapseEl, {
-        toggle: true
-      });
-    });
-  });
 
-const toggleItem = (item) =>{
+    const inputs = [carNumberInput, passportSeriesInput, passportNumberInput];
+
+    function clearErrors() {
+        inputs.forEach(input => {
+            input.classList.remove('input-error');
+            const errorEl = input.parentNode.querySelector('.error-message');
+            if (errorEl) errorEl.remove();
+        });
+    }
+
+    function showError(input, message) {
+        input.classList.add('input-error');
+
+        // Agar xatolik xabari yo'q bo'lsa, qo'shamiz
+        if (!input.parentNode.querySelector('.error-message')) {
+            const errorMsg = document.createElement('div');
+            errorMsg.classList.add('error-message');
+            errorMsg.textContent = message;
+            input.parentNode.appendChild(errorMsg);
+        }
+    }
+
+    calculateBtn.addEventListener('click', () => {
+        clearErrors();
+
+        let hasError = false;
+
+        if (carNumberInput.value.trim() === '') {
+            showError(carNumberInput, 'To\'ldirish majburiy');
+            hasError = true;
+        }
+        if (passportSeriesInput.value.trim() === '') {
+            showError(passportSeriesInput, '');
+            hasError = true;
+        }
+        if (passportNumberInput.value.trim() === '') {
+            showError(passportNumberInput, 'To\'ldirish majburiy');
+            hasError = true;
+        }
+
+        if (hasError) return;
+
+        // Akardionni ochamiz
+        const collapseEl = document.getElementById('collapseExample');
+        const bsCollapse = new bootstrap.Collapse(collapseEl, {
+            toggle: true
+        });
+    });
+});
+
+const toggleItem = (item) => {
     const accordionContent = item.querySelector('.value__accordion-content')
 
-    if(item.classList.contains('accordion-open')){
+    if (item.classList.contains('accordion-open')) {
         accordionContent.removeAttribute('style')
         item.classList.remove('accordion-open')
-    }else{
+    } else {
         accordionContent.style.height = accordionContent.scrollHeight + 'px'
         item.classList.add('accordion-open')
     }
 }
-
-
-
 
 
 // let scroll = 0;
@@ -245,5 +238,19 @@ const toggleItem = (item) =>{
 //     gsap.to(tween, {
 //         timeScale: isScroll ? 1 : -1,
 //     });
-    
+
 // })
+document.addEventListener('DOMContentLoaded', () => {
+    const headers = document.querySelectorAll('.header-title.description');
+
+    if (headers.length > 0) {
+        headers.forEach(el => {
+            const text = el.textContent.trim();
+            const words = text.split(' ');
+            if (words.length > 0) {
+                words[0] = `<span class="first-word">${words[0]}</span>`;
+                el.innerHTML = words.join(' ');
+            }
+        });
+    }
+});
