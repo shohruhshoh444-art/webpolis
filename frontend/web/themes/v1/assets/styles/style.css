@@ -1168,7 +1168,11 @@ a {
         margin: auto 0;
     }
 }
-
+@media screen and (max-width: 767px) {
+    .header-exit-button {
+        width: 48px;
+    }
+}
 @media screen and (max-width: 577px) {
     .sticky {
         padding: 20px auto;

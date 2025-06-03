@@ -83,11 +83,11 @@ function isUrl()
                 </button>
             <?php else: ?>
                 <a href=""
-                   class="header-exit-button bg-transparent fw-medium me-4 d-flex align-items-center justify-content-center"
-                   style="height: 40px; width: 100px; border: 1px solid #000; border-radius: 6px;"
+                   class="header-exit-button bg-transparent fw-medium me-sm-4 me-2 d-flex align-items-center justify-content-center"
+                   style=""
                    rel="noopener">
                     <i class="bx bx-user fs-5 lh-1 me-1 d-sm-block"></i>
-                    <span class="d-lg-block d-md-none d-none">
+                    <span class="d-lg-block d-md-block d-sm-none d-none">
                         <?= Yii::t('frontend', "Agent"); ?>
                     </span>
                 </a>

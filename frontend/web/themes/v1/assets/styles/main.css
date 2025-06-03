@@ -1072,6 +1072,7 @@ li:has(> button.disabled-button) {
         width: 100px;
         height: 20px;
         bottom: -2px; /* rasm holatini ham moslab o‘zgartir */
+        left:30%;
     }
 }
 
@@ -1080,5 +1081,6 @@ li:has(> button.disabled-button) {
         width: 80px;
         height: 16px;
         bottom: -1px;
+        left: 25%;
     }
 }
