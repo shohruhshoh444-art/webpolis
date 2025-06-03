@@ -83,7 +83,7 @@ use yii\widgets\ActiveForm;
                                         ->label($label)
                                     ?>
                                 </div>
-                            <?php elseif ($key > 3 && $company->id == Company::COMPANY_KS):?>
+                            <?php elseif ($key > 3 ):?>
                                 <div class="col-md-2">
                                     <?php $label = $modelItems[$key]->getAttributeLabel('agent_percent'); ?>
                                     <?php $label .= ' - '.$company->name; ?>
