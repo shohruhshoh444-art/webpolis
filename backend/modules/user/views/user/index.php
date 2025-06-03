@@ -16,7 +16,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <p>
         <?php if (Helper::checkRoute('create'))
-            echo Html::a(Yii::t('views', 'Sotuvchi qo`shish'), ['create'], ['class' => 'btn btn-success']); ?>
+            echo Html::a(Yii::t('views', 'Sotuvchi qo`shish'), ['create'], ['class' => 'btn btn-danger']); ?>
     </p>
 
     <?php Pjax::begin(); ?>

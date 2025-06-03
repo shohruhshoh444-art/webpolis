@@ -71,7 +71,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         'label' => Yii::t('language', 'Action'),
                         'content' => function ($data) {
                             return Html::button(Yii::t('language', 'Save'),
-                                ['type' => 'button', 'data-id' => $data->id, 'class' => 'btn btn-lg btn-success']);
+                                ['type' => 'button', 'data-id' => $data->id, 'class' => 'btn btn-lg btn-danger']);
                         },
                     ],
                 ],

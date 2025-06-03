@@ -295,7 +295,7 @@ class User extends ActiveRecord implements IdentityInterface
     public function getStatusName()
     {
         $array = [
-            self::STATUS_ACTIVE => '<span class="text-bold text-green">' . self::getStatusArray(self::STATUS_ACTIVE) . '</span>',
+            self::STATUS_ACTIVE => '<span class="text-bold text-blue">' . self::getStatusArray(self::STATUS_ACTIVE) . '</span>',
             self::STATUS_INACTIVE => '<span class="text-bold text-red">' . self::getStatusArray(self::STATUS_INACTIVE) . '</span>',
         ];
 
