@@ -106,7 +106,7 @@ use yii\widgets\ActiveForm;
     <?php endif;?>
 
     <div class="form-group">
-        <?= Html::submitButton(Yii::t('model', 'Save'), ['class' => 'btn btn-success']) ?>
+        <?= Html::submitButton(Yii::t('model', 'Save'), ['class' => 'btn btn-danger']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>
