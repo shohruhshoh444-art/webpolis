@@ -2,45 +2,170 @@
 
 use frontend\modules\policy\assets\OsgoAsset;
 use yii\helpers\Html;
-use yii\widgets\Breadcrumbs;
+use yii\helpers\Url;
 
-/* @var $this yii\web\View */
-/* @var $model backend\modules\policy\models\PolicyOsgo */
-/* @var $modelPage \backend\models\page\Pages */
-/* @var $logo string */
+/**
+ * OSGO Policy Creation View
+ *
+ * @var $this yii\web\View
+ * @var $model backend\modules\policy\models\PolicyOsgo
+ * @var $modelPage backend\models\page\Pages|null
+ * @var $logo string
+ */
 
+// Register assets
 OsgoAsset::register($this);
 
-$this->title = !empty($modelPage->meta_title) ? $modelPage->meta_title : Yii::t('policy','Оформление полиса ОСГОВТС (ОСАГО)');
-$this->params['breadcrumbs'][] = !empty($modelPage->name) ? $modelPage->name : Yii::t('policy','Оформление полиса ОСГОВТС (ОСАГО)');
+// Constants
+const DEFAULT_TITLE = 'Оформление полиса ОСГОВТС (ОСАГО)';
+const META_TYPE = 'page';
 
-$this->params['meta_type'] = 'page';
-$this->params['meta_url'] = Yii::$app->request->hostInfo . \yii\helpers\Url::current();
-if (!empty($modelPage->image)) {
-    $this->params['meta_image'] = Yii::$app->request->hostInfo . $modelPage->image;
-} else {
-    $this->params['meta_image'] = $logo;
+// Helper function for safe attribute access
+$safeGet = function($object, $attribute, $default = null) {
+    return ($object && !empty($object->$attribute))
+        ? Html::encode($object->$attribute)
+        : $default;
+};
+
+// Get base URL once
+$baseUrl = Yii::$app->request->hostInfo;
+$currentUrl = $baseUrl . Url::current();
+
+// Set page title and breadcrumb
+$pageTitle = $safeGet($modelPage, 'meta_title', Yii::t('policy', DEFAULT_TITLE));
+$this->title = $pageTitle;
+
+// Set breadcrumbs
+$breadcrumbTitle = $safeGet($modelPage, 'name', Yii::t('policy', DEFAULT_TITLE));
+$this->params['breadcrumbs'][] = $breadcrumbTitle;
+
+// Meta data configuration
+$metaConfig = [
+    'meta_type' => META_TYPE,
+    'meta_url' => $currentUrl,
+    'meta_image' => $logo, // Default image
+];
+
+// Process page-specific meta data if modelPage exists
+if ($modelPage !== null) {
+    // Handle image
+    if (!empty($modelPage->image)) {
+        $imageUrl = $baseUrl . $modelPage->image;
+        $metaConfig['meta_image'] = $imageUrl;
+        $this->params['header_bg_image'] = $modelPage->image;
+    }
+
+    // Handle SEO meta tags
+    $seoFields = ['meta_keywords', 'meta_description'];
+    foreach ($seoFields as $field) {
+        if (!empty($modelPage->$field)) {
+            $metaConfig[$field] = Html::encode($modelPage->$field);
+        }
+    }
 }
-if ($modelPage->meta_keywords)
-    $this->params['meta_keywords'] = $modelPage->meta_keywords;
-if ($modelPage->meta_description)
-    $this->params['meta_description'] = $modelPage->meta_description;
+
+// Apply all meta configurations
+foreach ($metaConfig as $key => $value) {
+    $this->params[$key] = $value;
+}
+
+// Additional SEO enhancements
+$this->registerMetaTag([
+    'name' => 'robots',
+    'content' => 'index, follow'
+]);
+
+$this->registerMetaTag([
+    'property' => 'og:title',
+    'content' => $pageTitle
+]);
+
+$this->registerMetaTag([
+    'property' => 'og:type',
+    'content' => 'website'
+]);
+
+$this->registerMetaTag([
+    'property' => 'og:url',
+    'content' => $currentUrl
+]);
+
+if (isset($metaConfig['meta_image'])) {
+    $this->registerMetaTag([
+        'property' => 'og:image',
+        'content' => $metaConfig['meta_image']
+    ]);
+}
+
+if (isset($metaConfig['meta_description'])) {
+    $this->registerMetaTag([
+        'property' => 'og:description',
+        'content' => $metaConfig['meta_description']
+    ]);
+}
+
+// Schema.org structured data for insurance service
+$this->registerLdJson([
+    '@context' => 'https://schema.org',
+    '@type' => 'InsuranceAgency',
+    'name' => Yii::$app->name,
+    'description' => $metaConfig['meta_description'] ?? $pageTitle,
+    'url' => $baseUrl,
+    'serviceType' => 'ОСГОВТС (ОСАГО)',
+]);
 
 ?>
 
-<?php if (!empty($modelPage->image)):?>
-    <?php $this->params['header_bg_image'] = $modelPage->image; ?>
-<?php endif;?>
+    <main class="middle" role="main">
+        <div class="policy-travel-create">
+            <div class="container">
 
-<main class="middle">
-    <div class="policy-travel-create">
-        <div class="container">
-            <div class="flex-center-block contact-us-page__container my-3">
+                <?php if (Yii::$app->session->hasFlash('success')): ?>
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <?= Html::encode(Yii::$app->session->getFlash('success')) ?>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                <?php endif; ?>
 
-                <?= $this->render('_form_calc', [
-                    'model' => $model,
-                ]) ?>
+                <?php if (Yii::$app->session->hasFlash('error')): ?>
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <?= Html::encode(Yii::$app->session->getFlash('error')) ?>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                <?php endif; ?>
+
+                <div class="flex-center-block contact-us-page__container my-3">
+                    <div class="policy-form-wrapper">
+                        <?php if ($model): ?>
+                            <?= $this->render('_form_calc', [
+                                'model' => $model,
+                            ]) ?>
+                        <?php else: ?>
+                            <div class="alert alert-warning" role="alert">
+                                <?= Yii::t('policy', 'Форма временно недоступна. Пожалуйста, попробуйте позже.') ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
 
             </div>
         </div>
-</main>
+    </main>
+
+<?php
+// Register additional scripts if needed
+$this->registerJs("
+    // Analytics tracking for form views
+    if (typeof gtag !== 'undefined') {
+        gtag('event', 'page_view', {
+            'page_title': 'OSGO Policy Form',
+            'page_location': window.location.href,
+            'page_path': window.location.pathname
+        });
+    }
+", \yii\web\View::POS_READY);
+?>
