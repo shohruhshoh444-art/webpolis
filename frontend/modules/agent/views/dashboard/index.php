@@ -764,45 +764,52 @@ $this->registerJs($js);
                 </tr>
                 </thead>
                 <tbody>
-                <?php
-                $tableIndex = 1;
-                $allProducts = PolicyOrder::getProductsListAsArrayFiltered();
-                ?>
-
-                <?php foreach ($data_agent as $agent): ?>
-                    <tr>
-                        <td><?= $tableIndex++ ?></td>
-                        <td>
-                            <div class="d-flex align-items-center">
-                                <i class="bx bx-check-circle text-success me-2"></i>
-                                <?= Html::encode(PolicyOrder::getProductsListAsArrayFiltered($agent['type_group'])) ?>
-                            </div>
-                        </td>
-                        <td class="text-right number-format"><?= $agent['total_sold'] ?></td>
-                        <td class="text-right number-format"><?= $agent['total_agent_earning'] ?></td>
-                        <td class="text-right">
-                            <?= $agent['total_sold'] > 0 ? round(($agent['total_agent_earning'] / $agent['total_sold']) * 100, 1) : 0 ?>
-                            %
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-
-                <?php foreach ($allProducts as $key => $product): ?>
-                    <?php if (!in_array($key, $processedProducts)): ?>
-                        <tr class="text-muted-off">
-                            <td><?= $tableIndex++ ?></td>
+                <?php $product_list = []; ?>
+                <?php $total_sold = 0; ?>
+                <?php $total_agent_earning = 0; ?>
+                <?php $table_index = 1; ?>
+                <?php if (!empty($data_agent)): ?>
+                    <?php foreach ($data_agent as $key_a => $value_a): ?>
+                        <?php $total_sold += $value_a['total_sold']; ?>
+                        <?php $total_agent_earning += $value_a['total_agent_earning']; ?>
+                        <?php $product_list[] = $value_a['type_group']; ?>
+                        <tr>
+                            <td><?= ($table_index++) ?></td>
                             <td>
                                 <div class="d-flex align-items-center">
-
-                                    <?= Html::encode($product) ?>
+                                    <i class="bx bx-check-circle text-success me-2"></i>
+                                    <?= Html::encode(PolicyOrder::getProductsListAsArrayFiltered($value_a['type_group'])) ?>
                                 </div>
                             </td>
-                            <td class="text-right">0</td>
-                            <td class="text-right">0</td>
-                            <td class="text-right">0%</td>
+                            <td class="text-right number-format">
+                                <?= number_format(($value_a['total_sold']), 0, '.', ' ') ?>
+                            </td>
+                            <td class="text-right number-format">
+                                <?= number_format(($value_a['total_agent_earning']), 0, '.', ' ') ?>
+                            </td>
+                            <td class="text-right">
+                                <?= $value_a['total_sold'] > 0 ? round(($value_a['total_agent_earning'] / $value_a['total_sold']) * 100, 1) : 0 ?>
+                                %
+                            </td>
                         </tr>
-                    <?php endif; ?>
-                <?php endforeach; ?>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+                <?php $product_list_array = PolicyOrder::getProductsListAsArrayFiltered(); ?>
+                <?php if (!empty($product_list_array)): ?>
+                    <?php foreach ($product_list_array as $key_b => $value_a): ?>
+                        <?php if (!in_array($key_b, $product_list)): ?>
+                            <tr>
+                                <td><?= ($table_index++) ?></td>
+                                <td>
+                                    <div class="d-flex align-items-center"><?= PolicyOrder::getProductsListAsArrayFiltered($key_b) ?></div>
+                                </td>
+                                <td class="text-right">0</td>
+                                <td class="text-right">0</td>
+                                <td class="text-right">0%</td>
+                            </tr>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                <?php endif; ?>
                 </tbody>
                 <tfoot>
                 <tr class="table-summary">
