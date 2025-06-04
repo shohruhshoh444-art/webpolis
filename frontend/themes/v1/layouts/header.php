@@ -43,7 +43,7 @@ function isUrl()
     }
 </style>
 <nav class="navbar navbar-expand-lg" id="myHeader">
-    <div class="container-lg container-fluid justify-content-between">
+    <div class=" justify-content-between <?=  (isAgentModule()) ? ' container-fluid' : ' container-lg container-fluid' ?>">
         <div class="logo mb-md-4 mb-sm-0 mb-0">
             <?= Html::a(Html::img(Settings::getLogoValue(),
                 ['class' => 'header-nav-logo me-3', 'alt' => 'logo']),
