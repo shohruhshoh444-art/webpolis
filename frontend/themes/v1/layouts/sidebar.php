@@ -122,7 +122,7 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
         ) ?>
 
         <ul class="dropdown-menu dropdown-menu-end w-100 shadow-lg border-0" aria-labelledby="logoutDropdown">
-            <li class="dropdown-header px-3 py-2">
+            <li class="dropdown-header px-md-3 px-2 py-2">
                 <div class="d-flex align-items-center">
                     <i class="bx bx-user-circle fs-4 text-primary me-2"></i>
                     <div>
@@ -144,7 +144,7 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
             </div>
         </div>',
                     ['/site/request-password-reset'],
-                    ['class' => 'dropdown-item px-3 py-3 border-0']
+                    ['class' => 'dropdown-item px-md-3 px-1 py-3 border-0']
                 ) ?>
             </li>
 
@@ -158,7 +158,7 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
             </div>
         </div>',
                     ['#'],
-                    ['class' => 'dropdown-item px-3 py-3 border-0']
+                    ['class' => 'dropdown-item px-md-3 px-1 py-3 border-0']
                 ) ?>
             </li>
 
@@ -177,7 +177,7 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
         </div>',
                     '#',
                     [
-                        'class' => 'dropdown-item px-3 py-3 border-0',
+                        'class' => 'dropdown-item px-md-3 px-1 py-3 border-0',
                         'data-bs-toggle' => 'modal',
                         'data-bs-target' => '#confirmLogoutModal'
                     ]

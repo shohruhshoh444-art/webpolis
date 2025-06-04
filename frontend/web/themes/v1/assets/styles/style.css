@@ -39,12 +39,14 @@ ul {
 a {
     text-decoration: none;
 }
+
 #myHeader {
     margin-top: 0 !important;
     margin-bottom: 0 !important;
     padding-top: 20px;
     padding-bottom: 20px;
 }
+
 /* Sticky header - asl kodni saqlash */
 .sticky {
     position: sticky;
@@ -903,6 +905,7 @@ a {
     z-index: 9999;
     /*height: calc(100vh - 140px);*/
     height: calc(100vh - 124px);
+    padding-left: 0 !important;
 }
 
 .main-self {
@@ -923,6 +926,17 @@ a {
 }
 
 @media screen and (max-width: 1320px) {
+    .sidebar-self {
+        width: 22%;
+    }
+
+    .main-self {
+        width: 78%;
+    }
+    .dropdown-header.px-md-3.px-1.py-2 {
+        font-size: 14px;
+    }
+
     .header-text-in {
         width: 500px;
     }
@@ -954,6 +968,18 @@ a {
 }
 
 @media screen and (max-width: 1200px) {
+    .sidebar-self {
+        width: 25%;
+    }
+
+    .main-self {
+        width: 75%;
+    }
+
+    .dropdown-header.px-md-3.px-1.py-2 {
+        font-size: 14px;
+    }
+
     .navbar-nav {
         position: absolute;
         top: 100%;
@@ -1030,6 +1056,17 @@ a {
 }
 
 @media screen and (max-width: 992px) {
+    .sidebar-self {
+        width: 25%;
+    }
+
+    .main-self {
+        width: 75%;
+    }
+    .dropdown-header.px-md-3.px-1.py-2 {
+        font-size: 14px;
+    }
+
     .insurance-company .header-row,
     .insurance-company .content-row {
         width: 768px;
@@ -1089,6 +1126,17 @@ a {
 }
 
 @media screen and (max-width: 930px) {
+
+    .sidebar-self {
+        width: 28%;
+    }
+
+    .main-self {
+        width: 72%;
+    }
+    .dropdown-header.px-md-3.px-1.py-2 {
+        font-size: 14px;
+    }
     .header-text-in {
         width: 420px;
         height: 400px;
@@ -1138,6 +1186,16 @@ a {
 }
 
 @media screen and (max-width: 768px) {
+    .sidebar-self {
+        width: 30%;
+    }
+
+    .main-self {
+        width: 70%;
+    }
+    .dropdown-header.px-md-3.px-1.py-2 {
+        font-size: 14px;
+    }
     .header-bg {
         height: 600px;
     }
@@ -1206,9 +1264,21 @@ a {
     .header-exit-button {
         width: 48px;
     }
+    .sidebar-footer {
+        font-size: 12px;
+    }
+    .dropdown-menu.dropdown-menu-end.w-100.shadow-lg.border-0.show {
+        font-size: 12px;
+    }
+    .nav-item, .nav-group-toggle {
+        padding: 8px 10px !important;
+    }
 }
 
 @media screen and (max-width: 577px) {
+    .nav-item, .nav-group-toggle {
+        padding: 8px 10px !important;
+    }
     .sticky {
         padding: 20px auto;
     }
@@ -1266,12 +1336,52 @@ a {
 }
 
 @media screen and (max-width: 575px) {
+    .sidebar-self {
+        width: 35%;
+    }
+    .main-self {
+        width: 65%;
+    }
+    .logout-button {
+        padding: 0.2rem !important;
+    }
+    .sidebar-footer {
+        font-size: 12px;
+    }
+    .dropdown-menu.dropdown-menu-end.w-100.shadow-lg.border-0.show {
+        font-size: 12px;
+    }
+    .dropdown-header.px-md-3.px-1.py-2 {
+        font-size: 13px;
+    }
+    .nav-item, .nav-group-toggle {
+        padding: 6px 8px !important;
+    }
     .header-exit-button {
         width: 48px;
     }
 }
 
 @media screen and (max-width: 425px) {
+    .sidebar-self {
+        width: 40%;
+    }
+    .main-self {
+        width: 60%;
+    }
+
+    .sidebar-footer {
+        font-size: 10px;
+    }
+    .dropdown-menu.dropdown-menu-end.w-100.shadow-lg.border-0.show {
+        font-size: 10px;
+    }
+    .dropdown-header.px-md-3.px-1.py-2 {
+        font-size: 12px;
+    }
+    .nav-item, .nav-group-toggle {
+        padding: 6px 8px;
+    }
     .reference-in .header-text-in h6,
     .header-text-in h6 {
         font-size: 25px;
@@ -1289,5 +1399,27 @@ a {
 
     .value__accordion-description {
         font-size: 16px;
+    }
+}
+@media screen and (max-width: 425px) {
+    .sidebar-self {
+        width: 40%;
+    }
+    .main-self {
+        width: 60%;
+    }
+
+    .sidebar-footer {
+        font-size: 8px;
+    }
+    .dropdown-menu.dropdown-menu-end.w-100.shadow-lg.border-0.show {
+        font-size: 8px;
+    }
+    .nav-item, .nav-group-toggle {
+        font-size: 14px;
+        padding: 6px 8px;
+    }
+    .dropdown-header.px-md-3.px-1.py-2 {
+        font-size: 10px;
     }
 }

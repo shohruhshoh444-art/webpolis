@@ -313,7 +313,8 @@ $css = <<<CSS
 @media (max-width: 768px) {
     .report-header {
         padding: 1.5rem 1rem;
-        margin: -1rem -15px 1.5rem;
+        /*margin: -1rem -15px 1.5rem;*/
+        margin:  1.5rem 0;
     }
     
     .report-header h1 {
@@ -347,8 +348,9 @@ $css = <<<CSS
     }
     
     .table-container {
-        margin: 0 -15px;
-        border-radius: 0;
+        /*margin: 0 -15px;*/
+        margin: 0;
+//        border-radius: 0;
     }
 }
 
