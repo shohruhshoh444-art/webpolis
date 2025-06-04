@@ -362,12 +362,12 @@ class PolicyOrder extends \yii\db\ActiveRecord
     {
         $array = [
             self::PRODUCT_TYPE_OSGO_ALL => Yii::t('menu_items','OSAGO'),
-            self::PRODUCT_TYPE_OSGOR => Yii::t('menu_items','Osgor'),
-            self::PRODUCT_TYPE_OSGOP => Yii::t('menu_items','Osgop'),
-            self::PRODUCT_TYPE_ACCIDENT => Yii::t('menu_items','Accident'),
-            self::PRODUCT_TYPE_DOCUMENT => Yii::t('menu_items','Document'),
-            self::PRODUCT_TYPE_SPORT => Yii::t('menu_items','SPORT'),
-            self::PRODUCT_TYPE_TRAVEL => Yii::t('menu_items','Sayohat'),
+            self::PRODUCT_TYPE_OSGOR => Yii::t('menu_items','OSGOR'),
+            self::PRODUCT_TYPE_OSGOP => Yii::t('menu_items','OSGOP'),
+//            self::PRODUCT_TYPE_ACCIDENT => Yii::t('menu_items','Accident'),
+//            self::PRODUCT_TYPE_DOCUMENT => Yii::t('menu_items','Document'),
+//            self::PRODUCT_TYPE_SPORT => Yii::t('menu_items','SPORT'),
+            self::PRODUCT_TYPE_TRAVEL => Yii::t('menu_items','SAYOHAT'),
         ];
         return $type === null ? $array : $array[$type];
     }
