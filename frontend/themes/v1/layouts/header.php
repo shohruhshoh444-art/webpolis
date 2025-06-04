@@ -75,14 +75,14 @@ function isUrl()
         </a>
         <div class="nav-header-info justify-content-between d-flex align-items-center">
             <?php if (Yii::$app->user->isGuest): ?>
-                <button class="header-exit-button bg-transparent fw-medium me-sm-4 me-1 d-flex align-items-center justify-content-center gap-1">
+                <button onclick="window.location.href='<?= Url::to('/customer/login') ?>'" class="header-exit-button bg-transparent fw-medium me-sm-4 me-1 d-flex align-items-center justify-content-center gap-1">
                     <i class="bx bx-user d-lg-none d-block"></i>
                     <span class="d-lg-block d-md-block d-sm-block d-none">
                         <?= Yii::t('frontend', 'Kirish') ?>
                     </span>
                 </button>
             <?php else: ?>
-                <a href=""
+                <a href="<?= Url::to(['/agent/dashboard']) ?>"
                    class="header-exit-button bg-transparent fw-medium me-sm-4 me-2 d-flex align-items-center justify-content-center"
                    style=""
                    rel="noopener">
