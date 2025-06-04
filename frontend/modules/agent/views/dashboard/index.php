@@ -720,7 +720,7 @@ $this->registerJs($js);
                         'pluginOptions' => [
                             'locale' => [
                                 'format' => 'd.m.Y',
-                                'separator' => ' - ',
+                                'separator' => ' dan ',
                                 'applyLabel' => 'Qo\'llash',
                                 'cancelLabel' => 'Bekor qilish',
                             ],
