@@ -39,7 +39,12 @@ ul {
 a {
     text-decoration: none;
 }
-
+#myHeader {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
 /* Sticky header - asl kodni saqlash */
 .sticky {
     position: sticky;
@@ -48,7 +53,7 @@ a {
     width: 100%;
     min-height: 100px;
     background: white;
-    padding: 200px auto;
+    /*padding: 200px auto;*/
     z-index: 9999;
     box-shadow: var(--shadow-main);
 }
@@ -877,6 +882,34 @@ a {
     color: var(--primary-red);
 }
 
+.sidebar-footer {
+    position: relative;
+    bottom: 0;
+    left: 0;
+    /*width: 244px;*/
+    width: 100%;
+    /*width: 316px;*/
+}
+
+.sidebar-self {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    position: sticky;
+    /*top: 100px;*/
+    top: 124px;
+    left: 0;
+    /*width: 252px;*/
+    width: 16%;
+    /*min-height: calc(100vh - 100px);*/
+    z-index: 9999;
+    /*height: calc(100vh - 140px);*/
+    height: calc(100vh - 124px);
+}
+
+.main-self {
+    width: 84%;
+}
+
+/*height: calc(100vh -  100px);*/
 /* Media Queries - asl responsive kodlar */
 @media screen and (max-width: 1400px) {
     .bottom-image img {
@@ -1168,11 +1201,13 @@ a {
         margin: auto 0;
     }
 }
+
 @media screen and (max-width: 767px) {
     .header-exit-button {
         width: 48px;
     }
 }
+
 @media screen and (max-width: 577px) {
     .sticky {
         padding: 20px auto;

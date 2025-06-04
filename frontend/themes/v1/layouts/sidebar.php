@@ -10,10 +10,11 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
 ?>
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 
-<div class="modern-sidebar d-flex flex-column h-100">
+<div class="modern-sidebar d-flex flex-column">
 
     <!-- Sidebar Content -->
-    <div class="sidebar-content flex-grow-1 px-2 py-3">
+    <hr class="m-0 bg-light  ">
+    <div class="sidebar-content  px-2 py-3"><!--flex-grow-1-->
         <nav class="sidebar-nav">
             <!-- Home Link -->
             <div class="nav-section mb-4">
@@ -98,94 +99,94 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
         </nav>
     </div>
 </div>
-    <!-- Sidebar Footer -->
-    <div class="sidebar-footer px-2 pb-3 mt-auto">
-        <div class="dropdown dropup w-100">
-            <?= Html::button(
-                '<div class="d-flex align-items-center w-100">
+<!-- Sidebar Footer -->
+<div class="sidebar-footer px-2 pb-3 mt-auto">
+    <div class="dropdown dropup w-100">
+        <?= Html::button(
+            '<div class="d-flex align-items-center w-100">
                     <div class="me-3">
                         <i class="bx bx-log-out fs-5"></i>
                     </div>
                     <div class="flex-grow-1 text-start">
-                        <div class="fw-semibold">' .  Yii::$app->user->identity->first_name . '</div>
+                        <div class="fw-semibold">' . Yii::$app->user->identity->first_name . '</div>
                         <small class="text-muted">' . Yii::t('frontend', 'Sozlamalar') . '</small>
                     </div>
                     <i class="bx bx-dots-vertical-rounded fs-6"></i>
                 </div>',
-                [
-                    'class' => 'logout-button w-100 border-0 bg-transparent p-3 rounded-3',
-                    'data-bs-toggle' => 'dropdown',
-                    'aria-expanded' => 'false',
-                    'id' => 'logoutDropdown'
-                ]
-            ) ?>
+            [
+                'class' => 'logout-button w-100 border-0 bg-transparent p-3 rounded-3',
+                'data-bs-toggle' => 'dropdown',
+                'aria-expanded' => 'false',
+                'id' => 'logoutDropdown'
+            ]
+        ) ?>
 
-            <ul class="dropdown-menu dropdown-menu-end w-100 shadow-lg border-0" aria-labelledby="logoutDropdown">
-                <li class="dropdown-header px-3 py-2">
-                    <div class="d-flex align-items-center">
-                        <i class="bx bx-user-circle fs-4 text-primary me-2"></i>
-                        <div>
-                            <div class="fw-semibold"><?= Yii::t('frontend', 'Hisob sozlamalari') ?></div>
-                        </div>
+        <ul class="dropdown-menu dropdown-menu-end w-100 shadow-lg border-0" aria-labelledby="logoutDropdown">
+            <li class="dropdown-header px-3 py-2">
+                <div class="d-flex align-items-center">
+                    <i class="bx bx-user-circle fs-4 text-primary me-2"></i>
+                    <div>
+                        <div class="fw-semibold"><?= Yii::t('frontend', 'Hisob sozlamalari') ?></div>
                     </div>
-                </li>
-                <li>
-                    <hr class="dropdown-divider my-2">
-                </li>
+                </div>
+            </li>
+            <li>
+                <hr class="dropdown-divider my-2">
+            </li>
 
-                <li>
-                    <?= Html::a(
-                        '<div class="d-flex align-items-center">
+            <li>
+                <?= Html::a(
+                    '<div class="d-flex align-items-center">
             <i class="bx bx-key fs-5 text-primary me-3"></i>
             <div>
                 <div class="fw-medium">' . Yii::t('frontend', 'Parolni o\'zgartirish') . '</div>
                 <small class="text-muted">' . Yii::t('frontend', 'Xavfsizlik sozlamalari') . '</small>
             </div>
         </div>',
-                        ['/site/request-password-reset'],
-                        ['class' => 'dropdown-item px-3 py-3 border-0']
-                    ) ?>
-                </li>
+                    ['/site/request-password-reset'],
+                    ['class' => 'dropdown-item px-3 py-3 border-0']
+                ) ?>
+            </li>
 
-                <li>
-                    <?= Html::a(
-                        '<div class="d-flex align-items-center">
+            <li>
+                <?= Html::a(
+                    '<div class="d-flex align-items-center">
             <i class="bx bx-cog fs-5 text-secondary me-3"></i>
             <div>
                 <div class="fw-medium">' . Yii::t('frontend', 'Profil sozlamalari') . '</div>
                 <small class="text-muted">' . Yii::t('frontend', 'Shaxsiy ma\'lumotlar') . '</small>
             </div>
         </div>',
-                        ['#'],
-                        ['class' => 'dropdown-item px-3 py-3 border-0']
-                    ) ?>
-                </li>
+                    ['#'],
+                    ['class' => 'dropdown-item px-3 py-3 border-0']
+                ) ?>
+            </li>
 
-                <li>
-                    <hr class="dropdown-divider my-2">
-                </li>
+            <li>
+                <hr class="dropdown-divider my-2">
+            </li>
 
-                <li>
-                    <?= Html::a(
-                        '<div class="d-flex align-items-center">
+            <li>
+                <?= Html::a(
+                    '<div class="d-flex align-items-center">
             <i class="bx bx-log-out fs-5 text-danger me-3"></i>
             <div>
                 <div class="fw-medium text-danger">' . Yii::t('frontend', 'Chiqishni tasdiqlash') . '</div>
                 <small class="text-muted">' . Yii::t('frontend', 'Tizimdan chiqish') . '</small>
             </div>
         </div>',
-                        '#',
-                        [
-                            'class' => 'dropdown-item px-3 py-3 border-0',
-                            'data-bs-toggle' => 'modal',
-                            'data-bs-target' => '#confirmLogoutModal'
-                        ]
-                    ) ?>
-                </li>
+                    '#',
+                    [
+                        'class' => 'dropdown-item px-3 py-3 border-0',
+                        'data-bs-toggle' => 'modal',
+                        'data-bs-target' => '#confirmLogoutModal'
+                    ]
+                ) ?>
+            </li>
 
-            </ul>
-        </div>
+        </ul>
     </div>
+</div>
 
 
 <div class="modal fade" id="confirmLogoutModal" tabindex="-1" aria-labelledby="confirmLogoutModalLabel"
@@ -201,7 +202,7 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
                         <h5 class="modal-title mb-0" id="confirmLogoutModalLabel">
                             <?= Yii::t('frontend', 'Chiqishni tasdiqlash') ?>
                         </h5>
-                        <small class="text-muted"><?= Yii::t('frontend','Tizimdan chiqish jarayoni')?></small>
+                        <small class="text-muted"><?= Yii::t('frontend', 'Tizimdan chiqish jarayoni') ?></small>
                     </div>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -210,7 +211,7 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
                 <div class="alert alert-warning border-0 d-flex align-items-center" role="alert">
                     <i class="bx bx-info-circle fs-4 me-3"></i>
                     <div>
-                        <div class="fw-medium mb-1"><?= Yii::t('frontend','Diqqat!')?></div>
+                        <div class="fw-medium mb-1"><?= Yii::t('frontend', 'Diqqat!') ?></div>
                         <div><?= Yii::t('frontend', 'Haqiqatan ham tizimdan chiqishni xohlaysizmi?') ?></div>
                     </div>
                 </div>
@@ -237,9 +238,9 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
 <style>
     /* Sidebar Container */
     .modern-sidebar {
-        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        /*background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);*/
         border-right: 1px solid #e9ecef;
-        min-height: 70vh;
+        /*min-height: 70vh;*/
         position: relative;
     }
 
@@ -282,7 +283,7 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
     }
 
     .nav-item.active {
-        background: linear-gradient(135deg, #dc3545, #fd7e14);
+        background: var(--primary-red);
         color: white;
         box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
     }
@@ -408,13 +409,16 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
     /* Logout Button */
     .logout-button {
         transition: all 0.3s ease;
+        /*transform: translateY(0px);*/
         border: 1px solid #e9ecef !important;
+        box-shadow: 0 4px 12px transparent;
     }
 
     .logout-button:hover {
-        background: linear-gradient(135deg, rgba(220, 53, 69, 0.1), rgba(253, 126, 20, 0.1)) !important;
+        /*background: linear-gradient(135deg, rgba(220, 53, 69, 0.1), rgba(253, 126, 20, 0.1)) !important;*/
+        background: rgba(182, 55, 52, 0.1) !important;
         border-color: #dc3545 !important;
-        transform: translateY(-2px);
+        /*transform: translateY(-2px);*/
         box-shadow: 0 4px 12px rgba(220, 53, 69, 0.2);
     }
 

@@ -21,6 +21,7 @@ use yii\web\View;
  */
 
 $this->title = Yii::t('menu_items', 'Report');
+$this->params['customer'] = true;
 $this->params['breadcrumbs'][] = $this->title;
 
 // Get request parameters
@@ -76,11 +77,13 @@ $css = <<<CSS
 
 /* Page header */
 .report-header {
-    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    /*background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));*/
+    background: var(--primary-red);
     color: white;
-    padding: 2rem 0;
-    margin: -2rem -15px 2rem;
+    padding: 2rem 1rem;
+    margin: 2rem 0;
     box-shadow: var(--card-shadow);
+    border-radius: var(--border-radius);
 }
 
 .report-header h1 {
@@ -119,7 +122,7 @@ $css = <<<CSS
     left: 0;
     right: 0;
     height: 4px;
-    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    background: var(--primary-red);
 }
 
 .stat-card:hover {
@@ -130,7 +133,7 @@ $css = <<<CSS
 .stat-card .stat-icon {
     width: 48px;
     height: 48px;
-    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    background: var(--primary-red);
     border-radius: 12px;
     display: flex;
     align-items: center;
@@ -173,10 +176,10 @@ $css = <<<CSS
 }
 
 .drp-container .input-group-addon {
-    background: var(--primary-color);
+    background: var(--primary-red);
     color: white;
     border: none;
-    width: 36px;
+    width: 42px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -207,13 +210,14 @@ $css = <<<CSS
 }
 
 .modern-table thead {
-    background: var(--light-bg);
+    background: var(--primary-red);
     border-bottom: 2px solid #e5e7eb;
 }
 
 .modern-table th {
     font-weight: 600;
-    color: #475569;
+    /*color: #475569;*/
+    color: #fff;
     text-transform: uppercase;
     font-size: 0.75rem;
     letter-spacing: 0.05em;
@@ -249,13 +253,14 @@ $css = <<<CSS
 }
 
 .table-summary {
-    background: var(--light-bg);
+    background: var(--primary-red);
     font-weight: 600;
 }
 
 .table-summary td {
     padding: 1.25rem 1.5rem;
     font-size: 1rem;
+    color: #fff;
 }
 
 /* Number formatting */
@@ -489,7 +494,10 @@ $css = <<<CSS
     }
 }
 
-
+.btn-export {
+background: var(--primary-red);
+color:#fff;
+}
 CSS;
 
 $this->registerCss($css);
@@ -641,14 +649,14 @@ $this->registerJs($js);
 ?>
 
 <!-- Page Header -->
-<div class="report-header">
-    <div class="container">
+<div class=" mt-md-4 mt-2"><!--container mt-md-4 mt-2-->
+    <div class=" report-header">
         <h1><?= Html::encode($this->title) ?></h1>
         <p><?= Yii::t('frontend', 'Agent daromadlari va statistika') ?></p>
     </div>
 </div>
 
-<div class="container">
+<div class=""><!--container-->
     <!-- Statistics Cards -->
     <div class="stats-container">
         <div class="stat-card">
@@ -677,7 +685,7 @@ $this->registerJs($js);
 
         <div class="stat-card">
             <div class="stat-icon">
-<!--                <i class="bx bx-percentage"></i>-->
+                <!--                <i class="bx bx-percentage"></i>-->
                 <i class='bx bx-purchase-tag'></i>
             </div>
             <div class="stat-value"><?= $totalSold > 0 ? round(($totalAgentEarning / $totalSold) * 100, 1) : 0 ?>%</div>
@@ -734,74 +742,7 @@ $this->registerJs($js);
 
             <div class="col-lg-8 col-md-6 text-end">
                 <div class="export-section mb-3">
-                    <?= ExportMenu::widget([
-                        'dataProvider' => $dataProvider,
-                        'columns' => [
-                            [
-                                'class' => 'yii\grid\SerialColumn',
-                                'header' => '№'
-                            ],
-                            [
-                                'attribute' => 'type',
-                                'header' => Yii::t('policy', 'Mahsulot turi'),
-                                'value' => function($model) {
-                                    $productsList = PolicyOrder::getProductsListAsArray();
-                                    return $productsList[$model->type] ?? Yii::t('policy', 'Noma\'lum');
-                                }
-                            ],
-                            [
-                                'attribute' => 'total_amount',
-                                'header' => Yii::t('policy', 'Umumiy summa'),
-                                'format' => 'decimal'
-                            ],
-                            [
-                                'attribute' => 'agent_percent',
-                                'header' => Yii::t('policy', 'Agent foizi') . ' (%)'
-                            ],
-                            [
-                                'label' => Yii::t('policy', 'Daromad'),
-                                'value' => function($model) {
-                                    return round($model->total_amount * $model->agent_percent / 100, 2);
-                                },
-                                'format' => 'decimal'
-                            ],
-                            [
-                                'attribute' => 'created_at',
-                                'header' => Yii::t('policy', 'Yaratilgan sana'),
-                                'format' => 'datetime'
-                            ],
-                        ],
-                        'target' => ExportMenu::TARGET_BLANK,
-                        'filename' => 'agent_hisobot_' . date('Y-m-d_H-i-s'),
-                        'exportConfig' => [
-                            ExportMenu::FORMAT_HTML => false,
-                            ExportMenu::FORMAT_TEXT => false,
-                            ExportMenu::FORMAT_PDF => false,
-                            ExportMenu::FORMAT_CSV => false,
-                            ExportMenu::FORMAT_EXCEL => false,
-                            ExportMenu::FORMAT_EXCEL_X => [
-                                'label' => '<i class="fas fa-file-excel text-success me-2"></i>' .
-                                    Yii::t('policy', 'Excel formatida yuklash'),
-                                'linkOptions' => [
-                                    'class' => 'btn btn-success btn-sm shadow-sm',
-                                    'data-bs-toggle' => 'tooltip',
-                                    'data-bs-placement' => 'top',
-                                    'title' => Yii::t('policy', 'Hisobotni Excel formatida yuklab olish')
-                                ],
-                            ]
-                        ],
-                        'dropdownOptions' => [
-                            'label' => '<i class="fas fa-download me-2"></i>' . Yii::t('policy', 'Eksport'),
-                            'class' => 'btn btn-outline-primary btn-sm shadow-sm dropdown-toggle',
-                            'data-bs-toggle' => 'tooltip',
-                            'data-bs-placement' => 'top',
-                            'title' => Yii::t('policy', 'Ma\'lumotlarni eksport qilish')
-                        ],
-                        'options' => [
-                            'class' => 'export-menu-wrapper',
-                            'style' => 'position: relative;'
-                        ]
-                    ]); ?>
+
                 </div>
             </div>
         </div>
@@ -838,14 +779,15 @@ $this->registerJs($js);
                         <td class="text-right number-format"><?= $agent['total_sold'] ?></td>
                         <td class="text-right number-format"><?= $agent['total_agent_earning'] ?></td>
                         <td class="text-right">
-                            <?= $agent['total_sold'] > 0 ? round(($agent['total_agent_earning'] / $agent['total_sold']) * 100, 1) : 0 ?>%
+                            <?= $agent['total_sold'] > 0 ? round(($agent['total_agent_earning'] / $agent['total_sold']) * 100, 1) : 0 ?>
+                            %
                         </td>
                     </tr>
                 <?php endforeach; ?>
 
                 <?php foreach ($allProducts as $key => $product): ?>
                     <?php if (!in_array($key, $processedProducts)): ?>
-                        <tr class="text-muted">
+                        <tr class="text-muted-off">
                             <td><?= $tableIndex++ ?></td>
                             <td>
                                 <div class="d-flex align-items-center">
