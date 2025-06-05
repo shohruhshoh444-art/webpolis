@@ -42,6 +42,50 @@ function isUrl()
         gap: 5px;
     }
 </style>
+<div class="modal fade" id="confirmLogoutModal" tabindex="-1" aria-labelledby="confirmLogoutModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header border-0 pb-2">
+                <div class="d-flex align-items-center">
+                    <div class="modal-icon me-3">
+                        <i class="bx bx-log-out fs-2 text-danger"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title mb-0" id="confirmLogoutModalLabel">
+                            <?= Yii::t('frontend', 'Chiqishni tasdiqlash ') ?>
+                        </h5>
+                        <small class="text-muted"><?= Yii::t('frontend', 'Tizimdan chiqish jarayoni') ?></small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 py-3">
+                <div class="alert alert-warning border-0 d-flex align-items-center" role="alert">
+                    <i class="bx bx-info-circle fs-4 me-3"></i>
+                    <div>
+                        <div class="fw-medium mb-1"><?= Yii::t('frontend', 'Diqqat!') ?></div>
+                        <div><?= Yii::t('frontend', 'Haqiqatan ham tizimdan chiqishni xohlaysizmi?') ?></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0 px-4 pb-4">
+                <button type="button" class="btn btn-light me-2" data-bs-dismiss="modal">
+                    <i class="bx bx-x me-2"></i>
+                    <?= Yii::t('frontend', 'Bekor qilish') ?>
+                </button>
+                <?= Html::a(
+                    '<i class="bx bx-check me-2"></i>' . Yii::t('frontend', 'Ha, chiqish'),
+                    ['/site/logout'],
+                    [
+                        'data-method' => 'POST',
+                        'class' => 'btn btn-danger'
+                    ]
+                ) ?>
+            </div>
+        </div>
+    </div>
+</div>
 <nav class="navbar navbar-expand-lg" id="myHeader">
     <div class=" justify-content-between <?=  (isAgentModule()) ? ' container-fluid' : ' container-lg container-fluid' ?>">
         <div class="logo mb-md-4 mb-sm-0 mb-0">
