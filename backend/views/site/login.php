@@ -13,18 +13,11 @@ $this->params['breadcrumbs'][] = $this->title;
 $companies = Company::find()->where(['status' => 1])->all();
 
 ?>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
 
 <div class="container-full">
     <div class="left-section">
-        <img src="https://webpolis.uz/themes/v1/img/logo.png" alt="Main Logo">
-
-        <div class="company-logos">
-            <?php foreach ($companies as $company): ?>
-                <?php if ($company->logo): ?>
-<!--                    <img src="--><?php //= Yii::getAlias('@web' . $company->logo) ?><!--" alt="Company Logo">-->
-                <?php endif; ?>
-            <?php endforeach; ?>
-        </div>
+        <img src="<?= Yii::$app->params['frontendUrl'] . '/themes/v1/img/logo.png' ?>" alt="Main Logo">
     </div>
 
     <div class="right-section">
@@ -37,7 +30,7 @@ $companies = Company::find()->where(['status' => 1])->all();
                     'autofocus' => true,
                     'placeholder' => 'Telefon kiriting...',
                     'class' => 'form-control'
-                ])->label(false) ?><br>
+                ])->label(false) ?>
 
                 <?= $form->field($model, 'password')->passwordInput([
                     'placeholder' => 'Parol kiriting...',
@@ -57,8 +50,31 @@ $companies = Company::find()->where(['status' => 1])->all();
             <div class="social-links">
                 <a href="https://www.t.me/Otabek_071" target="_blank" class="text-primary"><?=Yii::t('frontend','Telegram')?></a>
                 <a href="https://www.instagram.com/webpolis.uz" target="_blank" class="text-danger"><?=Yii::t('frontend','Instagram')?></a>
-                <a href="tel:+998919424343" class="text-success">+998 (78) 120-00-07</a>
+                <a href="tel:+998781200007" class="text-success">+998 (78) 120-00-07</a>
+            </div>
+            <div class="company-logos">
+                <div id="companyCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="2000">
+                    <div class="carousel-inner">
+                        <?php
+                        $chunks = array_chunk($companies, 2);
+                        $active = true;
+                        ?>
+                        <?php foreach ($chunks as $chunk): ?>
+                            <div class="carousel-item <?= $active ? 'active' : '' ?>">
+                                <div class="logo-group">
+                                    <?php foreach ($chunk as $company): ?>
+                                        <?php if ($company->logo): ?>
+                                            <img src="<?= Yii::$app->params['frontendUrl'] . $company->logo ?>" alt="Company Logo">
+                                        <?php endif; ?>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                            <?php $active = false; ?>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
             </div>
         </div>
+
     </div>
 </div>

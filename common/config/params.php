@@ -10,5 +10,6 @@ return [
     'tg.policyBaseUrl' => "https://webpolis.uz/policy",
     'tg.referralUrl' => "https://webpolis.uz/p",
     'tg.BotUrl' => "https://t.me/webpolisbot",
+    'frontendUrl' => 'https://webpolis.uz',
     'multiLanguages' => true,
 ];

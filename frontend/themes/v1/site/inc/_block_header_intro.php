@@ -35,7 +35,7 @@ use yii\helpers\Url;
                                             <p class="header-title fw-bold text-center text-md-start">
                                                 <?= strip_tags($sliderItem->title); ?>
                                             </p>
-                                            <h6 class="header-title fw-bold text-center text-md-start">
+                                            <h6 class="header-title fw-bold text-center text-md-start description">
                                                 <?= $sliderItem->description ?>
                                             </h6>
                                             <p class="header-description fw-medium text-center text-md-start mb-3 mb-md-0">
@@ -49,7 +49,7 @@ use yii\helpers\Url;
                                 </div>
                                 <div class="col-xl-7 col-lg-8 col-md-7 col-12 d-none d-md-block">
                                     <div class="image ms-3">
-                                        <img src="<?= $sliderItem->image ?>" alt="">
+                                        <img src="<?= $sliderItem->image ?>" alt="" draggable="false">
                                     </div>
                                 </div>
                             </div>

@@ -30,7 +30,7 @@ $this->params['container_class'] = 'page-si';
                         <?= $form->field($model, 'password', ['options' => ['class' => 'form-group myInput'], 'labelOptions' => ['class' => 'form-label fs-base']])->passwordInput(['placeholder' => $label])->label(false) ?>
                     </div>
                     <div class="mt-4 my-2">
-                        <?= $form->field($model, 'rememberMe')->checkbox(['template' => '<label class="checkbox primary-check-input d-flex align-items-center justify-content-center gap-1">{input}<i></i>{labelTitle}</label>']) ?>
+                        <?= $form->field($model, 'rememberMe')->checkbox(['template' => '<label class="checkbox primary-check-input d-flex align-items-center justify-content-center gap-1">{input}<i></i>{labelTitle}</label>', 'style' => 'accent-color: var(--primary-red);']) ?>
                     </div>
                     <p><?= Html::a(Yii::t('frontend', 'Забыли пароль?'), ['request-password-reset'], ['class' => 'text-danger']) ?></p>
                     <br>

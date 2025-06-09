@@ -22,6 +22,7 @@ AppAsset::register($this);
 <!--    <link rel="shortcut icon" type="image/png" href="--><?//= Url::base() ?><!--/favicon.ico">-->
     <?php $this->head() ?>
     <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 
 </head>
 

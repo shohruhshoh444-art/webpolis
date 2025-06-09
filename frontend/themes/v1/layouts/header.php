@@ -42,9 +42,53 @@ function isUrl()
         gap: 5px;
     }
 </style>
+<div class="modal fade" id="confirmLogoutModal" tabindex="-1" aria-labelledby="confirmLogoutModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header border-0 pb-2">
+                <div class="d-flex align-items-center">
+                    <div class="modal-icon me-3">
+                        <i class="bx bx-log-out fs-2 text-danger"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title mb-0" id="confirmLogoutModalLabel">
+                            <?= Yii::t('frontend', 'Chiqishni tasdiqlash ') ?>
+                        </h5>
+                        <small class="text-muted"><?= Yii::t('frontend', 'Tizimdan chiqish jarayoni') ?></small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 py-3">
+                <div class="alert alert-warning border-0 d-flex align-items-center" role="alert">
+                    <i class="bx bx-info-circle fs-4 me-3"></i>
+                    <div>
+                        <div class="fw-medium mb-1"><?= Yii::t('frontend', 'Diqqat!') ?></div>
+                        <div><?= Yii::t('frontend', 'Haqiqatan ham tizimdan chiqishni xohlaysizmi?') ?></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0 px-4 pb-4">
+                <button type="button" class="btn btn-light me-2" data-bs-dismiss="modal">
+                    <i class="bx bx-x me-2"></i>
+                    <?= Yii::t('frontend', 'Bekor qilish') ?>
+                </button>
+                <?= Html::a(
+                    '<i class="bx bx-check me-2"></i>' . Yii::t('frontend', 'Ha, chiqish'),
+                    ['/site/logout'],
+                    [
+                        'data-method' => 'POST',
+                        'class' => 'btn btn-danger'
+                    ]
+                ) ?>
+            </div>
+        </div>
+    </div>
+</div>
 <nav class="navbar navbar-expand-lg" id="myHeader">
-    <div class="container-lg container-fluid justify-content-between">
-        <div class="logo mb-4 mb-sm-0">
+    <div class=" justify-content-between <?=  (isAgentModule()) ? ' container-fluid' : ' container-lg container-fluid' ?>">
+        <div class="logo mb-md-4 mb-sm-0 mb-0">
             <?= Html::a(Html::img(Settings::getLogoValue(),
                 ['class' => 'header-nav-logo me-3', 'alt' => 'logo']),
                 [isAgentModule() ? Url::to("/agent/dashboard") : Yii::$app->homeUrl],
@@ -75,26 +119,28 @@ function isUrl()
         </a>
         <div class="nav-header-info justify-content-between d-flex align-items-center">
             <?php if (Yii::$app->user->isGuest): ?>
-                <button class="header-exit-button bg-transparent fw-medium me-4">
-                    <?= Yii::t('frontend', 'Kirish') ?>
+                <button onclick="window.location.href='<?= Url::to('/customer/login') ?>'" class="header-exit-button bg-transparent fw-medium me-sm-4 me-1 d-flex align-items-center justify-content-center gap-1">
                     <i class="bx bx-user d-lg-none d-block"></i>
+                    <span class="d-lg-block d-md-block d-sm-block d-none">
+                        <?= Yii::t('frontend', 'Kirish') ?>
+                    </span>
                 </button>
             <?php else: ?>
-                <a href=""
-                   class="header-exit-button bg-transparent fw-medium me-4 d-flex align-items-center justify-content-center"
-                   style="height: 40px; width: 100px; border: 1px solid #000; border-radius: 6px;"
+                <a href="<?= Url::to(['/agent/dashboard']) ?>"
+                   class="header-exit-button bg-transparent fw-medium me-sm-4 me-2 d-flex align-items-center justify-content-center"
+                   style=""
                    rel="noopener">
                     <i class="bx bx-user fs-5 lh-1 me-1 d-sm-block"></i>
-                    <span class="d-lg-block d-md-none d-none">
+                    <span class="d-lg-block d-md-block d-sm-none d-none">
                         <?= Yii::t('frontend', "Agent"); ?>
                     </span>
                 </a>
 
             <?php endif; ?>
             <div class="d-flex align-items-center lang-selector">
-                        <div class="dropdown">
-                            <?= \common\widgets\LanguageSwitcherWidget::widget(['is_front' => true, 'flag' => true, 'container_tag' => 'a', 'container_class' => 'laguage dropdown-item d-flex align-items-center lang-switcher']) ?>
-                        </div>
+                <div class="dropdown">
+                    <?= \common\widgets\LanguageSwitcherWidget::widget(['is_front' => true, 'flag' => true, 'container_tag' => 'a', 'container_class' => 'laguage dropdown-item d-flex align-items-center lang-switcher']) ?>
+                </div>
             </div>
         </div>
     </div>

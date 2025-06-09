@@ -1,5 +1,26 @@
+/* Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
 
+/* CSS Variables - faqat ranglar va asosiy qiymatlar */
+:root {
+    --primary-red: rgba(182, 55, 52, 1);
+    --primary-red-hover: rgba(145, 23, 20, 1);
+    --secondary-blue: rgba(24, 30, 75, 1);
+    --text-main: rgba(33, 40, 50, 1);
+    --text-light: rgba(94, 98, 130, 1);
+    --border-light: rgba(254, 192, 206, 1);
+    --bg-light-pink: rgba(255, 243, 244, 1);
+    --bg-light-purple: rgba(223, 215, 249, 0.2);
+    --bg-gradient-pink: #FFE6E6;
+    --white: #FFFFFF;
+    --error-red: #DC3545;
+    --border-gray: #D9D9D9;
+    --shadow-main: rgba(0, 0, 0, 0.1) 0px 4px 12px;
+    --shadow-card: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+    --shadow-button: rgba(241, 41, 1, 0.15) 0px 10px 15px 0px;
+}
+
+/* Reset - xavfsiz */
 * {
     padding: 0;
     margin: 0;
@@ -9,7 +30,6 @@
 html {
     scroll-behavior: smooth;
     overflow-x: hidden;
-    /* Gorizontal scrollni olib tashlaydi */
 }
 
 ul {
@@ -20,16 +40,24 @@ a {
     text-decoration: none;
 }
 
+#myHeader {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+/* Sticky header - asl kodni saqlash */
 .sticky {
     position: sticky;
     top: 0;
     left: 0;
     width: 100%;
-    height: 100px;
+    min-height: 100px;
     background: white;
-    padding: 200px auto;
+    /*padding: 200px auto;*/
     z-index: 9999;
-    box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px;
+    box-shadow: var(--shadow-main);
 }
 
 .navbar .logo img {
@@ -42,23 +70,29 @@ a {
     margin-top: 20px;
 }
 
+/* Navigation links - asl stilni saqlash */
 .footer-menu .nav-item a,
 .navbar-nav .nav-item a {
     font-size: 17px;
     font-family: 'Poppins', serif;
-    color: rgba(33, 40, 50, 1);
+    color: var(--text-main);
     line-height: 100%;
 }
 
+.footer-menu .nav-item a:hover,
+.navbar-nav .nav-item a:hover {
+    color: var(--primary-red) !important;
+}
+
+/* Module trigger */
 .module .trigger {
     position: relative;
     height: auto;
 }
 
+/* Location dropdown */
 .location {
     position: absolute;
-    /* overflow: hidden; */
-    /*transform-origin: (top);*/
     transform: scaley(0);
     cursor: pointer;
     background: white;
@@ -78,9 +112,17 @@ a {
 
 #menu-icon {
     font-size: 35px;
-    color: #B63734;
-    cursor: pointer;
+    color: var(--primary-red);
     z-index: 1001;
+}
+
+.carousel.dragging {
+    cursor: grabbing !important;
+    user-select: none;
+}
+
+.carousel {
+    cursor: grab;
 }
 
 .selected {
@@ -88,22 +130,32 @@ a {
     font-family: 'Poppins', sans-serif;
     line-height: 100%;
     letter-spacing: 0%;
-    color: rgba(33, 40, 50, 1);
+    color: var(--text-main);
 }
 
 .language {
     cursor: pointer;
 }
 
+/* BUTTON STYLES - ASL DIZAYNNI SAQLASH */
 .header-navbar-button {
     width: 255px;
     height: 60px;
-    background: rgba(182, 55, 52, 1);
+    background: var(--primary-red);
     border-radius: 10px;
     border: none;
     font-size: 18px;
-    color: rgba(255, 255, 255, 1);
-    box-shadow: rgba(255, 230, 230, 1) 0px 25px 20px -20px;
+    color: var(--white);
+    box-shadow: rgba(255, 230, 230, 1) 0 25px 20px -20px;
+    transition: background-color 0.3s ease-in-out;
+}
+
+.header-navbar-button:hover,
+.header-text-in button:hover,
+.kalkulator-input .kalkulator-akkardion:hover,
+.all-description button:hover,
+.content-row button:hover {
+    background: var(--primary-red-hover);
 }
 
 .navbar-nav .header-navbar-button {
@@ -114,16 +166,70 @@ a {
     width: 102px;
     height: 40px;
     border-radius: 5px;
-    border: 1px solid rgba(33, 40, 50, 1);
-    color: rgba(33, 40, 50, 1);
+    border: 1px solid var(--text-main);
+    color: var(--text-main);
     font-size: 17px;
     font-family: 'Poppins', serif;
     line-height: 100%;
+    background: transparent;
+    transition: all 0.4s ease-in-out;
 }
 
-/* header */
+.header-exit-button:hover {
+    border-color: transparent;
+    color: var(--white);
+    background: var(--primary-red) !important;
+}
+
+/* Navigation dropdown styling */
+.nav-link-sm.d-flex.align-items-center.fw-bold.column-gap-2.dropdown-toggle.dropdown-arrow.dropdown-toggle-not.pe-3.text-dark {
+    padding: 4px 8px;
+    border-radius: 12px;
+    transition: all 0.5s ease-in-out;
+}
+
+.nav-link-sm.d-flex.align-items-center.fw-bold.column-gap-2.dropdown-toggle.dropdown-arrow.dropdown-toggle-not.pe-3.text-dark:hover {
+    background: #e7e7e7;
+}
+
+/* Custom select wrapper */
+.custom-select-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.custom-select-wrapper select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    padding-right: 30px;
+}
+
+.custom-select-wrapper::after {
+    content: "\e998";
+    font-family: boxicons !important;
+    font-weight: 400;
+    font-style: normal;
+    font-variant: normal;
+    line-height: 1;
+    text-rendering: auto;
+    display: inline-block;
+    text-transform: none;
+    speak: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    height: 16px;
+    pointer-events: none;
+    position: absolute;
+    right: 16px;
+    top: 54px;
+    transform-origin: 50% 50%;
+    width: 16px;
+}
+
+/* Header section */
 .header-bg {
-    background: linear-gradient(0deg, #FFE6E6, transparent);
+    background: linear-gradient(0deg, var(--bg-gradient-pink), transparent);
     height: 780px;
     margin-top: 100px;
 }
@@ -148,7 +254,7 @@ a {
 .header-text-in p.header-title {
     font-size: 20px;
     font-family: 'Poppins', serif;
-    color: rgba(182, 55, 52, 1);
+    color: var(--primary-red);
 }
 
 .header-text-in h6 {
@@ -156,29 +262,32 @@ a {
     font-family: 'Poppins', serif;
     line-height: 70px;
     letter-spacing: 2%;
-    color: rgba(24, 30, 75, 1);
+    color: var(--secondary-blue);
 }
 
 .header-text-in p {
     font-size: 16px;
     font-family: 'Poppins', serif;
-    color: rgba(94, 98, 130, 1);
+    color: var(--text-light);
     width: 588px;
 }
 
+/* Header va kalkulator buttonlari - asl stilni saqlash */
 .header-text-in button,
 .kalkulator-input .kalkulator-akkardion {
     width: 170px;
     height: 60px;
     border-radius: 10px;
-    background: rgba(182, 55, 52, 1);
+    background: var(--primary-red);
     font-size: 18px;
     font-family: 'Poppins', serif;
     color: white;
-    box-shadow: rgba(241, 41, 1, 0.15) 0px 10px 15px 0px;
+    box-shadow: var(--shadow-button);
+    transition: background-color 0.3s ease-in-out;
+    border: none;
 }
 
-/* kalkulator */
+/* Kalkulator styles */
 .group-image {
     top: 24px;
     right: 24px;
@@ -187,7 +296,6 @@ a {
 .bottom-image img {
     bottom: 75px;
     left: 35px;
-
 }
 
 .kalkulator-polis {
@@ -197,8 +305,9 @@ a {
     align-items: center;
     border-radius: 36px;
     transform: translateY(-110px);
-    box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px;
+    box-shadow: var(--shadow-main);
     width: 1186px;
+    margin-top: 48px;
 }
 
 .kalkulator-title {
@@ -211,14 +320,14 @@ a {
     width: 125px;
     height: 50px;
     border-radius: 10px;
-    border: 1px solid #D9D9D9;
+    border: 1px solid var(--border-gray);
     color: #14183E;
     font-size: 22px;
     font-family: 'Poppins', serif;
 }
 
 .error-message {
-    color: #dc3545;
+    color: var(--error-red);
     font-size: 0.875rem;
     margin-top: 0.25rem;
     position: relative;
@@ -227,7 +336,7 @@ a {
 }
 
 .input-error {
-    border-color: #dc3545 !important;
+    border-color: var(--error-red) !important;
 }
 
 .kalkulator-input label {
@@ -235,7 +344,7 @@ a {
 }
 
 .kalkulator-input label span {
-    color: #B63734;
+    color: var(--primary-red);
 }
 
 .kalkulator-input input,
@@ -246,7 +355,7 @@ a {
     font-weight: 600;
     font-family: 'Poppins', serif;
     color: rgba(20, 24, 62, 1);
-    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+    box-shadow: var(--shadow-card);
 }
 
 .kalkulator-input .form-aag {
@@ -273,26 +382,26 @@ a {
     font-size: 16px;
     font-weight: 500;
     color: #14183E;
-    border: 1px solid #D9D9D9;
+    border: 1px solid var(--border-gray);
     padding-left: 24px;
     padding-right: 24px;
 }
+
 .custom-dropdown-select {
     border-radius: 16px;
     font-size: 16px;
     font-weight: 500;
     color: rgba(20, 24, 62, 1);
-    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+    box-shadow: var(--shadow-card);
     padding-left: 24px;
     padding-right: 24px;
     height: 60px;
     width: 250px;
-
 }
 
 .btn-option.active {
-    color: rgba(182, 55, 52, 1);
-    border: 1px solid rgba(182, 55, 52, 1);
+    color: var(--primary-red);
+    border: 1px solid var(--primary-red);
 }
 
 .header-row,
@@ -325,7 +434,7 @@ a {
 .header-row div {
     font-size: 16px;
     font-family: 'POppins', serif;
-    color: rgba(94, 98, 130, 1);
+    color: var(--text-light);
 }
 
 .content-row h4 {
@@ -342,8 +451,8 @@ a {
 .insurance-company .content-row {
     height: 90px;
     border-radius: 16px;
-    background: rgba(255, 255, 255, 1);
-    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+    background: var(--white);
+    box-shadow: var(--shadow-card);
     padding: 0 24px;
 }
 
@@ -351,19 +460,20 @@ a {
     width: 119px;
     height: 42px;
     border-radius: 10px;
-    background: rgba(182, 55, 52, 1);
+    background: var(--primary-red);
     font-size: 13px;
     font-family: 'Poppins', serif;
-    color: rgba(255, 255, 255, 1);
+    color: var(--white);
+    border: none;
 }
 
-/* polisi */
+/* Polisi card */
 .polisi-card {
     width: 267px;
     height: 270px;
     border-radius: 30px;
-    border: 1px solid rgba(254, 192, 206, 1);
-    background: rgba(255, 243, 244, 1);
+    border: 1px solid var(--border-light);
+    background: var(--bg-light-pink);
 }
 
 .plisi-body h4 {
@@ -374,11 +484,11 @@ a {
 
 .plisi-body p {
     font-family: 'Poppins', serif;
-    color: rgba(94, 98, 130, 1);
+    color: var(--text-light);
     line-height: 26px;
 }
 
-/* online-polisi */
+/* Online polisi */
 .online-polisi {
     margin-top: 80px;
 }
@@ -404,7 +514,7 @@ a {
 
 .online-title p {
     font-family: 'Poppins', serif;
-    color: rgba(94, 98, 130, 1);
+    color: var(--text-light);
     width: 402px;
 }
 
@@ -413,7 +523,7 @@ a {
     height: 100%;
 }
 
-/* about */
+/* About section */
 .about {
     margin-top: 100px;
 }
@@ -421,7 +531,7 @@ a {
 .about .we {
     width: 1186px;
     height: 407px;
-    background: rgba(223, 215, 249, 0.2);
+    background: var(--bg-light-purple);
     border-radius: 20px;
     border-top-left-radius: 129px;
 }
@@ -436,12 +546,12 @@ a {
     font-family: 'Poppins', serif;
     letter-spacing: -2%;
     line-height: 50px;
-    color: rgba(24, 30, 75, 1);
+    color: var(--secondary-blue);
 }
 
 .we p {
     line-height: 30px;
-    color: rgba(94, 98, 130, 1);
+    color: var(--text-light);
     font-family: 'Poppins', serif;
 }
 
@@ -460,7 +570,7 @@ a {
     bottom: -70px;
 }
 
-/* partner */
+/* Partner */
 .partner {
     margin-top: 80px;
 }
@@ -473,6 +583,7 @@ a {
     color: rgba(20, 24, 62, 1);
 }
 
+/* Marquee */
 .marquee {
     position: relative;
     padding: 30px 0;
@@ -480,7 +591,7 @@ a {
 }
 
 .all-insuranse-cards {
-    margin-top: 100px;
+    margin-top: 76px;
     width: 1186px;
 }
 
@@ -491,16 +602,15 @@ a {
 .all-description h3 {
     font-size: 24px;
     font-family: 'Poppins', serif;
-    color: rgba(24, 30, 75, 1);
+    color: var(--secondary-blue);
     line-height: 40px;
 }
 
 .all-description p {
     font-size: 14px;
     font-family: 'Poppins', serif;
-    color: rgba(94, 98, 130, 1);
+    color: var(--text-light);
 }
-
 
 .all-insurance-card {
     width: 100%;
@@ -524,19 +634,21 @@ a {
     width: auto;
 }
 
+/* All description button - asl stil */
 .all-description button {
     width: 119px;
     height: 42px;
     border-radius: 10px;
-    background: rgba(182, 55, 52, 1);
+    background: var(--primary-red);
     border: none;
     font-size: 13px;
     font-family: 'Poppins', serif;
-    color: rgba(255, 255, 255, 1);
+    color: var(--white);
     box-shadow: rgba(241, 41, 1, 0.15) 0px 4px 12px;
+    transition: background-color 0.3s ease-in-out;
 }
 
-/* complete */
+/* Complete section */
 .full-complete {
     width: 1186px;
     margin-top: 100px;
@@ -549,28 +661,27 @@ a {
 
 .experience div {
     width: 260px;
-    /* height: 100px; */
-    border: 1px solid rgba(254, 192, 206, 1);
-    background: rgba(255, 243, 244, 1);
+    border: 1px solid var(--border-light);
+    background: var(--bg-light-pink);
     border-radius: 20px;
 }
 
 .experience div h3 {
     font-size: 32px;
     font-family: 'Poppins', serif;
-    color: rgba(182, 55, 52, 1);
+    color: var(--primary-red);
 }
 
 .experience div p {
     font-size: 14px;
     font-family: 'Poppins', serif;
-    color: rgba(182, 55, 52, 1);
+    color: var(--primary-red);
 }
 
 .users-description {
     width: 550px;
     border-radius: 20px;
-    background: rgba(182, 55, 52, 1);
+    background: var(--primary-red);
 }
 
 .full-complete .image {
@@ -586,17 +697,17 @@ a {
 .complete-description p {
     font-family: 'Poppins', serif;
     line-height: 30px;
-    color: rgba(94, 98, 130, 1);
+    color: var(--text-light);
 }
 
-/* reference */
+/* Reference section */
 .reference-in {
     width: 1186px;
     height: auto;
     padding: 30px;
     border-radius: 20px;
     border-top-left-radius: 130px;
-    background: rgba(223, 215, 249, .2);
+    background: var(--bg-light-purple);
     margin-top: 80px;
 }
 
@@ -637,7 +748,7 @@ a {
 }
 
 .value__accordion-item {
-    background: rgba(255, 255, 255, 1);
+    background: var(--white);
     margin: auto 40px;
     border-radius: 30px;
 }
@@ -651,7 +762,7 @@ a {
 .value__accordion-description {
     font-size: 20px;
     font-family: 'Poppins', serif;
-    color: rgba(94, 98, 130, 1);
+    color: var(--text-light);
 }
 
 .accordion-image {
@@ -664,7 +775,7 @@ a {
     left: -80px;
 }
 
-/* footer */
+/* Footer */
 .footer-menu {
     margin-top: 100px;
     width: 1186px;
@@ -673,7 +784,7 @@ a {
 .footer-logo p {
     font-size: 13px;
     font-family: 'Poppins', serif;
-    color: rgba(94, 98, 130, 1);
+    color: var(--text-light);
 }
 
 .footer-menu .header-navbar-button {
@@ -690,7 +801,7 @@ a {
 .application h4 {
     font-size: 20px;
     font-family: 'Poppins', serif;
-    color: rgba(94, 98, 130, 1);
+    color: var(--text-light);
     letter-spacing: 0.5%;
 }
 
@@ -698,6 +809,116 @@ a {
     cursor: pointer;
 }
 
+/* Marquee animation */
+.marquee {
+    overflow: hidden;
+    width: 100%;
+    padding: 20px 0;
+    position: relative;
+}
+
+.marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee-animation 10s linear infinite;
+}
+
+.card__article {
+    flex: 0 0 auto;
+    margin: 0 40px;
+}
+
+.card__image {
+    width: 150px;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card__img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.daterangepicker .drp-buttons .btn:hover {
+    color: #fff !important;
+}
+
+@keyframes marquee-animation {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+.web-polis-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+}
+
+.web-polis-footer ul li {
+    font-size: 14px;
+    font-family: 'Poppins', serif;
+    color: var(--text-light);
+    line-height: 125%;
+}
+
+.web-polis-footer a {
+    font-size: 14px;
+    font-family: 'Poppins', serif;
+    color: var(--text-light);
+    line-height: 125%;
+}
+
+.checkbox-bg-primary:checked {
+    background-color: var(--primary-red) !important;
+    border-color: var(--primary-red) !important;
+}
+
+.form-check-input:focus {
+    box-shadow: none;
+}
+
+.breadcrumb-item a {
+    color: var(--primary-red);
+}
+
+.sidebar-footer {
+    position: relative;
+    bottom: 0;
+    left: 0;
+    /*width: 244px;*/
+    width: 100%;
+    /*width: 316px;*/
+}
+
+.sidebar-self {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    position: sticky;
+    /*top: 100px;*/
+    top: 124px;
+    left: 0;
+    /*width: 252px;*/
+    width: 16%;
+    /*min-height: calc(100vh - 100px);*/
+    /*z-index: 9999;*/
+    z-index: 1050;
+    /*height: calc(100vh - 140px);*/
+    height: calc(100vh - 124px);
+    padding-left: 0 !important;
+}
+
+.main-self {
+    width: 84%;
+}
+
+/*height: calc(100vh -  100px);*/
+/* Media Queries - asl responsive kodlar */
 @media screen and (max-width: 1400px) {
     .bottom-image img {
         left: -35px;
@@ -710,6 +931,18 @@ a {
 }
 
 @media screen and (max-width: 1320px) {
+    .sidebar-self {
+        width: 22%;
+    }
+
+    .main-self {
+        width: 78%;
+    }
+
+    .dropdown-header.px-md-3.px-1.py-2 {
+        font-size: 14px;
+    }
+
     .header-text-in {
         width: 500px;
     }
@@ -741,6 +974,18 @@ a {
 }
 
 @media screen and (max-width: 1200px) {
+    .sidebar-self {
+        width: 25%;
+    }
+
+    .main-self {
+        width: 75%;
+    }
+
+    .dropdown-header.px-md-3.px-1.py-2 {
+        font-size: 14px;
+    }
+
     .navbar-nav {
         position: absolute;
         top: 100%;
@@ -817,6 +1062,18 @@ a {
 }
 
 @media screen and (max-width: 992px) {
+    .sidebar-self {
+        width: 25%;
+    }
+
+    .main-self {
+        width: 75%;
+    }
+
+    .dropdown-header.px-md-3.px-1.py-2 {
+        font-size: 14px;
+    }
+
     .insurance-company .header-row,
     .insurance-company .content-row {
         width: 768px;
@@ -875,8 +1132,20 @@ a {
     }
 }
 
-
 @media screen and (max-width: 930px) {
+
+    .sidebar-self {
+        width: 28%;
+    }
+
+    .main-self {
+        width: 72%;
+    }
+
+    .dropdown-header.px-md-3.px-1.py-2 {
+        font-size: 14px;
+    }
+
     .header-text-in {
         width: 420px;
         height: 400px;
@@ -926,6 +1195,18 @@ a {
 }
 
 @media screen and (max-width: 768px) {
+    .sidebar-self {
+        width: 30%;
+    }
+
+    .main-self {
+        width: 70%;
+    }
+
+    .dropdown-header.px-md-3.px-1.py-2 {
+        font-size: 14px;
+    }
+
     .header-bg {
         height: 600px;
     }
@@ -990,14 +1271,43 @@ a {
     }
 }
 
+@media screen and (max-width: 767px) {
+    .header-exit-button {
+        width: 48px;
+    }
+
+    .sidebar-footer {
+        font-size: 12px;
+    }
+
+    .dropdown-menu.dropdown-menu-end.w-100.shadow-lg.border-0.show {
+        font-size: 12px;
+    }
+
+    .nav-item, .nav-group-toggle {
+        padding: 8px 10px !important;
+    }
+}
+
 @media screen and (max-width: 577px) {
+    .nav-item, .nav-group-toggle {
+        padding: 8px 10px !important;
+    }
+
     .sticky {
         padding: 20px auto;
     }
 
-    .nav-header-info,
-    .logo {
+    .accordion-bottom {
         width: 100%;
+    }
+
+    .all-insuranse-cards {
+        width: 100%;
+    }
+
+    .navbar .logo img {
+        width: 150px;
     }
 
     .navbar-nav {
@@ -1040,7 +1350,64 @@ a {
     }
 }
 
+@media screen and (max-width: 575px) {
+    .sidebar-self {
+        width: 35%;
+    }
+
+    .main-self {
+        width: 65%;
+    }
+
+    .logout-button {
+        padding: 0.2rem !important;
+    }
+
+    .sidebar-footer {
+        font-size: 12px;
+    }
+
+    .dropdown-menu.dropdown-menu-end.w-100.shadow-lg.border-0.show {
+        font-size: 12px;
+    }
+
+    .dropdown-header.px-md-3.px-1.py-2 {
+        font-size: 13px;
+    }
+
+    .nav-item, .nav-group-toggle {
+        padding: 6px 8px !important;
+    }
+
+    .header-exit-button {
+        width: 48px;
+    }
+}
+
 @media screen and (max-width: 425px) {
+    .sidebar-self {
+        width: 40%;
+    }
+
+    .main-self {
+        width: 60%;
+    }
+
+    .sidebar-footer {
+        font-size: 10px;
+    }
+
+    .dropdown-menu.dropdown-menu-end.w-100.shadow-lg.border-0.show {
+        font-size: 10px;
+    }
+
+    .dropdown-header.px-md-3.px-1.py-2 {
+        font-size: 12px;
+    }
+
+    .nav-item, .nav-group-toggle {
+        padding: 6px 8px;
+    }
 
     .reference-in .header-text-in h6,
     .header-text-in h6 {
@@ -1060,65 +1427,31 @@ a {
     .value__accordion-description {
         font-size: 16px;
     }
-
 }
 
-.marquee {
-    overflow: hidden;
-    width: 100%;
-    padding: 20px 0;
-    position: relative;
-}
-
-.marquee-track {
-    display: flex;
-    width: max-content;
-    animation: marquee-animation 10s linear infinite;
-}
-
-.card__article {
-    flex: 0 0 auto;
-    margin: 0 40px;
-    /* ms-5 me-5 o‘rniga */
-}
-
-.card__image {
-    width: 150px;
-    height: 100px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.card__img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-}
-
-@keyframes marquee-animation {
-    0% {
-        transform: translateX(0);
+@media screen and (max-width: 425px) {
+    .sidebar-self {
+        width: 40%;
     }
 
-    100% {
-        transform: translateX(-50%);
+    .main-self {
+        width: 60%;
     }
-}
-.web-polis-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-}
-.web-polis-footer ul li {
-    font-size: 14px;
-    font-family: 'Poppins', serif;
-    color: rgba(94, 98, 130, 1);
-    line-height: 125%;
-}
-.web-polis-footer a {
-    font-size: 14px;
-    font-family: 'Poppins', serif;
-    color: rgba(94, 98, 130, 1);
-    line-height: 125%;
+
+    .sidebar-footer {
+        font-size: 8px;
+    }
+
+    .dropdown-menu.dropdown-menu-end.w-100.shadow-lg.border-0.show {
+        font-size: 8px;
+    }
+
+    .nav-item, .nav-group-toggle {
+        font-size: 14px;
+        padding: 6px 8px;
+    }
+
+    .dropdown-header.px-md-3.px-1.py-2 {
+        font-size: 10px;
+    }
 }

@@ -213,27 +213,13 @@ $gridColumns = [
                 Yii::t('policy', 'Download'),
                 $policy_pdf_link,
                 [
-                    'class' => 'btn btn-primary btn-sm',
+                    'class' => 'btn btn-sm text-white',
                     'target' => '_blank',
                     'data-pjax' => '0',
+                    'style' => 'background-color: rgba(182, 55, 52, 1); color: white',
                 ]
             ) : '';
         },
-    ],
-    [
-        'label' => Yii::t('policy', 'Yangilash'),
-        'format' => 'raw',
-        'value' => function (PolicyOsgo $model) {
-            return Html::a(
-                    Yii::t('frontend', 'Update'),
-                    ['/policy/osgo/form', 'h' => _model_encrypt($model)],
-                    [
-                        'class' => 'cursor-pointer btn btn-secondary mt-md-2 w-100 mt-2 run-loader',
-                        'data-pjax' => '0',
-                    ]
-            );
-        },
-        'visible' => in_array($productType, [PolicyOsgo::PRODUCT_TYPE_OSGO]),
     ],
 
     //'updated_at',
@@ -241,7 +227,7 @@ $gridColumns = [
 ?>
 <div class="policy-osgo-index">
     <div class="d-flex justify-content-end">
-        <a href="<?= Url::to(['/policy/'.$productType.'/calculate']);?>" class="btn mt-auto btn-danger">
+        <a href="<?= Url::to(['/policy/'.$productType.'/calculate']);?>" style="background-color: rgba(182, 55, 52, 1); color: white" class="btn mt-auto">
             <?= Yii::t('frontend', 'Оформить полис') ?>
         </a>
     </div>

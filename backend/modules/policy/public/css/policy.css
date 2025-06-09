@@ -115,7 +115,7 @@
     text-align: center;
 }
 .accent-color {
-    accent-color: var(--bs-primary);
+    accent-color: rgba(182, 55, 52, 1);
 }
 .form-control::placeholder {
     color: #cecece !important;

@@ -121,7 +121,7 @@ div:where(.swal2-container) button:where(.swal2-styled).swal2-confirm:focus {
 
 .check {
     --bs-bg-opacity: 1;
-    background-color: rgba(var(--bs-primary-rgb), var(--bs-bg-opacity)) !important;
+    background-color: #165AB7 !important;
 }
 
 .check i.check-icon:before {

@@ -328,12 +328,12 @@ $model->_ins_plus_amount = PolicyOsgo::INSURANCE_PLUS_SUM;
 //                            $offer_link = $model->company->ruleUrlOsgo;
                             $offer_link = Url::to(['/rule/osgo']);
                             $offer_label = Yii::t('policy', '«Пользовательского соглашения»');
-                            $offer_label = '<a class="text-primary text-decoration-underline" href="' . $offer_link . '" data-pjax="0" class="offer" type="button" data-toggle="" data-target="#offerModal" target="_blank"><i>' . $offer_label . '</i></a>';
+                            $offer_label = '<a class="text-danger text-decoration-underline" href="' . $offer_link . '" data-pjax="0" class="offer" type="button" data-toggle="" data-target="#offerModal" target="_blank"><i>' . $offer_label . '</i></a>';
                             $label_complate = Yii::t('policy', '{label} {link}', ['label' => $label, 'link' => $offer_label]);
 
                             ?>
                             <div class="form-check ms-3">
-                                <input type="checkbox" class="form-check-input" id="policyosgo-offer">
+                                <input type="checkbox" class="form-check-input checkbox-bg-primary" id="policyosgo-offer">
                                 <label class="form-check-label text-gray fs-7 fw-normal"
                                        for="policyosgo-offer"><?= $label_complate ?></label>
                             </div>

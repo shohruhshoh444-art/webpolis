@@ -136,7 +136,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                     <div class="col-md-2 col-3 series-two-things-right-last-btn">
                                                         <label class="invisible main-form-label control-label main-form-label small label-color my-1 ms-2">hide</label>
                                                         <button type="button" id="check-owner"
-                                                                class="ms-auto check-button btn btn-primary d-flex align-items-center justify-content-center anketa__check">
+                                                                class="ms-auto check-button btn btn-primary d-flex align-items-center justify-content-center anketa__check" style="background-color: #165AB7">
                                                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
                                                                  xmlns="http://www.w3.org/2000/svg" class="check-icon">
                                                                 <path fill-rule="evenodd" clip-rule="evenodd"
@@ -911,7 +911,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                         <div class="calculator-card__label text-bold mb-1 h5">
                             <?php echo Yii::t('policy', 'Полис нархи'); ?>:
                         </div>
-                        <div class="calculator-card__value mb-2 fw-bold fs-1-self text-primary">
+                        <div class="calculator-card__value mb-2 fw-bold fs-1-self text-danger">
                             <span id="policy_price"><?= number_format($model->amount_uzs, 0, '.', ' ') ?></span>
                             <span class="currency"><?= Yii::t('policy', 'сўм'); ?></span>
 
@@ -922,7 +922,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                         <div class="calculator-card__label text-bold mb-1 h5">
                             <?php echo Yii::t('policy', 'Суғурта суммаси'); ?>:
                         </div>
-                        <div class="calculator-card__value mb-2 fw-bold fs-1-self text-primary">
+                        <div class="calculator-card__value mb-2 fw-bold fs-1-self text-danger">
                             <span id="policy_price"><?= number_format($model->_ins_amount, 0, '.', ' ') ?></span>
                             <span class="currency"><?= Yii::t('policy', 'сўм'); ?></span>
 
