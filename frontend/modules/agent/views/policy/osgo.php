@@ -137,6 +137,7 @@ $gridColumns = [
     [
         'attribute' => 'app_phone',
         'format' => 'raw',
+        'visible' => Yii::$app->user->can('accessAdmin'),
         'value' => function (PolicyOsgo $data) {
             $full_str = '+'.$data->app_phone;
             return mask_to_phone_format($full_str);
