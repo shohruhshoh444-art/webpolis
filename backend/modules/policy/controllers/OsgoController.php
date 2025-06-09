@@ -89,6 +89,7 @@ class OsgoController extends Controller
         unset($session['model_osgo_calc_drivers'],$session['model_osgo_vehicle']);
 
         if ($modelOsgo->load(Yii::$app->request->post()) && Yii::$app->request->isAjax && $modelOsgo->validate()) {
+            Yii::warning(count($companies));
             $session_osgo_calc = [
                 'vehicle_gov_number' => !empty($modelOsgo->vehicle_gov_number) ? $modelOsgo->vehicle_gov_number : null,
                 'tech_pass_series' => !empty($modelOsgo->tech_pass_series) ? $modelOsgo->tech_pass_series : null,
@@ -107,22 +108,22 @@ class OsgoController extends Controller
             if($session->has(PolicyOsgo::MODEL_CAR_VALIDATE)){
                 $result['osgo'] = $modelOsgo->calculatePremPrice();
             }else{
-                if ($modelOsgo->checkVehicleDataAuto()) {
-                    $out = PolicyOsgo::_getTechPassData($items, $modelOsgo);
-                    if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
-                        $result['osgo'] = $modelOsgo->calculatePremPrice();
-                    } else {
-                        $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
-                    }
-                } else {
+                $out = PolicyOsgo::_getTechPassData($items, $modelOsgo);
+                Yii::warning($out);
+                if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
                     $result['osgo'] = $modelOsgo->calculatePremPrice();
+                } else {
+                    $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
                 }
             }
+            Yii::warning($result);
 
             $use_territory_id = PolicyOsgo::USE_TERRITORY_REGION_CITY;
             if (!empty($out['USE_TERRITORY']))
             {
                 $use_territory_id = $modelOsgo->_getUseTerritoryId($out['USE_TERRITORY']);
+            } elseif (!empty($session_osgo_calc['region_id'])) {
+                $use_territory_id = $modelOsgo->_getUseTerritoryId($session_osgo_calc['region_id']);
             }
 
             if (!empty($result['osgo']['prem'])) {
@@ -156,6 +157,8 @@ class OsgoController extends Controller
                             unset($companies[$key_c]);
                         }
                     }
+                    Yii::warning("\n\nCompany 2\n\n");
+                    Yii::warning($companies);
                 }
 
             } else {
