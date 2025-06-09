@@ -80,18 +80,7 @@ class OsgoController extends Controller
     {
         $modelOsgo = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_SITE_STEP_CALC_FRONT]);
         $modelOsgo->_loadDefaultValues();
-        if (User::checkIsAgent()) {
-            $company_ides = (new Query())
-                ->select(['company_id'])
-                ->from('{{%user_product}}')
-                ->where(['user_id' => Yii::$app->user->getId()])
-                ->andWhere(['product_id' => [1,8,9,10]])
-//                ->andWhere(['>=', 'agent_percent', 0])
-                ->column();
-            $companies = Company::find()->where(['status' => Company::STATUS_ACTIVE])->andWhere(['id' => $company_ides])->orderBy(['weight' => SORT_ASC])->all();
-        } else {
-            $companies = Company::find()->where(['status' => Company::STATUS_ACTIVE])->orderBy(['weight' => SORT_ASC])->all();
-        }
+        $companies = Company::find()->where(['status' => Company::STATUS_ACTIVE])->orderBy(['weight' => SORT_ASC])->all();
         $result = null;
         $type = 'osgo';
         $session = Yii::$app->session;
