@@ -49,7 +49,11 @@ $gridColumns = [
             }
             return $full_str;
         },
-        'visible' => false,
+        'visible' => in_array($productType, [
+            PolicyOsgo::PRODUCT_TYPE_OSGO,
+            PolicyOsgo::PRODUCT_TYPE_OSGOR,
+            PolicyOsgo::PRODUCT_TYPE_OSGOP
+        ]) && Yii::$app->user->can('accessAdmin'),
         'contentOptions' => ['style'=>'vertical-align: middle;'],
         'filter' => User::getAgentList(),
     ],
@@ -145,6 +149,8 @@ $gridColumns = [
     [
         'attribute' => 'app_phone',
         'format' => 'raw',
+        'visible' => (Yii::$app->user->can('accessAdmin')),
+
         'value' => function (PolicyOsgo $data) {
             $full_str = '+'.$data->app_phone;
             return mask_to_phone_format($full_str);
