@@ -19,6 +19,7 @@ $this->params['breadcrumbs'][] = ['label' => Yii::t('model', 'Users'), 'url' => 
 $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
 ?>
+
 <div class="user-view box box-info">
     <div class="box-body">
         <p class="btn-group">
@@ -50,6 +51,19 @@ $this->params['breadcrumbs'][] = $this->title;
                 'first_name',
                 'last_name',
                 'middle_name',
+                'birth_date',
+                'latitude',
+                'longitude',
+                [
+                    'attribute' => 'regionName',
+                    'format' => 'raw',
+                    'value' => $model->getRegionName(),
+                ],
+                [
+                    'attribute' => 'districtName',
+                    'format' => 'raw',
+                    'value' => $model->getDistrictName(),
+                ],
                 [
                     'attribute' => 'status',
                     'format' => 'raw',

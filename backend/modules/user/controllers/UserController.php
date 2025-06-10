@@ -15,6 +15,8 @@ use backend\modules\user\models\UserSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use backend\modules\handbook\models\HandbookFondRegion; // Import qo'shish kerak
+use kartik\depdrop\DepDrop;
 
 /**
  * UserController implements the CRUD actions for User model.
@@ -101,6 +103,21 @@ class UserController extends Controller
                 $valid = Model::validateMultiple($modelItems) && $valid;
 
                 if ($valid) {
+
+                    // Sanani database format ga o'girish
+                    if ($model->birth_date) {
+                        $date = \DateTime::createFromFormat('d.m.Y', $model->birth_date);
+                        if ($date !== false) {
+                            $model->birth_date = $date->format('Y-m-d');
+                            // Debug uchun
+                            var_dump("Birth date converted: " . $model->birth_date);
+                        } else {
+                            var_dump("Date conversion failed");
+                        }
+                    } else {
+                        var_dump("Birth date is empty");
+                    }
+
                     $title_error = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                     $transaction = \Yii::$app->db->beginTransaction();
                     try {
@@ -270,6 +287,45 @@ class UserController extends Controller
         $this->findModel($id)->delete();
 
         return $this->redirect(['index']);
+    }
+
+
+    public function actionGetHandbookDistrict(): array
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+        $out = [];
+
+        if ($post = Yii::$app->request->post()) {
+            // Owner region uchun (eski kod)
+            if (!empty($post['depdrop_all_params']['policyosgo-owner_region'])) {
+                if (($_id = (int)$post['depdrop_all_params']['policyosgo-owner_region']) > 0) {
+                    if (!empty($out = HandbookFondRegion::_getItemsListByInsParam($_id, false))) {
+                        return ['output'=>$out, 'selected'=>''];
+                    }
+                }
+            }
+
+            // App region uchun (eski kod)
+            if (!empty($post['depdrop_all_params']['policyosgo-app_region'])) {
+                if (($_id = (int)$post['depdrop_all_params']['policyosgo-app_region']) > 0) {
+                    if (!empty($out = HandbookFondRegion::_getItemsListByInsParam($_id, false))) {
+                        return ['output'=>$out, 'selected'=>''];
+                    }
+                }
+            }
+
+            // User region uchun (yangi qo'shamiz)
+            if (!empty($post['depdrop_all_params']['user-region_id'])) {
+                if (($_id = (int)$post['depdrop_all_params']['user-region_id']) > 0) {
+                    if (!empty($out = HandbookFondRegion::_getItemsListByInsParam($_id, false))) {
+                        return ['output'=>$out, 'selected'=>''];
+                    }
+                }
+            }
+        }
+
+        return ['output'=>'', 'selected'=>''];
     }
 
     /**

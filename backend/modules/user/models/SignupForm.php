@@ -2,6 +2,7 @@
 
 namespace backend\modules\user\models;
 
+use backend\modules\handbook\models\HandbookFondRegion;
 use Yii;
 use yii\base\Model;
 use yii\imagine\Image;
@@ -22,6 +23,9 @@ use yii\web\UploadedFile;
  * @property string $info
  * @property string $password_repeat
  * @property boolean $offer
+ * @property string $birth_date
+ * @property integer $latitude
+ * @property integer $longitude
  *
  * Signup form
  */
@@ -36,6 +40,11 @@ class SignupForm extends Model
     public $middle_name;
     public $image;
     public $phone;
+    public $birth_date;     // Bu qatorni qo'shing
+    public $latitude;       // Yangi qo'shamiz
+    public $longitude;      // Yangi qo'shamiz
+    public $region_id;      // Yangi qo'shamiz
+    public $district_id;    // Yangi qo'shamiz
     public $location_id;
     public $address;
     public $info;
@@ -60,13 +69,23 @@ class SignupForm extends Model
             }],
 //            [['username'], 'match', 'pattern' => '/^[A-Za-z0-9_]+$/u'],
 //            [['username', 'first_name', 'last_name'], 'required'],
-            [['username', 'first_name', 'last_name'], 'string', 'min' => 2, 'max' => 32],
 
-            [['middle_name', 'status'], 'safe'],
+            ['latitude', 'number', 'min' => -90, 'max' => 90],
+            ['longitude', 'number', 'min' => -180, 'max' => 180],
+            [['username', 'first_name', 'last_name'], 'string', 'min' => 2, 'max' => 32],
+//            ['birth_date', 'date', 'format' => 'php:d.m.Y'], // dd.mm.yyyy
+            // Database uchun (Y-m-d format)
+//            ['birth_date', 'date', 'format' => 'php:Y-m-d'],
+            [['middle_name', 'status', 'latitude', 'longitude', 'region_id', 'district_id', 'birth_date'], 'safe'],
+//            ['birth_date', 'date', 'format' => 'dd.MM.yyyy'], // aniqroq qoida
+
 //            [['email'], 'required'],
 //            [['email'], 'email'],
 //            [['email'], 'string', 'max' => 64],
 //            [['email'], 'unique', 'targetClass' => '\common\models\User'],
+
+            ['birth_date', 'required', 'message' => 'Tug\'ilgan sanani kiriting'],
+            ['birth_date', 'date', 'format' => 'php:d.m.Y', 'message' => 'Sana noto\'g\'ri formatda'],
 
             [['password', 'password_repeat'], 'required','except' => self::SCENARIO_USER_UPDATE],
             [['password'], 'string', 'min' => 6],
@@ -75,7 +94,7 @@ class SignupForm extends Model
             [['image'], 'string', 'max' => 255],
             [['info'], 'string'],
 
-            [['location_id'], 'integer'],
+            [['location_id', 'region_id', 'district_id'], 'integer'],
             [['phone'], 'required'],
             [['phone', 'address'], 'string', 'max' => 255],
             [['phone'], 'match', 'pattern' => '/^\+998 \((\d{2})\) (\d{3})-(\d{2})-(\d{2})$/'],
@@ -102,6 +121,12 @@ class SignupForm extends Model
             'password_repeat' => Yii::t('model', 'Повтор пароля'),
             'verify_code' => Yii::t('model', 'Код подтверждения'),
             'offer' => Yii::t('model', 'Я прочитал и принимаю'),
+            'birth_date' => Yii::t('model', 'Дата рождения'),
+            'latitude' => Yii::t('model', 'Широта'),
+            'longitude' => Yii::t('model', 'Долгота'),
+            'region_id' => Yii::t('model', 'Провинция/Город'),
+            'district_id' => Yii::t('model', 'Провинция/Район/Округ'),
+
         ];
     }
 
@@ -143,6 +168,11 @@ class SignupForm extends Model
         $user->first_name = $this->first_name;
         $user->last_name = $this->last_name;
         $user->middle_name = $this->middle_name;
+        $user->birth_date = $this->birth_date;   // Bu qatorni qo'shing
+        $user->latitude = $this->latitude;       // Qo'shamiz
+        $user->longitude = $this->longitude;     // Qo'shamiz
+        $user->district_id = $this->district_id; // Qo'shamiz
+
         $user->image = $this->image;
         $user->phone = clear_phone_full($this->phone);
         $user->status = $this->status;
@@ -223,6 +253,35 @@ class SignupForm extends Model
         $this->middle_name = $user->middle_name;
         $this->phone = $user->username;
         $this->status = $user->status;
+
+        // Yangi fieldlarni qo'shamiz
+        // Birth date qo'shish - database formatdan form formatiga o'girish
+        if ($user->birth_date) {
+            $date = \DateTime::createFromFormat('Y-m-d', $user->birth_date);
+            if ($date !== false) {
+                $this->birth_date = $date->format('d.m.Y'); // Form uchun format
+            }
+        }
+        $this->latitude = $user->latitude;
+        $this->longitude = $user->longitude;
+
+        $this->district_id = $user->district_id;
+
+        // Region'ni district orqali aniqlash kerak:
+        if ($user->district_id) {
+            // ins_id bo'yicha district topish
+            $district = \backend\modules\handbook\models\HandbookFondRegion::find()
+                ->where(['ins_id' => $user->district_id])
+                ->one();
+
+            if ($district && $district->parent_id) {
+                // parent_id bu shahar'ning id'si
+                $city = \backend\modules\handbook\models\HandbookFondRegion::findOne($district->parent_id);
+                if ($city) {
+                    $this->region_id = $city->ins_id;  // Shahar'ning ins_id'sini region sifatida olish
+                }
+            }
+        }
     }
     
     public function updateUserInformation(User $user): bool
@@ -235,6 +294,13 @@ class SignupForm extends Model
         $user->middle_name = $this->middle_name;
         $user->phone = clear_phone_full($this->phone);
         $user->status = $this->status;
+
+        // Yangi fieldlar
+        $user->birth_date = $this->birth_date;   // Bu qatorni qo'shing
+        $user->latitude = $this->latitude;
+        $user->longitude = $this->longitude;
+        $user->district_id = $this->district_id;  // Faqat buni qo'shing (region_id yo'q!)
+
         if (!empty($this->password))
         {
             $user->setPassword($this->password);

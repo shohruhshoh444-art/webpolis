@@ -1,6 +1,7 @@
 <?php
 namespace common\models;
 
+use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\handbook\models\InsAgent;
 use backend\modules\policy\models\PolicyOsgoDriver;
 use backend\modules\translatemanager\models\Language;
@@ -29,6 +30,11 @@ use yii\web\UnauthorizedHttpException;
  * @property string $first_name
  * @property string $last_name
  * @property string $middle_name
+ * @property string $birth_date
+ * @property integer $latitude
+ * @property integer $longitude
+ * @property integer $region_id
+ * @property integer $district_id
  * @property string $birthday
  * @property string $pinfl
  * @property string $pass_sery
@@ -49,7 +55,7 @@ use yii\web\UnauthorizedHttpException;
  * @property integer $updated_at
  * @property integer $user_id
  * @property integer $parent_user_id
- * @property string $password write-only password
+ * @property string $password  write-only password
  *
  *
  * @property User $agent
@@ -300,6 +306,36 @@ class User extends ActiveRecord implements IdentityInterface
         ];
 
         return isset($array[$this->status]) ? $array[$this->status] : $this->status;
+    }
+
+    public function getDistrictName()
+    {
+        if ($this->district_id) {
+            // ins_id bo'yicha qidirish (id emas!)
+            $district = \backend\modules\handbook\models\HandbookFondRegion::find()
+                ->where(['ins_id' => $this->district_id])
+                ->one();
+            return $district ? $district->name_uz : null;
+        }
+        return null;
+    }
+    public function getRegionName()
+    {
+        if ($this->district_id) {
+            // District topish
+            $district = \backend\modules\handbook\models\HandbookFondRegion::find()
+                ->where(['ins_id' => $this->district_id])
+                ->one();
+
+            if ($district && $district->parent_id) {
+                // Parent_id bu `id` maydoni, `ins_id` emas!
+                $city = \backend\modules\handbook\models\HandbookFondRegion::find()
+                    ->where(['id' => $district->parent_id])  // ins_id emas, id!
+                    ->one();
+                return $city ? $city->name_uz : null;
+            }
+        }
+        return null;
     }
 
     /**

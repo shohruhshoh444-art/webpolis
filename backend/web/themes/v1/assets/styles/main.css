@@ -54,7 +54,14 @@ body {
     pointer-events: none;
     cursor: default;
 }
+.form-group.field-signupform-birth_date  .input-group>.form-control, .input-group>.form-floating, .input-group>.form-select {
+    width: auto !important;
+}
 
+.input-group-addon.kv-date-picker,
+.input-group-addon.kv-date-remove {
+    display: none !important;
+}
 .w-26 {
     width: 26%;
 }

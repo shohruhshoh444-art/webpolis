@@ -274,10 +274,13 @@ $(function () {
     $('.mask-card-expire').mask('00/00');
     $('.mask-phone').mask('+000 (00) 000-00-00');
     $('.mask-birthday').mask('00.00.0000');
+    $('.mask-birthday-true').mask('99.99.9999');
+
     $('.mask-date').mask('00.00.0000');
     $(document).on('change', 'body', function () {
         $('.mask-phone').mask('+000 (00) 000-00-00');
         $('.mask-birthday').mask('00.00.0000');
+        $('.mask-birthday-true').mask('99.99.9999');
         $('.mask-date').mask('00.00.0000');
     })
 
