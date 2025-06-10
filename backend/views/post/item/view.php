@@ -27,11 +27,8 @@ $category_key = PostCategories::getKeyTypeArray($model->category->key);
         <p class="btn-group">
             <?php
             if (Helper::checkRoute('update-item'))
-            if (Yii::$app->user->can('accessAdmin')):
             echo Html::a(Yii::t('views', 'Update'), ['update-item', 'id' => $model->id], ['class' => 'btn btn-primary']);
-            endif;
             if (Helper::checkRoute('delete-item'))
-            if (Yii::$app->user->can('accessAdmin')):
             echo Html::a(Yii::t('views', 'Delete'), ['delete-item', 'id' => $model->id], [
                     'class' => 'btn btn-danger',
                     'data' => [
@@ -39,7 +36,6 @@ $category_key = PostCategories::getKeyTypeArray($model->category->key);
                         'method' => 'post',
                     ],
                 ]);
-            endif;
             ?>
         </p>
 

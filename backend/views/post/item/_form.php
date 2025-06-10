@@ -27,9 +27,7 @@ $visible_field_in_types = Posts::_getVisibilityFields();
 
     <div class="row">
         <div class="col-lg-6 col-md-10">
-            <?php if (Yii::$app->user->can('accessAdmin')):?>
                 <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?><br>
-            <?php endif; ?>
 
             <?php if (in_array($model->category_key, $visible_field_in_types['work_position']) || Yii::$app->user->can('administrator')):?>
                 <?php echo $form->field($model, 'work_position')->textInput(['maxlength' => true]) ?>

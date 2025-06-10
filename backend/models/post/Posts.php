@@ -334,6 +334,10 @@ class Posts extends ActiveRecord
     {
         return $this->hasOne(PostCategories::className(), ['id' => 'category_id']);
     }
+    public function getPostCategory()
+    {
+        return $this->hasOne(PostCategories::class, ['id' => 'category_id']);
+    }
 
     /**
      * @return \yii\db\ActiveQuery
@@ -505,15 +509,7 @@ class Posts extends ActiveRecord
             'updated_at' => [
                 ],
             'end_date'=>[
-                PostCategories::KEY_HEAD,
-                PostCategories::KEY_PRESS_CENTER,
-                PostCategories::KEY_VACANCY,
                 PostCategories::KEY_FILES,
-                PostCategories::KEY_VACANCY,
-                PostCategories::KEY_BRANCHES,
-                PostCategories::KEY_PARTNERS,
-                PostCategories::KEY_CLIENTS,
-                PostCategories::KEY_FAQ,
             ],
         ];
     }

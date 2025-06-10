@@ -40,14 +40,16 @@ function isUrl()
 $currentDate = date('Y-m-d');
 
 $latestPost = Posts::find()
-    ->where(['category_id' => 32])
-    ->andWhere(['status' => 1])
-    ->andWhere(['<=', 'published_date', $currentDate])
-    ->andWhere(['OR',
-        ['IS', 'end_date', null],
-        ['>', 'end_date', $currentDate]
+    ->joinWith('postCategory') 
+    ->where(['post_categories.key' => 'elon'])
+    ->andWhere(['posts.status' => 1])
+    ->andWhere(['<=', 'posts.published_date', $currentDate])
+    ->andWhere([
+        'OR',
+        ['IS', 'posts.end_date', null],
+        ['>', 'posts.end_date', $currentDate]
     ])
-    ->orderBy(['id' => SORT_DESC])
+    ->orderBy(['posts.id' => SORT_DESC])
     ->one();
 
 $marqueeText = $latestPost ? $latestPost->title : '';
