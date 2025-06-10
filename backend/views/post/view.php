@@ -90,7 +90,7 @@ $visible_field_in_types = Posts::_getVisibilityFields();
             endif;
             ?>
 
-        </p>
+        </p><br>
 
         <div class="row">
             <div class="col-lg-10">
