@@ -26,20 +26,20 @@ $visible_field_in_types = Posts::_getVisibilityFields();
 <div class="post-categories-view box box-info">
     <div class="box-body">
 
-        <p class="btn-group">
-            <?php
-            if (Helper::checkRoute('update'))
-                echo Html::a(Yii::t('views', 'Update'), ['update', 'id' => $model->id], ['class' => 'btn btn-primary']);
-
-            if (Helper::checkRoute('delete'))
-                echo Html::a(Yii::t('views', 'Delete'), ['delete', 'id' => $model->id], [
-                    'class' => 'btn btn-danger',
-                    'data' => [
-                        'confirm' => Yii::t('views', 'Are you sure you want to delete this item?'),
-                        'method' => 'post',
-                    ],
-                ]); ?>
-        </p>
+<!--        <p class="btn-group">-->
+<!--            --><?php
+//            if (Helper::checkRoute('update'))
+//                echo Html::a(Yii::t('views', 'Update'), ['update', 'id' => $model->id], ['class' => 'btn btn-primary']);
+//
+//            if (Helper::checkRoute('delete'))
+//                echo Html::a(Yii::t('views', 'Delete'), ['delete', 'id' => $model->id], [
+//                    'class' => 'btn btn-danger',
+//                    'data' => [
+//                        'confirm' => Yii::t('views', 'Are you sure you want to delete this item?'),
+//                        'method' => 'post',
+//                    ],
+//                ]); ?>
+<!--        </p>-->
 
         <div class="row">
             <div class="col-md-8 col-lg-6">
@@ -85,21 +85,25 @@ $visible_field_in_types = Posts::_getVisibilityFields();
         <h3><?= Html::encode(Yii::t('views', 'Posts')) ?></h3>
         <p>
             <?php if (Helper::checkRoute('create-item'))
-                echo Html::a(Yii::t('views', 'Create'), ['create-item', 'category_id' => $model->id], ['class' => 'btn btn-success']); ?>
-        </p>
+            if (Yii::$app->user->can('accessAdmin')):
+            echo Html::a(Yii::t('views', 'Create'), ['create-item', 'category_id' => $model->id], ['class' => 'btn btn-primary']);
+            endif;
+            ?>
+
+        </p><br>
 
         <div class="row">
             <div class="col-lg-10">
                 <?php
-                ActionsApply::begin([
-                    'action' => ['apply-items', 'category_id' => $model->id],
-                    'template' => '<div class="form-inline margin-bottom-5">{list}{button}'
-                ]);
-
-                echo PageSize::widget([
-                    'template' => Helper::checkRoute('apply-items') ? '{list}&nbsp;{label}</div>' :
-                        '<div class="form-inline margin-bottom-5">{list}&nbsp;{label}</div>'
-                ]);
+//                ActionsApply::begin([
+//                    'action' => ['apply-items', 'category_id' => $model->id],
+//                    'template' => '<div class="form-inline margin-bottom-5">{list}{button}'
+//                ]);
+//
+//                echo PageSize::widget([
+//                    'template' => Helper::checkRoute('apply-items') ? '{list}&nbsp;{label}</div>' :
+//                        '<div class="form-inline margin-bottom-5">{list}&nbsp;{label}</div>'
+//                ]);
 
                 Pjax::begin();
                 echo GridView::widget([
@@ -131,15 +135,16 @@ $visible_field_in_types = Posts::_getVisibilityFields();
                             'visible' => (Yii::$app->user->can('administrator')),
                         ],
                         [
-                            'attribute' => 'created_at',
+                            'attribute' => 'published_date',
                             'format' => 'date',
                             'filter' => false,
+                            'visible' => (Yii::$app->user->can('accessAdmin')),
                         ],
                         [
-                            'attribute' => 'updated_at',
+                            'attribute' => 'end_date',
                             'format' => 'date',
                             'filter' => false,
-                            'visible' => (Yii::$app->user->can('administrator')),
+                            'visible' => (Yii::$app->user->can('accessAdmin')),
                         ],
 
                         [
@@ -173,7 +178,8 @@ $visible_field_in_types = Posts::_getVisibilityFields();
                 ]);
 
                 Pjax::end();
-                ActionsApply::end(); ?>
+//                ActionsApply::end();
+                ?>
             </div>
         </div>
     </div>

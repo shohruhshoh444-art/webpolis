@@ -135,7 +135,7 @@ class Posts extends ActiveRecord
             [['category_id', 'views', 'weight', 'status', 'created_at', 'updated_at'], 'integer'],
             [['summary', 'body', 'meta_description', 'svg_code'], 'string'],
             [['file', 'image',  'category_key'], 'safe'],
-            [['url', 'source_link', 'published_date', 'address', 'work_position', 'work_phone', 'work_email', 'work_telegram', 'work_days', 'work_time', 'work_days', 'type',], 'string'],
+            [['url', 'source_link', 'published_date', 'end_date', 'address', 'work_position', 'work_phone', 'work_email', 'work_telegram', 'work_days', 'work_time', 'work_days', 'type',], 'string'],
             [['slug', 'title', 'image', 'meta_title', 'meta_keywords'], 'string', 'max' => 255],
             [['slug'], 'unique'],
             [['latitude', 'longitude'], 'number'],
@@ -334,6 +334,10 @@ class Posts extends ActiveRecord
     {
         return $this->hasOne(PostCategories::className(), ['id' => 'category_id']);
     }
+    public function getPostCategory()
+    {
+        return $this->hasOne(PostCategories::class, ['id' => 'category_id']);
+    }
 
     /**
      * @return \yii\db\ActiveQuery
@@ -504,6 +508,9 @@ class Posts extends ActiveRecord
                 ],
             'updated_at' => [
                 ],
+            'end_date'=>[
+                PostCategories::KEY_FILES,
+            ],
         ];
     }
 

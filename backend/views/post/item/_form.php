@@ -27,7 +27,7 @@ $visible_field_in_types = Posts::_getVisibilityFields();
 
     <div class="row">
         <div class="col-lg-6 col-md-10">
-            <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?>
+                <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?><br>
 
             <?php if (in_array($model->category_key, $visible_field_in_types['work_position']) || Yii::$app->user->can('administrator')):?>
                 <?php echo $form->field($model, 'work_position')->textInput(['maxlength' => true]) ?>
@@ -168,8 +168,13 @@ $visible_field_in_types = Posts::_getVisibilityFields();
         </div>
         <div class="clearfix"></div>
         <div class="col-lg-4 col-md-6 col-sm-12">
-            <?php if (in_array($model->category_key, $visible_field_in_types['published_date']) || Yii::$app->user->can('administrator')):?>
+            <?php if (in_array($model->category_key, $visible_field_in_types['published_date']) || Yii::$app->user->can('accessAdmin')):?>
                 <?php echo $form->field($model, 'published_date')->input('date') ?>
+            <?php endif; ?>
+        </div>
+        <div class="col-lg-4 col-md-6 col-sm-12">
+            <?php if (in_array($model->category_key, $visible_field_in_types['end_date']) || Yii::$app->user->can('accessAdmin')):?>
+                <?php echo $form->field($model, 'end_date')->input('date') ?>
             <?php endif; ?>
         </div>
         <div class="col-lg-4 col-md-6 col-sm-12">
@@ -240,7 +245,7 @@ $visible_field_in_types = Posts::_getVisibilityFields();
     </div>
 
     <div class="form-group">
-        <?= Html::submitButton($model->isNewRecord ? Yii::t('views', 'Create') : Yii::t('views', 'Update'), ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']) ?>
+        <?= Html::submitButton($model->isNewRecord ? Yii::t('views', 'Create') : Yii::t('views', 'Update'), ['class' => 'btn btn-primary']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>

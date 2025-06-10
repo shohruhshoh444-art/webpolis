@@ -60,6 +60,23 @@ class PolicyOsgoSearch extends PolicyOsgo
         if (!\Yii::$app->user->can('accessAdministrator')) {
             $query->andWhere(['!=', 'policy_osgo.status', self::STATUS_DELETED]);
         }
+        $currentUserId = Yii::$app->user->id;
+        $currentUserRole = User::getRoleName($currentUserId);
+
+        if ($currentUserRole === 'agent') {
+            $subAgentIds = User::find()
+                ->select('id')
+                ->where(['user_id' => $currentUserId])
+                ->column();
+
+            $query->andWhere([
+                'or',
+                ['policy_osgo.created_by' => $currentUserId],
+                ['policy_osgo.created_by' => $subAgentIds]
+            ]);
+        } elseif ($currentUserRole === 'subagent') {
+            $query->andWhere(['policy_osgo.created_by' => $currentUserId]);
+        }
         // add conditions that should always apply here
         $query->joinWith(['policyOrder']);
 

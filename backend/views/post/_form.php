@@ -18,6 +18,7 @@ use mihaildev\elfinder\InputFile;
 
     <div class="row">
         <div class="col-lg-6 col-md-10">
+            <?= $form->field($model, 'key')->textInput(['maxlength' => true]) ?>
 
             <?= $form->field($model, 'name')->textInput(['maxlength' => true]) ?>
 
