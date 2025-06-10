@@ -135,15 +135,16 @@ $visible_field_in_types = Posts::_getVisibilityFields();
                             'visible' => (Yii::$app->user->can('administrator')),
                         ],
                         [
-                            'attribute' => 'created_at',
+                            'attribute' => 'published_date',
                             'format' => 'date',
                             'filter' => false,
+                            'visible' => (Yii::$app->user->can('accessAdmin')),
                         ],
                         [
-                            'attribute' => 'updated_at',
+                            'attribute' => 'end_date',
                             'format' => 'date',
                             'filter' => false,
-                            'visible' => (Yii::$app->user->can('administrator')),
+                            'visible' => (Yii::$app->user->can('accessAdmin')),
                         ],
 
                         [
