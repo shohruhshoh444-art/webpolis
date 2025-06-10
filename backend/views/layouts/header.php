@@ -2,12 +2,26 @@
 
 /* @var $this \yii\web\View */
 
+use backend\models\post\Posts;
 use common\widgets\LanguageSwitcherWidget;
 use yii\helpers\Url;
 use yii\helpers\Html;
 use rmrevin\yii\fontawesome\FA;
 use common\components\languagepicker\widgets\LanguagePicker;
 
+$currentDate = date('Y-m-d');
+
+$latestPost = Posts::find()
+    ->where(['category_id' => 32])
+    ->andWhere(['<=', 'published_date', $currentDate])
+    ->andWhere(['OR',
+        ['IS', 'end_date', null],
+        ['>', 'end_date', $currentDate]
+    ])
+    ->orderBy(['id' => SORT_DESC])
+    ->one();
+
+$marqueeText = $latestPost ? $latestPost->title : '';
 ?>
 
 <header class="main-header">
@@ -23,7 +37,11 @@ use common\components\languagepicker\widgets\LanguagePicker;
             'data-toggle' => 'offcanvas',
             'onclick' => '$.ajax({type : "GET", url : "' . Url::to(['/site/session-sidebar']) . '"}); return false;',
         ]) ?>
-
+        <?php if (!empty($marqueeText)): ?>
+            <li class="marquee-container" style="flex-grow: 1; display: flex; align-items: center; margin: 0 15px;">
+                <marquee style="color: #fff; font-weight: bold;"><?= Html::encode($marqueeText) ?></marquee>
+            </li>
+        <?php endif; ?>
         <div class="navbar-custom-menu">
             <ul class="nav navbar-nav">
                 <?php if (Yii::$app->params['multiLanguages']) { ?>

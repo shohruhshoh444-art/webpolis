@@ -1,6 +1,7 @@
 <?php
 
 
+use backend\models\post\Posts;
 use backend\models\review\Contact;
 use common\widgets\CustomAlert;
 use yii\helpers\Html;
@@ -36,6 +37,19 @@ function isUrl()
 
 }
 
+$currentDate = date('Y-m-d');
+
+$latestPost = Posts::find()
+    ->where(['category_id' => 32])
+    ->andWhere(['<=', 'published_date', $currentDate])
+    ->andWhere(['OR',
+        ['IS', 'end_date', null],
+        ['>', 'end_date', $currentDate]
+    ])
+    ->orderBy(['id' => SORT_DESC])
+    ->one();
+
+$marqueeText = $latestPost ? $latestPost->title : '';
 ?>
 <style>
     .lang-switcher {
@@ -86,6 +100,11 @@ function isUrl()
         </div>
     </div>
 </div>
+<?php if (!empty($marqueeText) && isAgentModule()): ?>
+    <li class="marquee-container" style="flex-grow: 1; display: flex; align-items: center; margin: 0 15px;">
+        <marquee style="color: var(--primary-red); font-weight: bold;"><?= Html::encode($marqueeText) ?></marquee>
+    </li>
+<?php endif; ?>
 <nav class="navbar navbar-expand-lg" id="myHeader">
     <div class=" justify-content-between <?=  (isAgentModule()) ? ' container-fluid' : ' container-lg container-fluid' ?>">
         <div class="logo mb-md-4 mb-sm-0 mb-0">

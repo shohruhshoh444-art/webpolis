@@ -36,7 +36,7 @@ class CheckInsController extends Controller
     public $lang = 'ru';
     public $param;
     public $type = 'additional';
-    public $days = 10;
+    public $days = 1;
 
     public function options($actionID)
     {

@@ -26,20 +26,20 @@ $visible_field_in_types = Posts::_getVisibilityFields();
 <div class="post-categories-view box box-info">
     <div class="box-body">
 
-        <p class="btn-group">
-            <?php
-            if (Helper::checkRoute('update'))
-                echo Html::a(Yii::t('views', 'Update'), ['update', 'id' => $model->id], ['class' => 'btn btn-primary']);
-
-            if (Helper::checkRoute('delete'))
-                echo Html::a(Yii::t('views', 'Delete'), ['delete', 'id' => $model->id], [
-                    'class' => 'btn btn-danger',
-                    'data' => [
-                        'confirm' => Yii::t('views', 'Are you sure you want to delete this item?'),
-                        'method' => 'post',
-                    ],
-                ]); ?>
-        </p>
+<!--        <p class="btn-group">-->
+<!--            --><?php
+//            if (Helper::checkRoute('update'))
+//                echo Html::a(Yii::t('views', 'Update'), ['update', 'id' => $model->id], ['class' => 'btn btn-primary']);
+//
+//            if (Helper::checkRoute('delete'))
+//                echo Html::a(Yii::t('views', 'Delete'), ['delete', 'id' => $model->id], [
+//                    'class' => 'btn btn-danger',
+//                    'data' => [
+//                        'confirm' => Yii::t('views', 'Are you sure you want to delete this item?'),
+//                        'method' => 'post',
+//                    ],
+//                ]); ?>
+<!--        </p>-->
 
         <div class="row">
             <div class="col-md-8 col-lg-6">
@@ -85,7 +85,11 @@ $visible_field_in_types = Posts::_getVisibilityFields();
         <h3><?= Html::encode(Yii::t('views', 'Posts')) ?></h3>
         <p>
             <?php if (Helper::checkRoute('create-item'))
-                echo Html::a(Yii::t('views', 'Create'), ['create-item', 'category_id' => $model->id], ['class' => 'btn btn-success']); ?>
+            if (Yii::$app->user->can('accessAdmin')):
+            echo Html::a(Yii::t('views', 'Create'), ['create-item', 'category_id' => $model->id], ['class' => 'btn btn-success']);
+            endif;
+            ?>
+
         </p>
 
         <div class="row">

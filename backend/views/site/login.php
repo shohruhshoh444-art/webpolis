@@ -48,7 +48,7 @@ $companies = Company::find()->where(['status' => 1])->all();
             <?php ActiveForm::end(); ?>
 
             <div class="social-links">
-                <a href="https://www.t.me/Otabek_071" target="_blank" class="text-primary"><?=Yii::t('frontend','Telegram')?></a>
+                <a href="https://www.t.me/bekinternet_007" target="_blank" class="text-primary"><?=Yii::t('frontend','Telegram')?></a>
                 <a href="https://www.instagram.com/webpolis.uz" target="_blank" class="text-danger"><?=Yii::t('frontend','Instagram')?></a>
                 <a href="tel:+998781200007" class="text-success">+998 (78) 120-00-07</a>
             </div>
