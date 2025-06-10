@@ -27,7 +27,7 @@ class HandBookIns extends Model
 
     const SIGNIFICANCE = 1000;
 
-    const HTTP_CLIENT_TIMEOUT = 5;
+    const HTTP_CLIENT_TIMEOUT = 20;
     const METHOD_REQUEST_GET = 'GET';
     const METHOD_REQUEST_POST = 'POST';
     // ACCIDENT METHODS
