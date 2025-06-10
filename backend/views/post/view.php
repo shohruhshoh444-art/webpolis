@@ -86,7 +86,7 @@ $visible_field_in_types = Posts::_getVisibilityFields();
         <p>
             <?php if (Helper::checkRoute('create-item'))
             if (Yii::$app->user->can('accessAdmin')):
-            echo Html::a(Yii::t('views', 'Create'), ['create-item', 'category_id' => $model->id], ['class' => 'btn btn-danger']);
+            echo Html::a(Yii::t('views', 'Create'), ['create-item', 'category_id' => $model->id], ['class' => 'btn btn-primary']);
             endif;
             ?>
 
