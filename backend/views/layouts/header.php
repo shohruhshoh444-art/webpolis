@@ -13,6 +13,7 @@ $currentDate = date('Y-m-d');
 
 $latestPost = Posts::find()
     ->where(['category_id' => 32])
+    ->andWhere(['status' => 1])
     ->andWhere(['<=', 'published_date', $currentDate])
     ->andWhere(['OR',
         ['IS', 'end_date', null],
