@@ -145,6 +145,13 @@ use kartik\date\DatePicker;
                 ]
             ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
         </div>
+        <div class="col-md-6">
+            <?= $form->field($model, 'address')->textarea([
+                'placeholder' => 'Batafsil manzil: mahalla, ko\'cha, uy raqami',
+                'class' => 'form-control',
+                'rows' => 3
+            ]) ?>
+        </div>
     </div>
 
     <div class="row">

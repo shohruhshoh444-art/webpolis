@@ -45,8 +45,8 @@ class SignupForm extends Model
     public $longitude;      // Yangi qo'shamiz
     public $region_id;      // Yangi qo'shamiz
     public $district_id;    // Yangi qo'shamiz
+    public $address;        // Yangi qo'shamiz
     public $location_id;
-    public $address;
     public $info;
     public $password;
     public $password_repeat;
@@ -76,7 +76,7 @@ class SignupForm extends Model
 //            ['birth_date', 'date', 'format' => 'php:d.m.Y'], // dd.mm.yyyy
             // Database uchun (Y-m-d format)
 //            ['birth_date', 'date', 'format' => 'php:Y-m-d'],
-            [['middle_name', 'status', 'latitude', 'longitude', 'region_id', 'district_id', 'birth_date'], 'safe'],
+            [['middle_name', 'status', 'latitude', 'longitude', 'region_id', 'district_id', 'birth_date', 'address'], 'safe'],
 //            ['birth_date', 'date', 'format' => 'dd.MM.yyyy'], // aniqroq qoida
 
 //            [['email'], 'required'],
@@ -172,6 +172,7 @@ class SignupForm extends Model
         $user->latitude = $this->latitude;       // Qo'shamiz
         $user->longitude = $this->longitude;     // Qo'shamiz
         $user->district_id = $this->district_id; // Qo'shamiz
+        $user->address = $this->address; // Qo'shamiz
 
         $user->image = $this->image;
         $user->phone = clear_phone_full($this->phone);
@@ -253,6 +254,7 @@ class SignupForm extends Model
         $this->middle_name = $user->middle_name;
         $this->phone = $user->username;
         $this->status = $user->status;
+        $this->address = $user->address;
 
         // Yangi fieldlarni qo'shamiz
         // Birth date qo'shish - database formatdan form formatiga o'girish
@@ -294,6 +296,7 @@ class SignupForm extends Model
         $user->middle_name = $this->middle_name;
         $user->phone = clear_phone_full($this->phone);
         $user->status = $this->status;
+        $user->address = $this->address;
 
         // Yangi fieldlar
         $user->birth_date = $this->birth_date;   // Bu qatorni qo'shing

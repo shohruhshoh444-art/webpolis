@@ -54,6 +54,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 'birth_date',
                 'latitude',
                 'longitude',
+                'address',
                 [
                     'attribute' => 'regionName',
                     'format' => 'raw',
