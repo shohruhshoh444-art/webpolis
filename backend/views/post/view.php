@@ -95,15 +95,15 @@ $visible_field_in_types = Posts::_getVisibilityFields();
         <div class="row">
             <div class="col-lg-10">
                 <?php
-                ActionsApply::begin([
-                    'action' => ['apply-items', 'category_id' => $model->id],
-                    'template' => '<div class="form-inline margin-bottom-5">{list}{button}'
-                ]);
-
-                echo PageSize::widget([
-                    'template' => Helper::checkRoute('apply-items') ? '{list}&nbsp;{label}</div>' :
-                        '<div class="form-inline margin-bottom-5">{list}&nbsp;{label}</div>'
-                ]);
+//                ActionsApply::begin([
+//                    'action' => ['apply-items', 'category_id' => $model->id],
+//                    'template' => '<div class="form-inline margin-bottom-5">{list}{button}'
+//                ]);
+//
+//                echo PageSize::widget([
+//                    'template' => Helper::checkRoute('apply-items') ? '{list}&nbsp;{label}</div>' :
+//                        '<div class="form-inline margin-bottom-5">{list}&nbsp;{label}</div>'
+//                ]);
 
                 Pjax::begin();
                 echo GridView::widget([
@@ -178,7 +178,8 @@ $visible_field_in_types = Posts::_getVisibilityFields();
                 ]);
 
                 Pjax::end();
-                ActionsApply::end(); ?>
+//                ActionsApply::end();
+                ?>
             </div>
         </div>
     </div>
