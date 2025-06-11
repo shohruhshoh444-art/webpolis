@@ -48,68 +48,68 @@ use kartik\date\DatePicker;
 
     <!-- Form field -->
 
-    <div class="row">
-        <div class="col-md-4">
-            <?= $form->field($model, 'birth_date')->widget(DatePicker::class, [
-                'options' => [
-                    'placeholder' => 'ex: 31.12.1990',
-                    'class' => 'form-control'
-                ],
-                'pluginOptions' => [
-                    'format' => 'dd.mm.yyyy',
-                    'autoclose' => true,
-                    'todayHighlight' => true,
-                    'startDate' => '01.01.1940',
-                    'endDate' => 'today',
-                    'showOnFocus' => true,  // Focus da ochiladi
-                    'forceParse' => false,
-                ],
-                // Faqat clear buttonni o'chirish
-                'removeButton' => false,
+<!--    <div class="row">-->
+<!--        <div class="col-md-4">-->
+<!--            --><?php //= $form->field($model, 'birth_date')->widget(DatePicker::class, [
+//                'options' => [
+//                    'placeholder' => 'ex: 31.12.1990',
+//                    'class' => 'form-control'
+//                ],
+//                'pluginOptions' => [
+//                    'format' => 'dd.mm.yyyy',
+//                    'autoclose' => true,
+//                    'todayHighlight' => true,
+//                    'startDate' => '01.01.1940',
+//                    'endDate' => 'today',
+//                    'showOnFocus' => true,  // Focus da ochiladi
+//                    'forceParse' => false,
+//                ],
+//                // Faqat clear buttonni o'chirish
+//                'removeButton' => false,
+//
+//            ]) ?>
+<!--        </div>-->
+<!--    </div>-->
 
-            ]) ?>
-        </div>
-    </div>
 
 
-
-    <div class="row">
-        <div class="col-md-6">
-            <?= $form->field($model, 'latitude')->textInput([
-                'type' => 'number',
-                'step' => 'any',
-                'min' => '-90',
-                'max' => '90',
-                'placeholder' => 'Masalan: 41.311081'
-            ]) ?>
-        </div>
-        <div class="col-md-6">
-            <?= $form->field($model, 'longitude')->textInput([
-                'type' => 'number',
-                'step' => 'any',
-                'min' => '-180',
-                'max' => '180',
-                'placeholder' => 'Masalan: 69.240562'
-            ]) ?>
-        </div>
-    </div>
+<!--    <div class="row">-->
+<!--        <div class="col-md-6">-->
+<!--            --><?php //= $form->field($model, 'latitude')->textInput([
+//                'type' => 'number',
+//                'step' => 'any',
+//                'min' => '-90',
+//                'max' => '90',
+//                'placeholder' => 'Masalan: 41.311081'
+//            ]) ?>
+<!--        </div>-->
+<!--        <div class="col-md-6">-->
+<!--            --><?php //= $form->field($model, 'longitude')->textInput([
+//                'type' => 'number',
+//                'step' => 'any',
+//                'min' => '-180',
+//                'max' => '180',
+//                'placeholder' => 'Masalan: 69.240562'
+//            ]) ?>
+<!--        </div>-->
+<!--    </div>-->
     <!-- Location tugmalari -->
-    <div class="row">
-        <div class="col-md-12">
-            <div class="btn-group" role="group">
-                <button type="button" class="btn btn-info location-btn" onclick="getMyLocation()">
-                    <i class="fa fa-crosshairs"></i> Mening joylashuvim
-                </button>
-                <button type="button" class="btn btn-success location-btn" onclick="openMap()">
-                    <i class="fa fa-external-link"></i> Xaritada ko'rish
-                </button>
-                <button type="button" class="btn btn-warning location-btn" onclick="selectFromMap()">
-                    <i class="fas fa-map"></i> Xaritadan tanlash
-                </button>
-            </div>
-            <div id="location-status" class="mt-2 small"></div>
-        </div>
-    </div>
+<!--    <div class="row">-->
+<!--        <div class="col-md-12">-->
+<!--            <div class="btn-group" role="group">-->
+<!--                <button type="button" class="btn btn-info location-btn" onclick="getMyLocation()">-->
+<!--                    <i class="fa fa-crosshairs"></i> Mening joylashuvim-->
+<!--                </button>-->
+<!--                <button type="button" class="btn btn-success location-btn" onclick="openMap()">-->
+<!--                    <i class="fa fa-external-link"></i> Xaritada ko'rish-->
+<!--                </button>-->
+<!--                <button type="button" class="btn btn-warning location-btn" onclick="selectFromMap()">-->
+<!--                    <i class="fas fa-map"></i> Xaritadan tanlash-->
+<!--                </button>-->
+<!--            </div>-->
+<!--            <div id="location-status" class="mt-2 small"></div>-->
+<!--        </div>-->
+<!--    </div>-->
 
     <!-- Region va District fieldlari -->
     <div class="row">

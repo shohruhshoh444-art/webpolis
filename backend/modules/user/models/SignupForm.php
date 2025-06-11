@@ -84,8 +84,8 @@ class SignupForm extends Model
 //            [['email'], 'string', 'max' => 64],
 //            [['email'], 'unique', 'targetClass' => '\common\models\User'],
 
-            ['birth_date', 'required', 'message' => 'Tug\'ilgan sanani kiriting'],
-            ['birth_date', 'date', 'format' => 'php:d.m.Y', 'message' => 'Sana noto\'g\'ri formatda'],
+//            ['birth_date', 'required', 'message' => 'Tug\'ilgan sanani kiriting'],
+//            ['birth_date', 'date', 'format' => 'php:d.m.Y', 'message' => 'Sana noto\'g\'ri formatda'],
 
             [['password', 'password_repeat'], 'required','except' => self::SCENARIO_USER_UPDATE],
             [['password'], 'string', 'min' => 6],
