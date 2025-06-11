@@ -773,7 +773,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                             <div class="">
                                 <div class="page-footer-button">
                                     <div class="form-group d-flex justify-content-start">
-                                        <?= Html::submitButton(Yii::t('policy', 'Перейти к просмотру'), ['class' => 'text-white fs-7 btn rounded-3 py-2 px-3 run-loader submitForm w-100Mb', 'style' => 'background: rgba(182, 55, 52, 1); border-color: rgba(182, 55, 52, 1);']) ?>
+                                        <?= Html::submitButton(Yii::t('policy', 'Перейти к просмотру'), ['class' => 'text-white fs-7 btn rounded-3 py-2 px-3 submitForm w-100Mb', 'style' => 'background: rgba(182, 55, 52, 1); border-color: rgba(182, 55, 52, 1);']) ?>
                                     </div>
                                 </div>
                             </div>
