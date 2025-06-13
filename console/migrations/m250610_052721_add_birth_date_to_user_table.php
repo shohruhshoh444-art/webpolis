@@ -2,8 +2,8 @@
 
 use yii\db\Migration;
 
-//class m250610_052721_add_birth_date_to_user_table extends Migration
-//{
+class m250610_052721_add_birth_date_to_user_table extends Migration
+{
 //    /**
 //     * {@inheritdoc}
 //     */
@@ -45,4 +45,4 @@ use yii\db\Migration;
 //        return false;
 //    }
 //    */
-//}
+}

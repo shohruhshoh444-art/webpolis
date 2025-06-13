@@ -2,8 +2,8 @@
 
 use yii\db\Migration;
 
-//class m250610_075910_add_location_fields_to_user_table extends Migration
-//{
+class m250610_075910_add_location_fields_to_user_table extends Migration
+{
 //    /**
 //     * {@inheritdoc}
 //     */
@@ -50,4 +50,4 @@ use yii\db\Migration;
 //        return false;
 //    }
 //    */
-//}
+}

@@ -4,8 +4,8 @@ use backend\models\menu\MenuItems;
 use backend\models\post\PostCategories;
 use yii\db\Migration;
 
-//class m250611_114331_add_menuitems_data extends Migration
-//{
+class m250611_114331_add_menuitems_data extends Migration
+{
 //    /**
 //     * {@inheritdoc}
 //     */
@@ -39,4 +39,4 @@ use yii\db\Migration;
 //        $this->delete(MenuItems::tableName(), ['url' => '/post/view?id=34']);
 //    }
 //
-//}
+}

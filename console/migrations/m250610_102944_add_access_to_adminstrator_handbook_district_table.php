@@ -4,8 +4,8 @@ use yii\base\InvalidConfigException;
 use yii\db\Migration;
 use yii\rbac\DbManager;
 
-//class m250610_102944_add_access_to_adminstrator_handbook_district_table extends Migration
-//{
+class m250610_102944_add_access_to_adminstrator_handbook_district_table extends Migration
+{
 //    /**
 //     * @return DbManager
 //     */
@@ -73,4 +73,4 @@ use yii\rbac\DbManager;
 //        return false;
 //    }
 //    */
-//}
+}
