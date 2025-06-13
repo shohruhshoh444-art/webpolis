@@ -40,13 +40,7 @@ $gridColumns = [
         'label' => Yii::t('model','Agent'),
         'format' => 'raw',
         'value' => function (PolicyOsgo $data) {
-            if (!empty($data->created_by) && User::getRoleName($data->created_by) == 'agent') {
-                $full_str = !empty($data->createdBy) ? $data->createdBy->getFullName() : $data->created_by;
-            } elseif (!empty($data->created_by) && User::getRoleName($data->created_by) == 'subagent') {
-                $full_str = !empty($data->createdBy->agent) ? $data->createdBy->agent->getFullName() : $data->createdBy->getFullName();
-            } else {
-                $full_str = !empty($data->createdBy) ? $data->createdBy->getFullName() : $data->created_by;
-            }
+            $full_str = !empty($data->created_by) ? $data->createdBy->getFullName() : $data->created_by;
             return $full_str;
         },
         'visible' => in_array($productType, [
@@ -62,7 +56,7 @@ $gridColumns = [
         'label' => Yii::t('model','Sub agent'),
         'format' => 'raw',
         'value' => function (PolicyOsgo $data) {
-            $full_str = !empty($data->createdBy) ? $data->createdBy->getFullName() : $data->created_by;
+            $full_str = !empty($data->created_by) ? $data->createdBy->getFullName() : $data->created_by;
             return $full_str;
         },
         'visible' => ($productType == PolicyOsgo::PRODUCT_TYPE_OSGO && !empty($searchModel->created_by)),
@@ -152,8 +146,7 @@ $gridColumns = [
         'visible' => (Yii::$app->user->can('accessAdmin')),
 
         'value' => function (PolicyOsgo $data) {
-            $full_str = '+'.$data->app_phone;
-            return mask_to_phone_format($full_str);
+            return mask_to_phone_format($data->app_phone);
         },
     ],
     //'app_email:email',

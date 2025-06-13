@@ -870,7 +870,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
     public function checkVehicleDataAuto()
     {
-        return (empty($this->vehicle_owner_type) || $this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_LBG_SP);
+        return (empty($this->vehicle_owner_type) || $this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_LBG_SP || 1);
     }
 
     public function checkVehicleOwnerDataManual()
@@ -3419,19 +3419,21 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 'id' => $this->uuid_fond
             ];
             $baseUrl .= "?".http_build_query($params);
+            $path = $baseUrl;
+            return $path;
 
-            // Use file_get_contents() function to get the file
-            // from url and use file_put_contents() function to
-            // save the file by using base name
-            $file_headers = get_headers($baseUrl);
-            if ( (strpos($file_headers[7], '404') == false) && file_get_contents($baseUrl) && file_put_contents($path, file_get_contents($baseUrl)))
-            {
-                return $path;
-            }
-            else
-            {
-                return 0;
-            }
+//            // Use file_get_contents() function to get the file
+//            // from url and use file_put_contents() function to
+//            // save the file by using base name
+//            $file_headers = get_headers($baseUrl);
+//            if ( (strpos($file_headers[7], '404') == false) && file_get_contents($baseUrl) && file_put_contents($path, file_get_contents($baseUrl)))
+//            {
+//                return $path;
+//            }
+//            else
+//            {
+//                return 0;
+//            }
         }
     }
 
@@ -3453,7 +3455,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 return $path_url;
             } else {
                 if (($path = $this->getDownloadPolicyPdf())) {
-                    return $path_url;
+                    return $path;
                 }
             }
             return 0;
