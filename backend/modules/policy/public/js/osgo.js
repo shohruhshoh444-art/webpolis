@@ -538,11 +538,6 @@ $(function () {
                             $(".inn-block").removeClass('d-none');
                             $(".pinfl-block").addClass('d-none');
                             $(".owner-is-app").addClass('d-none');
-                            if (data.INN) {
-                                $('#policyosgo-owner_inn').val(data.INN).attr('readonly', true);
-                            } else {
-                                $('#policyosgo-owner_inn').removeAttr('readonly');
-                            }
                             $("#submit-button").removeClass('d-none');
 
                         } else {

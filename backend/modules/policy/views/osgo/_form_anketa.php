@@ -156,7 +156,6 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                 <?= $form->field($model, 'owner_inn', ['options' => ['class' => 'form-group']])
                                                     ->textInput(['type' => 'text',
                                                         'maxlength' => 14,
-                                                        'readonly' => true,
                                                         'autocomplete' => 'off',
                                                         'class' => 'field__input form-control only_number',
                                                         'oninput' => 'this.value = this.value.toUpperCase()',

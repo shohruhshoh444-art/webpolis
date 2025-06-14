@@ -13,6 +13,7 @@ use yii\widgets\DetailView;
 /* @var $searchModel PolicyOrderSearch */
 /* @var $dataProvider ActiveDataProvider */
 /* @var $model common\models\User */
+/* @var $userCards array */ // BU QATORNI QO'SHING
 
 $this->title = clear_phone_full($model->username);
 $this->params['breadcrumbs'][] = ['label' => Yii::t('model', 'Users'), 'url' => ['index']];
@@ -55,6 +56,8 @@ $this->params['breadcrumbs'][] = $this->title;
                 'latitude',
                 'longitude',
                 'address',
+                'pass_series',
+                'pass_number',
                 [
                     'attribute' => 'regionName',
                     'format' => 'raw',
@@ -64,6 +67,62 @@ $this->params['breadcrumbs'][] = $this->title;
                     'attribute' => 'districtName',
                     'format' => 'raw',
                     'value' => $model->getDistrictName(),
+                ],
+                [
+                    'label' => 'Карталар',
+                    'format' => 'raw',
+                    'value' => function ($model) use ($userCards) { // USE qo'shing!
+                        if (empty($userCards)) {
+                            return '<span class="text-muted"><i class="fa fa-info-circle"></i> Карта қўшилмаган</span>';
+                        }
+
+                        $html = '<div class="cards-container">';
+                        foreach ($userCards as $index => $card) {
+                            // Karta turini aniqlash
+                            $cardType = 'Unknown';
+                            $badgeClass = 'badge-secondary';
+                            $cardNumber = $card->card_number;
+
+                            if (preg_match('/^8600/', $cardNumber)) {
+                                $cardType = 'УзКарт';
+                                $badgeClass = 'badge-primary';
+                            } elseif (preg_match('/^9860/', $cardNumber)) {
+                                $cardType = 'Ҳумо';
+                                $badgeClass = 'badge-info';
+                            } elseif (preg_match('/^4/', $cardNumber)) {
+                                $cardType = 'Visa';
+                                $badgeClass = 'badge-success';
+                            } elseif (preg_match('/^5[1-5]/', $cardNumber) || preg_match('/^2[2-7]/', $cardNumber)) {
+                                $cardType = 'MasterCard';
+                                $badgeClass = 'badge-warning';
+                            }
+
+                            // Karta raqamini mask qilish
+                            $maskedNumber = substr($cardNumber, 0, 4) . ' **** **** ' . substr($cardNumber, -4);
+                            $cardName = $card->card_name ?: 'Номсиз карта';
+
+                            $html .= '<div class="card-item" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 12px; padding: 15px; margin-bottom: 10px; max-width: 320px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">';
+
+                            // Karta header
+                            $html .= '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">';
+                            $html .= '<div style="display: flex; align-items: center;">';
+                            $html .= '<i class="fa fa-credit-card" style="margin-right: 8px; font-size: 16px;"></i>';
+                            $html .= '<span style="font-size: 12px; opacity: 0.9;">Карта ' . ($index + 1) . '</span>';
+                            $html .= '</div>';
+                            $html .= '<span class="badge ' . $badgeClass . '" style="font-size: 10px; padding: 3px 6px;">' . $cardType . '</span>';
+                            $html .= '</div>';
+
+                            // Karta raqami
+                            $html .= '<div style="font-family: \'Courier New\', monospace; font-weight: bold; font-size: 16px; letter-spacing: 1px; margin-bottom: 8px;">' . Html::encode($maskedNumber) . '</div>';
+
+                            // Karta nomi
+                            $html .= '<div style="font-size: 13px; opacity: 0.8;">' . Html::encode($cardName) . '</div>';
+                            $html .= '</div>';
+                        }
+                        $html .= '</div>';
+
+                        return $html;
+                    },
                 ],
                 [
                     'attribute' => 'status',

@@ -8,6 +8,7 @@ use yii\helpers\Html;
 /* @var $modelItems \backend\modules\user\models\UserProduct */
 /* @var $companies \backend\modules\policy\models\Company */
 /* @var $oldData array */
+/* @var $existingCards array */ // BU QATORNI QO'SHING
 
 $this->title = Yii::t('model', 'Sotuvchini yangilash: {name}', [
     'name' => $model->first_name,
@@ -24,6 +25,7 @@ $this->params['breadcrumbs'][] = Yii::t('model', 'Yangilash');
         'modelItems' => $modelItems,
         'companies' => $companies,
         'oldData' => $oldData,
+        'existingCards' => $existingCards, // BU QATORNI QO'SHING
     ]) ?>
 
 </div>
