@@ -111,12 +111,14 @@ class UserController extends Controller
                     try {
 
                         if (($user = $model->signup())) {
-                            if (Yii::$app->user->can('accessAdmin')) {
+                            if (Yii::$app->user->can('accessAdmin') || Yii::$app->user->can('administrator')) {
                                 $user->assignAgentRole();
                             }
+
                             elseif (Yii::$app->user->can('agent')) {
                                 $user->assignSubAgentRole();
                             }
+
                             /* @var $modelItem UserProduct */
                             foreach ($company_percents as $product_id => $product_data) {
                                 $user_id = $user->id;
