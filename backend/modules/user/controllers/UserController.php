@@ -141,6 +141,42 @@ class UserController extends Controller
                                 }
                             }
                         }
+                if ($valid) {
+
+                    
+
+                    $title_error = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+                    $transaction = \Yii::$app->db->beginTransaction();
+                    try {
+
+                        if (($user = $model->signup())) {
+                            if (Yii::$app->user->can('accessAdmin')) {
+                                $user->assignAgentRole();
+                            }
+                            elseif (Yii::$app->user->can('agent')) {
+                                $user->assignSubAgentRole();
+                            }
+                            /* @var $modelItem UserProduct */
+                            foreach ($company_percents as $product_id => $product_data) {
+                                $user_id = $user->id;
+                                if (!empty($product_data['product_id'])) {
+                                    foreach ($product_data as $company_id => $agent_data) {
+                                        if (is_numeric($company_id) && !is_null($agent_data['agent_percent'])) {
+                                            $modelItem = new UserProduct([
+                                                'user_id' => $user_id,
+                                                'product_id' => $product_id,
+                                                'company_id' => $company_id,
+                                                'agent_percent' => $agent_data['agent_percent'],
+                                            ]);
+                                            if (!($flag = $modelItem->save(false))) {
+                                                $session->addFlash('error', _generate_error($modelItem->errors));
+                                                $transaction->rollBack();
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
 
                         if ($flag) {
                             $transaction->commit();
