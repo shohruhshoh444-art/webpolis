@@ -156,7 +156,6 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                 <?= $form->field($model, 'owner_inn', ['options' => ['class' => 'form-group']])
                                                     ->textInput(['type' => 'text',
                                                         'maxlength' => 14,
-                                                        'readonly' => true,
                                                         'autocomplete' => 'off',
                                                         'class' => 'field__input form-control only_number',
                                                         'oninput' => 'this.value = this.value.toUpperCase()',
@@ -771,7 +770,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                             <div class="">
                                 <div class="page-footer-button">
                                     <div class="form-group d-flex justify-content-start">
-                                        <?= Html::submitButton(Yii::t('policy', 'Перейти к просмотру'), ['class' => 'text-white fs-7 btn btn-primary rounded-3 py-2 px-3 run-loader submitForm w-100Mb']) ?>
+                                        <?= Html::submitButton(Yii::t('policy', 'Перейти к просмотру'), ['class' => 'text-white fs-7 btn btn-primary rounded-3 py-2 px-3 submitForm w-100Mb']) ?>
                                     </div>
                                 </div>
                             </div>
