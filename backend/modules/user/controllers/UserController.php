@@ -106,21 +106,6 @@ class UserController extends Controller
             $valid = Model::validateMultiple($modelItems) && $valid;
 
                 if ($valid) {
-
-                    // Sanani database format ga o'girish
-                    if ($model->birth_date) {
-                        $date = \DateTime::createFromFormat('d.m.Y', $model->birth_date);
-                        if ($date !== false) {
-                            $model->birth_date = $date->format('Y-m-d');
-                            // Debug uchun
-                            var_dump("Birth date converted: " . $model->birth_date);
-                        } else {
-                            var_dump("Date conversion failed");
-                        }
-                    } else {
-                        var_dump("Birth date is empty");
-                    }
-
                     $title_error = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                     $transaction = \Yii::$app->db->beginTransaction();
                     try {
