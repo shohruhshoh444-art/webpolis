@@ -72,7 +72,7 @@ class User extends ActiveRecord implements IdentityInterface
     const STATUS_PROFILE_VERIFIED = 2;
     const STATUS_PROFILE_PREMIUM = 5;
 
-    const EXPIRE_TIME = 86400*360; //token expiration time, 7 days valid
+    const EXPIRE_TIME = 86400 * 360; //token expiration time, 7 days valid
 
     /**
      * @var mixed|string|null
@@ -125,7 +125,7 @@ class User extends ActiveRecord implements IdentityInterface
      */
     public static function findIdentityByAccessToken($token, $type = null)
     {
-//        throw new NotSupportedException('"findIdentityByAccessToken" is not implemented.');
+        //        throw new NotSupportedException('"findIdentityByAccessToken" is not implemented.');
         $user = static::findOne(['access_token' => $token, 'status' => self::STATUS_ACTIVE]);
         if (!$user) {
             return false;
@@ -172,7 +172,8 @@ class User extends ActiveRecord implements IdentityInterface
      * @param string $token verify email token
      * @return static|null
      */
-    public static function findByVerificationToken($token) {
+    public static function findByVerificationToken($token)
+    {
         return static::findOne([
             'verification_token' => $token,
             'status' => self::STATUS_INACTIVE
@@ -256,7 +257,7 @@ class User extends ActiveRecord implements IdentityInterface
     public function generateAccessToken()
     {
         $this->access_token = Yii::$app->security->generateRandomString(64);
-        $this->expire_at = time()+self::EXPIRE_TIME;
+        $this->expire_at = time() + self::EXPIRE_TIME;
         return $this->access_token;
     }
 
@@ -286,9 +287,9 @@ class User extends ActiveRecord implements IdentityInterface
 
     public static function getStatusArray($status = null)
     {
-        $statuses =  [
-            self::STATUS_ACTIVE => Yii::t('policy','АКТИВНЫЙ'),
-            self::STATUS_INACTIVE => Yii::t('policy','НЕАКТИВНЫЙ'),
+        $statuses = [
+            self::STATUS_ACTIVE => Yii::t('policy', 'АКТИВНЫЙ'),
+            self::STATUS_INACTIVE => Yii::t('policy', 'НЕАКТИВНЫЙ'),
         ];
 
         return !empty($status) ? $statuses[$status] : $statuses;
@@ -386,7 +387,7 @@ class User extends ActiveRecord implements IdentityInterface
 
     public static function getActiveUsers(): array
     {
-        return self::find()->andWhere(['status' => self::STATUS_ACTIVE])->andWhere(['>','id',4])->all();
+        return self::find()->andWhere(['status' => self::STATUS_ACTIVE])->andWhere(['>', 'id', 4])->all();
     }
 
     public static function getActiveUsersAsArray(): array
@@ -415,7 +416,7 @@ class User extends ActiveRecord implements IdentityInterface
 
     public function getFullName()
     {
-        return $str = $this->id. ' - '. $this->first_name . ' '. $this->last_name . ' '. $this->middle_name;
+        return $str = $this->id . ' - ' . $this->first_name . ' ' . $this->last_name . ' ' . $this->middle_name;
     }
 
     /**
@@ -440,7 +441,7 @@ class User extends ActiveRecord implements IdentityInterface
     }
 
 
-// Agent vs Subagentlarni olish funksiyasi
+    // Agent vs Subagentlarni olish funksiyasi
     public static function getAgentSubAgentIds($user_id)
     {
         // Foydalanuvchi roli tekshiriladi
@@ -478,7 +479,7 @@ class User extends ActiveRecord implements IdentityInterface
         }
     }
 
-// Subagentlarni olish funksiyasi
+    // Subagentlarni olish funksiyasi
     public static function getSubAgentIds($user_id, $filter = false)
     {
         // Faqat o‘zining subagentlarini qaytarish
@@ -526,7 +527,22 @@ class User extends ActiveRecord implements IdentityInterface
         return $item_list;
     }
 
-// Subagentlarni olish funksiyasi
+    public static function agentsListToOptions($user_id = null, $filter = false): array
+    {
+        $agents = self::getAgentList($user_id, $filter);
+        $options = [];
+
+        foreach ($agents as $id => $name) {
+            $options[] = [
+                'value' => $id,
+                'label' => $name,
+            ];
+        }
+
+        return $options;
+    }
+
+    // Subagentlarni olish funksiyasi
     public static function getSubAgentList($user_id, $filter = false)
     {
         $item_list = [];
@@ -594,7 +610,7 @@ class User extends ActiveRecord implements IdentityInterface
     {
         $referral_code = self::getReferralCode($user_id);
         $baseUrl = Yii::$app->params['tg.BotUrl'];
-        return $baseUrl.'?start='.$referral_code;
+        return $baseUrl . '?start=' . $referral_code;
     }
 
 
@@ -606,9 +622,9 @@ class User extends ActiveRecord implements IdentityInterface
     {
         $length = mb_strlen($code);
         $prefix = null;
-        if ($length>5) {
-            $prefix = mb_substr($code,0,2);
-            $code = mb_substr($code,2);
+        if ($length > 5) {
+            $prefix = mb_substr($code, 0, 2);
+            $code = mb_substr($code, 2);
         }
         Yii::warning("\n\n\nINS AGENT counterSource\n\n\n");
         Yii::warning("\n\n$prefix\n\n");
@@ -640,7 +656,7 @@ class User extends ActiveRecord implements IdentityInterface
             $session = Yii::$app->session;
             $session['source_promo_id'] = [
                 'number' => $sid,
-                'lifetime' => 3600*24*365*10,
+                'lifetime' => 3600 * 24 * 365 * 10,
             ];
             $cookie = new Cookie([
                 'name' => 'source_promo_id',

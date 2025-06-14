@@ -1,6 +1,6 @@
 <?php
 
-namespace frontend\modules\policy\controllers;
+namespace backend\modules\policy\controllers;
 
 use app\common\library\payment\models\PaymentTransaction;
 use backend\modules\policy\models\PolicyTravel;
