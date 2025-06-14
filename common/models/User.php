@@ -6,6 +6,7 @@ use backend\modules\handbook\models\InsAgent;
 use backend\modules\policy\models\PolicyOsgoDriver;
 use backend\modules\translatemanager\models\Language;
 use backend\modules\user\models\UserProduct;
+use backend\modules\user\models\UserCard; // Import qo'shing
 use mdm\admin\components\UserStatus;
 use Yii;
 use yii\base\NotSupportedException;
@@ -37,7 +38,7 @@ use yii\web\UnauthorizedHttpException;
  * @property integer $district_id
  * @property string $birthday
  * @property string $pinfl
- * @property string $pass_sery
+ * @property string $pass_series
  * @property string $pass_number
  * @property string $image
  * @property string $email
@@ -669,6 +670,46 @@ class User extends ActiveRecord implements IdentityInterface
             's_p_id' => $sid,
         ];
         return $response;
+    }
+
+    /**
+     * Gets query for [[UserCards]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getUserCards()
+    {
+        return $this->hasMany(UserCard::class, ['user_id' => 'id']);
+    }
+
+    /**
+     * Gets active user cards
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getActiveUserCards()
+    {
+        return $this->hasMany(UserCard::class, ['user_id' => 'id'])->andWhere(['is_active' => true]);
+    }
+
+    /**
+     * Get primary card (first active card)
+     *
+     * @return UserCard|null
+     */
+    public function getPrimaryCard()
+    {
+        return $this->getActiveUserCards()->one();
+    }
+
+    /**
+     * Check if user has cards
+     *
+     * @return bool
+     */
+    public function hasCards()
+    {
+        return $this->getActiveUserCards()->count() > 0;
     }
 
 }
