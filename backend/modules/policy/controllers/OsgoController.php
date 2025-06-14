@@ -105,16 +105,12 @@ class OsgoController extends Controller
                 'vehicle_gov_number' => mb_strtoupper($session_osgo_calc['vehicle_gov_number']),
             ];
 
-            if($session->has(PolicyOsgo::MODEL_CAR_VALIDATE)){
+            $out = PolicyOsgo::_getTechPassData($items, $modelOsgo);
+            Yii::warning($out);
+            if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
                 $result['osgo'] = $modelOsgo->calculatePremPrice();
-            }else{
-                $out = PolicyOsgo::_getTechPassData($items, $modelOsgo);
-                Yii::warning($out);
-                if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
-                    $result['osgo'] = $modelOsgo->calculatePremPrice();
-                } else {
-                    $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
-                }
+            } else {
+                $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
             }
             Yii::warning($result);
 
