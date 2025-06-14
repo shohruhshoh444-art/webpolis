@@ -6,11 +6,11 @@ use yii\db\Migration;
 
 class m250611_114331_add_menuitems_data extends Migration
 {
-//    /**
-//     * {@inheritdoc}
-//     */
-//    public function safeUp()
-//    {
+    /**
+     * {@inheritdoc}
+     */
+    public function safeUp()
+    {
 //        $this->batchInsert(MenuItems::tableName(),
 //            ['menu_id', 'parent_id', 'label', 'url', 'class', 'icon', 'description', 'weight', 'status', 'created_at', 'updated_at'],
 //            [
@@ -18,7 +18,7 @@ class m250611_114331_add_menuitems_data extends Migration
 //                [1, NULL, 'Agentlar uchun videomateriallar', '/post/view?id=34', 'fa fa-file-video', '', '', -1, MenuItems::STATUS_ACTIVE, time(), time()],
 //            ]
 //        );
-//
+
 //        $this->batchInsert(PostCategories::tableName(),
 //            ['slug', 'key', 'name', 'url', 'meta_title', 'image', 'status', 'created_at', 'updated_at'],
 //            [
@@ -27,16 +27,16 @@ class m250611_114331_add_menuitems_data extends Migration
 //                ['video_for_agent', 'video_for_agent', 'Agentlar uchun videomateriallar', '', '', '', 1, time(), time()], //ID 34
 //            ]
 //        );
-//
-//    }
-//
-//    /**
-//     * {@inheritdoc}
-//     */
-//    public function safeDown()
-//    {
+
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function safeDown()
+    {
 //        $this->delete(MenuItems::tableName(), ['url' => '/post/view?id=33']);
 //        $this->delete(MenuItems::tableName(), ['url' => '/post/view?id=34']);
-//    }
-//
+    }
+
 }
