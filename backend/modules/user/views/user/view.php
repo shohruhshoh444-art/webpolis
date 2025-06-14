@@ -71,7 +71,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 [
                     'label' => 'Карталар',
                     'format' => 'raw',
-                    'value' => function ($model) use ($userCards) { // USE qo'shing!
+                    'value' => function ($model) use ($userCards) { // USE QO'SHING!
                         if (empty($userCards)) {
                             return '<span class="text-muted"><i class="fa fa-info-circle"></i> Карта қўшилмаган</span>';
                         }
