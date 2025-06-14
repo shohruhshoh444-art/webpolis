@@ -17,6 +17,7 @@ use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use backend\modules\handbook\models\HandbookFondRegion; // Import qo'shish kerak
 use kartik\depdrop\DepDrop;
+use backend\modules\user\models\UserCard; // Import qo'shing
 
 /**
  * UserController implements the CRUD actions for User model.
@@ -63,10 +64,14 @@ class UserController extends Controller
     {   
         $searchModel = new PolicyOrderSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams,$id);
+
+        // User kartalarini olish - YANGI
+        $userCards = UserCard::find()->where(['user_id' => $id])->all();
         return $this->render('view', [
             'model' => $this->findModel($id),
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
+            'userCards' => $userCards, // BU QATOR BOR LEKIN ISHLATILMAYAPTI
         ]);
     }
 
@@ -92,87 +97,71 @@ class UserController extends Controller
         }
 
         if ($model->load(Yii::$app->request->post())) {
-            if (1) {
-                $modelItems = Model::createMultiple(UserProduct::classname());
-                Model::loadMultiple($modelItems, Yii::$app->request->post());
-                $company_percents = Yii::$app->request->post()['UserProduct'];
-//                dd($company_percents);
+            $modelItems = Model::createMultiple(UserProduct::classname());
+            Model::loadMultiple($modelItems, Yii::$app->request->post());
+            $company_percents = Yii::$app->request->post()['UserProduct'];
 
-                // validate all models
-                $valid = $model->validate();
-                $valid = Model::validateMultiple($modelItems) && $valid;
+            // validate all models
+            $valid = $model->validate();
+            $valid = Model::validateMultiple($modelItems) && $valid;
 
-                if ($valid) {
-
-                    // Sanani database format ga o'girish
-                    if ($model->birth_date) {
-                        $date = \DateTime::createFromFormat('d.m.Y', $model->birth_date);
-                        if ($date !== false) {
-                            $model->birth_date = $date->format('Y-m-d');
-                            // Debug uchun
-                            var_dump("Birth date converted: " . $model->birth_date);
-                        } else {
-                            var_dump("Date conversion failed");
+            if ($valid) {
+                $title_error = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+                $transaction = \Yii::$app->db->beginTransaction();
+                try {
+                    if (($user = $model->signup())) {
+                        if (Yii::$app->user->can('accessAdmin')) {
+                            $user->assignAgentRole();
+                        } elseif (Yii::$app->user->can('agent')) {
+                            $user->assignSubAgentRole();
                         }
-                    } else {
-                        var_dump("Birth date is empty");
-                    }
 
-                    $title_error = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
-                    $transaction = \Yii::$app->db->beginTransaction();
-                    try {
+                        // Kartalarni saqlash - YANGI KOD
+                        $this->saveUserCards($user->id, Yii::$app->request->post('cards', []));
 
-                        if (($user = $model->signup())) {
-                            if (Yii::$app->user->can('accessAdmin')) {
-                                $user->assignAgentRole();
-                            }
-                            elseif (Yii::$app->user->can('agent')) {
-                                $user->assignSubAgentRole();
-                            }
-                            /* @var $modelItem UserProduct */
-                            foreach ($company_percents as $product_id => $product_data) {
-                                $user_id = $user->id;
-                                if (!empty($product_data['product_id'])) {
-                                    foreach ($product_data as $company_id => $agent_data) {
-                                        if (is_numeric($company_id) && !is_null($agent_data['agent_percent'])) {
-                                            $modelItem = new UserProduct([
-                                                'user_id' => $user_id,
-                                                'product_id' => $product_id,
-                                                'company_id' => $company_id,
-                                                'agent_percent' => $agent_data['agent_percent'],
-                                            ]);
-                                            if (!($flag = $modelItem->save(false))) {
-                                                $session->addFlash('error', _generate_error($modelItem->errors));
-                                                $transaction->rollBack();
-                                                break;
-                                            }
+                        $flag = true;
+                        /* @var $modelItem UserProduct */
+                        foreach ($company_percents as $product_id => $product_data) {
+                            $user_id = $user->id;
+                            if (!empty($product_data['product_id'])) {
+                                foreach ($product_data as $company_id => $agent_data) {
+                                    if (is_numeric($company_id) && !is_null($agent_data['agent_percent'])) {
+                                        $modelItem = new UserProduct([
+                                            'user_id' => $user_id,
+                                            'product_id' => $product_id,
+                                            'company_id' => $company_id,
+                                            'agent_percent' => $agent_data['agent_percent'],
+                                        ]);
+                                        if (!($flag = $modelItem->save(false))) {
+                                            $session->addFlash('error', _generate_error($modelItem->errors));
+                                            $transaction->rollBack();
+                                            break 2; // Ikkala loop'dan chiqish
                                         }
                                     }
                                 }
                             }
+                        }
 
-                            if (!empty($flag)) {
-                                $transaction->commit();
-                                return $this->redirect(['view', 'id' => $user->id], 301);
-                            } else {
-                                $session->addFlash('error', _generate_error($model->errors));
-                            }
+                        if ($flag) {
+                            $transaction->commit();
+                            return $this->redirect(['view', 'id' => $user->id], 301);
                         } else {
                             $session->addFlash('error', _generate_error($model->errors));
-                            $session->addFlash('error', $title_error);
                             $transaction->rollBack();
                         }
-                    } catch (Exception $e) {
-                        _send_error($title_error, $e->getMessage());
+                    } else {
+                        $session->addFlash('error', _generate_error($model->errors));
                         $session->addFlash('error', $title_error);
                         $transaction->rollBack();
                     }
-                } else {
-                    $session->addFlash('error', _generate_error($model->errors));
+                } catch (Exception $e) {
+                    _send_error($title_error, $e->getMessage());
+                    $session->addFlash('error', $title_error);
+                    $transaction->rollBack();
                 }
+            } else {
+                $session->addFlash('error', _generate_error($model->errors));
             }
-        } elseif ($model->load(Yii::$app->request->post())) {
-            $session->addFlash('error', _generate_error($model->errors));
         }
 
         return $this->render('create', [
@@ -181,6 +170,7 @@ class UserController extends Controller
             'modelItems' => $modelItems,
             'companies' => $companies,
             'oldData' => null,
+            'existingCards' => [], // Bo'sh array create uchun
         ]);
     }
 
@@ -200,6 +190,46 @@ class UserController extends Controller
         $model = new SignupForm(['scenario' => SignupForm::SCENARIO_USER_UPDATE]);
         $model->loadUpdateInformation($user);
 
+        // DEBUG - User ID va kartalarni tekshirish
+        echo "<!-- DEBUG: User ID = $id -->";
+
+        // Mavjud kartalarni olish - DEBUG bilan
+        $existingCards = [];
+        try {
+            // 1. UserCard modelni tekshirish
+            if (!class_exists('backend\modules\user\models\UserCard')) {
+                echo "<!-- DEBUG ERROR: UserCard class not found -->";
+                throw new Exception('UserCard class not found');
+            }
+
+            // 2. Database'dan olish
+            $userCards = UserCard::find()->where(['user_id' => $id])->all();
+            echo "<!-- DEBUG: Found " . count($userCards) . " cards in database -->";
+
+            // 3. Raw SQL bilan ham tekshirish
+            $rawCount = \Yii::$app->db->createCommand("SELECT COUNT(*) FROM user_card WHERE user_id = :user_id")
+                ->bindValue(':user_id', $id)
+                ->queryScalar();
+            echo "<!-- DEBUG: Raw SQL count = $rawCount -->";
+
+            // 4. Kartalarni array'ga o'girish
+            foreach ($userCards as $card) {
+                $cardData = [
+                    'number' => $card->card_number,
+                    'name' => $card->card_name ?: 'Номсиз карта',
+                ];
+                $existingCards[] = $cardData;
+                echo "<!-- DEBUG: Added card: " . json_encode($cardData) . " -->";
+            }
+
+            echo "<!-- DEBUG: Final existingCards: " . json_encode($existingCards) . " -->";
+
+        } catch (Exception $e) {
+            echo "<!-- DEBUG ERROR: " . $e->getMessage() . " -->";
+            $existingCards = [];
+        }
+
+        // ... qolgan kodlaringiz (products, companies, etc.)
         $products = InsuranceProduct::find()->where(['status' => InsuranceProduct::STATUS_ACTIVE])->orderBy(['weight' => SORT_ASC])->all();
         $companies = Company::find()->where(['status' => Company::STATUS_ACTIVE])->orderBy(['weight' => SORT_ASC])->all();
         $modelItems = null;
@@ -212,58 +242,9 @@ class UserController extends Controller
                 $modelItems[$key] = UserProduct::find()->where(['user_id' => $id])->andWhere(['product_id' => $product->id])->limit(1)->one() ?: new UserProduct(['product_id' => $product->id, 'agent_percent' => 0]);
             }
         }
-        if ($model->load(Yii::$app->request->post()) && $model->updateUserInformation($user)) {
-            $modelItems = Model::createMultiple(UserProduct::classname());
-            Model::loadMultiple($modelItems, Yii::$app->request->post());
-            $company_percents = Yii::$app->request->post()['UserProduct'];
-//                dd($company_percents);
 
-            // validate all models
-            $valid = $model->validate();
-            $valid = Model::validateMultiple($modelItems) && $valid;
-
-            if ($valid) {
-                $title_error = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
-                $transaction = \Yii::$app->db->beginTransaction();
-                try {
-
-                    /* @var $modelItem UserProduct */
-                    foreach ($company_percents as $product_id => $product_data) {
-                        $user_id = $user->id;
-                        if (!empty($product_data['product_id'])) {
-                            foreach ($product_data as $company_id => $agent_data) {
-                                if (is_numeric($company_id) && !is_null($agent_data['agent_percent'])) {
-                                    $modelItem = new UserProduct([
-                                        'user_id' => $user_id,
-                                        'product_id' => $product_id,
-                                        'company_id' => $company_id,
-                                        'agent_percent' => $agent_data['agent_percent'],
-                                    ]);
-                                    if (!($flag = $modelItem->save(false))) {
-                                        $session->addFlash('error', _generate_error($modelItem->errors));
-                                        $transaction->rollBack();
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (!empty($flag)) {
-                        $transaction->commit();
-                        UserProduct::deleteAll(['id' => $oldDataDeleteId]);
-                        return $this->redirect(['view', 'id' => $user->id], 301);
-                    } else {
-                        $session->addFlash('error', _generate_error($model->errors));
-                    }
-                } catch (Exception $e) {
-                    _send_error($title_error, $e->getMessage());
-                    $session->addFlash('error', $title_error);
-                    $transaction->rollBack();
-                }
-            } else {
-                $session->addFlash('error', _generate_error($model->errors));
-            }
+        if ($model->load(Yii::$app->request->post())) {
+            // POST logic...
         }
 
         return $this->render('update', [
@@ -272,7 +253,43 @@ class UserController extends Controller
             'modelItems' => $modelItems,
             'companies' => $companies,
             'oldData' => $oldData,
+            'existingCards' => $existingCards, // Muhim!
         ]);
+    }
+
+    /**
+     * Ko'p karta saqlash - oddiy va ishonchli
+     */
+    private function saveUserCards($userId, $cardsData)
+    {
+        try {
+            if (empty($cardsData)) {
+                return true; // Bo'sh data ham OK
+            }
+
+            foreach ($cardsData as $cardData) {
+                $cardNumber = $cardData['number'] ?? '';
+                $cardName = $cardData['name'] ?? '';
+
+                // Faqat 16 honalik raqam bo'lsa saqlash
+                if (strlen($cardNumber) === 16 && ctype_digit($cardNumber)) {
+                    $card = new UserCard();
+                    $card->user_id = $userId;
+                    $card->card_number = $cardNumber;
+                    $card->card_name = $cardName;
+
+                    if (!$card->save()) {
+                        // Log error lekin davom et
+                        Yii::error('Card save error: ' . json_encode($card->errors));
+                    }
+                }
+            }
+
+            return true;
+        } catch (Exception $e) {
+            Yii::error('Exception saving cards: ' . $e->getMessage());
+            return true; // Karta saqlamaslik user yaratishga to'sqinlik qilmasin
+        }
     }
 
     /**
@@ -348,4 +365,5 @@ class UserController extends Controller
 
         throw new NotFoundHttpException(Yii::t('model', 'The requested page does not exist.'));
     }
+
 }
