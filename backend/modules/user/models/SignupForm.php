@@ -407,6 +407,10 @@ class SignupForm extends Model
     {   
         if (!$this->validate())
             return false;
+
+        // USERNAME MUAMMOSI - TO'G'RILASH
+        $this->username = clear_phone_full($this->phone); // BU QATORNI QO'SHING
+
         $user->username = $this->username;
         $user->first_name = $this->first_name;
         $user->last_name = $this->last_name;

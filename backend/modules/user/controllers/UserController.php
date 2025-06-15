@@ -244,7 +244,73 @@ class UserController extends Controller
         }
 
         if ($model->load(Yii::$app->request->post())) {
+            echo "<!-- FORM SUBMITTED -->";
             // POST logic...
+            // Kartalar ma'lumotini modelga yuklash
+            $model->cards = Yii::$app->request->post('cards', []);
+            echo "<!-- CARDS: " . json_encode($model->cards) . " -->";
+
+            if ($model->updateUserInformation($user)) {
+                echo "<!-- USER UPDATE SUCCESS -->";
+
+                $modelItems = Model::createMultiple(UserProduct::classname());
+                Model::loadMultiple($modelItems, Yii::$app->request->post());
+                $company_percents = Yii::$app->request->post()['UserProduct'];
+
+                // validate all models
+                $valid = $model->validate();
+                $valid = Model::validateMultiple($modelItems) && $valid;
+
+                if ($valid) {
+                    $title_error = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+                    $transaction = \Yii::$app->db->beginTransaction();
+                    try {
+                        // Eski kartalarni o'chirish va yangilarini saqlash
+                        UserCard::deleteAll(['user_id' => $user->id]);
+                        $this->saveUserCards($user->id, $model->cards);
+
+                        $flag = true;
+                        foreach ($company_percents as $product_id => $product_data) {
+                            $user_id = $user->id;
+                            if (!empty($product_data['product_id'])) {
+                                foreach ($product_data as $company_id => $agent_data) {
+                                    if (is_numeric($company_id) && !is_null($agent_data['agent_percent'])) {
+                                        $modelItem = new UserProduct([
+                                            'user_id' => $user_id,
+                                            'product_id' => $product_id,
+                                            'company_id' => $company_id,
+                                            'agent_percent' => $agent_data['agent_percent'],
+                                        ]);
+                                        if (!($flag = $modelItem->save(false))) {
+                                            $session->addFlash('error', _generate_error($modelItem->errors));
+                                            $transaction->rollBack();
+                                            break 2;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if ($flag) {
+                            $transaction->commit();
+                            UserProduct::deleteAll(['id' => $oldDataDeleteId]);
+                            return $this->redirect(['view', 'id' => $user->id], 301);
+                        } else {
+                            $session->addFlash('error', _generate_error($model->errors));
+                            $transaction->rollBack();
+                        }
+                    } catch (Exception $e) {
+                        _send_error($title_error, $e->getMessage());
+                        $session->addFlash('error', $title_error);
+                        $transaction->rollBack();
+                    }
+                } else {
+                    $session->addFlash('error', _generate_error($model->errors));
+                }
+            } else {
+                echo "<!-- USER UPDATE FAILED -->";
+                echo "<!-- ERRORS: " . json_encode($model->errors) . " -->";
+            }
         }
 
         return $this->render('update', [
