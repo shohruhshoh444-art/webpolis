@@ -121,7 +121,7 @@ class CheckPolicy extends Model
                 $modelClassName = 'backend\modules\policy\models\\'.$id_model['formName'];
                 $model = $modelClassName::findOne($id_model['id']);
                 /* @var $model PolicyOsgo */
-                if (!empty($model->policyOrder)) {
+                if (!empty($model->policyOrder) && ($model->policyOrder->payment_status != PaymentTransaction::STATUS_PAYMENT_PAID)) {
                     if ($id_model['formName'] == "PolicyOsgo"  || $id_model['formName'] == "PolicyAccident" || $id_model['formName'] == "PolicyTravel") {
                         if ($model->company_id == Company::COMPANY_NEO) {
                             return self::_checkPaymentNeo($model);
@@ -137,6 +137,9 @@ class CheckPolicy extends Model
                             return self::_checkPaymentKs($model);
                         }
                     }
+                } elseif (!empty($model->policyOrder) && ($model->policyOrder->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID)) {
+                    $response['status'] = true;
+                    $response['message'] = Yii::t('frontend','Transaction success');
                 }
             }
 
