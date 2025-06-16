@@ -36,6 +36,9 @@ class Rent extends \yii\db\ActiveRecord
     {
         return [
             [['item_price', 'to_user_id', 'from_user_id'], 'default', 'value' => null],
+            [['item_price', 'item_name', 'from_user_id', 'to_user_id'], 'required'],
+            [['id'], 'integer'],
+            [['item_name'], 'required', 'message' => Yii::t('backend', 'Item Name cannot be blank.')],
             [['item_price', 'to_user_id', 'from_user_id'], 'integer'],
             [['due_date', 'given_date'], 'safe'],
             [['item_name'], 'string', 'max' => 255],

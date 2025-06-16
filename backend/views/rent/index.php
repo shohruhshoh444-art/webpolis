@@ -16,7 +16,8 @@ $this->params['breadcrumbs'][] = $this->title;
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-        <?= Html::a(Yii::t('backend', 'Create Rent'), ['create'], ['class' => 'btn btn-success']) ?>
+        <?php if (Helper::checkRoute('create'))
+            echo Html::a(Yii::t('views', 'Create'), ['create'], ['class' => 'btn btn-danger']); ?>
     </p>
 
     <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
@@ -32,21 +33,27 @@ $this->params['breadcrumbs'][] = $this->title;
             'item_price',
             'due_date',
             'given_date',
-            //'to_user_id',
+            [
+                'label' => Yii::t('backend', 'Renting user'),
+                'attribute' => 'to_user_id',
+                'value' => function ($model) {
+            return $model->toUser ? $model->toUser->username : 'N/A';
+        },
+            ],
             //'from_user_id',
     
             [
                 'class' => 'yii\grid\ActionColumn',
                 'visibleButtons' => [
                     'update' => function ($model, $key, $index) {
-                            return Helper::checkRoute('update'); 
-                        },
+                return Helper::checkRoute('update');
+            },
                     'delete' => function ($model, $key, $index) {
-                            return Helper::checkRoute('delete');
-                        },
+                return Helper::checkRoute('delete');
+            },
                     'view' => function ($model, $key, $index) {
-                            return Helper::checkRoute('view');
-                        },
+                return Helper::checkRoute('view');
+            },
                 ],
             ],
         ],
