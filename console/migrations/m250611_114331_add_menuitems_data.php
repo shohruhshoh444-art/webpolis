@@ -22,7 +22,7 @@ class m250611_114331_add_menuitems_data extends Migration
         $this->batchInsert(PostCategories::tableName(),
             ['slug', 'key', 'name', 'url', 'meta_title', 'image', 'status', 'created_at', 'updated_at'],
             [
-                ['elon', 'elon', 'Elonlar joylash', '', '', '', 1, time(), time()], //ID 32
+//                ['elon', 'elon', 'Elonlar joylash', '', '', '', 1, time(), time()], //ID 32
                 ['add_video', 'add_video', 'Video materiallar qo\'shish', '', '', '', 1, time(), time()], //ID 33
                 ['video_for_agent', 'video_for_agent', 'Agentlar uchun videomateriallar', '', '', '', 1, time(), time()], //ID 34
             ]
