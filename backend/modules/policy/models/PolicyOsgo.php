@@ -1746,7 +1746,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      */
     public function confirmPayment()
     {
-        $this->sendNewPolicyInfoMessage();
+//        $this->sendNewPolicyInfoMessage();
 //        $this->policyAccident->savePolicy();
     }
 
