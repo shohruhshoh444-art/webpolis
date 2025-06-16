@@ -263,7 +263,6 @@ $gridColumns = [
 
             return $statusName;
         },
-        'visible' => (Yii::$app->user->can('accessAdmin')),
     ],
 
 
