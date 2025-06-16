@@ -23,29 +23,26 @@ use yii\widgets\ActiveForm;
     <?= $form->field($model, 'due_date')->widget(DatePicker::className(), [
         'options' => ['placeholder' => Yii::t('backend', 'Enter end date')],
         'pluginOptions' => [
-            'autohide' => true
+            'autohide' => true,
+            'format' => 'yyyy-mm-dd'
         ]
     ]) ?>
 
     <?= $form->field($model, 'given_date')->widget(DatePicker::className(), [
         'options' => ['placeholder' => Yii::t('backend', 'Enter end date')],
         'pluginOptions' => [
-            'autohide' => true
+            'autohide' => true,
+            'format' => 'yyyy-mm-dd'
         ]
     ]) ?>
-    <?php 
-        Utils::printAsError(User::getAgentList())
-    ?>
 
     <?= $form->field($model, 'to_user_id')->widget(Select2::className(), [
         'data' => array_column(User::agentsListToOptions(), 'label', 'value'),
         'options' => ['placeholder'=> Yii::t('backend','Select agent')],
         'pluginOptions' => [
-            'allowClear' => true
+            'allowClear' => true,
         ]
     ]) ?>
-
-    <?= $form->field($model, 'from_user_id')->textInput() ?>
 
     <div class="form-group">
         <?= Html::submitButton(Yii::t('backend', 'Save'), ['class' => 'btn btn-success']) ?>

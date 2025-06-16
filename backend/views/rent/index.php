@@ -1,5 +1,6 @@
 <?php
 
+use backend\modules\admin\components\Helper;
 use yii\helpers\Html;
 use yii\grid\GridView;
 
@@ -33,8 +34,21 @@ $this->params['breadcrumbs'][] = $this->title;
             'given_date',
             //'to_user_id',
             //'from_user_id',
-
-            ['class' => 'yii\grid\ActionColumn'],
+    
+            [
+                'class' => 'yii\grid\ActionColumn',
+                'visibleButtons' => [
+                    'update' => function ($model, $key, $index) {
+                            return Helper::checkRoute('update'); 
+                        },
+                    'delete' => function ($model, $key, $index) {
+                            return Helper::checkRoute('delete');
+                        },
+                    'view' => function ($model, $key, $index) {
+                            return Helper::checkRoute('view');
+                        },
+                ],
+            ],
         ],
     ]); ?>
 

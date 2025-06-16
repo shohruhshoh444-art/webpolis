@@ -2,6 +2,7 @@
 
 namespace backend\controllers;
 
+use backend\modules\policy\models\PolicyOrder;
 use Yii;
 use backend\models\rent\Rent;
 use backend\models\rent\RentSearch;
@@ -66,15 +67,28 @@ class RentController extends Controller
     {
         $model = new Rent();
 
-        if ($model->load(Yii::$app->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+        if ($model->load(Yii::$app->request->post())) {
+            $model->from_user_id = Yii::$app->user->id;
+            if ($model->save()) {
+                $order = new PolicyOrder([
+                    'parent_user_id' => $model->from_user_id,
+                    'user_id' => $model->to_user_id,
+                    'revision_id' => $model->id,
+                    'revision_model' => $model->formName(),
+                    'total_amount' => $model->item_price,
+                    'status' => PolicyOrder::STATUS_NEW,
+                    'type' => PolicyOrder::PRODUCT_TYPE_RENT
+                ]);
+                if ($order->save()) {
+                    return $this->redirect(['view', 'id' => $model->id]);
+                }
+            }
         }
 
         return $this->render('create', [
             'model' => $model,
         ]);
     }
-
     /**
      * Updates an existing Rent model.
      * If update is successful, the browser will be redirected to the 'view' page.
@@ -86,8 +100,11 @@ class RentController extends Controller
     {
         $model = $this->findModel($id);
 
-        if ($model->load(Yii::$app->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+        if ($model->load(Yii::$app->request->post())) {
+            $model->from_user_id = Yii::$app->user->id;
+            if ($model->save()) {
+                return $this->redirect(['view', 'id' => $model->id]);
+            }
         }
 
         return $this->render('update', [
