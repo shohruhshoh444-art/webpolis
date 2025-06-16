@@ -457,7 +457,7 @@ class SiteController extends Controller
     {
 
         if ($model = Contact::findOne($id)) {
-            $model->sendNewContactMessage();
+//            $model->sendNewContactMessage();
         }
         return $this->redirect(['/site/feedback'], 301);
     }

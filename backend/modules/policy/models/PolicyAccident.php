@@ -923,7 +923,7 @@ class PolicyAccident extends ActiveRecord
      */
     public function confirmPayment()
     {
-        $this->sendNewPolicyInfoMessage();
+//        $this->sendNewPolicyInfoMessage();
     }
 
     /**

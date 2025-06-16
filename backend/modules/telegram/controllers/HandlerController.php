@@ -531,7 +531,7 @@ class HandlerController extends Controller
                         _send_error('HandlerController model policy not saved 524', json_encode($model, JSON_UNESCAPED_UNICODE));
                     } else {
                         $model->refresh();
-                        $model->sendNewPolicyInfoMessage(true);
+//                        $model->sendNewPolicyInfoMessage(true);
                     }
                 }
             }

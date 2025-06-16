@@ -147,7 +147,7 @@ class PolicyOsgoController extends Controller
     {
         $model = $this->findModel($id);
         if (Yii::$app->user->can('administrator')) {
-            $model->sendNewPolicyInfoMessage($message_id);
+//            $model->sendNewPolicyInfoMessage($message_id);
         }
         return $this->redirect(['view', 'id' => $model->id]);
     }
