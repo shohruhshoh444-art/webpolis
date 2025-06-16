@@ -64,6 +64,8 @@ class PolicyOrder extends \yii\db\ActiveRecord
     const PRODUCT_TYPE_DOCUMENT = 'document';
     const PRODUCT_TYPE_TRAVEL = 'travel';
 
+    const PRODUCT_TYPE_RENT = 'rent';
+
     /**
      * {@inheritdoc}
      */

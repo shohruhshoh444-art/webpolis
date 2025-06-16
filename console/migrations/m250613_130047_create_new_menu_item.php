@@ -23,10 +23,8 @@ class m250613_130047_create_new_menu_item extends Migration
             'created_at',
             'updated_at',
         ], [
-            [1, null, 'Ijara', '/rent', 'fa fa-file-contract', '','', 0, MenuItems::STATUS_ACTIVE, time(), time()],
-            // add more rows here if you want
+            [1, null, 'Ijara', '/rent/index', 'fa fa-clock-o', '','', 0, MenuItems::STATUS_ACTIVE, time(), time()],
         ]);
-
     }
 
     /**
