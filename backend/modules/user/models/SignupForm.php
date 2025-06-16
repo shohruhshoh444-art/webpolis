@@ -3,6 +3,8 @@
 namespace backend\modules\user\models;
 
 use backend\modules\handbook\models\HandbookFondRegion;
+use backend\modules\user\models\UserCard; // BU QATORni QO'SHING
+use Exception; // BU QATORNI QO'SHING
 use Yii;
 use yii\base\Model;
 use yii\imagine\Image;
@@ -26,6 +28,8 @@ use yii\web\UploadedFile;
  * @property string $birth_date
  * @property integer $latitude
  * @property integer $longitude
+ * @property string $pass_series
+ * @property string $pass_number
  *
  * Signup form
  */
@@ -40,12 +44,14 @@ class SignupForm extends Model
     public $middle_name;
     public $image;
     public $phone;
-    public $birth_date;     // Bu qatorni qo'shing
-    public $latitude;       // Yangi qo'shamiz
-    public $longitude;      // Yangi qo'shamiz
-    public $region_id;      // Yangi qo'shamiz
-    public $district_id;    // Yangi qo'shamiz
-    public $address;        // Yangi qo'shamiz
+    public $birth_date;
+    public $latitude;
+    public $longitude;
+    public $region_id;
+    public $district_id;
+    public $address;
+    public $pass_series;    // Passport seriyasi
+    public $pass_number;    // Passport raqami
     public $location_id;
     public $info;
     public $password;
@@ -53,7 +59,8 @@ class SignupForm extends Model
     public $status;
     public $verify_code;
     public $offer;
-
+//    private array $cards;
+    public $cards = []; // Kartalar uchun property qo'shing
 
     /**
      * @inheritdoc
@@ -67,32 +74,41 @@ class SignupForm extends Model
                     $query->andWhere(['not', ['id' => $this->id]]);
                 }
             }],
-//            [['username'], 'match', 'pattern' => '/^[A-Za-z0-9_]+$/u'],
-//            [['username', 'first_name', 'last_name'], 'required'],
 
             ['latitude', 'number', 'min' => -90, 'max' => 90],
             ['longitude', 'number', 'min' => -180, 'max' => 180],
             [['username', 'first_name', 'last_name'], 'string', 'min' => 2, 'max' => 32],
-//            ['birth_date', 'date', 'format' => 'php:d.m.Y'], // dd.mm.yyyy
-            // Database uchun (Y-m-d format)
-//            ['birth_date', 'date', 'format' => 'php:Y-m-d'],
-            [['middle_name', 'status', 'latitude', 'longitude', 'region_id', 'district_id', 'birth_date', 'address'], 'safe'],
-//            ['birth_date', 'date', 'format' => 'dd.MM.yyyy'], // aniqroq qoida
 
-//            [['email'], 'required'],
-//            [['email'], 'email'],
-//            [['email'], 'string', 'max' => 64],
-//            [['email'], 'unique', 'targetClass' => '\common\models\User'],
+            // Birth date validation - yangilangan
+            ['birth_date', 'required', 'message' => 'Tug\'ilgan sanani kiriting'],
+            ['birth_date', 'validateBirthDate'], // Custom validator
 
-//            ['birth_date', 'required', 'message' => 'Tug\'ilgan sanani kiriting'],
-//            ['birth_date', 'date', 'format' => 'php:d.m.Y', 'message' => 'Sana noto\'g\'ri formatda'],
+
+            [['middle_name', 'status', 'latitude', 'longitude', 'region_id', 'district_id', 'birth_date', 'address', 'cards'], 'safe'],
+
+            //            ['birth_date', 'date', 'format' => 'php:d.m.Y', 'message' => 'Sana noto\'g\'ri formatda'],
+            //            ['birth_date', 'date', 'format' => 'dd.MM.yyyy'], // aniqroq qoida
+            //            [['email'], 'required'],
+            //            [['email'], 'email'],
+            //            [['email'], 'string', 'max' => 64],
+            //            [['email'], 'unique', 'targetClass' => '\common\models\User'],
+
+
+            //            ['birth_date', 'date', 'format' => 'php:d.m.Y'], // dd.mm.yyyy
+            //            Database uchun (Y-m-d format)
+            //            ['birth_date', 'date', 'format' => 'php:Y-m-d'],
+            //            [['username'], 'match', 'pattern' => '/^[A-Za-z0-9_]+$/u'],
+            //            [['username', 'first_name', 'last_name'], 'required'],
+
 
             [['password', 'password_repeat'], 'required','except' => self::SCENARIO_USER_UPDATE],
             [['password'], 'string', 'min' => 6],
             [['password_repeat'], 'compare', 'compareAttribute' => 'password', 'skipOnEmpty' => false],
             [['first_name', 'last_name','middle_name'],'required','on' => self::SCENARIO_USER_UPDATE],
             [['image'], 'string', 'max' => 255],
-            [['info'], 'string'],
+            [['info', 'pass_series', 'pass_number'], 'string'],
+            // Unique constraint - bir xil passport bo'lmasligi uchun
+            [['pass_series', 'pass_number'], 'validateUniquePassport'],
 
             [['location_id', 'region_id', 'district_id'], 'integer'],
             [['phone'], 'required'],
@@ -100,6 +116,55 @@ class SignupForm extends Model
             [['phone'], 'match', 'pattern' => '/^\+998 \((\d{2})\) (\d{3})-(\d{2})-(\d{2})$/'],
 
         ];
+    }
+
+    /**
+     * Custom validator for birth_date
+     */
+    public function validateBirthDate($attribute, $params)
+    {
+        if (!empty($this->$attribute)) {
+            // DD.MM.YYYY formatini tekshirish
+            if (!preg_match('/^\d{2}\.\d{2}\.\d{4}$/', $this->$attribute)) {
+                $this->addError($attribute, 'Sana DD.MM.YYYY formatida bo\'lishi kerak (masalan: 15.06.1990)');
+                return;
+            }
+
+            // Sanani parsing qilish
+            $date = \DateTime::createFromFormat('d.m.Y', $this->$attribute);
+            if ($date === false || $date->format('d.m.Y') !== $this->$attribute) {
+                $this->addError($attribute, 'Noto\'g\'ri sana kiritilgan');
+                return;
+            }
+
+            // Yosh chegaralarini tekshirish
+            $today = new \DateTime();
+            $minDate = new \DateTime('1940-01-01');
+
+            if ($date > $today) {
+                $this->addError($attribute, 'Tug\'ilgan sana bugungi kundan keyin bo\'lolmaydi');
+                return;
+            }
+
+            if ($date < $minDate) {
+                $this->addError($attribute, 'Tug\'ilgan sana 1940 yildan keyin bo\'lishi kerak');
+                return;
+            }
+        }
+    }
+
+    public function validateUniquePassport($attribute, $params)
+    {
+        if (!empty($this->pass_series) && !empty($this->pass_number)) {
+            $existingUser = \common\models\User::find()
+                ->where(['pass_series' => $this->pass_series, 'pass_number' => $this->pass_number])
+                ->andWhere(['!=', 'id', $this->id ?? 0]) // Update uchun
+                ->one();
+
+            if ($existingUser) {
+                $this->addError($attribute, 'Bu passport allaqachon ro\'yxatdan o\'tgan');
+            }
+        }
     }
 
     /**
@@ -126,8 +191,60 @@ class SignupForm extends Model
             'longitude' => Yii::t('model', 'Долгота'),
             'region_id' => Yii::t('model', 'Провинция/Город'),
             'district_id' => Yii::t('model', 'Провинция/Район/Округ'),
+            'pass_series' => Yii::t('model', 'Серия паспорта'),
+            'pass_number' => Yii::t('model', 'Номер паспорта'),
 
         ];
+    }
+
+    /**
+     * Convert birth_date from DB format (Y-m-d) to form format (d.m.Y)
+     */
+    private function convertDateFromDb($dateString)
+    {
+        if (empty($dateString)) {
+            return null;
+        }
+
+        // Agar allaqachon DD.MM.YYYY formatida bo'lsa
+        if (preg_match('/^\d{2}\.\d{2}\.\d{4}$/', $dateString)) {
+            return $dateString;
+        }
+
+        // Y-m-d formatidan DD.MM.YYYY ga o'tkazish
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateString)) {
+            $date = \DateTime::createFromFormat('Y-m-d', $dateString);
+            if ($date !== false) {
+                return $date->format('d.m.Y');
+            }
+        }
+
+        return $dateString;
+    }
+
+    /**
+     * Convert birth_date from form format (d.m.Y) to DB format (Y-m-d)
+     */
+    private function convertDateToDb($dateString)
+    {
+        if (empty($dateString)) {
+            return null;
+        }
+
+        // Agar allaqachon Y-m-d formatida bo'lsa
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateString)) {
+            return $dateString;
+        }
+
+        // DD.MM.YYYY formatidan Y-m-d ga o'tkazish
+        if (preg_match('/^\d{2}\.\d{2}\.\d{4}$/', $dateString)) {
+            $date = \DateTime::createFromFormat('d.m.Y', $dateString);
+            if ($date !== false) {
+                return $date->format('Y-m-d');
+            }
+        }
+
+        return $dateString;
     }
 
     /**
@@ -168,11 +285,13 @@ class SignupForm extends Model
         $user->first_name = $this->first_name;
         $user->last_name = $this->last_name;
         $user->middle_name = $this->middle_name;
-        $user->birth_date = $this->birth_date;   // Bu qatorni qo'shing
-        $user->latitude = $this->latitude;       // Qo'shamiz
-        $user->longitude = $this->longitude;     // Qo'shamiz
-        $user->district_id = $this->district_id; // Qo'shamiz
-        $user->address = $this->address; // Qo'shamiz
+        $user->birth_date = $this->convertDateToDb($this->birth_date); // Convert to DB format
+        $user->latitude = $this->latitude;
+        $user->longitude = $this->longitude;
+        $user->district_id = $this->district_id;
+        $user->address = $this->address;
+        $user->pass_series = strtoupper($this->pass_series); // Katta harfga o'tkazish
+        $user->pass_number = $this->pass_number;
 
         $user->image = $this->image;
         $user->phone = clear_phone_full($this->phone);
@@ -256,18 +375,16 @@ class SignupForm extends Model
         $this->status = $user->status;
         $this->address = $user->address;
 
-        // Yangi fieldlarni qo'shamiz
-        // Birth date qo'shish - database formatdan form formatiga o'girish
-        if ($user->birth_date) {
-            $date = \DateTime::createFromFormat('Y-m-d', $user->birth_date);
-            if ($date !== false) {
-                $this->birth_date = $date->format('d.m.Y'); // Form uchun format
-            }
-        }
+        // Birth date - DB formatdan form formatiga o'girish
+        $this->birth_date = $this->convertDateFromDb($user->birth_date);
         $this->latitude = $user->latitude;
         $this->longitude = $user->longitude;
-
         $this->district_id = $user->district_id;
+        $this->pass_series = $user->pass_series;
+        $this->pass_number = $user->pass_number;
+
+        // Kartalarni yuklash - YANGI KOD
+        $this->loadUserCards($user->id);
 
         // Region'ni district orqali aniqlash kerak:
         if ($user->district_id) {
@@ -290,6 +407,10 @@ class SignupForm extends Model
     {   
         if (!$this->validate())
             return false;
+
+        // USERNAME MUAMMOSI - TO'G'RILASH
+        $this->username = clear_phone_full($this->phone); // BU QATORNI QO'SHING
+
         $user->username = $this->username;
         $user->first_name = $this->first_name;
         $user->last_name = $this->last_name;
@@ -298,11 +419,13 @@ class SignupForm extends Model
         $user->status = $this->status;
         $user->address = $this->address;
 
-        // Yangi fieldlar
-        $user->birth_date = $this->birth_date;   // Bu qatorni qo'shing
+        // Birth date - form formatdan DB formatiga o'girish
+        $user->birth_date = $this->convertDateToDb($this->birth_date);
         $user->latitude = $this->latitude;
         $user->longitude = $this->longitude;
-        $user->district_id = $this->district_id;  // Faqat buni qo'shing (region_id yo'q!)
+        $user->district_id = $this->district_id;
+        $user->pass_series = strtoupper($this->pass_series); // Katta harfga o'tkazish
+        $user->pass_number = $this->pass_number;
 
         if (!empty($this->password))
         {
@@ -315,6 +438,34 @@ class SignupForm extends Model
         } else {
             Yii::$app->session->addFlash('error', _generate_error($user->errors));
             return false;
+        }
+    }
+
+
+    /**
+     * User kartalarini yuklash
+     */
+    private function loadUserCards($userId)
+    {
+        try {
+            $userCards = UserCard::find()
+                ->where(['user_id' => $userId])
+                ->all();
+
+            $this->cards = [];
+            foreach ($userCards as $card) {
+                $this->cards[] = [
+                    'number' => $card->card_number,
+                    'name' => $card->card_name ?: 'Номсиз карта', // Bo'sh bo'lsa default nom
+                ];
+            }
+            // DEBUG uchun
+            Yii::info("Loaded " . count($this->cards) . " cards for user $userId", 'user-cards');
+        } catch (\Exception $e) {
+            // Xatolik bo'lsa, bo'sh array va log
+            Yii::error("Error loading cards for user $userId: " . $e->getMessage(), 'user-cards');
+            // Xatolik bo'lsa, bo'sh array
+            $this->cards = [];
         }
     }
 }

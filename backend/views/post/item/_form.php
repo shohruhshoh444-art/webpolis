@@ -49,6 +49,19 @@ $visible_field_in_types = Posts::_getVisibilityFields();
             <?php endif; ?>
         </div>
         <div class="col-lg-6 col-md-10">
+            <?php if (in_array($model->category_key, $visible_field_in_types['video_url']) || Yii::$app->user->can('accessAdmin')):?>
+
+                <?= $form->field($model, 'video_url')->widget(InputFile::className(), [
+                    'controller' => 'elfinder',
+                    'path' => '/category/files',
+                    'template' => '<div class="input-group">{input}<span class="input-group-btn">{button}</span></div>',
+                    'options' => ['class' => 'form-control'],
+                    'buttonOptions' => ['class' => 'btn btn-warning'],
+                    'buttonName' => '<i class="fas fa-camera"></i>',
+                ]) ?>
+            <?php endif; ?>
+        </div>
+        <div class="col-lg-6 col-md-10">
             <?php if (in_array($model->category_key, $visible_field_in_types['file']) || Yii::$app->user->can('administrator')):?>
 
                 <?= $form->field($model, 'file')->widget(InputFile::className(), [
@@ -61,6 +74,7 @@ $visible_field_in_types = Posts::_getVisibilityFields();
                 ]) ?>
             <?php endif; ?>
         </div>
+
     </div>
 
     <div class="row">

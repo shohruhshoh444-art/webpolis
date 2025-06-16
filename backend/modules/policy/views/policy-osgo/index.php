@@ -209,16 +209,7 @@ $gridColumns = [
     //'ins_policy_id',
     //'uuid_fond',
     //'ins_log:ntext',
-    [
-        'attribute' => 'status',
-        'label' => 'Status',
-        'format' => 'raw',
-        'filter' => PolicyOsgo::getStatusArray(),
-        'value' => function (PolicyOsgo $model) {
-            return $model->getStatusName();
-        },
-        'visible' => (Yii::$app->user->can('administrator')),
-    ],
+
     //'created_by',
     //'updated_by',
     [
@@ -254,8 +245,28 @@ $gridColumns = [
             },
         ]
     ],
-];
-?>
+    [
+        'format' => 'raw',
+        'filter' => PolicyOsgo::getStatusArray(),
+        'value' => function (PolicyOsgo $model) {
+            $statusName = $model->getStatusName();
+
+            if (in_array($model->status, [PolicyOsgo::STATUS_NEW])) {
+                $dataToEncrypt = $model->id . '|PolicyOsgo';
+                $encryptedId = encrypt_decrypt($dataToEncrypt, 'encrypt');
+                $statusUrl = \yii\helpers\Url::to(['/policy/check/status', 'h' => $encryptedId]);
+                $statusIcon = ' <a href="' . $statusUrl . '" class="text-primary" title="To\'lovni tekshirish" style="margin-left: 10px;">
+                <i class="fa fa-refresh"></i>
+            </a>';
+                return $statusName . $statusIcon;
+            }
+
+            return $statusName;
+        },
+    ],
+
+
+];?>
 <div class="policy-osgo-index">
     <div class="row">
         <div class="col-lg-12 col-md-12 col-sm-12 d-flex flex-row">
@@ -314,20 +325,33 @@ $gridColumns = [
 
                         <?php $controller_name = Yii::$app->controller->id; ?>
                         <?php $report_name = 'Report_'.$controller_name.'_'.date('Y-m-d_-_H_i_s'); ?>
-                        <div class="action-buttons d-none">
+                        <div class="action-buttons">
 
-                            <?= ExportMenu::widget([
-                                'dataProvider' => $dataProvider,
-                                'columns' => $gridColumns,
-                                'filename' => $report_name,
-                                'target' => ExportMenu::TARGET_SELF,
-                                'fontAwesome' => true,
-                                'showFooter' =>true,
-                                'dropdownOptions' => [
-                                    'label' => Yii::t('app','Export All'),
-                                    'class' => 'btn btn-secondary'
-                                ],
-                            ]);?>
+                                <?php echo ExportMenu::widget([
+                                    'dataProvider' => $dataProvider,
+                                    'bsVersion' => '3.x',
+                                    'asDropdown' => false,
+                                    'columns' => $gridColumns,
+                                    'filename' => 'report_agent',
+                                    'exportConfig' => [
+                                        ExportMenu::FORMAT_HTML => false,
+                                        ExportMenu::FORMAT_TEXT => false,
+                                        ExportMenu::FORMAT_PDF => false,
+                                        ExportMenu::FORMAT_CSV => false,
+                                        ExportMenu::FORMAT_EXCEL => false,
+                                        ExportMenu::FORMAT_EXCEL_X => [
+                                            'label' => '<i class="fa fa-download"></i>&nbsp&nbsp&nbsp'. Yii::t('policy','Yuklab olish'),
+                                            'icon' => 'file-code-o',
+                                            'iconOptions' => ['class' => 'text-danger'],
+                                            'linkOptions' => [
+                                                'class' => 'btn btn-danger',
+                                                'target' => '_blank'
+                                            ],
+                                            'alertMsg' => 'The export file will be generated for download.',
+                                            'showConfirmAlert' => false,
+                                        ]
+                                    ],
+                                ]); ?>
                         </div>
 
                     </div>
@@ -360,3 +384,16 @@ $gridColumns = [
     </div>
 
 </div>
+<style>
+    .action-buttons{
+        display: flex;
+        justify-content: end;
+    }
+</style>
+<?php
+$this->registerJsFile(
+    'https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js',
+    ['depends' => [\yii\web\JqueryAsset::class]]
+);
+
+
