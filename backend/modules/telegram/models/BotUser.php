@@ -441,7 +441,7 @@ class BotUser extends \yii\db\ActiveRecord
             /* @var $model PolicyOsgo */
             foreach ($models as $model) {
                 if (!$is_agent) {
-//                    $model->sendNewPolicyInfoMessage(true);
+                    $model->sendNewPolicyInfoMessage(true);
                 }
                 $count++;
             }
@@ -456,7 +456,7 @@ class BotUser extends \yii\db\ActiveRecord
             /* @var $model PolicyAccident */
             foreach ($modelsAccident as $model) {
                 if (!$is_agent) {
-//                    $model->sendNewPolicyInfoMessage(null, true);
+                    $model->sendNewPolicyInfoMessage(null, true);
                 }
                 $count++;
             }

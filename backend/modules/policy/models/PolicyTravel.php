@@ -731,7 +731,7 @@ class PolicyTravel extends ActiveRecord
     public function confirmPayment()
     {
 //        $this->saveInsAnketa();
-//        $this->sendNewPolicyInfoMessage();
+        $this->sendNewPolicyInfoMessage();
     }
 
     /**

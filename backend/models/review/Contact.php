@@ -324,7 +324,7 @@ class Contact extends \yii\db\ActiveRecord
     public function afterSave($insert, $changedAttributes) {
         parent::afterSave($insert, $changedAttributes);
         if (!empty($changedAttributes) && !isset($changedAttributes['status'])) {
-//            $this->sendNewContactMessage();
+            $this->sendNewContactMessage();
         }
         return true;
     }
