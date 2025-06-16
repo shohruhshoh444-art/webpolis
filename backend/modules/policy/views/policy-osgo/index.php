@@ -327,18 +327,31 @@ $gridColumns = [
                         <?php $report_name = 'Report_'.$controller_name.'_'.date('Y-m-d_-_H_i_s'); ?>
                         <div class="action-buttons">
 
-                            <?= ExportMenu::widget([
-                                'dataProvider' => $dataProvider,
-                                'columns' => $gridColumns,
-                                'filename' => $report_name,
-                                'target' => ExportMenu::TARGET_SELF,
-                                'fontAwesome' => true,
-                                'showFooter' =>true,
-                                'dropdownOptions' => [
-                                    'label' => Yii::t('app','Export All'),
-                                    'class' => 'btn btn-secondary'
-                                ],
-                            ]);?>
+                                <?php echo ExportMenu::widget([
+                                    'dataProvider' => $dataProvider,
+                                    'bsVersion' => '3.x',
+                                    'asDropdown' => false,
+                                    'columns' => $gridColumns,
+                                    'filename' => 'report_agent',
+                                    'exportConfig' => [
+                                        ExportMenu::FORMAT_HTML => false,
+                                        ExportMenu::FORMAT_TEXT => false,
+                                        ExportMenu::FORMAT_PDF => false,
+                                        ExportMenu::FORMAT_CSV => false,
+                                        ExportMenu::FORMAT_EXCEL => false,
+                                        ExportMenu::FORMAT_EXCEL_X => [
+                                            'label' => '<i class="fa fa-download"></i>&nbsp&nbsp&nbsp'. Yii::t('policy','Yuklab olish'),
+                                            'icon' => 'file-code-o',
+                                            'iconOptions' => ['class' => 'text-danger'],
+                                            'linkOptions' => [
+                                                'class' => 'btn btn-danger',
+                                                'target' => '_blank'
+                                            ],
+                                            'alertMsg' => 'The export file will be generated for download.',
+                                            'showConfirmAlert' => false,
+                                        ]
+                                    ],
+                                ]); ?>
                         </div>
 
                     </div>
