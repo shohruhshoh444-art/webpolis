@@ -56,7 +56,8 @@ class PostController extends Controller
 
     public function actionVideo(){
         $posts = Posts::find()
-            ->where(['!=', 'video_url', ''])
+            ->where(['status' => 1])
+            ->andWhere(['!=', 'video_url', ''])
             ->andWhere(['is not', 'video_url', null])
             ->all();
 
