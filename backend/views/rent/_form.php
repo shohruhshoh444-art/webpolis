@@ -13,41 +13,49 @@ use yii\widgets\ActiveForm;
 ?>
 
 <div class="rent-form">
-
     <?php $form = ActiveForm::begin(); ?>
 
-    <?= $form->field($model, 'item_name')->textInput(['maxlength' => true]) ?>
+    <div class="row">
+        <div class="col-md-6">
+            <?= $form->field($model, 'item_name')->textInput(['maxlength' => true]) ?>
+        </div>
+        <div class="col-md-6">
+            <?= $form->field($model, 'item_price')->textInput() ?>
+        </div>
 
-    <?= $form->field($model, 'item_price')->textInput() ?>
+        <div class="col-md-6">
+            <?= $form->field($model, 'given_date')->widget(DatePicker::className(), [
+                'options' => ['placeholder' => Yii::t('backend', 'Enter start date')],
+                'pluginOptions' => [
+                    'autohide' => true,
+                    'format' => 'yyyy-mm-dd'
+                ]
+            ]) ?>
+        </div>
+        <div class="col-md-6">
+            <?= $form->field($model, 'due_date')->widget(DatePicker::className(), [
+                'options' => ['placeholder' => Yii::t('backend', 'Enter end date')],
+                'pluginOptions' => [
+                    'autohide' => true,
+                    'format' => 'yyyy-mm-dd'
+                ]
+            ]) ?>
+        </div>
 
-    <?= $form->field($model, 'due_date')->widget(DatePicker::className(), [
-        'options' => ['placeholder' => Yii::t('backend', 'Enter end date')],
-        'pluginOptions' => [
-            'autohide' => true,
-            'format' => 'yyyy-mm-dd'
-        ]
-    ]) ?>
+        <div class="col-md-12">
+            <?= $form->field($model, 'to_user_id')->widget(Select2::className(), [
+                'data' => array_column(User::agentsListToOptions(), 'label', 'value'),
+                'options' => ['placeholder' => Yii::t('backend', 'Select agent')],
+                'pluginOptions' => [
+                    'allowClear' => true,
+                ]
+            ]) ?>
+        </div>
 
-    <?= $form->field($model, 'given_date')->widget(DatePicker::className(), [
-        'options' => ['placeholder' => Yii::t('backend', 'Enter end date')],
-        'pluginOptions' => [
-            'autohide' => true,
-            'format' => 'yyyy-mm-dd'
-        ]
-    ]) ?>
-
-    <?= $form->field($model, 'to_user_id')->widget(Select2::className(), [
-        'data' => array_column(User::agentsListToOptions(), 'label', 'value'),
-        'options' => ['placeholder'=> Yii::t('backend','Select agent')],
-        'pluginOptions' => [
-            'allowClear' => true,
-        ]
-    ]) ?>
-
-    <div class="form-group">
-        <?= Html::submitButton(Yii::t('backend', 'Save'), ['class' => 'btn btn-danger']) ?>
+        <div class="col-12 text-end mt-3">
+            <?= Html::submitButton(Yii::t('backend', 'Save'), ['class' => 'btn btn-danger']) ?>
+        </div>
     </div>
 
     <?php ActiveForm::end(); ?>
-
 </div>

@@ -1,7 +1,9 @@
 <?php
 
 use backend\modules\admin\components\Helper;
+use kartik\daterange\DateRangePicker;
 use yii\helpers\Html;
+use yii\jui\DatePicker;
 use yii\grid\GridView;
 
 /* @var $this yii\web\View */
@@ -12,8 +14,6 @@ $this->title = Yii::t('backend', 'Rents');
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="rent-index">
-
-    <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
         <?php if (Helper::checkRoute('create'))
@@ -31,8 +31,42 @@ $this->params['breadcrumbs'][] = $this->title;
             'id',
             'item_name',
             'item_price',
-            'due_date',
-            'given_date',
+            [
+                'attribute' => 'due_date',
+                'format' => ['date', 'php:Y-m-d'],
+                'filter' => DateRangePicker::widget([
+                    'model' => $searchModel,
+                    'attribute' => 'due_date_range',
+                    'convertFormat' => true,
+                    'pluginOptions' => [
+                        'locale' => [
+                            'format' => 'Y-m-d',
+                            'autoUpdateInput' => false,
+                            'separator' => ' - ',
+                        ],
+                        'opens' => 'left',
+                    ],
+                    'options' => ['class' => 'form-control', 'placeholder' => Yii::t('backend', 'Select date range'), 'autocomplete' => 'off'],
+                ])
+            ],
+           [
+                'attribute' => 'given_date',
+                'format' => ['date', 'php:Y-m-d'],
+                'filter' => DateRangePicker::widget([
+                    'model' => $searchModel,
+                    'attribute' => 'given_date_range',
+                    'convertFormat' => true,
+                    'pluginOptions' => [
+                        'locale' => [
+                            'format' => 'Y-m-d',
+                            'autoUpdateInput' => false,
+                            'separator' => ' - ',
+                        ],
+                        'opens' => 'left',
+                    ],
+                    'options' => ['class' => 'form-control', 'placeholder' => Yii::t('backend', 'Select date range'), 'autocomplete' => 'off'],
+                ])
+            ], 
             [
                 'label' => Yii::t('backend', 'Renting user'),
                 'attribute' => 'to_user_id',
