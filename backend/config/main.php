@@ -45,7 +45,7 @@ return [
             'class' => 'backend\modules\policy\Module',
         ],
         'payment' => [
-            'class' => 'frontend\modules\payment\Module',
+            'class' => 'backend\modules\payment\Module',
         ],
         'telegram' => [
             'class' => 'backend\modules\telegram\Module',
