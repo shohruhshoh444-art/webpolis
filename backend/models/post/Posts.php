@@ -284,60 +284,6 @@ class Posts extends ActiveRecord
 
         return false;
     }
-    public function getVideoTitle()
-    {
-        if (empty($this->video_url)) {
-            return 'Video mavjud emas';
-        }
-
-        // YouTube URL dan title olish
-        if (strpos($this->video_url, 'youtube.com') !== false || strpos($this->video_url, 'youtu.be') !== false) {
-            return $this->getYouTubeTitle();
-        }
-
-        // Agar boshqa video platformalar bo'lsa
-        return $this->title ?: 'Video';
-    }
-
-    // YouTube video title olish
-    private function getYouTubeTitle()
-    {
-        $video_id = $this->extractYouTubeId($this->video_url);
-        if ($video_id) {
-            // YouTube API dan title olish (API key kerak)
-            // Yoki oddiy title qaytarish
-            return $this->title ?: 'YouTube Video';
-        }
-        return 'Video';
-    }
-
-    // YouTube video ID ni ajratib olish
-    private function extractYouTubeId($url)
-    {
-        preg_match('/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]+)/', $url, $matches);
-        return isset($matches[1]) ? $matches[1] : null;
-    }
-
-    // Video thumbnail olish
-    public function getVideoThumbnail()
-    {
-        if (strpos($this->video_url, 'youtube.com') !== false || strpos($this->video_url, 'youtu.be') !== false) {
-            $video_id = $this->extractYouTubeId($this->video_url);
-            return "https://img.youtube.com/vi/{$video_id}/maxresdefault.jpg";
-        }
-        return '/images/default-video-thumb.jpg'; // Default rasm
-    }
-
-    // Embed URL olish
-    public function getEmbedUrl()
-    {
-        if (strpos($this->video_url, 'youtube.com') !== false || strpos($this->video_url, 'youtu.be') !== false) {
-            $video_id = $this->extractYouTubeId($this->video_url);
-            return "https://www.youtube.com/embed/{$video_id}";
-        }
-        return $this->video_url;
-    }
-
     /**
      * Gets query for [[CreatedBy]].
      *
