@@ -147,11 +147,11 @@ $this->params['breadcrumbs'][] = $this->title;
                                 <p class="fw-bold my-2"><?= Yii::t('policy', 'Оплатите через'); ?>:</p>
                             </div>
                             <div
-                                class="flex-wrap flex-row justify-content-center justify-content-sm-start d-flex align-items-stretch gap-2">
+                                class="row gap-2 gap-md-0">
                                 <?php foreach ($payment_type_list as $key => $item): ?>
                                     <?php $uniqueId = 'qrcode-' . $key; ?>
-                                    <div class="d-flex flex-col gap-2">
-                                        <label class="d-flex checkbox w-200 modal-img">
+                                    <div class="d-flex flex-column gap-2 col-md-6 col-12 align-items-center">
+                                        <label class="d-flex checkbox w-200 modal-img justify-content-center" style="height: 60px">
                                             <a href="<?= $item['url'] ?>" target="_blank"
                                                 class="d-flex align-items-center shadow p-3 bg-light rounded shadow-hover transition-ease-in-out card p-3 justify-content-center "
                                                 style="width: 10rem;">
@@ -168,7 +168,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             foreach ($payment_type_list as $key => $item) {
                                 $divId = 'qrcode-' . $key;
                                 $url = addslashes($item['url']);
-                                $js .= "new QRCode(document.getElementById('$divId'), '$url');\n";
+                                $js .= "new QRCode(document.getElementById('$divId'), {text: '$url', width: 200, height: 200});\n";
                             }
                             $this->registerJs($js);
                             $_id = $h;
