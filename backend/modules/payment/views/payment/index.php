@@ -14,6 +14,7 @@ use yii\widgets\Breadcrumbs;
 /* @var $handBookDocType \backend\modules\handbook\models\HandbookDocType */
 
 $this->title = Yii::t('policy', 'Выберите способ оплаты');
+$this->registerJsFile('@web/js/qrcode.js');
 $product_name = $model->policyOrder->productName;
 $this->params['breadcrumbs'][] = $this->title;
 ?>
@@ -64,7 +65,8 @@ $this->params['breadcrumbs'][] = $this->title;
                                         <?= Yii::t('policy', 'Period'); ?>
                                     </div>
                                     <div class="col-6 calculator-card__value text-primary">
-                                        <span><?= date('d.m.Y', strtotime($model->start_date)) ?> - <?= date('d.m.Y', strtotime($model->end_date)) ?></span>
+                                        <span><?= date('d.m.Y', strtotime($model->start_date)) ?> -
+                                            <?= date('d.m.Y', strtotime($model->end_date)) ?></span>
                                     </div>
                                 </div>
                             <?php endif; ?>
@@ -105,7 +107,8 @@ $this->params['breadcrumbs'][] = $this->title;
                                         ]); ?>
                                     </div>
                                     <div class="col-6 calculator-card__value text-primary">
-                                        <span id="policy_price"><?= number_format($model->policyAccident->amount_uzs, 2, '.', ' ') ?></span>
+                                        <span
+                                            id="policy_price"><?= number_format($model->policyAccident->amount_uzs, 2, '.', ' ') ?></span>
                                         <span class="currency"><?= Yii::t('policy', 'сўм'); ?></span>
                                     </div>
                                 </div>
@@ -115,7 +118,8 @@ $this->params['breadcrumbs'][] = $this->title;
                                         <?= Yii::t('policy', 'Итого:'); ?>
                                     </div>
                                     <div class="col-6 calculator-card__value text-primary">
-                                        <span id="policy_price"><?= number_format(($model->policyOrder->totalAmountPolicy), 2, '.', ' ') ?></span>
+                                        <span
+                                            id="policy_price"><?= number_format(($model->policyOrder->totalAmountPolicy), 2, '.', ' ') ?></span>
                                         <span class="currency"><?= Yii::t('policy', 'сўм'); ?></span>
                                     </div>
                                 </div>
@@ -126,7 +130,8 @@ $this->params['breadcrumbs'][] = $this->title;
                                         <?= Yii::t('policy', 'Period'); ?>
                                     </div>
                                     <div class="col-6 calculator-card__value text-primary">
-                                        <span><?= date('d.m.Y', strtotime($model->start_date)) ?> - <?= date('d.m.Y', strtotime($model->end_date)) ?></span>
+                                        <span><?= date('d.m.Y', strtotime($model->start_date)) ?> -
+                                            <?= date('d.m.Y', strtotime($model->end_date)) ?></span>
                                     </div>
                                 </div>
 
@@ -141,17 +146,31 @@ $this->params['breadcrumbs'][] = $this->title;
                             <div class="text-start payment-page__label">
                                 <p class="fw-bold my-2"><?= Yii::t('policy', 'Оплатите через'); ?>:</p>
                             </div>
-                            <div class="flex-wrap flex-row justify-content-center justify-content-sm-start d-flex align-items-stretch gap-2">
+                            <div
+                                class="flex-wrap flex-row justify-content-center justify-content-sm-start d-flex align-items-stretch gap-2">
                                 <?php foreach ($payment_type_list as $key => $item): ?>
-                                    <label class="d-flex checkbox w-200 modal-img">
-                                        <a href="<?= $item['url'] ?>" target="_blank" class="d-flex align-items-center shadow p-3 bg-light rounded shadow-hover transition-ease-in-out card p-3 justify-content-center " style="width: 10rem;">
-                                            <?= $item['name'] ?>
-                                        </a>
-                                    </label>
+                                    <?php $uniqueId = 'qrcode-' . $key; ?>
+                                    <div class="d-flex flex-col gap-2">
+                                        <label class="d-flex checkbox w-200 modal-img">
+                                            <a href="<?= $item['url'] ?>" target="_blank"
+                                                class="d-flex align-items-center shadow p-3 bg-light rounded shadow-hover transition-ease-in-out card p-3 justify-content-center "
+                                                style="width: 10rem;">
+                                                <?= $item['name'] ?>
+                                            </a>
+                                        </label>
+                                        <div id="<?= $uniqueId ?>" class="qrcode"></div>
+                                    </div>
                                 <?php endforeach; ?>
                             </div>
 
                             <?php
+                            $js = '';
+                            foreach ($payment_type_list as $key => $item) {
+                                $divId = 'qrcode-' . $key;
+                                $url = addslashes($item['url']);
+                                $js .= "new QRCode(document.getElementById('$divId'), '$url');\n";
+                            }
+                            $this->registerJs($js);
                             $_id = $h;
                             $url = '/policy/check/status';
                             $urlAjax = '/policy/check/check-payment';
@@ -159,6 +178,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             $_urlAjax = Url::to([$urlAjax, 'h' => $h,]);
                             $is_tg_bot = !empty($model->botUser->t_id) ? 1 : 0;
                             $js = <<<JS
+
 
 $(function () {
     setInterval(function(){
