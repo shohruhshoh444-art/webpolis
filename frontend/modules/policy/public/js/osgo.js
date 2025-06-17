@@ -1171,26 +1171,28 @@ $(function () {
         }
     })
 
-
     function checkAgree() {
+        if (typeof isAgent !== 'undefined' && isAgent === true) {
+            $('.submitFormOsgo').removeAttr('disabled');
+            return true;
+        }
+
         if ($('#policyosgo-offer').prop('checked')) {
-            $('.submitFormOsgo').removeAttr('disabled')
+            $('.submitFormOsgo').removeAttr('disabled');
             return true;
         } else {
-            $('.submitFormOsgo').attr('disabled', true)
+            $('.submitFormOsgo').attr('disabled', true);
             return false;
         }
     }
 
     checkAgree();
 
-    jQuery(document).on('change', '#policyosgo-offer', function (event) {
-        if ($(this).prop('checked')) {
-            $('.submitFormOsgo').removeAttr('disabled')
-        } else {
-            $('.submitFormOsgo').attr('disabled', true)
-        }
+    jQuery(document).on('change', '#policyosgo-offer', function () {
+        checkAgree();
     });
+
+
 
     let isLoading = false;
     $(document).off('click','.on-change-owner-info').on('click','.on-change-owner-info',function () {
