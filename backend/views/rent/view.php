@@ -14,8 +14,6 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="rent-view">
 
-    <h1><?= Html::encode($this->title) ?></h1>
-
      <p class="btn-group">
         <?php
         if (Helper::checkRoute('update'))
@@ -39,8 +37,18 @@ $this->params['breadcrumbs'][] = $this->title;
             'item_price',
             'due_date',
             'given_date',
-            'to_user_id',
-            'from_user_id',
+            [
+                'attribute' => 'to_user_id',
+                'value' => function ($model) {
+                    return $model->toUser ? $model->toUser->username : Yii::t('backend', 'N/A');
+                },
+            ],
+            [
+                'attribute'=> 'from_user_id',
+                'value'=> function ($model) {
+                    return $model->fromUser ? $model->fromUser->username : Yii::t('backend', 'N/A');
+                },
+            ]
         ],
     ]) ?>
 

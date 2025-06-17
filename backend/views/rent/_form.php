@@ -52,7 +52,7 @@ use yii\widgets\ActiveForm;
             ]) ?>
         </div>
 
-        <div class="col-12 text-end mt-3">
+        <div class="col-12 text-start mt-3">
             <?= Html::submitButton(Yii::t('backend', 'Save'), ['class' => 'btn btn-danger']) ?>
         </div>
     </div>
