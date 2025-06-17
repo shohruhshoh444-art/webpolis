@@ -320,6 +320,9 @@ $model->_ins_plus_amount = PolicyOsgo::INSURANCE_PLUS_SUM;
 
                     </div>
 
+                    <?php $isAgent = Yii::$app->user->can('agent'); ?>
+
+                    <?php if (!$isAgent): ?>
                     <div class="row w-100 row-gap-3 align-items-stretch form-floating">
                         <div class="col-12 ps-1">
                             <?php
@@ -328,7 +331,7 @@ $model->_ins_plus_amount = PolicyOsgo::INSURANCE_PLUS_SUM;
 //                            $offer_link = $model->company->ruleUrlOsgo;
                             $offer_link = Url::to(['/rule/osgo']);
                             $offer_label = Yii::t('policy', '«Пользовательского соглашения»');
-                            $offer_label = '<a class="text-danger text-decoration-underline" href="' . $offer_link . '" data-pjax="0" class="offer" type="button" data-toggle="" data-target="#offerModal" target="_blank"><i>' . $offer_label . '</i></a>';
+                            $offer_label = '<a class="text-danger text-decoration-underline" href="' . $offer_link . '" target="_blank"><i>' . $offer_label . '</i></a>';
                             $label_complate = Yii::t('policy', '{label} {link}', ['label' => $label, 'link' => $offer_label]);
 
                             ?>
@@ -339,14 +342,18 @@ $model->_ins_plus_amount = PolicyOsgo::INSURANCE_PLUS_SUM;
                             </div>
                         </div>
                     </div>
+                    <?php endif; ?>
 
                     <div class="row align-items-center mx-0 modal__container mt-3 w-100"><!--modal__mid-->
                         <div class="col-sm-6 col-12 field  modal__field d-flex justify-content-center me-auto order-2 order-md-1 px-0Mb ps-sm-0"><!--modal__field-col-->
                             <?= Html::a(Yii::t('policy', 'Изменить данные'), ['/policy/osgo/form', 'h' => _model_encrypt($model)], ['class' => 'cursor-pointer btn btn-secondary mt-md-2 w-100 mt-2 run-loader']) ?>
                         </div>
 
-                        <div class="col-sm-6 field col-12  modal__field ms-auto order-1 order-md-2 px-0Mb pe-sm-0"><!--modal__field-col-->
-                            <?= Html::submitButton(Yii::t('policy', 'Перейти к оплате'), ['class' => 'cursor-pointer  btn btn-success mt-md-2 w-100 mt-2 submitForm pay_link disabled run-loader', 'data-pjax' => false,]) ?>
+                        <div class="col-sm-6 field col-12 modal__field ms-auto order-1 order-md-2 px-0Mb pe-sm-0"><!--modal__field-col-->
+                            <?= Html::submitButton(Yii::t('policy', 'Перейти к оплате'), [
+                                'class' => 'cursor-pointer btn btn-success mt-md-2 w-100 mt-2 submitForm pay_link run-loader' . ($isAgent ? '' : ' disabled'),
+                                'data-pjax' => false,
+                            ]) ?>
                         </div>
                     </div>
                 </div>
