@@ -803,8 +803,12 @@ $this->registerJs($js);
                                 <td>
                                     <div class="d-flex align-items-center"><?= PolicyOrder::getProductsListAsArrayFiltered($key_b) ?></div>
                                 </td>
-                                <td class="text-right">0</td>
-                                <td class="text-right">0</td>
+                                <td class="text-right number-format">
+                                    <?= number_format(0, 0, '.', ' ') ?>
+                                </td>
+                                <td class="text-right number-format">
+                                    <?= number_format(0, 0, '.', ' ') ?>
+                                </td>
                                 <td class="text-right">0%</td>
                             </tr>
                         <?php endif; ?>
