@@ -41,7 +41,16 @@ class PostController extends Controller
             'dataProvider' => $model->getPostsDataProvider(),
         ]);
     }
+    public function actionVideo(){
+        $posts = Posts::find()
+            ->where(['status' => 1])
+            ->andWhere(['!=', 'video_url', ''])
+            ->andWhere(['is not', 'video_url', null])
+            ->all();
 
+        return $this->render('video', [
+            'posts' => $posts
+        ]);    }
     /**
      * Post View
      * @param $slug

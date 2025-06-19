@@ -1,6 +1,6 @@
 <?php
 
-namespace frontend\modules\payment;
+namespace backend\modules\payment;
 
 /**
  * payment module definition class

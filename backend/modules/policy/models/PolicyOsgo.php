@@ -230,6 +230,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     const PRODUCT_TYPE_OSGO = 'osgo'; // DEFAULT PRODUCT_TYPE
     const PRODUCT_TYPE_OSGOP = 'osgop'; // DEFAULT PRODUCT_TYPE
     const PRODUCT_TYPE_OSGOR = 'osgor'; // DEFAULT PRODUCT_TYPE
+
     const DEFAULT_PERIOD_OSGOP = 3; // TASHKENT
 
     const PERIOD_3 = 3;
@@ -1746,7 +1747,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      */
     public function confirmPayment()
     {
-        $this->sendNewPolicyInfoMessage();
+//        $this->sendNewPolicyInfoMessage();
 //        $this->policyAccident->savePolicy();
     }
 

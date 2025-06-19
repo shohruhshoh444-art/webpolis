@@ -150,7 +150,8 @@ $this->params['breadcrumbs'][] = $this->title;
                             </div>
                             <?php if ($modelOrder->status === CustomerController::STATUS_ACTIVE) : ?>
                                 <div class="d-flex align-items-start">
-                                    <a href="<?= $modelOrder->sendNewPolicyInfoMessage() ?>"
+                                    <a href="
+                                    <?= $modelOrder->sendNewPolicyInfoMessage() ?>"
                                        class="fs-7 d-flex align-items-center text-primary fw-bold border border-1 border-primary rounded-3 py-2 px-4">
                                         <img src="/themes/v1/images/oson/svg/download.svg" class="me-2" alt="Pencil">
                                         <?= Yii::t('frontend', 'Yuklab olish') ?>

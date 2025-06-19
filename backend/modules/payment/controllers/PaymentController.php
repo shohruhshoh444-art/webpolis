@@ -1,6 +1,6 @@
 <?php
 
-namespace frontend\modules\payment\controllers;
+namespace backend\modules\payment\controllers;
 
 use backend\modules\handbook\models\HandbookDocType;
 use backend\modules\policy\models\PolicyOsgo;

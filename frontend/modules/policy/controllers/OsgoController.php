@@ -98,18 +98,7 @@ class OsgoController extends Controller
     {
         $modelOsgo = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_SITE_STEP_CALC_FRONT]);
         $modelOsgo->_loadDefaultValues();
-        if (User::checkIsAgent()) {
-            $company_ides = (new Query())
-                ->select(['company_id'])
-                ->from('{{%user_product}}')
-                ->where(['user_id' => Yii::$app->user->getId()])
-                ->andWhere(['product_id' => [1,8,9,10]])
-//                ->andWhere(['>=', 'agent_percent', 0])
-                ->column();
-            $companies = Company::find()->where(['status' => Company::STATUS_ACTIVE])->andWhere(['id' => $company_ides])->orderBy(['weight' => SORT_ASC])->all();
-        } else {
-            $companies = Company::find()->where(['status' => Company::STATUS_ACTIVE])->orderBy(['weight' => SORT_ASC])->all();
-        }
+        $companies = Company::find()->where(['status' => Company::STATUS_ACTIVE])->orderBy(['weight' => SORT_ASC])->all();
         $result = null;
         $type = 'osgo';
         $session = Yii::$app->session;
@@ -133,19 +122,15 @@ class OsgoController extends Controller
                 'vehicle_gov_number' => mb_strtoupper($session_osgo_calc['vehicle_gov_number']),
             ];
 
-            if($session->has(PolicyOsgo::MODEL_CAR_VALIDATE)){
-                $result['osgo'] = $modelOsgo->calculatePremPrice();
-            }else{
-                if ($modelOsgo->checkVehicleDataAuto()) {
-                    $out = PolicyOsgo::_getTechPassData($items, $modelOsgo);
-                    if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
-                        $result['osgo'] = $modelOsgo->calculatePremPrice();
-                    } else {
-                        $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
-                    }
-                } else {
+            if ($modelOsgo->checkVehicleDataAuto()) {
+                $out = PolicyOsgo::_getTechPassData($items, $modelOsgo);
+                if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
                     $result['osgo'] = $modelOsgo->calculatePremPrice();
+                } else {
+                    $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
                 }
+            } else {
+                $result['osgo'] = $modelOsgo->calculatePremPrice();
             }
 
             $use_territory_id = PolicyOsgo::USE_TERRITORY_REGION_CITY;
@@ -167,33 +152,9 @@ class OsgoController extends Controller
                 $session['model_osgo_calc'] = $session_osgo_calc;
 
                 if (!empty($companies)) {
-                    /* @var $company \backend\modules\policy\models\Company */
-                    if (User::checkIsAgent() && $use_territory_id) {
-                        $product_ids = [1,8,9,10];
-                        if ($use_territory_id == PolicyOsgo::USE_TERRITORY_REGION_CITY && $modelOsgo->driver_limit_id == PolicyOsgo::DRIVER_LIMITED) {
-                            $product_ids = [9];
-                        }
-                        if ($use_territory_id == PolicyOsgo::USE_TERRITORY_REGION_CITY && $modelOsgo->driver_limit_id == PolicyOsgo::DRIVER_UNLIMITED) {
-                            $product_ids = [1];
-                        }
-                        if ($use_territory_id == PolicyOsgo::USE_TERRITORY_REGION_OTHER && $modelOsgo->driver_limit_id == PolicyOsgo::DRIVER_UNLIMITED) {
-                            $product_ids = [8];
-                        }
-                        if ($use_territory_id == PolicyOsgo::USE_TERRITORY_REGION_OTHER && $modelOsgo->driver_limit_id == PolicyOsgo::DRIVER_LIMITED) {
-                            $product_ids = [10];
-                        }
-                    }
 
                     foreach ($companies as $key_c => $company)
                     {
-//                        /** @var $user_product UserProduct */
-//                        $user_product = UserProduct::find()
-//                            ->where(['user_id' => Yii::$app->user->getId(), 'company_id' => $company->id])
-//                            ->andWhere(['product_id' => $product_ids])
-//                            ->limit(1)->one();
-//                        if (Yii::$app->user->can('subagent') && ($user_product->agent_percent < 0) ) {
-//                            unset($companies[$key_c]);
-//                        }
                         $osgo_config = ($company->osgo_config);
                         $tmp_use_t = false;
                         foreach ($osgo_config as $use_t_id => $config) {

@@ -134,7 +134,7 @@ class Posts extends ActiveRecord
             [['category_id', 'slug', 'title', ], 'required'],
             [['category_id', 'views', 'weight', 'status', 'created_at', 'updated_at'], 'integer'],
             [['summary', 'body', 'meta_description', 'svg_code'], 'string'],
-            [['file', 'image',  'category_key'], 'safe'],
+            [['file', 'image',  'category_key','video_url'], 'safe'],
             [['url', 'source_link', 'published_date', 'end_date', 'address', 'work_position', 'work_phone', 'work_email', 'work_telegram', 'work_days', 'work_time', 'work_days', 'type',], 'string'],
             [['slug', 'title', 'image', 'meta_title', 'meta_keywords'], 'string', 'max' => 255],
             [['slug'], 'unique'],
@@ -284,8 +284,6 @@ class Posts extends ActiveRecord
 
         return false;
     }
-
-
     /**
      * Gets query for [[CreatedBy]].
      *
@@ -438,6 +436,9 @@ class Posts extends ActiveRecord
             'file' => [
                 PostCategories::KEY_FILES,
                 ],
+            'video_url' => [
+                PostCategories::KEY_FILES,
+            ],
             'url' => [
                 ],
             'source_link' => [
