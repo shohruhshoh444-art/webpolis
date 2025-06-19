@@ -65,7 +65,7 @@ $isShow = !empty($result['osgo']['prem']);
                     </label>
                     <div class="input-wrapper d-flex flex-column position-relative">
                         <?= $form->field($model, 'vehicle_gov_number')->textInput([
-                            'maxlength' => 8,
+                            'maxlength' => 9,
                             'autocomplete' => 'off',
                             'class' => 'form-control kalkulator-number latin_letters_and_number form-style',
                             'oninput' => 'this.value = this.value.toUpperCase()',
