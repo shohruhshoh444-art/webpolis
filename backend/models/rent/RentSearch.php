@@ -12,8 +12,6 @@ use backend\models\rent\Rent;
  */
 class RentSearch extends Rent
 {
-    public $due_date_range;
-    public $given_date_range;
     /**
      * {@inheritdoc}
      */
@@ -21,7 +19,7 @@ class RentSearch extends Rent
     {
         return [
             [['id', 'item_price', 'to_user_id', 'from_user_id'], 'integer'],
-            [['item_name', 'due_date', 'given_date', 'due_date_range','given_date_range'], 'safe'],
+            [['item_name', 'due_date', 'given_date'], 'safe'],
         ];
     }
 
@@ -60,17 +58,13 @@ class RentSearch extends Rent
         }
 
 
-
-        if (!empty($this->due_date_range) && strpos($this->due_date_range, ' - ') !== false) {
-            [$start_date, $end_date] = explode(' - ', $this->due_date_range);
-            $query->andFilterWhere(['between', 'due_date', $start_date, $end_date]);
+        if (!empty($this->due_date)) {
+            $query->andFilterWhere(['due_date' => $this->due_date]);
         }
 
-        if (!empty($this->given_date_range) && strpos($this->given_date_range, ' - ') !== false) {
-            [$start_date, $end_date] = explode(' - ', $this->given_date_range);
-            $query->andFilterWhere(['between', 'given_date', $start_date, $end_date]);
+        if (!empty($this->given_date)) {
+            $query->andFilterWhere(['given_date' => $this->given_date]);
         }
-
 
         // grid filtering conditions
         $query->andFilterWhere([
