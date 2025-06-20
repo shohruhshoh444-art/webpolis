@@ -28,45 +28,26 @@ $this->params['breadcrumbs'][] = $this->title;
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
 
-            'id',
             'item_name',
             'item_price',
             [
                 'attribute' => 'due_date',
                 'format' => ['date', 'php:Y-m-d'],
-                'filter' => DateRangePicker::widget([
+                'filter' => DatePicker::widget([
                     'model' => $searchModel,
-                    'attribute' => 'due_date_range',
-                    'convertFormat' => true,
-                    'pluginOptions' => [
-                        'locale' => [
-                            'format' => 'Y-m-d',
-                            'autoUpdateInput' => false,
-                            'separator' => ' - ',
-                        ],
-                        'opens' => 'left',
-                    ],
-                    'options' => ['class' => 'form-control', 'placeholder' => Yii::t('backend', 'Select date range'), 'autocomplete' => 'off'],
+                    'attribute' => 'due_date',
+                    'options' => ['class' => 'form-control', 'placeholder' => Yii::t('backend', 'Select date'), 'autocomplete' => 'off'],
                 ])
             ],
-           [
+            [
                 'attribute' => 'given_date',
                 'format' => ['date', 'php:Y-m-d'],
-                'filter' => DateRangePicker::widget([
+                'filter' => DatePicker::widget([
                     'model' => $searchModel,
-                    'attribute' => 'given_date_range',
-                    'convertFormat' => true,
-                    'pluginOptions' => [
-                        'locale' => [
-                            'format' => 'Y-m-d',
-                            'autoUpdateInput' => false,
-                            'separator' => ' - ',
-                        ],
-                        'opens' => 'left',
-                    ],
-                    'options' => ['class' => 'form-control', 'placeholder' => Yii::t('backend', 'Select date range'), 'autocomplete' => 'off'],
+                    'attribute' => 'given_date',
+                    'options' => ['class' => 'form-control', 'placeholder' => Yii::t('backend', 'Select date'), 'autocomplete' => 'off'],
                 ])
-            ], 
+            ],
             [
                 'label' => Yii::t('backend', 'Renting user'),
                 'attribute' => 'to_user_id',

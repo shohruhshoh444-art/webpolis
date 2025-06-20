@@ -301,11 +301,11 @@ $this->registerJs("
                 
                 if (cardType === 'UzCard') {
                     badgeClass = 'badge-primary';
-                    displayText = 'УзКарт';
+                    displayText = 'UzCard';
                 }
                 if (cardType === 'Humo') {
                     badgeClass = 'badge-info';
-                    displayText = 'Ҳумо';
+                    displayText = 'Humo';
                 }
                 if (cardType === 'Visa') {
                     badgeClass = 'badge-success';

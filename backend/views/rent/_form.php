@@ -10,6 +10,7 @@ use yii\widgets\ActiveForm;
 /* @var $this yii\web\View */
 /* @var $model backend\models\rent\Rent */
 /* @var $form yii\widgets\ActiveForm */
+$isUpdate = Yii::$app->controller->action->id === 'update';
 ?>
 
 <div class="rent-form">
@@ -20,12 +21,14 @@ use yii\widgets\ActiveForm;
             <?= $form->field($model, 'item_name')->textInput(['maxlength' => true]) ?>
         </div>
         <div class="col-md-6">
-            <?= $form->field($model, 'item_price')->textInput() ?>
+            <?= $form->field($model, 'item_price')->textInput([
+                'disabled' => $isUpdate,
+            ]) ?>
         </div>
 
         <div class="col-md-6">
             <?= $form->field($model, 'given_date')->widget(DatePicker::className(), [
-                'options' => ['placeholder' => Yii::t('backend', 'Enter start date')],
+                'options' => ['placeholder' => Yii::t('backend', 'Enter start date'), 'disabled' => $isUpdate],
                 'pluginOptions' => [
                     'autohide' => true,
                     'format' => 'yyyy-mm-dd'
@@ -34,7 +37,7 @@ use yii\widgets\ActiveForm;
         </div>
         <div class="col-md-6">
             <?= $form->field($model, 'due_date')->widget(DatePicker::className(), [
-                'options' => ['placeholder' => Yii::t('backend', 'Enter end date')],
+                'options' => ['placeholder' => Yii::t('backend', 'Enter end date'), 'disabled' => $isUpdate],
                 'pluginOptions' => [
                     'autohide' => true,
                     'format' => 'yyyy-mm-dd'
@@ -45,7 +48,7 @@ use yii\widgets\ActiveForm;
         <div class="col-md-12">
             <?= $form->field($model, 'to_user_id')->widget(Select2::className(), [
                 'data' => array_column(User::agentsListToOptions(), 'label', 'value'),
-                'options' => ['placeholder' => Yii::t('backend', 'Select agent')],
+                'options' => ['placeholder' => Yii::t('backend', 'Select agent'), 'disabled' => $isUpdate],
                 'pluginOptions' => [
                     'allowClear' => true,
                 ]
