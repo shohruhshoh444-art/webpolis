@@ -84,10 +84,10 @@ $this->params['breadcrumbs'][] = $this->title;
                             $cardNumber = $card->card_number;
 
                             if (preg_match('/^8600/', $cardNumber)) {
-                                $cardType = 'УзКарт';
+                                $cardType = 'UzCard';
                                 $badgeClass = 'badge-primary';
                             } elseif (preg_match('/^9860/', $cardNumber)) {
-                                $cardType = 'Ҳумо';
+                                $cardType = 'Humo';
                                 $badgeClass = 'badge-info';
                             } elseif (preg_match('/^4/', $cardNumber)) {
                                 $cardType = 'Visa';
@@ -178,3 +178,27 @@ $this->params['breadcrumbs'][] = $this->title;
         ]) ?>
     </div>
 </div>
+<?php
+// CSS stil qo'shish - view.php faylining oxiriga qo'shing
+$this->registerCss("
+    .badge-primary { background-color: #007bff !important; color: white !important; }
+    .badge-info { background-color: #17a2b8 !important; color: white !important; }
+    .badge-success { background-color: #28a745 !important; color: white !important; }
+    .badge-warning { background-color: #ffc107 !important; color: black !important; }
+    .badge-secondary { background-color: #6c757d !important; color: white !important; }
+    
+    .card-item {
+        transition: transform 0.2s ease;
+    }
+    
+    .card-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.15) !important;
+    }
+    
+    .cards-container {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+");
+?>
