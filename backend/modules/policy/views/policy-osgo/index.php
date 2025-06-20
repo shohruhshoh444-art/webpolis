@@ -249,7 +249,6 @@ $gridColumns = [
         'format' => 'raw',
         'filter' => PolicyOsgo::getStatusArray(),
         'value' => function (PolicyOsgo $model) {
-            $statusName = $model->getStatusName();
 
             if (in_array($model->status, [PolicyOsgo::STATUS_NEW])) {
                 $dataToEncrypt = $model->id . '|PolicyOsgo';
@@ -258,11 +257,11 @@ $gridColumns = [
                 $statusIcon = ' <a href="' . $statusUrl . '" class="text-primary" title="To\'lovni tekshirish" style="margin-left: 10px;">
                 <i class="fa fa-refresh"></i>
             </a>';
-                return $statusName . $statusIcon;
+                return $statusIcon;
             }
-
-            return $statusName;
+            return '';
         },
+
     ],
 
 
