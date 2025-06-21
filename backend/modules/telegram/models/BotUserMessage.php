@@ -163,7 +163,7 @@ class BotUserMessage extends \yii\db\ActiveRecord
      */
     public function afterSave($insert, $changedAttributes) {
         parent::afterSave($insert, $changedAttributes);
-        if (!empty($this->message) && !empty($this->bot_user_id) && $this->type == self::TYPE_OUT) {
+        if (!empty($this->message) && !empty($this->bot_user_id) && $this->type == self::TYPE_OUT && $this->title != 'sendNewPolicyInfoMessage') {
             $this->sendMessageToUser();
         }
         return true;

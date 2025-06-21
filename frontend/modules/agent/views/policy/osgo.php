@@ -223,6 +223,24 @@ $gridColumns = [
         },
     ],
 
+    [
+        'format' => 'raw',
+        'filter' => PolicyOsgo::getStatusArray(),
+        'value' => function (PolicyOsgo $model) {
+
+            if (in_array($model->status, [PolicyOsgo::STATUS_NEW])) {
+                $dataToEncrypt = $model->id . '|PolicyOsgo';
+                $encryptedId = encrypt_decrypt($dataToEncrypt, 'encrypt');
+                $statusUrl = \yii\helpers\Url::to(['/policy/check/status', 'h' => $encryptedId]);
+                $statusIcon = ' <a href="' . $statusUrl . '" class="text-primary" title="To\'lovni tekshirish" style="margin-left: 10px;">
+                <i class="fa fa-refresh"></i>
+            </a>';
+                return $statusIcon;
+            }
+            return '';
+        },
+    ],
+
     //'updated_at',
 ];
 ?>
