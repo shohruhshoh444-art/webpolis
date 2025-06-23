@@ -361,7 +361,7 @@ $css = <<<CSS
 }
 
 .company-percent.success strong {
-    color: #059669;
+    color: #165AB7;
     font-size: 0.9rem;
 }
 
@@ -420,7 +420,7 @@ $css = <<<CSS
     font-feature-settings: "tnum";
 }
 .agent-earning {
-    color: #059669 !important;  /* Yashil rang - agent daromadi uchun */
+    color: #165AB7 !important;  /* Yashil rang - agent daromadi uchun */
     font-weight: 500;
 }
 /* Charts section */
