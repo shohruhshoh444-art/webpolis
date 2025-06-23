@@ -19,6 +19,14 @@ use yii\web\View;
  * @var $referral_url string
  * @var $searchModel backend\modules\policy\models\search\PolicyOrderSearch
  * @var $dataProvider yii\data\ActiveDataProvider
+ * @var $companies array
+ * @var $companyData array              // YANGI
+ * @var $activeProducts array           // YANGI
+ * @var $productTitles array            // YANGI
+ * @var $productMapping array           // YANGI
+ * @var $chartColors array              // YANGI
+ * @var $chartConfig array              // YANGI
+ * @var $tableConfig array              // YANGI
  */
 
 
@@ -34,6 +42,7 @@ $chartData = [
     'pie' => [
         'labels' => $data['pie_labels'] ?? [],
         'values' => $data['pie_values'] ?? [],
+        'colors' => $chartColors ?? [], // YANGI
     ],
     'bar' => [
         'labels' => $data['bar']['labels'] ?? [],
@@ -58,15 +67,15 @@ echo "<!-- DEBUG: Companies count: " . count($companies ?? []) . " -->";
 echo "<!-- DEBUG: CompanyAverages: " . json_encode($companyAverages ?? []) . " -->";
 
 // Element mavjudligini tekshirish
-if (YII_DEBUG) {
-    $this->registerJs("
-    console.log('=== DEBUGGING START ===');
-    console.log('Company selector element:', document.getElementById('company-selector'));
-    console.log('Companies data:', " . Json::encode($companies ?? []) . ");
-    console.log('Company data raw:', " . Json::encode($companyData ?? []) . ");
-    console.log('=== DEBUGGING END ===');
-    ", \yii\web\View::POS_READY);
-}
+//if (YII_DEBUG) {
+//    $this->registerJs("
+//    console.log('=== DEBUGGING START ===');
+//    console.log('Company selector element:', document.getElementById('company-selector'));
+//    console.log('Companies data:', " . Json::encode($companies ?? []) . ");
+//    console.log('Company data raw:', " . Json::encode($companyData ?? []) . ");
+//    console.log('=== DEBUGGING END ===');
+//    ", \yii\web\View::POS_READY);
+//}
 
 
 // Register modern CSS
@@ -86,17 +95,8 @@ $css = <<<CSS
     --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Dark mode support */
-@media (prefers-color-scheme: dark) {
-    :root {
-        --light-bg: #1e293b;
-        --card-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.3);
-    }
-}
-
 /* Page header */
 .report-header {
-    /*background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));*/
     background: var(--primary-red);
     color: white;
     padding: 2rem 1rem;
@@ -224,8 +224,33 @@ $css = <<<CSS
     margin-bottom: 2rem;
 }
 
+/* Table responsive wrapper */
+.table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: var(--border-radius);
+}
+
 .modern-table {
     margin-bottom: 0;
+    min-width: 800px;
+    white-space: nowrap;
+}
+
+/* Sticky first column */
+.sticky-column {
+    position: sticky;
+    left: 0;
+    background: white;
+    z-index: 10;
+    box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+    min-width: 200px;
+    max-width: 250px;
+}
+
+.table-summary .sticky-column {
+    background: var(--primary-red);
+    color: white;
 }
 
 .modern-table thead {
@@ -235,7 +260,6 @@ $css = <<<CSS
 
 .modern-table th {
     font-weight: 600;
-    /*color: #475569;*/
     color: #fff;
     text-transform: uppercase;
     font-size: 0.75rem;
@@ -282,12 +306,123 @@ $css = <<<CSS
     color: #fff;
 }
 
+/* Product name styling */
+.product-name {
+    display: block;
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: normal;
+    word-wrap: break-word;
+    max-width: 180px;
+}
+
+/* Company column headers */
+.company-column {
+    min-width: 160px; 
+    max-width: 140px;
+    padding: 0.75rem 0.5rem !important;
+}
+
+.company-header {
+    text-align: center;
+    line-height: 1.2;
+}
+
+.company-name {
+    display: block;
+    font-weight: 600;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin-bottom: 2px;
+    white-space: normal;
+    word-wrap: break-word;
+}
+
+.company-subtitle {
+    font-size: 0.65rem;
+    opacity: 0.8;
+    font-weight: 500;
+}
+
+/* Company data cells */
+.company-cell {
+    padding: 0.75rem 0.5rem !important;
+    vertical-align: middle;
+    min-width: 160px;
+    line-height: 1.1;
+}
+
+.company-percent {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.company-percent.success strong {
+    color: #059669;
+    font-size: 0.9rem;
+}
+
+.company-percent.success .policy-count {
+    color: #6b7280;
+    font-size: 0.7rem;
+}
+
+.company-percent.empty span {
+    color: #9ca3af;
+    font-size: 0.85rem;
+}
+
+.company-percent.empty small {
+    color: #d1d5db;
+    font-size: 0.7rem;
+}
+
+/* Company totals in footer */
+.company-total .company-percent.success strong {
+    color: white;
+    font-size: 1rem;
+}
+
+.company-total .company-percent.success small {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.75rem;
+}
+
+.company-total .company-percent.empty span,
+.company-total .company-percent.empty small {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* Zero product rows */
+.zero-product {
+    opacity: 0.6;
+}
+
+.zero-product:hover {
+    opacity: 0.8;
+}
+
+/* Table hover effects */
+.modern-table tbody tr:hover .company-cell {
+    background: #f8fafc;
+}
+
+.modern-table tbody tr:hover .sticky-column {
+    background: #f1f5f9;
+}
+
 /* Number formatting */
 .number-format {
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
 }
-
+.agent-earning {
+    color: #059669 !important;  /* Yashil rang - agent daromadi uchun */
+    font-weight: 500;
+}
 /* Charts section */
 .charts-container {
     display: grid;
@@ -328,32 +463,69 @@ $css = <<<CSS
     margin-bottom: 1rem;
 }
 
-#company-selector {
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 0.625rem 1rem;
-    font-size: 0.875rem;
-    transition: border-color 0.3s ease;
+/* Scroll indicators */
+.table-responsive::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 20px;
+    height: 100%;
+    background: linear-gradient(to left, rgba(0,0,0,0.1), transparent);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
 }
 
-#company-selector:focus {
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgb(59 130 246 / 0.1);
-    outline: none;
+.table-responsive.scrollable::after {
+    opacity: 1;
 }
 
-.form-label {
-    font-weight: 600;
-    color: #374151;
-    margin-bottom: 0.5rem;
+/* Custom scrollbar */
+.table-responsive::-webkit-scrollbar {
+    height: 8px;
 }
 
-/* Responsive */
+.table-responsive::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Responsive breakpoints */
+@media (max-width: 1200px) {
+    .table-container {
+        margin-left: -15px;
+        margin-right: -15px;
+        border-radius: 0;
+    }
+    
+    .company-column {
+        min-width: 100px;
+        max-width: 120px;
+    }
+    
+    .company-cell {
+        min-width: 100px;
+    }
+    
+    .company-name {
+        font-size: 0.65rem;
+    }
+}
+
 @media (max-width: 768px) {
     .report-header {
         padding: 1.5rem 1rem;
-        /*margin: -1rem -15px 1.5rem;*/
-        margin:  1.5rem 0;
+        margin: 1.5rem 0;
     }
     
     .report-header h1 {
@@ -374,12 +546,41 @@ $css = <<<CSS
     }
     
     .modern-table {
-        font-size: 0.813rem;
+        min-width: 600px;
+        font-size: 0.8rem;
     }
     
-    .modern-table th,
-    .modern-table td {
-        padding: 0.75rem;
+    .sticky-column {
+        min-width: 150px;
+        max-width: 180px;
+    }
+    
+    .product-name {
+        max-width: 140px;
+        font-size: 0.8rem;
+    }
+    
+    .company-column {
+        min-width: 90px;
+        max-width: 100px;
+        padding: 0.5rem 0.25rem !important;
+    }
+    
+    .company-cell {
+        min-width: 90px;
+        padding: 0.5rem 0.25rem !important;
+    }
+    
+    .company-name {
+        font-size: 0.6rem;
+    }
+    
+    .company-percent.success strong {
+        font-size: 0.8rem;
+    }
+    
+    .company-percent .policy-count {
+        font-size: 0.65rem;
     }
     
     .charts-container {
@@ -387,157 +588,43 @@ $css = <<<CSS
     }
     
     .table-container {
-        /*margin: 0 -15px;*/
         margin: 0;
-//        border-radius: 0;
     }
 }
 
-/* Loading state */
-.loading-skeleton {
-    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-    background-size: 200% 100%;
-    animation: loading 1.5s infinite;
-}
-
-@keyframes loading {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
-}
-
-/* Print styles */
-@media print {
-    .filter-section,
-    .charts-container {
-        display: none;
+@media (max-width: 480px) {
+    .modern-table {
+        min-width: 500px;
+        font-size: 0.75rem;
     }
     
-    .report-header {
-        background: none;
-        color: black;
-        margin: 0;
-        padding: 0 0 1rem;
-        border-bottom: 2px solid #000;
+    .sticky-column {
+        min-width: 120px;
+        max-width: 150px;
     }
     
-    .stats-container {
-        page-break-inside: avoid;
+    .product-name {
+        max-width: 110px;
+        font-size: 0.75rem;
     }
     
-    .table-container {
-        box-shadow: none;
-    }
-}
-
-
-
-/* Faqat keraksiz elementlarni yashirish */
-.export-menu-wrapper .btn-group > .btn:first-child:not(.dropdown-toggle) {
-    display: none !important;
-}
-
-/* Agar birinchi button dropdown emas bo'lsa va keraksiz bo'lsa */
-.export-menu-wrapper .btn-group .btn:not(.dropdown-toggle):not(.btn-success):first-child {
-    display: none !important;
-    visibility: hidden !important;
-}
-
-.export-section {
-    position: relative;
-}
-
-.export-menu-wrapper .dropdown-menu {
-    border: none;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    border-radius: 8px;
-    padding: 8px 0;
-    min-width: 200px;
-}
-
-.export-menu-wrapper .dropdown-item {
-    padding: 10px 16px;
-    font-size: 14px;
-    transition: all 0.2s ease;
-    border-radius: 4px;
-    margin: 2px 8px;
-}
-
-.export-menu-wrapper .dropdown-item:hover {
-    background-color: #f8f9fa;
-    transform: translateX(4px);
-}
-
-.btn-success.btn-sm {
-    padding: 8px 16px;
-    font-weight: 500;
-    border-radius: 6px;
-    transition: all 0.3s ease;
-}
-
-.btn-success.btn-sm:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
-}
-
-.btn-outline-primary.btn-sm {
-    padding: 8px 16px;
-    font-weight: 500;
-    border-radius: 6px;
-    transition: all 0.3s ease;
-    border-width: 1.5px;
-}
-
-.btn-outline-primary.btn-sm:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 8px rgba(0, 123, 255, 0.2);
-}
-
-/* Loading animatsiyasi */
-.export-menu-wrapper .btn.loading {
-    position: relative;
-    pointer-events: none;
-}
-
-.export-menu-wrapper .btn.loading::after {
-    content: '';
-    position: absolute;
-    width: 16px;
-    height: 16px;
-    top: 50%;
-    left: 50%;
-    margin-left: -8px;
-    margin-top: -8px;
-    border: 2px solid transparent;
-    border-top: 2px solid currentColor;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-
-/* Responsive dizayn */
-@media (max-width: 768px) {
-    .col-md-6.text-end {
-        text-align: center !important;
-        margin-bottom: 15px;
+    .company-column {
+        min-width: 80px;
+        max-width: 90px;
     }
     
-    .export-menu-wrapper .btn {
-        width: 100%;
-        margin-bottom: 10px;
+    .company-cell {
+        min-width: 80px;
     }
     
-    .export-menu-wrapper .dropdown-menu {
-        width: 100%;
+    .company-name {
+        font-size: 0.55rem;
+        line-height: 1.1;
     }
-}
-
-.btn-export {
-background: var(--primary-red);
-color:#fff;
+    
+    .company-percent.success strong {
+        font-size: 0.75rem;
+    }
 }
 CSS;
 
@@ -545,8 +632,8 @@ $this->registerCss($css);
 ?>
 
     <!-- Page Header -->
-    <div class=" mt-md-4 mt-2"><!--container mt-md-4 mt-2-->
-        <div class=" report-header">
+    <div class="mt-md-4 mt-2">
+        <div class="report-header">
             <h1><?= Html::encode($this->title) ?></h1>
             <p><?= Yii::t('frontend', 'Agent daromadlari va statistika') ?></p>
         </div>
@@ -559,7 +646,7 @@ $this->registerCss($css);
                 <div class="stat-icon">
                     <i class="bx bx-wallet"></i>
                 </div>
-                <div class="stat-value number-format"><?= $totalSold ?></div>
+                <div class="stat-value number-format"><?= number_format($totalSold, 0, '.', ' ') ?></div>
                 <div class="stat-label"><?= Yii::t('policy', 'Umumiy sug\'urta premyasi') ?></div>
             </div>
 
@@ -567,7 +654,7 @@ $this->registerCss($css);
                 <div class="stat-icon">
                     <i class="bx bx-trending-up"></i>
                 </div>
-                <div class="stat-value number-format"><?= $totalAgentEarning ?></div>
+                <div class="stat-value number-format"><?= number_format($totalAgentEarning, 0, '.', ' ') ?></div>
                 <div class="stat-label"><?= Yii::t('policy', 'Umumiy daromad') ?></div>
             </div>
 
@@ -581,7 +668,6 @@ $this->registerCss($css);
 
             <div class="stat-card">
                 <div class="stat-icon">
-                    <!--                <i class="bx bx-percentage"></i>-->
                     <i class='bx bx-purchase-tag'></i>
                 </div>
                 <div class="stat-value"><?= $totalSold > 0 ? round(($totalAgentEarning / $totalSold) * 100, 1) : 0 ?>%
@@ -610,7 +696,7 @@ $this->registerCss($css);
                         } ?>
 
                         <?= $form->field($searchModel, 'dateRange', [
-                            'addon' => ['prepend' => ['content' => '<i class="bx bx-calendar  bx-sm"></i>']],
+                            'addon' => ['prepend' => ['content' => '<i class="bx bx-calendar bx-sm"></i>']],
                             'options' => ['class' => 'drp-container']
                         ])->widget(DateRangePicker::class, [
                             'convertFormat' => true,
@@ -639,12 +725,11 @@ $this->registerCss($css);
 
                 <div class="col-lg-8 col-md-6 text-end">
                     <div class="export-section mb-3">
-
+                        <!-- Export buttons -->
                     </div>
                 </div>
             </div>
         </div>
-
         <!-- Table Section -->
         <div class="table-container">
             <div class="table-responsive">
@@ -652,23 +737,19 @@ $this->registerCss($css);
                     <thead>
                     <tr>
                         <th width="60">№</th>
-                        <th><?= Yii::t('policy', 'Sug\'urta turi') ?></th>
+                        <th class="sticky-column"><?= Yii::t('policy', 'Sug\'urta turi') ?></th>
                         <th class="text-right"><?= Yii::t('policy', 'Sug\'urta premyasi') ?></th>
                         <th class="text-right"><?= Yii::t('policy', 'Daromad') ?></th>
-                        <th class="text-right" width="100">%</th>
-                        <th class="text-left">
-                            <!-- Table Section dan keyin qo'shing -->
-                            <div class="filter-section-self">
-                                <label class="form-label text-light">
-                                </label>
-                                <select id="company-selector" class="form-select" onchange="changeCompany(this)">
-                                    <option value="0"><?= Yii::t('policy', 'Kampaniyalar o\'rtacha % (tanlang)') ?></option>
-                                    <?php foreach ($companies as $company): ?>
-                                        <option value="<?= $company->id ?>"><?= Html::encode($company->name) ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                            </div>
-                        </th>
+                        <th class="text-right" width="100"><?= Yii::t('policy', 'Umumiy o\'rtacha') ?>  %</th>
+
+                        <!-- 🔧 DINAMIK: Har kampaniya uchun alohida ustun -->
+                        <?php foreach ($companies as $company): ?>
+                            <th class="text-center company-column" width="120">
+                                <div class="company-header">
+                                    <div class="company-name company"><?= Html::encode($company->name) . Yii::t('policy', ' o\'rtacha') ?>%</div>
+                                </div>
+                            </th>
+                        <?php endforeach; ?>
                     </tr>
                     </thead>
                     <tbody>
@@ -676,6 +757,8 @@ $this->registerCss($css);
                     <?php $total_sold = 0; ?>
                     <?php $total_agent_earning = 0; ?>
                     <?php $table_index = 1; ?>
+
+                    <!-- 🔧 DINAMIK: Mavjud ma'lumotlarni ko'rsatish -->
                     <?php if (!empty($data_agent)): ?>
                         <?php foreach ($data_agent as $key_a => $value_a): ?>
                             <?php $total_sold += $value_a['total_sold']; ?>
@@ -683,10 +766,10 @@ $this->registerCss($css);
                             <?php $product_list[] = $value_a['type_group']; ?>
                             <tr>
                                 <td><?= ($table_index++) ?></td>
-                                <td>
+                                <td class="sticky-column">
                                     <div class="d-flex align-items-center">
                                         <i class="bx bx-check-circle text-success me-2"></i>
-                                        <?= Html::encode(PolicyOrder::getProductsListAsArrayFiltered($value_a['type_group'])) ?>
+                                        <span class="product-name"><?= Html::encode($value_a['title'] ?? PolicyOrder::getProductsListAsArrayFiltered($value_a['type_group'])) ?></span>
                                     </div>
                                 </td>
                                 <td class="text-right number-format">
@@ -699,55 +782,163 @@ $this->registerCss($css);
                                     <?= $value_a['total_sold'] > 0 ? round(($value_a['total_agent_earning'] / $value_a['total_sold']) * 100, 1) : 0 ?>
                                     %
                                 </td>
-                                <!--                            Kampaniylar o'rtacha foizi-->
-                                <td class="text-right">
-                                    0%
-                                </td>
+
+                                <!-- 🔧 DINAMIK: Har kampaniya uchun ma'lumot -->
+                                <?php foreach ($companies as $company): ?>
+                                    <?php
+                                    $productType = $value_a['type_group'];
+                                    if ($productType === 'osgo_all') {
+                                        $productKey = 'osgo';
+                                    } else {
+                                        $productKey = $productType;
+                                    }
+
+                                    $companyDataForThisCompany = $companyData[$company->id] ?? [];
+                                    $productData = $companyDataForThisCompany[$productKey] ?? null;
+                                    ?>
+                                    <td class="text-center company-cell" data-company="<?= $company->id ?>"
+                                        data-product="<?= $productKey ?>">
+                                        <?php if ($productData && $productData['policy_count'] > 0): ?>
+                                            <div class="company-percent success">
+                                                <strong><?= $productData['avg_percent'] ?>%</strong>
+                                                <small class="policy-count"><?= number_format($productData['total_sold'], 0, '.', ' ') ?> so'm</small>
+                                                <small class="agent-earning"><?= number_format($productData['total_earning'], 0, '.', ' ') ?> so'm</small>
+                                                <small class="policy-count">(<?= $productData['policy_count'] ?>
+                                                    ta)</small>
+                                            </div>
+                                        <?php else: ?>
+                                            <div class="company-percent empty">
+                                                <span class="text-muted">0%</span>
+                                                <small class="text-muted">0 so'm</small>
+                                                <small class="text-muted">0 so'm</small>
+                                                <small class="text-muted">(0 ta)</small>
+                                            </div>
+                                        <?php endif; ?>
+                                    </td>
+                                <?php endforeach; ?>
                             </tr>
                         <?php endforeach; ?>
                     <?php endif; ?>
-                    <?php $product_list_array = PolicyOrder::getProductsListAsArrayFiltered(); ?>
-                    <?php if (!empty($product_list_array)): ?>
-                        <?php foreach ($product_list_array as $key_b => $value_a): ?>
-                            <?php if (!in_array($key_b, $product_list)): ?>
-                                <tr>
+
+                    <!-- 🔧 DINAMIK: Active products'dan yo'q bo'lganlarni ko'rsatish -->
+                    <?php if (!empty($activeProducts) && ($tableConfig['show_zero_products'] ?? true)): ?>
+                        <?php
+                        $usedProductTypes = [];
+                        foreach ($data_agent as $agent) {
+                            $type = $agent['type_group'];
+                            if ($type === 'osgo_all') {
+                                $usedProductTypes[] = 'osgo';
+                            } else {
+                                $usedProductTypes[] = $type;
+                            }
+                        }
+                        ?>
+
+                        <?php foreach ($activeProducts as $product): ?>
+                            <?php
+                            $productSlug = $product->slug;
+
+                            if (in_array($productSlug, ['osgo_other', 'osgo_limit_city', 'osgo_limit_other'])) {
+                                continue;
+                            }
+
+                            if (!in_array($productSlug, $usedProductTypes)):
+                                ?>
+                                <tr class="zero-product">
                                     <td><?= ($table_index++) ?></td>
-                                    <td>
-                                        <div class="d-flex align-items-center"><?= PolicyOrder::getProductsListAsArrayFiltered($key_b) ?></div>
+                                    <td class="sticky-column">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bx bx-minus-circle text-muted me-2"></i>
+                                            <span class="product-name text-muted"><?= Html::encode($product->title ?: $product->subtitle) ?></span>
+                                        </div>
                                     </td>
-                                    <td class="text-right number-format">
-                                        <?= number_format(0, 0, '.', ' ') ?>
-                                    </td>
-                                    <td class="text-right number-format">
-                                        <?= number_format(0, 0, '.', ' ') ?>
-                                    </td>
-                                    <td class="text-right">0%</td>
-                                    <td class="text-right">0%</td>
+                                    <td class="text-right number-format text-muted">0</td>
+                                    <td class="text-right number-format text-muted">0</td>
+                                    <td class="text-right text-muted">0%</td>
+
+                                    <?php foreach ($companies as $company): ?>
+                                        <?php
+                                        $companyDataForThisCompany = $companyData[$company->id] ?? [];
+                                        $productData = $companyDataForThisCompany[$productSlug] ?? null;
+                                        ?>
+                                        <td class="text-center company-cell" data-company="<?= $company->id ?>"
+                                            data-product="<?= $productSlug ?>">
+                                            <?php if ($productData && $productData['policy_count'] > 0): ?>
+                                                <div class="company-percent success">
+                                                    <strong><?= $productData['avg_percent'] ?>%</strong>
+                                                    <small class="policy-count"><?= number_format($productData['total_sold'], 0, '.', ' ') ?> so'm</small>
+                                                    <small class="agent-earning"><?= number_format($productData['total_earning'], 0, '.', ' ') ?> so'm</small>
+                                                    <small class="policy-count">(<?= $productData['policy_count'] ?>
+                                                        ta)</small>
+                                                </div>
+                                            <?php else: ?>
+                                                <div class="company-percent empty">
+                                                    <span class="text-muted">0%</span>
+                                                    <small class="text-muted">0 so'm</small>
+                                                    <small class="text-muted">0 so'm</small>
+                                                    <small class="text-muted">(0 ta)</small>
+                                                </div>
+                                            <?php endif; ?>
+                                        </td>
+                                    <?php endforeach; ?>
                                 </tr>
                             <?php endif; ?>
                         <?php endforeach; ?>
                     <?php endif; ?>
+
                     </tbody>
                     <tfoot>
                     <tr class="table-summary">
-                        <td colspan="2" class="font-bold">
+                        <td colspan="2" class="font-bold sticky-column">
                             <i class="bx bx-calculator me-2"></i>
                             <?= Yii::t('policy', 'Jami') ?>:
                         </td>
-                        <td class="text-right font-bold number-format"><?= $totalSold ?></td>
-                        <td class="text-right font-bold number-format"><?= $totalAgentEarning ?></td>
+                        <td class="text-right font-bold number-format"><?= number_format($totalSold, 0, '.', ' ') ?></td>
+                        <td class="text-right font-bold number-format"><?= number_format($totalAgentEarning, 0, '.', ' ') ?></td>
                         <td class="text-right font-bold">
                             <?= $totalSold > 0 ? round(($totalAgentEarning / $totalSold) * 100, 1) : 0 ?>%
                         </td>
-                        <td class="text-right font-bold">
-                            0%
-                        </td>
 
+                        <!-- 🔧 DINAMIK: Har kampaniya uchun jami -->
+                        <?php foreach ($companies as $company): ?>
+                            <?php
+                            $companyDataForCompany = $companyData[$company->id] ?? [];
+                            $totalEarning = 0;
+                            $totalSoldForCompany = 0;
+                            $totalPolicies = 0;
+
+                            foreach ($companyDataForCompany as $productData) {
+                                $totalEarning += $productData['total_earning'] ?? 0;
+                                $totalSoldForCompany += $productData['total_sold'] ?? 0;
+                                $totalPolicies += $productData['policy_count'] ?? 0;
+                            }
+
+                            $avgPercent = $totalSoldForCompany > 0 ? round(($totalEarning / $totalSoldForCompany) * 100, 1) : 0;
+                            ?>
+                            <td class="text-center font-bold company-total" data-company="<?= $company->id ?>">
+                                <?php if ($totalPolicies > 0): ?>
+                                    <div class="company-percent success">
+                                        <strong><?= $avgPercent ?>%</strong>
+                                        <small><?= number_format($totalSoldForCompany, 0, '.', ' ') ?> so'm</small>
+                                        <small><?= number_format($totalEarning, 0, '.', ' ') ?> so'm</small>
+                                        <small>(<?= $totalPolicies ?> ta)</small>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="company-percent empty">
+                                        <span>0%</span>
+                                        <span>0</span>
+                                        <span>0</span>
+                                        <small>(0 ta)</small>
+                                    </div>
+                                <?php endif; ?>
+                            </td>
+                        <?php endforeach; ?>
                     </tr>
                     </tfoot>
                 </table>
             </div>
         </div>
+
 
         <!-- Charts Section -->
         <?php if (!empty($chartData['pie']['labels']) || !empty($chartData['bar']['labels'])): ?>
@@ -759,7 +950,7 @@ $this->registerCss($css);
                             <?= Yii::t('frontend', 'Sug\'urta turlari bo\'yicha taqsimot') ?>
                         </h3>
                         <div class="chart-wrapper">
-                            <canvas id="pieChart"></canvas>  <!-- BU MAVJUDMI? -->
+                            <canvas id="pieChart"></canvas>
                         </div>
                     </div>
                 <?php endif; ?>
@@ -771,20 +962,15 @@ $this->registerCss($css);
                             <?= Yii::t('frontend', '6 oylik dinamika') ?>
                         </h3>
                         <div class="chart-wrapper">
-                            <canvas id="barChart"></canvas>  <!-- BU MAVJUDMI? -->
+                            <canvas id="barChart"></canvas>
                         </div>
                     </div>
                 <?php endif; ?>
             </div>
         <?php else: ?>
-            <!-- Debug: Chart data bo'sh -->
             <div class="empty-state">
+                <i class="bx bx-chart"></i>
                 <p>Chart ma'lumotlari yo'q</p>
-                <!-- DEBUG -->
-                <small>
-                    Pie labels: <?= count($chartData['pie']['labels'] ?? []) ?> |
-                    Bar labels: <?= count($chartData['bar']['labels'] ?? []) ?>
-                </small>
             </div>
         <?php endif; ?>
     </div>
@@ -802,151 +988,349 @@ $this->registerJsFile('https://code.jquery.com/ui/1.13.2/jquery-ui.min.js', [
     'depends' => [\yii\web\JqueryAsset::class]
 ]);
 
+// 🔧 YANGI TABLE ENHANCEMENT JavaScript
+$chartDataJson = Json::encode($chartData);
+$companyDataJson = Json::encode($companyData ?? []);
+$productMappingJson = Json::encode($productMapping ?? []);
+$chartConfigJson = Json::encode($chartConfig ?? []);
+
 // 🔧 YANGI TUZATILGAN JavaScript blok
 $this->registerJs("
-// Company data - GLOBAL (yangi format)
-window.companyData = " . Json::encode($companyData) . ";
-console.log('🎯 Company data loaded:', window.companyData);
+// Global data
+window.chartData = {$chartDataJson};
+window.companyData = {$companyDataJson};
+window.productMapping = {$productMappingJson};
+window.chartConfig = {$chartConfigJson};
 
-// Company change function - GLOBAL  
-window.changeCompany = function(selectElement) {
-    const companyId = selectElement.value;
-    console.log('🔄 Company changed to:', companyId);
-    
-    // Table rows
-    const rows = document.querySelectorAll('.modern-table tbody tr');
-    console.log('🔄 Found rows:', rows.length);
-    
-    rows.forEach(function(row, index) {
-        const lastCell = row.querySelector('td:last-child');
-        if (lastCell) {
-            console.log('🔄 Processing row', index);
-            
-            if (companyId == '0') {
-                // Barcha kompaniyalar - 0% ko'rsatish
-                lastCell.textContent = '0%';
-                lastCell.style.color = '#000';
-                lastCell.style.fontWeight = 'normal';
-            } else {
-                // Specific kompaniya tanlangan
-                const productCell = row.querySelector('td:nth-child(2)');
-                let productType = 'osgo'; // default
-                
-                if (productCell) {
-                    const text = productCell.textContent.toUpperCase();
-                    console.log('🔍 Product text:', text);
-                    
-                    // Product type mapping
-                    if (text.includes('TRAVEL') || text.includes('SAYOHAT')) {
-                        productType = 'travel';
-                    } else if (text.includes('OSGOR')) {
-                        productType = 'osgor';
-                    } else if (text.includes('OSGOP')) {
-                        productType = 'osgop';
-                    } else if (text.includes('OSGO') || text.includes('AVTOTRANSPORT')) {
-                        productType = 'osgo';
-                    }
-                    
-                    console.log('🔍 Product type:', productType);
-                }
-                
-                // Ma'lumotni ko'rsatish
-                if (window.companyData[companyId] && window.companyData[companyId][productType]) {
-                    const data = window.companyData[companyId][productType];
-                    const percent = data.avg_percent || 0;
-                    const policyCount = data.policy_count || 0;
-                    
-                    if (policyCount > 0) {
-                        lastCell.innerHTML = '<span style=\"color: #059669; font-weight: bold;\">' + percent + '%</span><br><small style=\"color: #6b7280;\">(' + policyCount + ' ta)</small>';
-                    } else {
-                        lastCell.innerHTML = '<span style=\"color: #dc2626;\">0%</span><br><small style=\"color: #6b7280;\">(0 ta)</small>';
-                    }
-                    console.log('✅ Set to:', percent + '% (' + policyCount + ' policies)');
-                } else {
-                    lastCell.innerHTML = '<span style=\"color: #000;\">0%</span><br><small style=\"color: #000;\">(0 ta)</small>';
-                    console.log('❌ No data for:', productType);
-                }
-            }
-        }
-    });
-    
-    // Footer hisoblash
-    const footerCell = document.querySelector('.table-summary td:last-child');
-    if (footerCell) {
-        if (companyId == '0') {
-            footerCell.innerHTML = '<span style=\"color: #fff;\">0%</span>';
-        } else if (window.companyData[companyId]) {
-            let totalEarning = 0;
-            let totalSold = 0;
-            let totalPolicies = 0;
-            
-            // Barcha product typelar bo'yicha yig'ish
-            Object.values(window.companyData[companyId]).forEach(function(data) {
-                totalEarning += data.total_earning || 0;
-                totalSold += data.total_sold || 0;
-                totalPolicies += data.policy_count || 0;
-            });
-            
-            const avgPercent = totalSold > 0 ? ((totalEarning / totalSold) * 100).toFixed(1) : 0;
-            footerCell.innerHTML = '<span style=\"color: #fff; font-weight: bold;\">' + avgPercent + '%</span><br><small style=\"color: #fff;\">(' + totalPolicies + ' ta)</small>';
-            
-            console.log('📊 Footer stats:', { totalEarning, totalSold, avgPercent, totalPolicies });
-        } else {
-            footerCell.innerHTML = '<span style=\"color: #000;\">0%</span>';
-        }
-    }
-};
+console.log('🎯 All data loaded:', {
+    chartData: window.chartData,
+    companyData: window.companyData,
+    productMapping: window.productMapping,
+    chartConfig: window.chartConfig
+});
 
 // DOM ready
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('📱 DOM ready');
+    console.log('📱 Dynamic table initialization started');
     
-    // Chart qismi
-    const chartData = {$chartDataJson};
+    // Initialize charts
+    initializeCharts();
     
-    // Pie Chart
+    // Initialize table enhancements
+    initializeTableEnhancements();
+    
+    console.log('✅ Dynamic table ready');
+});
+
+// Chart initialization
+function initializeCharts() {
+    // Pie Chart with dynamic colors
     const pieCtx = document.getElementById('pieChart');
-    if (pieCtx && chartData.pie && chartData.pie.labels && chartData.pie.labels.length > 0) {
+    if (pieCtx && window.chartData && window.chartData.pie && window.chartData.pie.labels && window.chartData.pie.labels.length > 0) {
+        const colors = window.chartData.pie.colors && window.chartData.pie.colors.length > 0 
+            ? window.chartData.pie.colors 
+            : ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#06b6d4'];
+            
         new Chart(pieCtx, {
             type: 'doughnut',
             data: {
-                labels: chartData.pie.labels,
+                labels: window.chartData.pie.labels,
                 datasets: [{
-                    data: chartData.pie.values,
-                    backgroundColor: ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#06b6d4'],
-                    borderWidth: 0
+                    data: window.chartData.pie.values,
+                    backgroundColor: colors,
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                    hoverBorderWidth: 3,
+                    hoverBorderColor: '#ffffff'
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { legend: { position: 'bottom' } }
+                plugins: { 
+                    legend: { 
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            usePointStyle: true,
+                            pointStyle: 'circle'
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed || 0;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                return label + ': ' + value + ' (' + percentage + '%)';
+                            }
+                        }
+                    }
+                },
+                animation: {
+                    animateRotate: (window.chartConfig && window.chartConfig.enable_animations !== false),
+                    animateScale: (window.chartConfig && window.chartConfig.enable_animations !== false),
+                    duration: 1000
+                }
             }
         });
+        console.log('✅ Pie chart created with', colors.length, 'colors');
     }
     
     // Bar Chart
     const barCtx = document.getElementById('barChart');
-    if (barCtx && chartData.bar && chartData.bar.labels && chartData.bar.labels.length > 0) {
+    if (barCtx && window.chartData && window.chartData.bar && window.chartData.bar.labels && window.chartData.bar.labels.length > 0) {
+        const gradient = barCtx.getContext('2d').createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, 'rgba(59, 130, 246, 0.8)');
+        gradient.addColorStop(1, 'rgba(59, 130, 246, 0.2)');
+        
         new Chart(barCtx, {
             type: 'bar',
             data: {
-                labels: chartData.bar.labels,
+                labels: window.chartData.bar.labels,
                 datasets: [{
                     label: 'Daromad',
-                    data: chartData.bar.items,
-                    backgroundColor: 'rgba(59, 130, 246, 0.8)'
+                    data: window.chartData.bar.items,
+                    backgroundColor: gradient,
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    borderSkipped: false,
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { legend: { display: false } }
+                plugins: { 
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const value = context.parsed.y || 0;
+                                return 'Daromad: ' + value.toLocaleString() + ' so\\'m';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString();
+                            }
+                        }
+                    },
+                    x: { grid: { display: false } }
+                },
+                animation: {
+                    duration: (window.chartConfig && window.chartConfig.enable_animations !== false) ? 1000 : 0,
+                    easing: 'easeInOutQuart'
+                }
             }
         });
+        console.log('✅ Bar chart created');
+    }
+}
+
+// Table enhancements
+function initializeTableEnhancements() {
+    const tableResponsive = document.querySelector('.table-responsive');
+    const table = document.querySelector('.modern-table');
+    
+    if (!tableResponsive || !table) {
+        console.log('❌ Table elements not found');
+        return;
     }
     
-    console.log('✅ Everything loaded');
-});
+    // Scroll indicator
+    function updateScrollIndicator() {
+        const isScrollable = tableResponsive.scrollWidth > tableResponsive.clientWidth;
+        const isScrolledToEnd = tableResponsive.scrollLeft >= (tableResponsive.scrollWidth - tableResponsive.clientWidth - 5);
+        
+        if (isScrollable && !isScrolledToEnd) {
+            tableResponsive.classList.add('scrollable');
+        } else {
+            tableResponsive.classList.remove('scrollable');
+        }
+    }
+    
+    // Initial check
+    updateScrollIndicator();
+    
+    // Listen for scroll events
+    tableResponsive.addEventListener('scroll', updateScrollIndicator);
+    
+    // Listen for window resize
+    window.addEventListener('resize', function() {
+        setTimeout(updateScrollIndicator, 100);
+    });
+    
+    // Company column hover effects
+    const companyCells = document.querySelectorAll('.company-cell');
+    const companyHeaders = document.querySelectorAll('.company-column');
+    
+    // Add hover effects for company columns
+    companyHeaders.forEach(function(header, index) {
+        header.addEventListener('mouseenter', function() {
+            highlightCompanyColumn(index, true);
+        });
+        
+        header.addEventListener('mouseleave', function() {
+            highlightCompanyColumn(index, false);
+        });
+    });
+    
+    // Tooltip for company data
+    companyCells.forEach(function(cell) {
+        const companyId = cell.getAttribute('data-company');
+        const productType = cell.getAttribute('data-product');
+        
+        if (companyId && productType) {
+            cell.addEventListener('mouseenter', function() {
+                showCompanyTooltip(cell, companyId, productType);
+            });
+            
+            cell.addEventListener('mouseleave', function() {
+                hideCompanyTooltip();
+            });
+        }
+    });
+    
+    // Mobile swipe hint
+    if (window.innerWidth <= 768) {
+        showMobileSwipeHint();
+    }
+    
+    console.log('✅ Table enhancements initialized');
+}
+
+// Highlight company column
+function highlightCompanyColumn(columnIndex, highlight) {
+    const rows = document.querySelectorAll('.modern-table tbody tr, .modern-table tfoot tr');
+    
+    rows.forEach(function(row) {
+        const cells = row.querySelectorAll('td');
+        const targetCell = cells[5 + columnIndex]; // 5 = fixed columns before company columns
+        
+        if (targetCell && targetCell.classList.contains('company-cell') || targetCell && targetCell.classList.contains('company-total')) {
+            if (highlight) {
+                targetCell.style.backgroundColor = '#e0f2fe';
+                targetCell.style.transform = 'scale(1.02)';
+                targetCell.style.transition = 'all 0.2s ease';
+            } else {
+                targetCell.style.backgroundColor = '';
+                targetCell.style.transform = '';
+            }
+        }
+    });
+}
+
+// Company tooltip
+let tooltipTimeout;
+function showCompanyTooltip(cell, companyId, productType) {
+    clearTimeout(tooltipTimeout);
+    
+    // Get company data from global variable
+    const companyData = window.companyData && window.companyData[companyId] && window.companyData[companyId][productType];
+    
+    if (!companyData || !companyData.policy_count || companyData.policy_count === 0) {
+        return; // Don't show tooltip for empty data
+    }
+    
+    // Create tooltip
+    const tooltip = document.createElement('div');
+    tooltip.className = 'company-tooltip';
+    tooltip.innerHTML = 
+        '<div class=\"tooltip-content\">' +
+        '<strong>' + companyData.avg_percent + '%</strong><br>' +
+        '<small>Polislar: ' + companyData.policy_count + ' ta</small><br>' +
+        '<small>Summa: ' + companyData.total_sold.toLocaleString() + ' so\\'m</small><br>' +
+        '<small>Daromad: ' + companyData.total_earning.toLocaleString() + ' so\\'m</small>' +
+        '</div>';
+    
+    // Style tooltip
+    tooltip.style.cssText = 
+        'position: absolute;' +
+        'background: #1f2937;' +
+        'color: white;' +
+        'padding: 8px 12px;' +
+        'border-radius: 6px;' +
+        'font-size: 12px;' +
+        'z-index: 1000;' +
+        'box-shadow: 0 4px 6px rgba(0,0,0,0.1);' +
+        'pointer-events: none;' +
+        'opacity: 0;' +
+        'transition: opacity 0.2s ease;';
+    
+    document.body.appendChild(tooltip);
+    
+    // Position tooltip
+    const rect = cell.getBoundingClientRect();
+    tooltip.style.left = rect.left + (rect.width / 2) - (tooltip.offsetWidth / 2) + 'px';
+    tooltip.style.top = rect.top - tooltip.offsetHeight - 8 + 'px';
+    
+    // Show tooltip
+    setTimeout(function() { tooltip.style.opacity = '1'; }, 10);
+    
+    // Store reference
+    window.currentTooltip = tooltip;
+}
+
+function hideCompanyTooltip() {
+    tooltipTimeout = setTimeout(function() {
+        if (window.currentTooltip) {
+            window.currentTooltip.style.opacity = '0';
+            setTimeout(function() {
+                if (window.currentTooltip && window.currentTooltip.parentNode) {
+                    window.currentTooltip.parentNode.removeChild(window.currentTooltip);
+                }
+                window.currentTooltip = null;
+            }, 200);
+        }
+    }, 100);
+}
+
+// Mobile swipe hint
+function showMobileSwipeHint() {
+    const tableContainer = document.querySelector('.table-container');
+    if (!tableContainer) return;
+    
+    const hint = document.createElement('div');
+    hint.className = 'mobile-swipe-hint';
+    hint.innerHTML = '<i class=\"bx bx-chevrons-right\"></i> Chapga suring';
+    hint.style.cssText = 
+        'position: absolute;' +
+        'top: 10px;' +
+        'right: 10px;' +
+        'background: rgba(59, 130, 246, 0.9);' +
+        'color: white;' +
+        'padding: 4px 8px;' +
+        'border-radius: 4px;' +
+        'font-size: 12px;' +
+        'z-index: 100;' +
+        'animation: fadeInOut 3s ease-in-out;';
+    
+    // Add animation
+    const style = document.createElement('style');
+    style.textContent = 
+        '@keyframes fadeInOut {' +
+        '0%, 100% { opacity: 0; transform: translateX(10px); }' +
+        '20%, 80% { opacity: 1; transform: translateX(0); }' +
+        '}';
+    document.head.appendChild(style);
+    
+    tableContainer.style.position = 'relative';
+    tableContainer.appendChild(hint);
+    
+    // Remove after animation
+    setTimeout(function() {
+        if (hint.parentNode) {
+            hint.parentNode.removeChild(hint);
+        }
+    }, 3000);
+}
 ", \yii\web\View::POS_READY);
 ?>
