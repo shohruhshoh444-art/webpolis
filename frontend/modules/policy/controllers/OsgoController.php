@@ -52,7 +52,7 @@ class OsgoController extends Controller
     public function behaviors()
     {
         return [
-//            'access' => [
+            //            'access' => [
 //                'class' => AccessControl::className(),
 //                'only' => ['form', 'approve', 'confirm', ],
 //                'rules' => [
@@ -102,9 +102,10 @@ class OsgoController extends Controller
         $result = null;
         $type = 'osgo';
         $session = Yii::$app->session;
-        if (!$session->isActive) $session->open();
+        if (!$session->isActive)
+            $session->open();
 
-        unset($session['model_osgo_calc_drivers'],$session['model_osgo_vehicle']);
+        unset($session['model_osgo_calc_drivers'], $session['model_osgo_vehicle']);
 
         if ($modelOsgo->load(Yii::$app->request->post()) && Yii::$app->request->isAjax && $modelOsgo->validate()) {
             $session_osgo_calc = [
@@ -123,21 +124,23 @@ class OsgoController extends Controller
             ];
 
             if ($modelOsgo->checkVehicleDataAuto()) {
-                $out = PolicyOsgo::_getTechPassData($items, $modelOsgo);
+                $out = Provider::_getTechPassData($items, $modelOsgo);
                 if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
                     $result['osgo'] = $modelOsgo->calculatePremPrice();
                 } else {
                     $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
                 }
+
             } else {
                 $result['osgo'] = $modelOsgo->calculatePremPrice();
             }
 
+
             $use_territory_id = PolicyOsgo::USE_TERRITORY_REGION_CITY;
-            if (!empty($out['USE_TERRITORY']))
-            {
+            if (!empty($out['USE_TERRITORY'])) {
                 $use_territory_id = $modelOsgo->_getUseTerritoryId($out['USE_TERRITORY']);
             }
+
 
             if (!empty($result['osgo']['prem'])) {
                 $session_osgo_calc = [
@@ -153,8 +156,7 @@ class OsgoController extends Controller
 
                 if (!empty($companies)) {
 
-                    foreach ($companies as $key_c => $company)
-                    {
+                    foreach ($companies as $key_c => $company) {
                         $osgo_config = ($company->osgo_config);
                         $tmp_use_t = false;
                         foreach ($osgo_config as $use_t_id => $config) {
@@ -174,6 +176,7 @@ class OsgoController extends Controller
             } else {
                 $result = null;
             }
+
             return $this->renderAjax('index', [
                 'modelOsgo' => $modelOsgo,
                 'companies' => $companies,
@@ -194,10 +197,11 @@ class OsgoController extends Controller
      * @throws NotFoundHttpException
      * @throws BadRequestHttpException
      */
-    public function actionForm($h=null, $cid=1)
+    public function actionForm($h = null, $cid = 1)
     {
         $session = Yii::$app->session;
-        if (!$session->isActive) $session->open();
+        if (!$session->isActive)
+            $session->open();
 
         $model = null;
         $modelDrivers = null;
@@ -206,7 +210,7 @@ class OsgoController extends Controller
 
         if (!empty($h)) {
             $id_model = _model_decrypt($h);
-            $modelClassName = 'backend\modules\policy\models\\'.$id_model['formName'];
+            $modelClassName = 'backend\modules\policy\models\\' . $id_model['formName'];
             $model = $modelClassName::findOne($id_model['id']);
             /* @var $model PolicyOsgo */
             if (!empty($model) && empty($model->ins_anketa_id)) {
@@ -254,7 +258,7 @@ class OsgoController extends Controller
                 if (!empty($session_model)) {
 
                     $attrs = ($session_model);
-                    $model->attributes = (array)$attrs;
+                    $model->attributes = (array) $attrs;
 
                     $attrs = $this->getTechPassData($attrs);
 
@@ -271,11 +275,11 @@ class OsgoController extends Controller
                     $model->setAppPhone();
                     $model->owner_is_driver = ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED);
 
-                    $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM,'driver_limit' => $model->driver_limit_id]);
+                    $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id]);
                 }
             } else {
                 $model->_loadDefaultValues();
-                $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM,'driver_limit' => $model->driver_limit_id]);
+                $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id]);
             }
         }
 
@@ -352,8 +356,8 @@ class OsgoController extends Controller
             if ($valid) {
                 $model->setRegion();
 
-                $title_error_catch = Yii::t('policy','Osgo model exception');
-                $title_error = Yii::t('policy','Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+                $title_error_catch = Yii::t('policy', 'Osgo model exception');
+                $title_error = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $transaction = \Yii::$app->db->beginTransaction();
                 try {
                     $model->setEndDate();
@@ -396,7 +400,7 @@ class OsgoController extends Controller
                             $session_osgo_drivers = $session->has('model_osgo_drivers') ? $session->get('model_osgo_drivers') : [];
 
                             foreach ($modelDrivers as $index => $modelItem) {
-                                if ($count_child_model==PolicyOsgoDriver::MAX_DRIVERS_LIMIT) {
+                                if ($count_child_model == PolicyOsgoDriver::MAX_DRIVERS_LIMIT) {
                                     break;
                                 }
                                 if ($model->isNewRecord) {
@@ -433,10 +437,10 @@ class OsgoController extends Controller
                     } else {
                         $session->addFlash('error', $model->errors);
                         dd($model->errors);
-//                        return $this->redirect(['/payment/payment/index', 'h' => _model_encrypt($model)], 301);
+                        //                        return $this->redirect(['/payment/payment/index', 'h' => _model_encrypt($model)], 301);
                     }
                 } catch (Exception $e) {
-                    _send_error($title_error_catch,$e->getMessage());
+                    _send_error($title_error_catch, $e->getMessage());
                     $session->addFlash('error', $title_error);
                     $transaction->rollBack();
                 }
@@ -476,7 +480,7 @@ class OsgoController extends Controller
             'model' => $model,
             'modelPage' => $modelPage,
             'logo' => Yii::$app->request->hostInfo . Settings::getLogoValue(),
-            'modelDrivers' => (empty($modelDrivers)) ? [new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM,'driver_limit' => $model->driver_limit_id])] : $modelDrivers
+            'modelDrivers' => (empty($modelDrivers)) ? [new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id])] : $modelDrivers
         ]);
     }
 
@@ -491,14 +495,15 @@ class OsgoController extends Controller
         $model = $this->findModelHash($h);
         $modelPage = $this->findPage('osgo_approve');
         if (empty($model->policyOsgoDrivers) && $model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED) {
-            $title = Yii::t('policy','Siz haydovchilar soni CHECKLANGAN polis turini tanladingiz. Kamida 1 nafar haydovchi qo`shishingiz shart');
+            $title = Yii::t('policy', 'Siz haydovchilar soni CHECKLANGAN polis turini tanladingiz. Kamida 1 nafar haydovchi qo`shishingiz shart');
             Yii::$app->session->addFlash('error', $title);
             return $this->redirect(['osgo/form', 'h' => _model_encrypt($model)], 301);
         }
         if (!empty($model->ins_anketa_id)) {
 
             $session = Yii::$app->session;
-            if (!$session->isActive) $session->open();
+            if (!$session->isActive)
+                $session->open();
 
             $session->remove('model_osgo_calc');
             return $this->redirect(['osgo/calculate'], 301);
@@ -537,7 +542,7 @@ class OsgoController extends Controller
         ]);
     }
 
-    public function actionConfirm($h, $p='payme')
+    public function actionConfirm($h, $p = 'payme')
     {
         $model = $this->findModelHash($h);
 
@@ -550,12 +555,13 @@ class OsgoController extends Controller
             if (!$model->save(false)) {
                 Yii::warning("\n\nOSGO ERRORS AFTER POST actionConfirm\n\n");
                 Yii::warning($model->errors);
-                _send_error('OSGO FORM SAVE VALIDATION actionConfirm',json_encode($model->errors));
+                _send_error('OSGO FORM SAVE VALIDATION actionConfirm', json_encode($model->errors));
             }
         }
         if ($model->saveInsAnketa()) {
             $session = Yii::$app->session;
-            if (!$session->isActive) $session->open();
+            if (!$session->isActive)
+                $session->open();
 
             $session->remove('model_osgo_calc');
             $session->remove('model_osgo_vehicle');
@@ -602,14 +608,15 @@ class OsgoController extends Controller
             ];
 
             $session = Yii::$app->session;
-            if (!$session->isActive) $session->open();
+            if (!$session->isActive)
+                $session->open();
 
             $model = new PolicyOsgo();
             if ($session->has('model_osgo_calc')) {
                 $session_model = $session->get('model_osgo_calc');
                 if (!empty($session_model)) {
                     $attrs = ($session_model);
-                    $model->attributes = (array)$attrs;
+                    $model->attributes = (array) $attrs;
                 }
             }
 
@@ -617,7 +624,8 @@ class OsgoController extends Controller
             if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
 
                 $session = Yii::$app->session;
-                if (!$session->isActive) $session->open();
+                if (!$session->isActive)
+                    $session->open();
 
                 $session_osgo_vehicle = [
                     'region_id' => !empty($out['VEHICLE_TERRITORY_ID']) ? $out['VEHICLE_TERRITORY_ID'] : null,
@@ -627,12 +635,12 @@ class OsgoController extends Controller
                     'owner_last_name' => !empty($out['LAST_NAME']) ? $out['LAST_NAME'] : null,
                     'owner_middle_name' => !empty($out['MIDDLE_NAME']) ? $out['MIDDLE_NAME'] : null,
                     'owner_pass_issued_by' => !empty($out['PASSPORT_ISSUED_BY']) ? $out['PASSPORT_ISSUED_BY'] : null,
-                    'owner_pass_issue_date' => !empty($out['PASSPORT_ISSUE_DATE']) ? date('Y-m-d',strtotime($out['PASSPORT_ISSUE_DATE'])) : null,
+                    'owner_pass_issue_date' => !empty($out['PASSPORT_ISSUE_DATE']) ? date('Y-m-d', strtotime($out['PASSPORT_ISSUE_DATE'])) : null,
                     'owner_pinfl' => !empty($out['PINFL']) ? $out['PINFL'] : null,
                     'owner_inn' => !empty($out['INN']) ? $out['INN'] : null,
                     'owner_fy' => !is_null($out['FY']) ? $out['FY'] : null,
                     'owner_is_pensioner' => !empty($out['ISPENSIONER']) ? $out['ISPENSIONER'] : PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
-                    'tech_pass_issue_date' => !empty($out['TECH_PASSPORT_ISSUE_DATE']) ? date('Y-m-d',strtotime($out['TECH_PASSPORT_ISSUE_DATE'])) : null,
+                    'tech_pass_issue_date' => !empty($out['TECH_PASSPORT_ISSUE_DATE']) ? date('Y-m-d', strtotime($out['TECH_PASSPORT_ISSUE_DATE'])) : null,
                     'vehicle_gov_number' => !empty($items['vehicle_gov_number']) ? $items['vehicle_gov_number'] : null,
                     'tech_pass_series' => !empty($items['tech_pass_series']) ? $items['tech_pass_series'] : null,
                     'tech_pass_number' => !empty($items['tech_pass_number']) ? $items['tech_pass_number'] : null,
@@ -646,7 +654,7 @@ class OsgoController extends Controller
                 ];
                 if (!empty($out['BIRTHDAY'])) {
                     $session_osgo_vehicle['owner_birthday'] = $out['BIRTHDAY'];
-                } elseif(!empty($out['PINFL'])) {
+                } elseif (!empty($out['PINFL'])) {
                     $session_osgo_vehicle['owner_birthday'] = _getBirthdayFromPinfl($out['PINFL']);
                 }
                 if (!empty($out['PASSPORT_SERIES'])) {
@@ -680,14 +688,15 @@ class OsgoController extends Controller
             ];
 
             $session = Yii::$app->session;
-            if (!$session->isActive) $session->open();
+            if (!$session->isActive)
+                $session->open();
 
             $model = new PolicyOsgo();
             if ($session->has('model_osgo_calc')) {
                 $session_model = $session->get('model_osgo_calc');
                 if (!empty($session_model)) {
                     $attrs = is_string($session_model) ? json_decode($session_model) : $session_model;
-                    $model->attributes = (array)$attrs;
+                    $model->attributes = (array) $attrs;
                 }
             }
 
@@ -696,7 +705,8 @@ class OsgoController extends Controller
             if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
 
                 $session = Yii::$app->session;
-                if (!$session->isActive) $session->open();
+                if (!$session->isActive)
+                    $session->open();
 
                 $session_osgo_vehicle = [
                     'owner_orgname' => !empty($out['ORGNAME']) ? $out['ORGNAME'] : null,
@@ -704,12 +714,12 @@ class OsgoController extends Controller
                     'owner_last_name' => !empty($out['LAST_NAME']) ? $out['LAST_NAME'] : null,
                     'owner_middle_name' => !empty($out['MIDDLE_NAME']) ? $out['MIDDLE_NAME'] : null,
                     'owner_pass_issued_by' => !empty($out['PASSPORT_ISSUED_BY']) ? $out['PASSPORT_ISSUED_BY'] : null,
-                    'owner_pass_issue_date' => !empty($out['PASSPORT_ISSUE_DATE']) ? date('Y-m-d',strtotime($out['PASSPORT_ISSUE_DATE'])) : null,
+                    'owner_pass_issue_date' => !empty($out['PASSPORT_ISSUE_DATE']) ? date('Y-m-d', strtotime($out['PASSPORT_ISSUE_DATE'])) : null,
                     'owner_pinfl' => !empty($out['PINFL']) ? $out['PINFL'] : null,
                     'owner_inn' => !empty($out['INN']) ? $out['INN'] : null,
                     'owner_fy' => !is_null($out['FY']) ? $out['FY'] : null,
                     'owner_is_pensioner' => !empty($out['ISPENSIONER']) ? $out['ISPENSIONER'] : PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
-                    'tech_pass_issue_date' => !empty($out['TECH_PASSPORT_ISSUE_DATE']) ? date('Y-m-d',strtotime($out['TECH_PASSPORT_ISSUE_DATE'])) : null,
+                    'tech_pass_issue_date' => !empty($out['TECH_PASSPORT_ISSUE_DATE']) ? date('Y-m-d', strtotime($out['TECH_PASSPORT_ISSUE_DATE'])) : null,
                     'vehicle_gov_number' => !empty($items['vehicle_gov_number']) ? $items['vehicle_gov_number'] : null,
                     'tech_pass_series' => !empty($items['tech_pass_series']) ? $items['tech_pass_series'] : null,
                     'tech_pass_number' => !empty($items['tech_pass_number']) ? $items['tech_pass_number'] : null,
@@ -729,7 +739,7 @@ class OsgoController extends Controller
                 }
                 if (!empty($out['BIRTHDAY'])) {
                     $session_osgo_vehicle['owner_birthday'] = $out['BIRTHDAY'];
-                } elseif(!empty($out['PINFL'])) {
+                } elseif (!empty($out['PINFL'])) {
                     $session_osgo_vehicle['owner_birthday'] = _getBirthdayFromPinfl($out['PINFL']);
                 }
                 if (!empty($out['PASSPORT_SERIES'])) {
@@ -762,10 +772,11 @@ class OsgoController extends Controller
                 'pass_number' => mb_strtoupper($post['pass_number']),
                 'driver_id' => (!is_null($post['driver_id']) && $post['driver_id'] != '') ? $post['driver_id'] : null,
             ];
-            $out = Provider::_getPassBirthdayDataKSV2($items);
+            $out = Provider::_getPassBirthdayData($items);
 
             $session = Yii::$app->session;
-            if (!$session->isActive) $session->open();
+            if (!$session->isActive)
+                $session->open();
 
             if (!empty($out) && is_array($out) && empty($out['ERROR']) && !is_null($items['driver_id'])) {
 
@@ -803,7 +814,7 @@ class OsgoController extends Controller
                 if (!empty($out['PINFL'])) {
                     $session_osgo_applicant['pinfl'] = $out['PINFL'];
                 }
-//                if (!empty($out['REGION_ID'])) {
+                //                if (!empty($out['REGION_ID'])) {
 //                    $session_osgo_applicant
 //                    ['owner_region'] = $out['REGION_ID'];
 //                }
@@ -833,19 +844,19 @@ class OsgoController extends Controller
                 'driver_id' => (!is_null($post['driver_id']) && $post['driver_id'] != '') ? $post['driver_id'] : null,
                 'vehicle_gov_number' => (!is_null($post['vehicle_gov_number']) && $post['vehicle_gov_number'] != '') ? $post['vehicle_gov_number'] : null,
             ];
-            $out = Provider::_getDriverSummaryDataKSV2($items);
-            if (!empty($out['ISPENSIONER']) && ($out['ISPENSIONER']) > 1){
+            $out = Provider::_getDriverSummaryDataMyInsurance($items);
+            if (!empty($out['ISPENSIONER']) && ($out['ISPENSIONER']) > 1) {
                 $items['govNumber'] = $items['vehicle_gov_number'];
                 $discount = Provider::_getProvidedDiscountsDataKSV2($items);
-                if (is_array($discount) && empty($discount['ERROR']) && empty($discount['POLICY']))
-                {
+                if (is_array($discount) && empty($discount['ERROR']) && empty($discount['POLICY'])) {
                     $out['ISPENSIONER'] = intval($out['ISPENSIONER']);
-                }else {
+                } else {
                     $out['ISPENSIONER'] = 1;
                 }
             }
             $session = Yii::$app->session;
-            if (!$session->isActive) $session->open();
+            if (!$session->isActive)
+                $session->open();
 
             if (!empty($out) && is_array($out) && empty($out['ERROR']) && !is_null($items['driver_id'])) {
 
@@ -866,7 +877,7 @@ class OsgoController extends Controller
                 }
                 if (!empty($out['BIRTH_DATE'])) {
                     $session_osgo_drivers[$items['driver_id']]['birthday'] = $out['BIRTH_DATE'];
-                } elseif(!empty($out['PINFL'])) {
+                } elseif (!empty($out['PINFL'])) {
                     $session_osgo_drivers[$items['driver_id']]['birthday'] = _getBirthdayFromPinfl($out['PINFL']);
                 }
                 if (!empty($out['LICENSE_SERIA'])) {
@@ -892,7 +903,7 @@ class OsgoController extends Controller
                 }
                 if (!empty($out['BIRTH_DATE'])) {
                     $session_osgo_vehicle['owner_birthday'] = $out['BIRTH_DATE'];
-                } elseif(!empty($out['PINFL'])) {
+                } elseif (!empty($out['PINFL'])) {
                     $session_osgo_vehicle['owner_birthday'] = _getBirthdayFromPinfl($out['PINFL']);
                 }
                 if (!empty($out['FIRST_NAME_LATIN'])) {
@@ -950,22 +961,22 @@ class OsgoController extends Controller
 
         if ($post = Yii::$app->request->post()) {
             if (!empty($post['depdrop_all_params']['policyosgo-owner_region'])) {
-                if (($_id = (int)$post['depdrop_all_params']['policyosgo-owner_region']) > 0) {
+                if (($_id = (int) $post['depdrop_all_params']['policyosgo-owner_region']) > 0) {
                     if (!empty($out = HandbookFondRegion::_getItemsListByInsParam($_id, false))) {
-                        return ['output'=>$out, 'selected'=>''];
+                        return ['output' => $out, 'selected' => ''];
                     }
                 }
             }
             if (!empty($post['depdrop_all_params']['policyosgo-app_region'])) {
-                if (($_id = (int)$post['depdrop_all_params']['policyosgo-app_region']) > 0) {
+                if (($_id = (int) $post['depdrop_all_params']['policyosgo-app_region']) > 0) {
                     if (!empty($out = HandbookFondRegion::_getItemsListByInsParam($_id, false))) {
-                        return ['output'=>$out, 'selected'=>''];
+                        return ['output' => $out, 'selected' => ''];
                     }
                 }
             }
         }
 
-        return ['output'=>'', 'selected'=>''];
+        return ['output' => '', 'selected' => ''];
 
     }
 
@@ -983,7 +994,7 @@ class OsgoController extends Controller
             return $model;
         }
 
-        throw new NotFoundHttpException(Yii::t('policy','The requested page does not exist.'));
+        throw new NotFoundHttpException(Yii::t('policy', 'The requested page does not exist.'));
     }
 
     /**
@@ -996,13 +1007,13 @@ class OsgoController extends Controller
         $id_model = _model_decrypt($h);
 
         if (!empty($id_model['id']) && !empty($id_model['formName'])) {
-            $modelClassName = 'backend\modules\policy\models\\'.$id_model['formName'];
+            $modelClassName = 'backend\modules\policy\models\\' . $id_model['formName'];
             if (($model = $modelClassName::findOne($id_model['id'])) !== null) {
                 return $model;
             }
         }
 
-        throw new NotFoundHttpException(Yii::t('policy','The requested page does not exist.'));
+        throw new NotFoundHttpException(Yii::t('policy', 'The requested page does not exist.'));
     }
 
 

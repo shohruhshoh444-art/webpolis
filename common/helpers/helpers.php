@@ -25,6 +25,7 @@ if ($domainName == MAIN_DOMAIN_NAME) {
 }
 define("EBASE_URL_INS_V1", "https://api.ksc.uz/");
 define("EBASE_URL_INS_V1_TOKEN", "c71c355bdf78958df561854763a300ce");
+define('EBASE_URL_MYINSURANCE', 'http://online.myinsurance.uz:7223/online/ins/');
 
 if ($domainName == LOCAL_DOMAIN_NAME) {
     define("LOCAL_DOMAIN", true);
