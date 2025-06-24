@@ -83,7 +83,6 @@ buttons.forEach(button => {
 
 
 document.addEventListener('DOMContentLoaded', () => {
-    const carNumberInput = document.getElementById('car-number');
     const passportSeriesInput = document.querySelector('.form-aag');
     const passportNumberInput = document.querySelector('.pasport-namber:not(#car-number)');
     const calculateBtn = document.getElementsByClassName('.kalkulator-akkardion');
@@ -139,62 +138,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Enter') {
             e.preventDefault();
         }
-    });
-});
-
-document.addEventListener('DOMContentLoaded', () => {
-    const calculateBtn = document.querySelector('.kalkulator-akkardion');
-    const carNumberInput = document.getElementById('car-number');
-    const passportSeriesInput = document.querySelector('.form-aag');
-    const passportNumberInput = document.querySelector('.pasport-namber');
-
-    const inputs = [carNumberInput, passportSeriesInput, passportNumberInput];
-
-    function clearErrors() {
-        inputs.forEach(input => {
-            input.classList.remove('input-error');
-            const errorEl = input.parentNode.querySelector('.error-message');
-            if (errorEl) errorEl.remove();
-        });
-    }
-
-    function showError(input, message) {
-        input.classList.add('input-error');
-
-        // Agar xatolik xabari yo'q bo'lsa, qo'shamiz
-        if (!input.parentNode.querySelector('.error-message')) {
-            const errorMsg = document.createElement('div');
-            errorMsg.classList.add('error-message');
-            errorMsg.textContent = message;
-            input.parentNode.appendChild(errorMsg);
-        }
-    }
-
-    calculateBtn.addEventListener('click', () => {
-        clearErrors();
-
-        let hasError = false;
-
-        if (carNumberInput.value.trim() === '') {
-            showError(carNumberInput, 'To\'ldirish majburiy');
-            hasError = true;
-        }
-        if (passportSeriesInput.value.trim() === '') {
-            showError(passportSeriesInput, '');
-            hasError = true;
-        }
-        if (passportNumberInput.value.trim() === '') {
-            showError(passportNumberInput, 'To\'ldirish majburiy');
-            hasError = true;
-        }
-
-        if (hasError) return;
-
-        // Akardionni ochamiz
-        const collapseEl = document.getElementById('collapseExample');
-        const bsCollapse = new bootstrap.Collapse(collapseEl, {
-            toggle: true
-        });
     });
 });
 
