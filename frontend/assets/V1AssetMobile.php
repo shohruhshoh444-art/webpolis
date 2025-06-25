@@ -25,6 +25,7 @@ class V1AssetMobile extends AssetBundle
 
         'assets/js/bootstrap.bundle.min.js',
         'assets/js/main.js',
+        'assets/script/main.js',
         'assets/js/swiper-bundle.min.js',
 
     ];
