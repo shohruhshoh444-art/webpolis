@@ -14,12 +14,25 @@ class Utils extends Component
       die;
   }
 
-  public static function safe_set(&$target, $key, $source, $source_key = null)
+  public static function safe_set(&$target, $key, $source, $source_key = null): void
   {
     $source_key = $source_key ?? $key;
 
-    if (!empty($source[$source_key])) {
-      $target[$key] = $source[$source_key];
+    $value = null;
+    if (is_array($source) && !empty($source[$source_key])) {
+      $value = $source[$source_key];
+    } elseif (is_object($source) && !empty($source->$source_key)) {
+      $value = $source->$source_key;
+    }
+
+    if ($value !== null) {
+      if (is_array($target)) {
+        $target[$key] = $value;
+      } elseif (is_object($target)) {
+        $target->$key = $value;
+      } else {
+        throw new \InvalidArgumentException('Target must be array or object');
+      }
     }
   }
 
