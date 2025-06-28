@@ -47,8 +47,11 @@ class HandBookIns extends Model
     const METHOD_OSGOR_GET_OKED_LIST = 'product/osgor/oked';
     const METHOD_OSGOR_GET_OKONX_LIST = 'product/osgor/okonx';
     const METHOD_OSGOR_POST_CALC_PREM = 'product/osgor/calculate';
+    const METHOD_OSGOR_POST_CALC_PREM_ALSKOM = 'v1/osgor/calculator';
 
     const METHOD_OSGOR_POST_CREATE_ANKETA = 'product/osgor/create';
+    const METHOD_OSGOR_POST_CREATE_ANKETA_ALSKOM = 'v1/osgor/contract/create';
+
 
     public $policy_series;
     public $policy_number;
