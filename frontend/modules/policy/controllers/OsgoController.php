@@ -700,7 +700,7 @@ class OsgoController extends Controller
                 }
             }
 
-            $out = PolicyOsgo::_getTechPassData($items, $model);
+            $out = Provider::_getTechPassData($items, $model);
 
             if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
 

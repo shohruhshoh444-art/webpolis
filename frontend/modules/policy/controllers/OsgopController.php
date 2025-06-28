@@ -7,6 +7,7 @@ use backend\models\page\SourceCounter;
 use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyOsgo;
+use backend\modules\policy\models\Provider;
 use backend\modules\telegram\models\BotUser;
 use common\models\Settings;
 use Exception;
@@ -443,7 +444,7 @@ class OsgopController extends Controller
                 'pass_number' => mb_strtoupper($post['pass_number']),
                 'driver_id' => null,
             ];
-            $out = PolicyOsgo::_getPassBirthdayData($items);
+            $out = Provider::_getPassBirthdayData($items);
 
             $session = Yii::$app->session;
             if (!$session->isActive) $session->open();

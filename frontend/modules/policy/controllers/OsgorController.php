@@ -303,7 +303,7 @@ class OsgorController extends Controller
         if ($model->load(Yii::$app->request->post())) {
             $model->owner_inn = preg_replace('/\D/', '', $model->owner_inn);
             $model->org_annual_salary = preg_replace('/\D/', '', $model->org_annual_salary);
-            $out = $model->calculatePremPriceOsgor();
+            $out = $model->_calculatePrepPriceOsgorAlskom();
         }
         return $out;
 
