@@ -124,7 +124,7 @@ if ($("#video-file").length && $("#video-button").length && $("#video-icon").len
 // ended, when the video ends
     videoFile.addEventListener('ended', finalVideo)
 }
-$(document).ready(function () {
+$(document).on('DOMContentLoaded', function () {
     function disabled() {
         $(document).find(".calculate-result-js").addClass("disabled");
         $(document).find(".calculate-result-js").removeClass("activate");
