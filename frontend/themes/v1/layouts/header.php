@@ -132,7 +132,7 @@ $marqueeText = $latestPost ? $latestPost->title : '';
             </li>
         </ul>
         <!--            --><?php //= $this->render('inc/menu-top-main') ?>
-        <a href="tel:+998781200007" target="_blank">
+        <a href="https://t.me/bekinternet_007" target="_blank">
             <button class="header-navbar-button fw-medium me-4" data-bs-toggle="modal"
                     data-bs-target="#SendmessageModal" data-bs-whatever="@fat">
                 <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/teligram-logo.svg" class="me-2" alt="">
