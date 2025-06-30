@@ -835,6 +835,22 @@ class Provider
 
         return $data;
     }
+    public static function getDriverSummaryData($items = null, $companyID = Company::COMPANY_DEFAULT): array {
+        $response = [];
+        switch ($companyID) {
+            case Company::COMPANY_KS:
+                $response = self::tryApiChain(
+                    [
+                        [self::class, '_getDriverSummaryDataMyInsurance'],
+                        [self::class, '_getDriverSummaryDataKSV2'],
+                    ],
+                    [$items]
+                );
+                break;
+        }
+        return $response;
+    }
+
 
     public static function _getDriverSummaryDataKSV2($items = null): array
     {
