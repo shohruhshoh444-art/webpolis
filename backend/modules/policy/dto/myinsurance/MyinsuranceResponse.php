@@ -5,6 +5,8 @@ namespace backend\modules\policy\dto\myinsurance;
 class MyinsuranceResponse
 {
     public int $error = 0;
+    public string $code = '';
+
     public ?string $errorMessage = null;
     public ?array $result = null;
 
@@ -24,6 +26,12 @@ class MyinsuranceResponse
 
     public function isOk(): bool
     {
-        return $this->error === 0;
+        $isOk = true;
+
+        if ($this->error === 0 or $this->code === 'Unauthorized') {
+            $isOk = false;
+        }
+
+        return $isOk;
     }
 }
