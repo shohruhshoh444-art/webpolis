@@ -58,6 +58,11 @@ class MyinsurancePersonInfoDto
             'Y-m-d',
             $this->birthDate
         );
+
+        if ($converted_date === false) {
+            return '';
+        }
+
         $converted_date = $converted_date->format('d.m.Y');
         return $converted_date;
     }
