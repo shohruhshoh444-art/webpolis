@@ -28,7 +28,7 @@ class MyinsuranceResponse
     {
         $isOk = true;
 
-        if ($this->error === 0 or $this->code === 'Unauthorized') {
+        if ($this->error !== 0 || $this->code === 'Unauthorized') {
             $isOk = false;
         }
 

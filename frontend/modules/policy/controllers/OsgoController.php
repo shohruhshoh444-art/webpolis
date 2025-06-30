@@ -844,7 +844,7 @@ class OsgoController extends Controller
                 'driver_id' => (!is_null($post['driver_id']) && $post['driver_id'] != '') ? $post['driver_id'] : null,
                 'vehicle_gov_number' => (!is_null($post['vehicle_gov_number']) && $post['vehicle_gov_number'] != '') ? $post['vehicle_gov_number'] : null,
             ];
-            $out = Provider::_getDriverSummaryDataMyInsurance($items);
+            $out = Provider::getDriverSummaryData($items);
             if (!empty($out['ISPENSIONER']) && ($out['ISPENSIONER']) > 1) {
                 $items['govNumber'] = $items['vehicle_gov_number'];
                 $discount = Provider::_getProvidedDiscountsDataKSV2($items);
