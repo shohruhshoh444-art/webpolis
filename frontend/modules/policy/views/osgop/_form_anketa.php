@@ -30,9 +30,9 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
         'class' => 'v-form',
     ]
 ]); ?>
-<?php if (is_mobile_app()):?>
+<?php if (is_mobile_app()): ?>
     <div class="help-block-hint fs-1-self fw-900 text-center my-3 primary-title-color"><?= $this->title ?></div>
-<?php endif;?>
+<?php endif; ?>
     <div class="row custom-row--lg <?= is_mobile_app() ? 'mb-0' : 'mb-3' ?>">
         <div class="col-lg-8 col-12">
 
@@ -677,25 +677,30 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
             <?php $submit_enbled = true; ?>
             <?php if ($submit_enbled): ?>
                 <div id="submit-button" class="flex-column <?= ($model->isNewRecord) ? 'd-none' : ''; ?> mt-3">
+                    <?php
+                    $isAgent = Yii::$app->user->can('agent');
+                    $this->registerJsVar('isAgent', $isAgent); // JavaScriptga uzatamiz
+                    ?>
+                    <?php if (!$isAgent): ?>
+                        <div class="page-footer-button mt-2">
+                            <?php
+                            $label = $model->getAttributeLabel('offer');
+                            $lang = _lang();
+                            $offer_link = Url::to(['/rule/osgo']);
+                            $offer_label = Yii::t('policy', '«Пользовательского соглашения»');
+                            $offer_label = '<a href="' . $offer_link . '" data-pjax="0" class="offer" type="button" data-toggle="" data-target="#offerModal" target="_blank"><i class="text-primary">' . $offer_label . '</i></a>';
+                            $label_complate = Yii::t('policy', '{label} {link}', ['label' => $label, 'link' => $offer_label]);
+                            $template = '{input} {error}{hint}';
+                            echo $form->field($model, 'offer', [
+                                'template' => $template
+                            ])->checkbox([
+                                'label' => $label_complate,
+                                'class' => 'on-change-insurer accent-color fs-3 my-3',
+                            ])->label($label_complate);
+                            ?>
 
-                    <div class="page-footer-button mt-2">
-                        <?php
-                        $label = $model->getAttributeLabel('offer');
-                        $lang = _lang();
-                        $offer_link = Url::to(['/rule/osgo']);
-                        $offer_label = Yii::t('policy', '«Пользовательского соглашения»');
-                        $offer_label = '<a href="' . $offer_link . '" data-pjax="0" class="offer" type="button" data-toggle="" data-target="#offerModal" target="_blank"><i class="text-primary">' . $offer_label . '</i></a>';
-                        $label_complate = Yii::t('policy', '{label} {link}', ['label' => $label, 'link' => $offer_label]);
-                        $template = '{input} {error}{hint}';
-                        echo $form->field($model, 'offer', [
-                            'template' => $template
-                        ])->checkbox([
-                            'label' => $label_complate,
-                            'class' => 'on-change-insurer accent-color fs-3 my-3',
-                        ])->label($label_complate);
-                        ?>
-
-                    </div>
+                        </div>
+                    <?php endif; ?>
 
                     <div class="contact-us-page__left">
 
@@ -703,7 +708,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                             <div class="page-footer-button">
                                 <div class="form-group">
                                     <?php $btn_class = is_mobile_app() ? 'mb-0' : 'mb-5' ?>
-                                    <?= Html::submitButton(Yii::t('policy', 'Перейти к просмотру'), ['class' => 'btn btn-success btn-sm-fluid btn-xs s-custom-btn s-custom-primary s-custom-btn--icon mt-5 btn btn-success submitForm ' . $btn_class, 'data-pjax' => false, 'disabled' => true]) ?>
+                                    <?= Html::submitButton(Yii::t('policy', 'Перейти к просмотру'), ['class' => 'btn btn-success btn-sm-fluid btn-xs s-custom-btn s-custom-primary s-custom-btn--icon mt-5 btn btn-success submitForm ' . $btn_class, 'data-pjax' => false, 'disabled' => !$isAgent,]) ?>
                                 </div>
                             </div>
                         </div>
@@ -747,6 +752,10 @@ $(function() {
         
         // $.pjax.defaults.scrollTo = false;
         function checkAgree() {
+            if (typeof isAgent !== 'undefined' && isAgent === true) {
+        $('.submitFormOsgo').removeAttr('disabled');
+        return true;
+    }
           if ($('#policyosgo-offer').prop('checked')) {
               $('.submitForm').removeAttr('disabled')
               return true;

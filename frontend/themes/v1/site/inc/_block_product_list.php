@@ -1,21 +1,24 @@
 <?php
 
+use backend\models\insurance\InsuranceProduct;
+use backend\modules\policy\models\Company;
+use backend\modules\policy\models\PolicyOsgo;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\widgets\ActiveForm;
 use yii\widgets\Pjax;
 
-/* @var $model \backend\modules\policy\models\PolicyOsgo */
-/* @var $companies \backend\modules\policy\models\Company */
-/* @var $company \backend\modules\policy\models\Company */
+/* @var $model PolicyOsgo */
+/* @var $companies Company */
+/* @var $company Company */
 /* @var $result array */
-/* @var $product_list_online \backend\models\insurance\InsuranceProduct */
-/* @var $item \backend\models\insurance\InsuranceProduct */
+/* @var $product_list_online InsuranceProduct */
+/* @var $item InsuranceProduct */
 
 ?>
 
-<?php if (!empty($product_list_online)): ?>
+<?php //if (!empty($product_list_online)): ?>
     <!--==================== CALCULATOR | Shohrux ====================-->
     <section class="calculator-section py-5" id="purchase">
         <div class="container">
@@ -73,7 +76,7 @@ use yii\widgets\Pjax;
         </div>
     </section>
 
-<?php endif;?>
+<?php //endif;?>
 
 <?php
 $progressValue = 0;
