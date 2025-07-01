@@ -9,6 +9,7 @@ class MyinsuranceResponse
 
     public ?string $errorMessage = null;
     public ?array $result = null;
+    public ?array $data = null;
 
     /**
      * Populates the base error and message.
@@ -22,15 +23,18 @@ class MyinsuranceResponse
         if (!$this->isOk()) {
             $this->result = $data['result'] ?? null;
         }
+	$this->data = $data;
     }
 
     public function isOk(): bool
     {
         $isOk = true;
 
-        if ($this->error !== 0 || $this->code === 'Unauthorized') {
+        if ($this->error !== 0 || $this->code === 'Unauthorized' || $this->data === null || empty($this->data)) {
             $isOk = false;
         }
+
+	if (!empty($this->data) && $this->data['code'] == 'Unauthorized') $isOk = false;
 
         return $isOk;
     }

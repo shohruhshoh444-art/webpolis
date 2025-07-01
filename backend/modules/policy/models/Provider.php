@@ -902,6 +902,7 @@ class Provider
         $response = $handBookService->sendRequestIns();
         $myins_driver_summary_data = new MyinsuranceDriverSummaryData();
         $myins_driver_summary_data->load($response);
+	
 
         $data['ERROR'] = $myins_driver_summary_data->error;
         $data['ERROR_MESSAGE'] = $myins_driver_summary_data->errorMessage;
