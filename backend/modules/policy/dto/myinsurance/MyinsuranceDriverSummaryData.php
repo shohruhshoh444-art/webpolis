@@ -57,6 +57,10 @@ class DriverInfoDto
             }
         }
     }
+
+    public function isOk() : bool {
+        return !empty($this->licenseNumber) || !empty($this->licenseSeria) || !empty($this->issueDate);
+    }
 }
 
 class DiscountInfoDto

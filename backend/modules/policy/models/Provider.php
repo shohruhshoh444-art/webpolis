@@ -40,7 +40,12 @@ class Provider
                 continue;
             }
 
-            $result = call_user_func_array($function, $args);
+            try {
+                $result = call_user_func_array($function, $args);
+            } catch (\Exception $e) {
+                Yii::error("Error calling function " . (is_array($function) ? implode('::', $function) : $function) . ": " . $e->getMessage(), __METHOD__);
+                continue;
+            }
 
             if (is_array($result) && isset($result['ERROR']) && $result['ERROR'] != 0) {
                 continue;
@@ -918,8 +923,15 @@ class Provider
             $data['ADDRESS'] = !empty($myins_driver_summary_data->DriverPersonInfo->address) ? trim(mb_strtoupper($myins_driver_summary_data->DriverPersonInfo->address)) : null;
             $data['GENDER'] = $myins_driver_summary_data->DriverPersonInfo->gender;
             $data['ISPENSIONER'] = $myins_driver_summary_data->DiscountInfo->isPensioner;
-            $data['LICENSE_NUMBER'] = $myins_driver_summary_data->DriverInfo->licenseNumber;
-            $data['LICENSE_SERIA'] = $myins_driver_summary_data->DriverInfo->licenseSeria;
+
+            if ($myins_driver_summary_data->DriverInfo->isOk()) {
+                $data['LICENSE_NUMBER'] = $myins_driver_summary_data->DriverInfo->licenseNumber;
+                $data['LICENSE_SERIA'] = $myins_driver_summary_data->DriverInfo->licenseSeria;
+            } else {
+                $data['LICENSE_NUMBER'] = null;
+                $data['LICENSE_SERIA'] = null;
+            }
+            
 
             if ($myins_driver_summary_data->DriverPersonInfo->getIdCardDocument()) {
                 $data['ISSUED_BY'] = $myins_driver_summary_data->DriverPersonInfo->getIdCardDocument()->docgiveplace;
