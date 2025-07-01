@@ -86,7 +86,7 @@ return [
     ],
     'components' => [
         'request' => [
-            'hostInfo' => 'https://webpolis.uz',
+//            'hostInfo' => 'https://webpolis.uz',
             'csrfParam' => '_csrf-frontend',
             'baseUrl' => '',
         ],

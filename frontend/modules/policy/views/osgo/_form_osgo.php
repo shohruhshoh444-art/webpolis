@@ -34,8 +34,22 @@ $isShow = !empty($result['osgo']['prem']);
             </div>
 
             <div class="kalkulator-button mb-4">
-                <button id="btn-osago" class="bg-transparent btn-option fw-medium mb-3">
+                <button id="btn-osago" class="bg-transparent btn-option fw-medium mb-3 active">
                     <?= Yii::t('frontend', 'OSAGO') ?>
+                </button>
+                <button
+                        id="btn-osgop"
+                        class="bg-transparent fw-medium mb-3"
+                        onclick="window.open('http://webpolis.lc/policy/osgop/form', '_blank')"
+                >
+                    <?= Yii::t('frontend', 'OSGOP') ?>
+                </button>
+                <button
+                        id="btn-osgor"
+                        class="bg-transparent fw-medium mb-3"
+                        onclick="window.open('http://webpolis.lc/policy/osgor/form', '_blank')"
+                >
+                    <?= Yii::t('frontend', 'OSGOR') ?>
                 </button>
             </div>
 
