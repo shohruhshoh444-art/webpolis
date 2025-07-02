@@ -7,6 +7,7 @@ use backend\modules\user\models\UserProduct;
 use common\library\click\Click;
 use common\library\paycom\Paycom\PaycomSubscribeForm;
 use common\library\payment\models\PaymentTransaction;
+use common\library\uzumbank\UzumBank;
 use common\models\User;
 use Yii;
 use yii\behaviors\TimestampBehavior;
@@ -330,6 +331,32 @@ class PolicyOrder extends \yii\db\ActiveRecord
             'osgo' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? 'osgo' : null,
             'merchant_id' => !empty($model->company->companyPaymentClick->merchant_id) ? $model->company->companyPaymentClick->merchant_id : null,
             'service_id' => !empty($model->company->companyPaymentClick->service_id) ? $model->company->companyPaymentClick->service_id : null,
+        ]);
+        return ($paylink);
+    }
+
+
+    public function getPaymentUzumLink()
+    {
+        $model = $this->policyModel;
+        $model->refresh();
+        $h = _model_encrypt($model);
+        $id_model = _model_decrypt($h);
+        $paymentService = new UzumBank();
+        if (!empty($model->pay_link_uzum)) {
+            $paylink = $model->pay_link_uzum;
+            return ($paylink);
+        }
+        $content = [
+            'orderId' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? $model->ins_anketa_id : $model->policyOrder->id,
+            'amount' => $model->policyOrder->totalAmountPolicy*1,
+        ];
+        $paymentService->performTransaction($content);
+        $paylink = $paymentService->generatePayLink([
+            'h' => $h,
+            'orderId' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? $model->ins_anketa_id : $model->policyOrder->id,
+            'amount' => $model->policyOrder->total_amount,
+            'service_id' => !empty($model->company->companyPaymentUzum->service_id) ? $model->company->companyPaymentUzum->service_id : null,
         ]);
         return ($paylink);
     }

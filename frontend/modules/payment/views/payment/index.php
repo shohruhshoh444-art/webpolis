@@ -150,7 +150,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 class="row gap-2 gap-md-0">
                                 <?php foreach ($payment_type_list as $key => $item): ?>
                                     <?php $uniqueId = 'qrcode-' . $key; ?>
-                                    <div class="d-flex flex-column gap-2 col-md-6 col-12 align-items-center">
+                                    <div class="d-flex flex-column gap-2 col-md-4 col-sm-6 col-12 align-items-center">
                                         <label class="d-flex checkbox w-200 modal-img justify-content-center" style="height: 60px">
                                             <a href="<?= $item['url'] ?>" target="_blank"
                                                 class="d-flex align-items-center shadow p-3 bg-light rounded shadow-hover transition-ease-in-out card p-3 justify-content-center "

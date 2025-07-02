@@ -58,7 +58,7 @@ class PaymentController extends Controller
             if (!$session->isActive) $session->open();
             $program = $session->get('model_travel_program');
 
-            $payments = PaymentTransaction::getPaymentTypeImgArray();
+            $payments = PaymentTransaction::getPaymentTypeImgArray(null, $model->company_id);
             $payment_type_list = [];
             foreach ($payments as $type => $payment) {
                 switch ($type) {
@@ -80,6 +80,13 @@ class PaymentController extends Controller
                         $payment_type_list[$type] = [
                             'name' => $payment,
                             'url' => '/payment/apelsin/pay',
+                            'h' => $h
+                        ];
+                        break;
+                    case PaymentTransaction::PAYMENT_TYPE_UZUM:
+                        $payment_type_list[$type] = [
+                            'name' => $payment,
+                            'url' => $model->policyOrder->getPaymentUzumLink(),
                             'h' => $h
                         ];
                         break;

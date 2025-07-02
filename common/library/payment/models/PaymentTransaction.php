@@ -2,6 +2,7 @@
 
 namespace common\library\payment\models;
 
+use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyOrder;
 use common\models\User;
 use Yii;
@@ -182,6 +183,7 @@ class PaymentTransaction extends \yii\db\ActiveRecord
     const PAYMENT_TYPE_OSON = 'oson';
     const PAYMENT_TYPE_TEST = 'test';
     const PAYMENT_TYPE_TEST_1 = 'test-1';
+    const PAYMENT_TYPE_UZUM = 'uzum';
 
     /**
      * Status Array
@@ -207,12 +209,16 @@ class PaymentTransaction extends \yii\db\ActiveRecord
      * @param integer|null $status
      * @return array|string
      */
-    public static function getPaymentTypeImgArray($status = null)
+    public static function getPaymentTypeImgArray($status = null, $company_id = null)
     {
         $array = [
             self::PAYMENT_TYPE_PAYME => Html::img('@web/payment/payme.png', ['class' => 'w-75 payment-type-img']),
             self::PAYMENT_TYPE_CLICK => Html::img('@web/payment/click.png', ['class' => 'w-75 payment-type-img']),
         ];
+
+        if (!empty($company_id) && $company_id == Company::COMPANY_MY) {
+            $array[self::PAYMENT_TYPE_UZUM] = Html::img('@web/payment/uzum.webp', ['class' => 'w-100 px-0 payment-type-img']);
+        }
 
         return $status === null ? $array : $array[$status];
     }
