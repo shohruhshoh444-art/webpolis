@@ -20,6 +20,7 @@ use yii\helpers\Url;
 /* @var $company Company */
 /* @var $oldData array */
 /* @var $existingCards array */ // BU QATORNI QO'SHING
+
 ?>
 
 <div class="user-form  box box-body">
@@ -270,276 +271,286 @@ use yii\helpers\Url;
 
 </div>
 <?php
+// PHP'da user rolini oldindan aniqlash
+$phoneRequired = true; // default
+if ($model->scenario === $model::SCENARIO_USER_UPDATE && !empty($model->id)) {
+    try {
+        $userRole = \common\models\User::getRoleName($model->id);
+        // Agar agent yoki subagent emas bo'lsa - required emas
+        $phoneRequired = in_array($userRole, ['agent', 'subagent']);
+    } catch (Exception $e) {
+        $phoneRequired = true; // safe side
+    }
+} else {
+    // CREATE scenario - har doim required
+    $phoneRequired = true;
+}
 // JavaScript - yangilangan versiya
-$this->registerJs("
-        
-    $(document).ready(function() {
+$this->registerJs('
+
+$(document).ready(function() {
     
-            // Karta turi aniqlash funksiyasi
-        function getCardType(cardNumber) {
-            cardNumber = cardNumber.replace(/\D/g, '');
-            
-            if (cardNumber.match(/^8600/)) return 'UzCard';
-            if (cardNumber.match(/^9860/)) return 'Humo';
-            if (cardNumber.match(/^4/)) return 'Visa';
-            if (cardNumber.match(/^5[1-5]/) || cardNumber.match(/^2[2-7]/)) return 'MasterCard';
-            
-            return 'Unknown';
+    // PHONE REQUIRED LOGIC - YANGI
+    var phoneRequired = ' . ($phoneRequired ? 'true' : 'false') . ';
+    var phoneField = $("#signupform-phone");
+    var phoneLabel = phoneField.closest(".form-group").find("label");
+
+    if (phoneRequired) {
+        if (phoneLabel.find(".required").length === 0) {
+            phoneLabel.append(" <span class=\"required\">*</span>");
         }
-        
-        // Karta turini ko'rsatish - FAQAT ko'rish uchun
-        function updateCardTypeDisplay(input) {
-            var cardNumber = input.val();
-            var cardType = getCardType(cardNumber);
-            var cardNumberGroup = input.parent();
-            
-            cardNumberGroup.find('.card-type-display').remove();
-            
-            if (cardNumber.length >= 4 && cardType !== 'Unknown') {
-                var badgeClass = 'badge-secondary';
-                var displayText = cardType;
-                
-                if (cardType === 'UzCard') {
-                    badgeClass = 'badge-primary';
-                    displayText = 'UzCard';
-                }
-                if (cardType === 'Humo') {
-                    badgeClass = 'badge-info';
-                    displayText = 'Humo';
-                }
-                if (cardType === 'Visa') {
-                    badgeClass = 'badge-success';
-                    displayText = 'Visa';
-                }
-                if (cardType === 'MasterCard') {
-                    badgeClass = 'badge-warning';
-                    displayText = 'MasterCard';
-                }
-                
-                var typeDisplay = '<div class=\"card-type-display mt-2\">' +
-                    '<span class=\"badge ' + badgeClass + '\">' + displayText + '</span>' +
-                '</div>';
-                
-                cardNumberGroup.append(typeDisplay);
+        phoneField.attr("required", "required");
+    } else {
+        phoneLabel.find(".required").remove();
+        phoneField.removeAttr("required");
+    }
+
+    // CARD LOGIC - ESKI (saqlanadi)
+    function getCardType(cardNumber) {
+        cardNumber = cardNumber.replace(/\D/g, "");
+
+        if (cardNumber.match(/^8600/)) return "UzCard";
+        if (cardNumber.match(/^9860/)) return "Humo";
+        if (cardNumber.match(/^4/)) return "Visa";
+        if (cardNumber.match(/^5[1-5]/) || cardNumber.match(/^2[2-7]/)) return "MasterCard";
+
+        return "Unknown";
+    }
+
+    function updateCardTypeDisplay(input) {
+        var cardNumber = input.val();
+        var cardType = getCardType(cardNumber);
+        var cardNumberGroup = input.parent();
+
+        cardNumberGroup.find(".card-type-display").remove();
+
+        if (cardNumber.length >= 4 && cardType !== "Unknown") {
+            var badgeClass = "badge-secondary";
+            var displayText = cardType;
+
+            if (cardType === "UzCard") {
+                badgeClass = "badge-primary";
+                displayText = "UzCard";
             }
+            if (cardType === "Humo") {
+                badgeClass = "badge-info";
+                displayText = "Humo";
+            }
+            if (cardType === "Visa") {
+                badgeClass = "badge-success";
+                displayText = "Visa";
+            }
+            if (cardType === "MasterCard") {
+                badgeClass = "badge-warning";
+                displayText = "MasterCard";
+            }
+
+            var typeDisplay = "<div class=\"card-type-display mt-2\">" +
+                "<span class=\"badge " + badgeClass + "\">" + displayText + "</span>" +
+                "</div>";
+
+            cardNumberGroup.append(typeDisplay);
         }
-    
-        // Mavjud kartalar ma'lumoti
-        var existingCards = " . json_encode($existingCards ?? []) . ";
-        console.log('Existing cards from PHP:', existingCards);
-        
-        let cardCount = 0;
-        
-        // Karta qo'shish funksiyasi
-        function addCard() {
-            let html = '<div class=\"card-row row\" style=\"background: #f9f9f9; padding: 15px; margin: 10px 0; border-radius: 5px;\">' +
-                '<div class=\"col-md-5\">' +
-                    '<div class=\"form-group\">' +
-                        '<label class=\"control-label\">Карта рақами</label>' +
-                        '<input type=\"text\" class=\"form-control card-number \" name=\"cards[' + cardCount + '][number]\" placeholder=\"1234567890123456\" maxlength=\"16\" style=\"font-family: monospace; font-weight: bold;\">' +
-                        '<small class=\"text-muted\">16 та рақам</small>' +
-                    '</div>' +
-                '</div>' +
-                '<div class=\"col-md-5\">' +
-                    '<div class=\"form-group\">' +
-                        '<label class=\"control-label\">Карта номи</label>' +
-                        '<input type=\"text\" class=\"form-control card-name\" name=\"cards[' + cardCount + '][name]\" placeholder=\"Асосий карта\">' +
-                    '</div>' +
-                '</div>' +
-                '<div class=\"col-md-2\">' +
-                    '<div class=\"form-group\">' +
-                        '<label class=\"control-label\">&nbsp;</label><br>' +
-                        '<button type=\"button\" class=\"btn btn-danger btn-sm remove-card\"><i class=\"fa fa-trash\"></i></button>' +
-                    '</div>' +
-                '</div>' +
-            '</div>';
-            
-            $('#cards-container').append(html);
-            cardCount++;
-        }
-        
-        // Mavjud kartalarni yuklash
-        // Mavjud kartalarni yuklash - TO'G'RILANGAN
-        function loadExistingCards() {
+    }
+
+    var existingCards = ' . json_encode($existingCards ?? []) . ';
+    console.log("Existing cards from PHP:", existingCards);
+
+    let cardCount = 0;
+
+    function addCard() {
+        let html = "<div class=\"card-row row\" style=\"background: #f9f9f9; padding: 15px; margin: 10px 0; border-radius: 5px;\">" +
+            "<div class=\"col-md-5\">" +
+            "<div class=\"form-group\">" +
+            "<label class=\"control-label\">Карта рақами</label>" +
+            "<input type=\"text\" class=\"form-control card-number \" name=\"cards[" + cardCount + "][number]\" placeholder=\"1234567890123456\" maxlength=\"16\" style=\"font-family: monospace; font-weight: bold;\">" +
+            "<small class=\"text-muted\">16 та рақам</small>" +
+            "</div>" +
+            "</div>" +
+            "<div class=\"col-md-5\">" +
+            "<div class=\"form-group\">" +
+            "<label class=\"control-label\">Карта номи</label>" +
+            "<input type=\"text\" class=\"form-control card-name\" name=\"cards[" + cardCount + "][name]\" placeholder=\"Асосий карта\">" +
+            "</div>" +
+            "</div>" +
+            "<div class=\"col-md-2\">" +
+            "<div class=\"form-group\">" +
+            "<label class=\"control-label\">&nbsp;</label><br>" +
+            "<button type=\"button\" class=\"btn btn-danger btn-sm remove-card\"><i class=\"fa fa-trash\"></i></button>" +
+            "</div>" +
+            "</div>" +
+            "</div>";
+
+        $("#cards-container").append(html);
+        cardCount++;
+    }
+
+    function loadExistingCards() {
         if (existingCards && existingCards.length > 0) {
-            console.log('Loading ' + existingCards.length + ' existing cards...');
-            
-            $('#cards-container').empty();
+            console.log("Loading " + existingCards.length + " existing cards...");
+
+            $("#cards-container").empty();
             cardCount = 0;
-            
+
             existingCards.forEach(function(card, index) {
-                console.log('Card ' + (index + 1) + ' data:', card); // DEBUG qaytardi
-                console.log('Card number:', card.number); // DEBUG qaytardi  
-                console.log('Card name:', card.name); // DEBUG qaytardi
-                
+                console.log("Card " + (index + 1) + " data:", card);
+                console.log("Card number:", card.number);
+                console.log("Card name:", card.name);
+
                 addCard();
-                
-                let lastCard = $('#cards-container .card-row:last');
-                let cardInput = lastCard.find('.card-number');
-                let nameInput = lastCard.find('.card-name');
-                
-                // MASK CLASS'NI O'CHIRISH - QAYTARILDI
-                cardInput.removeClass('mask-card-number');
-                cardInput.removeClass('mask');
-                cardInput.off('input.mask');
-                
-                // Qiymatlarni o'rnatish
-                cardInput.val(card.number || '');
-                nameInput.val(card.name || '');
-                
-                console.log('Set card input value to:', cardInput.val()); // DEBUG qaytardi
-                console.log('Set name input value to:', nameInput.val()); // DEBUG qaytardi
-                
-                // Karta turini ko'rsatish
+
+                let lastCard = $("#cards-container .card-row:last");
+                let cardInput = lastCard.find(".card-number");
+                let nameInput = lastCard.find(".card-name");
+
+                cardInput.removeClass("mask-card-number");
+                cardInput.removeClass("mask");
+                cardInput.off("input.mask");
+
+                cardInput.val(card.number || "");
+                nameInput.val(card.name || "");
+
+                console.log("Set card input value to:", cardInput.val());
+                console.log("Set name input value to:", nameInput.val());
+
                 if (card.number) {
                     updateCardTypeDisplay(cardInput);
                 }
             });
-            
-            console.log('Successfully loaded ' + existingCards.length + ' cards');
+
+            console.log("Successfully loaded " + existingCards.length + " cards");
         } else {
-            console.log('No existing cards found, adding empty card');
+            console.log("No existing cards found, adding empty card");
             addCard();
         }
-}
-        
-        // Event listeners
-        $('#add-card').click(function() {
-            addCard();
-        });
-        
-        $(document).on('click', '.remove-card', function() {
-            $(this).closest('.card-row').remove();
-        });
-        
-        // Karta raqami input - FAQAT turi ko'rsatish
-        $(document).on('input', '.card-number', function() {
-            var cardNumber = this.value.replace(/[^0-9]/g, '').slice(0, 16);
-            this.value = cardNumber;
-            
-            if (cardNumber.length === 16) {
-                $(this).css('border-color', '#28a745');
-            } else {
-                $(this).css('border-color', '');
-            }
-            
-            // FAQAT karta turini ko'rsatish
-            updateCardTypeDisplay($(this));
-        });
-        
-        // Kartalarni yuklash
-        loadExistingCards();
-        
-           // Passport seriyasini avtomatik katta harfga o'tkazish
-                $('#signupform-pass_series').on('input', function() {
-                    this.value = this.value.toUpperCase();
-                });
+    }
 
-            // Passport raqamiga faqat raqam kiritish
-                $('#signupform-pass_number').on('input', function() {
-                    this.value = this.value.replace(/[^0-9]/g, '');
-                if (this.value.length > 7) {
-                    this.value = this.value.slice(0, 7);
-                }
-                });
-               
-        // Joylashuv olish funksiyasi - yangilangan
-        window.getMyLocation = function() {
-            if (navigator.geolocation) {
-                // Tugmani o'chirish va loading holatini ko'rsatish
-                $('#get-location-btn').prop('disabled', true);
-                $('#get-location-btn').html('<i class=\"fa fa-spinner fa-spin\"></i> Aniqlanmoqda...');
-                $('#location-status').html('<div class=\"alert alert-info\"><i class=\"fa fa-info-circle\"></i> Joylashuv aniqlanmoqda...</div>');
-                
-                // Geolocation parametrlari
-                var options = {
-                    enableHighAccuracy: true,
-                    timeout: 10000,
-                    maximumAge: 60000
-                };
-                
-                navigator.geolocation.getCurrentPosition(
-                    function(position) {
-                        // Muvaffaqiyatli koordinatalar olindi
-                        var latitude = position.coords.latitude.toFixed(6);
-                        var longitude = position.coords.longitude.toFixed(6);
-                        
-                        // Fieldlarga avtomatik tushirish
-                        $('#user-latitude').val(latitude);
-                        $('#user-longitude').val(longitude);
-                        
-                        // Muvaffaqiyat xabari
-                        $('#location-status').html('<div class=\"alert alert-success\"><i class=\"fa fa-check-circle\"></i> Joylashuv muvaffaqiyatli aniqlandi!<br><strong>Latitude:</strong> ' + latitude + '<br><strong>Longitude:</strong> ' + longitude + '</div>');
-                        
-                        // Tugmani qayta faollashtirish
-                        $('#get-location-btn').prop('disabled', false);
-                        $('#get-location-btn').html('<i class=\"fa fa-crosshairs\"></i> Mening joylashuvim');
-                        
-                        // Input fieldlarni highlight qilish
-                        $('#user-latitude, #user-longitude').addClass('field-updated');
-                        setTimeout(function() {
-                            $('#user-latitude, #user-longitude').removeClass('field-updated');
-                        }, 2000);
-                    },
-                    function(error) {
-                        // Xatolik sodir bo'ldi
-                        var errorMsg = 'Joylashuv aniqlanmadi';
-                        var errorDetail = '';
-                        
-                        switch(error.code) {
-                            case 1: 
-                                errorMsg = 'Joylashuv ruxsati berilmagan'; 
-                                errorDetail = 'Browser sozlamalarida joylashuv ruxsatini yoqing.';
-                                break;
-                            case 2: 
-                                errorMsg = 'Joylashuv mavjud emas'; 
-                                errorDetail = 'GPS yoki internet aloqasi yo\\'q.';
-                                break;
-                            case 3: 
-                                errorMsg = 'Vaqt tugadi'; 
-                                errorDetail = 'Qayta urinib ko\\'ring.';
-                                break;
-                            default:
-                                errorDetail = 'Noma\\'lum xatolik yuz berdi.';
-                        }
-                        
-                        $('#location-status').html('<div class=\"alert alert-danger\"><i class=\"fa fa-exclamation-triangle\"></i> <strong>' + errorMsg + '</strong><br>' + errorDetail + '</div>');
-                        
-                        // Tugmani qayta faollashtirish
-                        $('#get-location-btn').prop('disabled', false);
-                        $('#get-location-btn').html('<i class=\"fa fa-crosshairs\"></i> Mening joylashuvim');
-                    },
-                    options
-                );
-            } else {
-                // Browser geolocation qo'llab-quvvatlamaydi
-                $('#location-status').html('<div class=\"alert alert-warning\"><i class=\"fa fa-exclamation-triangle\"></i> Sizning browseringiz joylashuvni qo\\'llab-quvvatlamaydi.</div>');
-            }
-        };
-        
-        // Xaritada ko'rish funksiyasi
-        window.openMap = function() {
-            var lat = $('#user-latitude').val() || 41.311081;
-            var lng = $('#user-longitude').val() || 69.240562;
-            var url = 'https://www.google.com/maps/@' + lat + ',' + lng + ',15z';
-            window.open(url, '_blank');
-        };
-        
-        window.selectFromMap = function() {
-            var lat = $('#user-latitude').val() || 41.311081;
-            var lng = $('#user-longitude').val() || 69.240562;
-            
-            var newLat = prompt('Latitude kiriting:', lat);
-            var newLng = prompt('Longitude kiriting:', lng);
-            
-            if (newLat && newLng) {
-                $('#user-latitude').val(newLat);
-                $('#user-longitude').val(newLng);
-                $('#location-status').html('<i class=\"fa fa-check text-success\"></i> Koordinatalar o\\'zgartirildi!');
-            }
-        };
+    // Event listeners
+    $("#add-card").click(function() {
+        addCard();
     });
-", \yii\web\View::POS_READY);
+
+    $(document).on("click", ".remove-card", function() {
+        $(this).closest(".card-row").remove();
+    });
+
+    $(document).on("input", ".card-number", function() {
+        var cardNumber = this.value.replace(/[^0-9]/g, "").slice(0, 16);
+        this.value = cardNumber;
+
+        if (cardNumber.length === 16) {
+            $(this).css("border-color", "#28a745");
+        } else {
+            $(this).css("border-color", "");
+        }
+
+        updateCardTypeDisplay($(this));
+    });
+
+    loadExistingCards();
+
+    // Passport seriyasini avtomatik katta harfga o\'tkazish
+    $("#signupform-pass_series").on("input", function() {
+        this.value = this.value.toUpperCase();
+    });
+
+    // Passport raqamiga faqat raqam kiritish
+    $("#signupform-pass_number").on("input", function() {
+        this.value = this.value.replace(/[^0-9]/g, "");
+        if (this.value.length > 7) {
+            this.value = this.value.slice(0, 7);
+        }
+    });
+
+    // Joylashuv olish funksiyasi
+    window.getMyLocation = function() {
+        if (navigator.geolocation) {
+            $("#get-location-btn").prop("disabled", true);
+            $("#get-location-btn").html("<i class=\"fa fa-spinner fa-spin\"></i> Aniqlanmoqda...");
+            $("#location-status").html("<div class=\"alert alert-info\"><i class=\"fa fa-info-circle\"></i> Joylashuv aniqlanmoqda...</div>");
+
+            var options = {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 60000
+            };
+
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    var latitude = position.coords.latitude.toFixed(6);
+                    var longitude = position.coords.longitude.toFixed(6);
+
+                    $("#user-latitude").val(latitude);
+                    $("#user-longitude").val(longitude);
+
+                    $("#location-status").html("<div class=\"alert alert-success\"><i class=\"fa fa-check-circle\"></i> Joylashuv muvaffaqiyatli aniqlandi!<br><strong>Latitude:</strong> " + latitude + "<br><strong>Longitude:</strong> " + longitude + "</div>");
+
+                    $("#get-location-btn").prop("disabled", false);
+                    $("#get-location-btn").html("<i class=\"fa fa-crosshairs\"></i> Mening joylashuvim");
+
+                    $("#user-latitude, #user-longitude").addClass("field-updated");
+                    setTimeout(function() {
+                        $("#user-latitude, #user-longitude").removeClass("field-updated");
+                    }, 2000);
+                },
+                function(error) {
+                    var errorMsg = "Joylashuv aniqlanmadi";
+                    var errorDetail = "";
+
+                    switch(error.code) {
+                        case 1:
+                            errorMsg = "Joylashuv ruxsati berilmagan";
+                            errorDetail = "Browser sozlamalarida joylashuv ruxsatini yoqing.";
+                            break;
+                        case 2:
+                            errorMsg = "Joylashuv mavjud emas";
+                            errorDetail = "GPS yoki internet aloqasi yo\'q.";
+                            break;
+                        case 3:
+                            errorMsg = "Vaqt tugadi";
+                            errorDetail = "Qayta urinib ko\'ring.";
+                            break;
+                        default:
+                            errorDetail = "Noma\'lum xatolik yuz berdi.";
+                    }
+
+                    $("#location-status").html("<div class=\"alert alert-danger\"><i class=\"fa fa-exclamation-triangle\"></i> <strong>" + errorMsg + "</strong><br>" + errorDetail + "</div>");
+
+                    $("#get-location-btn").prop("disabled", false);
+                    $("#get-location-btn").html("<i class=\"fa fa-crosshairs\"></i> Mening joylashuvim");
+                },
+                options
+            );
+        } else {
+            $("#location-status").html("<div class=\"alert alert-warning\"><i class=\"fa fa-exclamation-triangle\"></i> Sizning browseringiz joylashuvni qo\'llab-quvvatlamaydi.</div>");
+        }
+    };
+
+    // Xaritada ko\'rish funksiyasi
+    window.openMap = function() {
+        var lat = $("#user-latitude").val() || 41.311081;
+        var lng = $("#user-longitude").val() || 69.240562;
+        var url = "https://www.google.com/maps/@" + lat + "," + lng + ",15z";
+        window.open(url, "_blank");
+    };
+
+    window.selectFromMap = function() {
+        var lat = $("#user-latitude").val() || 41.311081;
+        var lng = $("#user-longitude").val() || 69.240562;
+
+        var newLat = prompt("Latitude kiriting:", lat);
+        var newLng = prompt("Longitude kiriting:", lng);
+
+        if (newLat && newLng) {
+            $("#user-latitude").val(newLat);
+            $("#user-longitude").val(newLng);
+            $("#location-status").html("<i class=\"fa fa-check text-success\"></i> Koordinatalar o\'zgartirildi!");
+        }
+    };
+
+});
+
+', \yii\web\View::POS_READY);
 ?>
 
 <?php
