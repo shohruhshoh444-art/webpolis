@@ -3,6 +3,15 @@
 namespace backend\modules\policy\models;
 
 use backend\modules\handbook\models\HandbookFondRegion;
+use backend\modules\policy\dto\myinsurance\MyinsuranceDriverSummaryData;
+use backend\modules\policy\dto\myinsurance\MyinsurancePensionerData;
+use backend\modules\policy\dto\myinsurance\MyinsuranceProvidedDiscountsData;
+use backend\modules\policy\dto\myinsurance\MyinsuranceVehicleData;
+
+use backend\modules\policy\dto\myinsurance\MyinsuranceDriverLicenseData;
+use common\components\Utils;
+use backend\modules\policy\dto\myinsurance\MyinsurancePassportBirthDateData;
+use DateTime;
 use Yii;
 use yii\web\BadRequestHttpException;
 
@@ -11,15 +20,58 @@ class Provider
     const ENABLE_CALCULATE_INS_KS = true;
     const DEFAULT_OWNER_IS_PENSIONER = 1;
 
+    public static function setMyinsuranceBase(HandBookIns $handbookService, $methodUrl = null)
+    {
+        $handbookService->setBaseUrl(EBASE_URL_MYINSURANCE);
+        $handbookService->setLogin(Yii::$app->params["myinsurance_api_username"]);
+        $handbookService->setPassword(Yii::$app->params["myinsurance_api_password"]);
+        $handbookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+        $handbookService->setMethod(HandBookIns::METHOD_OSGO_POST_PROXY_MYINSURANCE);
+        $handbookService->setHeaders([
+            ['key' => 'mtd', 'value' => HandBookIns::METHOD_REQUEST_POST],
+            ['key' => 'param', 'value' => $methodUrl],
+        ]);
+    }
+
+    public static function tryApiChain(array $functions, array $args = [])
+    {
+        foreach ($functions as $function) {
+            if (!is_callable($function)) {
+                continue;
+            }
+
+            try {
+                $result = call_user_func_array($function, $args);
+            } catch (\Exception $e) {
+                Yii::error("Error calling function " . (is_array($function) ? implode('::', $function) : $function) . ": " . $e->getMessage(), __METHOD__);
+                continue;
+            }
+
+            if (is_array($result) && isset($result['ERROR']) && $result['ERROR'] != 0) {
+                continue;
+            }
+
+            return $result;
+        }
+
+        return null;
+    }
+
     /**
      * @throws BadRequestHttpException
      */
-    public static function _getTechPassData($items=null, PolicyOsgo $model = null, $sessionName = null,$companyID = Company::COMPANY_DEFAULT)
+    public static function _getTechPassData($items = null, PolicyOsgo $model = null, $sessionName = null, $companyID = Company::COMPANY_DEFAULT)
     {
         $response = [];
-        switch ($companyID){
+        switch ($companyID) {
             case Company::COMPANY_KS:
-                $response = self::_getTechPassDataKSV2($items, $model,$sessionName);
+                $response = self::tryApiChain(
+                    [
+                        [self::class, '_getTechPassDataKSV2'],
+                        [self::class, '_getTechPassDataMyInsurance'],
+                    ],
+                    [$items, $model, $sessionName]
+                );
                 break;
         }
         return $response;
@@ -29,12 +81,18 @@ class Provider
      * @param $items
      * @return array|string[]
      */
-    public static function _getPassBirthdayData($items=null,$companyID = Company::COMPANY_DEFAULT): ?array
+    public static function _getPassBirthdayData($items = null, $companyID = Company::COMPANY_DEFAULT): ?array
     {
         $response = [];
-        switch ($companyID){
+        switch ($companyID) {
             case Company::COMPANY_KS:
-                $response = self::_getPassBirthdayDataKSV2($items);
+                $response = self::tryApiChain(
+                    [
+                        [self::class, '_getPassBirthdayDataKSV2'],
+                        [self::class,'_getPassBirthdayDataMyInsurance'],
+                    ],
+                    [$items]
+                );
                 break;
         }
         return $response;
@@ -45,12 +103,18 @@ class Provider
      * @param null $items
      * @return array|string[]
      */
-    public static function _getIsPensionerData($items=null,$companyID = Company::COMPANY_DEFAULT): array
+    public static function _getIsPensionerData($items = null, $companyID = Company::COMPANY_DEFAULT): array
     {
         $response = [];
-        switch ($companyID){
+        switch ($companyID) {
             case Company::COMPANY_KS:
-                $response = self::_getIsPensionerDataKSV2($items);
+                $response = self::tryApiChain(
+                    [
+                        [self::class, '_getIsPensionerDataMyInsurance'],
+                        [self::class, '_getIsPensionerDataKSV2'],
+                    ],
+                    [$items]
+                );
                 break;
         }
         return $response;
@@ -76,13 +140,13 @@ class Provider
 
             $data = $handBookService->sendRequestIns();
             if (!empty($data) && is_array($data) && empty($data['error'])) {
-                $response = array_change_key_case($data,CASE_UPPER);
+                $response = array_change_key_case($data, CASE_UPPER);
             } elseif (!empty($data['error'])) {
                 $response['ERROR'] = $data['error'];
-                $response['ERROR_MESSAGE'] = !empty($data['error_message']) ? $data['error_message'] : Yii::t('policy','Data not found by pinfl');
+                $response['ERROR_MESSAGE'] = !empty($data['error_message']) ? $data['error_message'] : Yii::t('policy', 'Data not found by pinfl');
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
-                _send_error("_getIsPensioner - ".$title, json_encode($data,JSON_UNESCAPED_UNICODE));
+                _send_error("_getIsPensioner - " . $title, json_encode($data, JSON_UNESCAPED_UNICODE));
                 $response['ERROR'] = 422;
                 $response['ERROR_MESSAGE'] = $title;
             }
@@ -91,7 +155,40 @@ class Provider
 
         return $response;
     }
-    public static function _getPassBirthdayDataKSV2($items=null): ?array
+    public static function _getIsPensionerDataMyInsurance($items): array
+    {
+        $data = [];
+        $handBookService = new HandBookIns();
+        self::setMyinsuranceBase($handBookService, HandBookIns::METHOD_OSGO_POST_IS_PENSIONER_MYINSURANCE);
+
+        $handBookService->setParams([
+            'pinfl' => Utils::safe_get($items, 'pinfl', ''),
+            'passportSeries' => Utils::safe_get($items, 'pass_series', ''),
+            'passportNumber' => Utils::safe_get($items, 'pass_number', ''),
+        ]);
+
+        $response = $handBookService->sendRequestIns();
+        $myins_pensioner_data = new MyinsurancePensionerData();
+        $myins_pensioner_data->load($response);
+        $data['ERROR'] = $myins_pensioner_data->error;
+        $data['ERROR_MESSAGE'] = $myins_pensioner_data->errorMessage;
+
+        if (!$myins_pensioner_data->errorMessage) {
+            $data['ERROR_MESSAGE'] = Yii::t('policy', 'Data not found by pinfl');
+        }
+
+        if ($myins_pensioner_data->isOk()) {
+            $data['ISPENSIONER'] = $myins_pensioner_data->isPensioner;
+        } else {
+            $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+            _send_error("_getIsPensioner - " . $title, json_encode($data, JSON_UNESCAPED_UNICODE));
+            $response['ERROR'] = 422;
+            $response['ERROR_MESSAGE'] = $title;
+        }
+
+    }
+
+    public static function _getPassBirthdayDataKSV2($items = null): ?array
     {
         $response = [];
         $company = Company::findOne(['id' => Company::COMPANY_KS]);
@@ -112,12 +209,12 @@ class Provider
             $data = $handBookService->sendRequestIns();
             if (!empty($data) && is_array($data) && empty($data['error'])) {
                 $response = $data;
-                $response = array_change_key_case($response,CASE_UPPER);
+                $response = array_change_key_case($response, CASE_UPPER);
                 $response['ADDRESS'] = !empty($response['ADDRESS']) ? $response['ADDRESS'] : null;
                 $response['PINFL'] = null;
                 $response['FULL_NAME_TMP'] = !empty($response['LAST_NAME']) ? $response['LAST_NAME'] : '';
-                $response['FULL_NAME_TMP'] .= !empty($response['FIRST_NAME']) ? " ".$response['FIRST_NAME'] : '';
-                $response['FULL_NAME_TMP'] .= !empty($response['MIDDLE_NAME']) ? " ".$response['MIDDLE_NAME'] : '';
+                $response['FULL_NAME_TMP'] .= !empty($response['FIRST_NAME']) ? " " . $response['FIRST_NAME'] : '';
+                $response['FULL_NAME_TMP'] .= !empty($response['MIDDLE_NAME']) ? " " . $response['MIDDLE_NAME'] : '';
                 if (!empty($data['pinfl'])) {
                     $response['PINFL'] = trim($data['pinfl']);
                     $items['pinfl'] = trim($data['pinfl']);
@@ -134,12 +231,76 @@ class Provider
                     }
                 }
             } else {
-                $response = array_change_key_case($data,CASE_UPPER);
+                $response = array_change_key_case($data, CASE_UPPER);
             }
 
         }
 
         return $response;
+    }
+
+    public static function _getPassBirthdayDataMyInsurance($items = null): ?array
+    {
+
+        $data = [];
+        $handBookService = new HandBookIns();
+        self::setMyinsuranceBase($handBookService, HandBookIns::METHOD_OSGO_POST_PASSPORT_BIRTH_DATE_MYINSURANCE);
+
+        // Add passport series and number
+        $param_document = Utils::safe_get($items, 'pass_series', '') . Utils::safe_get($items, 'pass_number', '');
+        $param_date = DateTime::createFromFormat('d.m.Y', Utils::safe_get($items, 'birthday', ));
+        $param_date = $param_date->format('Y-m-d');
+
+        $handBookService->setParams([
+            'transactionId' => '111',
+            'isConsent' => 'Y',
+            'senderPinfl' => HandBookIns::SENDER_PINFL,
+            'document' => $param_document,
+            'birthDate' => $param_date,
+        ]);
+
+        $response = $handBookService->sendRequestIns();
+        $myins_personal_data = new MyinsurancePassportBirthDateData();
+        $myins_personal_data->load($response);
+
+
+        $data['ERROR'] = $myins_personal_data->error;
+        $data['ERROR_MESSAGE'] = $myins_personal_data->errorMessage;
+
+        if ($myins_personal_data->isOk()) {
+            $data['PINFL'] = $myins_personal_data->person->currentPinfl;
+            $data['LAST_NAME'] = $myins_personal_data->person->lastNameLatin;
+            $data['FIRST_NAME'] = $myins_personal_data->person->firstNameLatin;
+            $data['MIDDLE_NAME'] = $myins_personal_data->person->middleNameLatin;
+            $data['REGION_ID'] = $myins_personal_data->person->regionId;
+            $data['DISTRICT_ID'] = $myins_personal_data->person->districtId;
+            $data['ADDRESS'] = $myins_personal_data->person->address;
+
+            $data['FULL_NAME_TMP'] = implode(' ', [
+                $myins_personal_data->person->lastNameLatin,
+                $myins_personal_data->person->firstNameLatin,
+                $myins_personal_data->person->middleNameLatin
+            ]);
+
+            $id_card_document = $myins_personal_data->getIdCardDocument();
+
+            if ($id_card_document) {
+                $data['PASSPORT_ISSUE_DATE'] = $id_card_document->getDatebegin();
+            }
+
+            if (!empty($myins_personal_data->person->currentPinfl) && (!is_null($items['driver_id']) && $items['driver_id'] != '')) {
+                $items['pinfl'] = $myins_personal_data->person->currentPinfl;
+                $driver_data = self::_getDriverLicenseDataMyInsurance($items);
+                if (empty($driver_data['ERROR']) && $driver_data['ERROR'] == 0 && !empty($driver_data['LICENSE_SERIA'])) {
+                    $data['LICENSE_SERIA'] = trim(mb_strtoupper($driver_data['LICENSE_SERIA']));
+                    $data['LICENSE_NUMBER'] = trim(mb_strtoupper($driver_data['LICENSE_NUMBER']));
+                    $data['ISSUE_DATE'] = trim(mb_strtoupper($driver_data['ISSUE_DATE']));
+                }
+            }
+
+
+        }
+        return $data;
     }
 
     /**
@@ -149,7 +310,7 @@ class Provider
      * @return array|mixed|string|string[]
      * @throws BadRequestHttpException
      */
-    public static function _getTechPassDataKSV2($items=null, PolicyOsgo $model = null,$sessionName = null)
+    public static function _getTechPassDataKSV2($items = null, PolicyOsgo $model = null, $sessionName = null)
     {
         $response = [];
         $company = Company::findOne(['id' => Company::COMPANY_KS]);
@@ -175,14 +336,14 @@ class Provider
             $_district_id = null;
             $_region_name = null;
             if (!empty($model->region_id) || PolicyOsgo::CALC_TYPE_SECOND || 1) {
-//                if ($model->_isEnabledOsgoLimited()) {
+                //                if ($model->_isEnabledOsgoLimited()) {
 //                    return [
 //                        'ERROR' => HandBookIns::FOND_ERROR_503,
 //                        'ERROR_MESSAGE' => HandBookIns::getFondError(HandBookIns::FOND_ERROR_503),
 //                    ];
 //                }
                 foreach ($region_list_info as $_key => $region) {
-                    if (in_array($car_number_prefix, explode(',',$region->car_number_prefixes))) {
+                    if (in_array($car_number_prefix, explode(',', $region->car_number_prefixes))) {
 
                         $_use_territory_id_by_car_number = $region->territory_id;
                         $_region_id = $region->ins_id;
@@ -196,7 +357,7 @@ class Provider
                     }
                 }
 
-//                if (!empty($model->region_id) && !in_array($_use_territory_id_by_car_number, _checkRegionByUseTerritory($model->region_id))) {
+                //                if (!empty($model->region_id) && !in_array($_use_territory_id_by_car_number, _checkRegionByUseTerritory($model->region_id))) {
 //                    return [
 //                        'ERROR' => HandBookIns::FOND_ERROR_422,
 //                        'ERROR_MESSAGE' => HandBookIns::getFondError(HandBookIns::FOND_ERROR_422),
@@ -207,10 +368,10 @@ class Provider
 
             $data = $handBookService->sendRequestIns();
             if (!empty($data) && is_array($data) && empty($data['error'])) {
-                if (!empty($sessionName))
-                {
+                if (!empty($sessionName)) {
                     $session = Yii::$app->session;
-                    if (!$session->isActive) $session->open();
+                    if (!$session->isActive)
+                        $session->open();
 
                     $session_osgo_vehicle = [
                         'region_id' => !empty($data['use_territory']) ? $data['use_territory'] : null,
@@ -219,12 +380,12 @@ class Provider
                         'owner_last_name' => !empty($data['last_name']) ? $data['last_name'] : null,
                         'owner_middle_name' => !empty($data['middle_name']) ? $data['middle_name'] : null,
                         'owner_pass_issued_by' => !empty($data['passport_issued_by']) ? $data['passport_issued_by'] : null,
-                        'owner_pass_issue_date' => !empty($data['passport_issued_date']) ? date('Y-m-d',strtotime($data['passport_issued_date'])) : null,
+                        'owner_pass_issue_date' => !empty($data['passport_issued_date']) ? date('Y-m-d', strtotime($data['passport_issued_date'])) : null,
                         'owner_pinfl' => !empty($data['pinfl']) ? $data['pinfl'] : null,
                         'owner_inn' => !empty($data['inn']) ? $data['inn'] : null,
                         'owner_fy' => !is_null($data['fy']) ? $data['fy'] : null,
                         'owner_is_pensioner' => !empty($data['ispensioner']) ? $data['ispensioner'] : PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
-                        'tech_pass_issue_date' => !empty($data['tech_passport_issue_date']) ? date('Y-m-d',strtotime($data['tech_passport_issue_date'])) : null,
+                        'tech_pass_issue_date' => !empty($data['tech_passport_issue_date']) ? date('Y-m-d', strtotime($data['tech_passport_issue_date'])) : null,
                         'vehicle_gov_number' => !empty($items['vehicle_gov_number']) ? $items['vehicle_gov_number'] : null,
                         'tech_pass_series' => !empty($items['tech_pass_series']) ? $items['tech_pass_series'] : null,
                         'tech_pass_number' => !empty($items['tech_pass_number']) ? $items['tech_pass_number'] : null,
@@ -236,9 +397,10 @@ class Provider
                         'vehicle_body_number' => !empty($data['body_number']) ? $data['body_number'] : null,
                         'vehicle_engine_number' => !empty($data['engine_number']) ? $data['engine_number'] : null,
                     ];
+
                     if (!empty($data['birthday'])) {
                         $session_osgo_vehicle['owner_birthday'] = $data['birthday'];
-                    } elseif(!empty($data['pinfl'])) {
+                    } elseif (!empty($data['pinfl'])) {
                         $session_osgo_vehicle['owner_birthday'] = _getBirthdayFromPinfl($data['pinfl']);
                     }
                     if (!empty($data['passport_series'])) {
@@ -278,7 +440,7 @@ class Provider
                 } elseif (!empty($data['inn'])) {
                     $didox_tin = trim($data['inn']);
                 }
-//                if (!empty($didox_tin)) {
+                //                if (!empty($didox_tin)) {
 //                    $didox_data = self::_getDidoxTinData($didox_tin);
 //                    if ( (!is_null($data['FY']) && $data['FY'] == 0) && !empty($didox_data['passSeries']) && !empty($didox_data['passNumber'])) {
 //                        $response['PASSPORT_SERIES'] = trim(mb_strtoupper($didox_data['passSeries']));
@@ -295,7 +457,7 @@ class Provider
                         'pass_number' => !empty($response['PASSPORT_NUMBER']) ? trim($response['PASSPORT_NUMBER']) : '',
                     ];
                     $pinfl_data = self::_getPassPersonalIDDataKSV2($items_pinfl);
-                    if ( !empty($pinfl_data['LAST_NAME_LATIN']) && !empty($pinfl_data['FIRST_NAME_LATIN'])) {
+                    if (!empty($pinfl_data['LAST_NAME_LATIN']) && !empty($pinfl_data['FIRST_NAME_LATIN'])) {
                         $response['REGION_ID'] = !empty($pinfl_data['OBLAST']) ? $pinfl_data['OBLAST'] : $_region_id;
                         $response['DISTRICT_ID'] = !empty($pinfl_data['RAYON']) ? $pinfl_data['RAYON'] : $_district_id;
                         $response['BIRTHDAY'] = !empty($pinfl_data['BIRTH_DATE']) ? $pinfl_data['BIRTH_DATE'] : $response['BIRTHDAY'];
@@ -306,9 +468,9 @@ class Provider
                         ];
                         if ($response['ISPENSIONER'] != self::DEFAULT_OWNER_IS_PENSIONER) {
                             $discount_data = self::_getProvidedDiscountsDataKSV2($items_discount);
-                            if ( !empty($discount_data['POLICY']) && !empty($discount_data['GOVNUMBER'])) {
+                            if (!empty($discount_data['POLICY']) && !empty($discount_data['GOVNUMBER'])) {
                                 $response['ISPENSIONER'] = PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER;
-                                $response['ERROR_MESSAGE'] = Yii::t('policy', 'Sizda siylov mavjud, lekin foydalana olmaysiz! Sababi {policy} raqamli polisni {car_number} avtomoshina uchun ishlatgansiz',[
+                                $response['ERROR_MESSAGE'] = Yii::t('policy', 'Sizda siylov mavjud, lekin foydalana olmaysiz! Sababi {policy} raqamli polisni {car_number} avtomoshina uchun ishlatgansiz', [
                                     'policy' => $discount_data['POLICY'],
                                     'car_number' => $discount_data['GOVNUMBER'],
                                 ]);
@@ -321,7 +483,7 @@ class Provider
                     }
                 }
             } elseif (!empty($data)) {
-                $response = array_change_key_case($data,CASE_UPPER);
+                $response = array_change_key_case($data, CASE_UPPER);
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $response['ERROR'] = 422;
@@ -335,12 +497,144 @@ class Provider
         }
         return $response;
     }
+    public static function _getTechPassDataMyInsurance($items = null, PolicyOsgo $model = null, $sessionName = null)
+    {
+        $data = [];
+        $handBookService = new HandBookIns();
+        self::setMyinsuranceBase($handBookService, HandBookIns::METHOD_OSGO_POST_VEHICLE_MYINSURANCE);
 
-    /**
-     * @param $items
-     * @return array|string[]
-     */
-    public static function _getProvidedDiscountsDataKSV2($items=null): array
+        $handBookService->setParams([
+            'techPassportSeria' => Utils::safe_get($items, 'tech_pass_series', ''),
+            'techPassportNumber' => Utils::safe_get($items, 'tech_pass_number', ''),
+            'govNumber' => Utils::safe_get($items, 'vehicle_gov_number', ''),
+        ]);
+
+        $car_number_prefix = _getCarAutoNumberPrefix($items['vehicle_gov_number']);
+        $region_list_info = HandbookFondRegion::_getAllModelsList();
+
+        $_use_territory_id_by_car_number = null;
+        $_region_name = null;
+        if (!empty($model->region_id) || PolicyOsgo::CALC_TYPE_SECOND || 1) {
+            //                if ($model->_isEnabledOsgoLimited()) {
+//                    return [
+//                        'ERROR' => HandBookIns::FOND_ERROR_503,
+//                        'ERROR_MESSAGE' => HandBookIns::getFondError(HandBookIns::FOND_ERROR_503),
+//                    ];
+//                }
+            foreach ($region_list_info as $_key => $region) {
+                if (in_array($car_number_prefix, explode(',', $region->car_number_prefixes))) {
+
+                    $_use_territory_id_by_car_number = $region->territory_id;
+                    if (!empty($model->region_id) && PolicyOsgo::CALC_TYPE_SECOND) {
+                        $model->region_id = $region->territory_id; /*Setting region id by car number*/
+                    }
+                    $_region_name = $region->shortName;
+
+                    break;
+                }
+            }
+
+            //                if (!empty($model->region_id) && !in_array($_use_territory_id_by_car_number, _checkRegionByUseTerritory($model->region_id))) {
+//                    return [
+//                        'ERROR' => HandBookIns::FOND_ERROR_422,
+//                        'ERROR_MESSAGE' => HandBookIns::getFondError(HandBookIns::FOND_ERROR_422),
+//                    ];
+//                }
+        }
+        $data['USE_TERRITORY_ID'] = $_use_territory_id_by_car_number;
+        $response = $handBookService->sendRequestIns();
+
+        $myins_vehicle_data = new MyinsuranceVehicleData();
+        $myins_vehicle_data->load($response);
+
+        $session_osgo_vehicle = [];
+        if ($myins_vehicle_data->isOk()) {
+            $session_osgo_vehicle = [
+                'region_id' => null,
+                'owner_orgname' => null,
+                'owner_pass_issued_by' => null,
+                'owner_pass_issue_date' => null,
+                'owner_pinfl' => $myins_vehicle_data->pinfl,
+                'owner_inn' => $myins_vehicle_data->inn,
+                'owner_fy' => $myins_vehicle_data->pinfl ? 1 : 0,
+                'owner_is_pensioner' => PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
+                'tech_pass_issue_date' => $myins_vehicle_data->techPassportIssueDate,
+                'vehicle_gov_number' => Utils::safe_get($items, 'vehicle_gov_number'),
+                'tech_pass_series' => Utils::safe_get($items, 'tech_pass_series'),
+                'tech_pass_number' => Utils::safe_get($items, 'tech_pass_number'),
+                'vehicle_model_name' => $myins_vehicle_data->modelName,
+                'vehicle_marka_id' => null,
+                'vehicle_model_id' => $myins_vehicle_data->pVehicleId,
+                'vehicle_type_id' => $myins_vehicle_data->vehicleTypeId,
+                'vehicle_issue_year' => $myins_vehicle_data->issueYear,
+                'vehicle_body_number' => $myins_vehicle_data->bodyNumber,
+                'vehicle_engine_number' => $myins_vehicle_data->engineNumber,
+            ];
+
+            if (!empty($myins_vehicle_data->owner)) {
+                $nameParts = explode(' ', $myins_vehicle_data->owner, 3);
+                $session_osgo_vehicle['owner_last_name'] = $nameParts[0] ?? null;
+                $session_osgo_vehicle['owner_first_name'] = $nameParts[1] ?? null;
+                $session_osgo_vehicle['owner_middle_name'] = $nameParts[2] ?? null;
+
+                $data['FIRST_NAME'] = $session_osgo_vehicle['owner_first_name'];
+                $data['LAST_NAME'] = $session_osgo_vehicle['owner_last_name'];
+                $data['MIDDLE_NAME'] = $session_osgo_vehicle['owner_middle_name'];
+            }
+
+            if (!empty($myins_vehicle_data->pinfl)) {
+                $session_osgo_vehicle['owner_birthday'] = _getBirthdayFromPinfl($myins_vehicle_data->pinfl);
+            }
+
+            if (!empty($sessionName)) {
+                $session = Yii::$app->session;
+                if (!$session->isActive)
+                    $session->open();
+                $session[$sessionName] = $session_osgo_vehicle;
+            }
+
+            $modelOsgo = empty($model) ? new PolicyOsgo() : $model;
+
+            if (!empty($model->vehicle_type_id) && !empty($myins_vehicle_data->vehicleTypeId) && PolicyOsgo::CALC_TYPE_SECOND) {
+                $modelOsgo->vehicle_type_id = $myins_vehicle_data->vehicleTypeId;
+                $data['VEHICLE_TYPE_NAME'] = $modelOsgo->getVehicleTypesList($myins_vehicle_data->vehicleTypeId);
+            }
+            if (!empty($_use_territory_id_by_car_number)) {
+                $modelOsgo->region_id = $_use_territory_id_by_car_number;
+            }
+
+
+            $data['VEHICLE_TERRITORY_ID'] = $_use_territory_id_by_car_number;
+            $data['VEHICLE_TERRITORY_ID'] = $_use_territory_id_by_car_number;
+            $data['REGION_NAME'] = $_region_name;
+            $data['TECH_PASSPORT_ISSUE_DATE'] = $myins_vehicle_data->techPassportIssueDate;
+            $data['VEHICLE_TYPE_ID'] = $myins_vehicle_data->vehicleTypeId;
+            $data['BODY_NUMBER'] = $myins_vehicle_data->bodyNumber;
+            $data['ENGINE_NUMBER'] = $myins_vehicle_data->engineNumber;
+            $data['MODEL_NAME'] = $myins_vehicle_data->modelName;
+            $data['ISSUE_YEAR'] = $myins_vehicle_data->issueYear;
+            $data['PINFL'] = $myins_vehicle_data->pinfl;
+            $data['SEATS'] = $myins_vehicle_data->seats;
+            $data['MODEL_ID'] = $myins_vehicle_data->pVehicleId;
+            $data['ORGNAME'] = $myins_vehicle_data->owner;
+            $data['PASSPORT_NUMBER'] = null;
+            $data['PASSPORT_ISSUED_BY'] = null;
+            $data['PASSPORT_ISSUE_DATE'] = null;
+            $data['BIRTHDAY'] = null;
+            $data['ADDRESS'] = null;
+            $data['FY'] = null;
+            $data['INN'] = null;
+            $data['PASSPORT_SERIES'] = null;
+
+        } else {
+            $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+            $data['ERROR'] = 422;
+            $data['ERROR_MESSAGE'] = $title;
+        }
+        return $data;
+    }
+
+    public static function _getProvidedDiscountsDataKSV2($items = null): array
     {
         $response = [];
         $company = Company::findOne(['id' => Company::COMPANY_KS]);
@@ -359,13 +653,13 @@ class Provider
 
             $data = $handBookService->sendRequestIns();
             if (!empty($data) && is_array($data) && empty($data['error'])) {
-                $response = array_change_key_case($data,CASE_UPPER);
+                $response = array_change_key_case($data, CASE_UPPER);
             } elseif (!empty($data['error'])) {
                 $response['ERROR'] = $data['error'];
-                $response['ERROR_MESSAGE'] = !empty($data['error_message']) ? $data['error_message'] : Yii::t('policy','Data not found by pinfl');
+                $response['ERROR_MESSAGE'] = !empty($data['error_message']) ? $data['error_message'] : Yii::t('policy', 'Data not found by pinfl');
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
-                _send_error("_getProvidedDiscounts - ".$title, json_encode($data,JSON_UNESCAPED_UNICODE));
+                _send_error("_getProvidedDiscounts - " . $title, json_encode($data, JSON_UNESCAPED_UNICODE));
                 $response['ERROR'] = 422;
                 $response['ERROR_MESSAGE'] = $title;
             }
@@ -374,12 +668,37 @@ class Provider
 
         return $response;
     }
+    public static function _getProvidedDiscountsDataMyInsurance($items = null): array
+    {
+        $data = [];
+        $handBookService = new HandBookIns();
+        self::setMyinsuranceBase($handBookService, HandBookIns::METHOD_OSGO_POST_PROVIDED_DISCOUNTS_MYINSURANCE);
 
-    /**
-     * @param $items
-     * @return array|string[]
-     */
-    public static function _getPassPersonalIDDataKSV2($items=null): array
+        $handBookService->setParams([
+            'pinfl' => Utils::safe_get($items, 'pinfl', ''),
+            'govNumber' => Utils::safe_get($items, 'govNumber', ''),
+        ]);
+
+        $response = $handBookService->sendRequestIns();
+        $myins_provided_discounts_data = new MyinsuranceProvidedDiscountsData();
+        $myins_provided_discounts_data->load($response);
+
+        if ($myins_provided_discounts_data->isOk()) {
+            $data['ERROR'] = $myins_provided_discounts_data->error;
+            $data['ERROR_MESSAGE'] = $myins_provided_discounts_data->errorMessage;
+            $data['POLICY'] = $myins_provided_discounts_data->getDiscount()->policy;
+            $data['GOVNUMBER'] = $myins_provided_discounts_data->getDiscount()->govNumber;
+        } else {
+            $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+            _send_error("_getProvidedDiscounts - " . $title, json_encode($response, JSON_UNESCAPED_UNICODE));
+            $data['ERROR'] = 422;
+            $data['ERROR_MESSAGE'] = $title;
+        }
+
+        return $data;
+    }
+
+    public static function _getPassPersonalIDDataKSV2($items = null): array
     {
         $response = [];
         $company = Company::findOne(['id' => Company::COMPANY_KS]);
@@ -399,13 +718,13 @@ class Provider
 
             $data = $handBookService->sendRequestIns();
             if (!empty($data) && is_array($data) && empty($data['error'])) {
-                $response = array_change_key_case($data,CASE_UPPER);
+                $response = array_change_key_case($data, CASE_UPPER);
             } elseif (!empty($data['error'])) {
                 $response['ERROR'] = $data['error'];
-                $response['ERROR_MESSAGE'] = !empty($data['error_message']) ? $data['error_message'] : Yii::t('policy','Data not found by pinfl');
+                $response['ERROR_MESSAGE'] = !empty($data['error_message']) ? $data['error_message'] : Yii::t('policy', 'Data not found by pinfl');
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
-                _send_error("_getPassPersonalIDData - ".$title, json_encode($data,JSON_UNESCAPED_UNICODE));
+                _send_error("_getPassPersonalIDData - " . $title, json_encode($data, JSON_UNESCAPED_UNICODE));
                 $response['ERROR'] = 422;
                 $response['ERROR_MESSAGE'] = $title;
             }
@@ -414,12 +733,60 @@ class Provider
 
         return $response;
     }
+    public static function _getPassPersonalIDDataMyInsurance($items = null): array
+    {
+        $data = [];
+        $handBookService = new HandBookIns();
+        self::setMyinsuranceBase($handBookService, HandBookIns::METHOD_OSGO_POST_PASSPORT_PERSONAL_ID_MYINSURANCE);
 
-    /**
-     * @param null $items
-     * @return array|string[]
-     */
-    public static function _getDriverLicenseDataKSV2($items=null): array
+        $handBookService->setParams([
+            'transactionId' => '111',
+            'isConsent' => 'Y',
+            'senderPinfl' => HandBookIns::SENDER_PINFL,
+            'document' => Utils::safe_get($items, 'pass_series', '') . Utils::safe_get($items, 'pass_number', ''),
+            'pinfl' => Utils::safe_get($items, 'pinfl', ''),
+        ]);
+
+        $response = $handBookService->sendRequestIns();
+        $myins_personal_data = new MyinsurancePassportBirthDateData();
+        $myins_personal_data->load($response);
+
+        $data['ERROR'] = $myins_personal_data->error;
+        $data['ERROR_MESSAGE'] = $myins_personal_data->errorMessage;
+
+        if ($myins_personal_data->isOk()) {
+            $data['PINFL'] = $myins_personal_data->person->currentPinfl;
+            $data['LAST_NAME_LATIN'] = $myins_personal_data->person->lastNameLatin;
+            $data['FIRST_NAME_LATIN'] = $myins_personal_data->person->firstNameLatin;
+            $data['MIDDLE_NAME_LATIN'] = $myins_personal_data->person->middleNameLatin;
+            $data['BIRTH_DATE'] = $myins_personal_data->person->birthDate;
+            $data['OBLAST'] = !empty($myins_personal_data->regionId) ? $myins_personal_data->person->regionId : null;
+            $data['RAYON'] = !empty($myins_personal_data->districtId) ? $myins_personal_data->person->districtId : null;
+            $data['ADDRESS'] = !empty($myins_personal_data->address) ? trim(mb_strtoupper($myins_personal_data->person->address)) : null;
+            if ($myins_personal_data->getIdCardDocument()) {
+                $data['PASSPORT_ISSUE_DATE'] = $myins_personal_data->getIdCardDocument()->getDatebegin();
+
+                $data['ID_CARD_TYPE'] = $myins_personal_data->getIdCardDocument()->type;
+            } else {
+                $data['PASSPORT_ISSUE_DATE'] = null;
+                $data['ID_CARD_TYPE'] = null;
+            }
+
+            if (!empty($myins_personal_data->getIdCardDocument()))
+                $data['ISPENSIONER'] = PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER;
+
+            $data['FY'] = null;
+            $data['INN'] = null;
+        } else {
+            $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+            _send_error("_getPassPersonalIDData - " . $title, json_encode($response, JSON_UNESCAPED_UNICODE));
+            $data['ERROR'] = 422;
+            $data['ERROR_MESSAGE'] = $title;
+        }
+        return $data;
+    }
+
+    public static function _getDriverLicenseDataKSV2($items = null): array
     {
         $response = [];
         $company = Company::findOne(['id' => Company::COMPANY_KS]);
@@ -438,17 +805,59 @@ class Provider
             ]);
 
             $data = $handBookService->sendRequestIns();
-            if(!empty($data)) {
-                $response = array_change_key_case($data,CASE_UPPER);
+            if (!empty($data)) {
+                $response = array_change_key_case($data, CASE_UPPER);
             }
 
         }
 
         return $response;
     }
+    public static function _getDriverLicenseDataMyInsurance($items = null): array
+    {
+        $data = [];
+        $handBookService = new HandBookIns();
+        self::setMyinsuranceBase($handBookService, HandBookIns::METHOD_OSGO_POST_DRIVER_LICENSE_MYINSURANCE);
+
+        $handBookService->setParams([
+            'pinfl' => Utils::safe_get($items, 'pinfl', ''),
+            'passportSeries' => Utils::safe_get($items, 'pass_series', ''),
+            'passportNumber' => Utils::safe_get($items, 'pass_number', ''),
+        ]);
+
+        $response = $handBookService->sendRequestIns();
+        $myins_driver_license_data = new MyinsuranceDriverLicenseData();
+        $myins_driver_license_data->load($response);
+
+        $data['ERROR'] = $myins_driver_license_data->error;
+        $data['ERROR_MESSAGE'] = $myins_driver_license_data->error;
+
+        if ($myins_driver_license_data->isOk()) {
+            $data['LICENSE_SERIA'] = $myins_driver_license_data->licenseSeria;
+            $data['LICENSE_NUMBER'] = $myins_driver_license_data->licenseNumber;
+            $data['ISSUE_DATE'] = $myins_driver_license_data->getIssueDate();
+        }
+
+        return $data;
+    }
+    public static function getDriverSummaryData($items = null, $companyID = Company::COMPANY_DEFAULT): array {
+        $response = [];
+        switch ($companyID) {
+            case Company::COMPANY_KS:
+                $response = self::tryApiChain(
+                    [
+                        [self::class, '_getDriverSummaryDataMyInsurance'],
+                        [self::class, '_getDriverSummaryDataKSV2'],
+                    ],
+                    [$items]
+                );
+                break;
+        }
+        return $response;
+    }
 
 
-    public static function _getDriverSummaryDataKSV2($items=null): array
+    public static function _getDriverSummaryDataKSV2($items = null): array
     {
         $response = [];
         $company = Company::findOne(['id' => Company::COMPANY_KS]);
@@ -467,17 +876,76 @@ class Provider
             ]);
 
             $data = $handBookService->sendRequestIns();
-            if(!empty($data)) {
-                if (empty($data['last_name_latin']) && empty($data['first_name_latin']) && empty($data['middle_name_latin']))
-                {
+            if (!empty($data)) {
+                if (empty($data['last_name_latin']) && empty($data['first_name_latin']) && empty($data['middle_name_latin'])) {
                     $data['error'] = 400;
                     $data['error_message'] = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 }
-                $response = array_change_key_case($data,CASE_UPPER);
+                $response = array_change_key_case($data, CASE_UPPER);
             }
 
         }
 
         return $response;
+    }
+
+    public static function _getDriverSummaryDataMyInsurance($items = null): array
+    {
+        $data = [];
+        $handBookService = new HandBookIns();
+        self::setMyinsuranceBase($handBookService, HandBookIns::METHOD_OSGO_POST_DRIVER_SUMMARY_MYINSURANCE);
+        $param_document = Utils::safe_get($items, 'pass_series', '') . Utils::safe_get($items, 'pass_number', '');
+
+        $handBookService->setParams([
+            'transactionId' => '111',
+            'isConsent' => 'Y',
+            'senderPinfl' => HandBookIns::SENDER_PINFL,
+            'document' => $param_document,
+            'pinfl' => Utils::safe_get($items, 'pinfl', ''),
+        ]);
+
+        $response = $handBookService->sendRequestIns();
+        $myins_driver_summary_data = new MyinsuranceDriverSummaryData();
+        $myins_driver_summary_data->load($response);
+	
+
+        $data['ERROR'] = $myins_driver_summary_data->error;
+        $data['ERROR_MESSAGE'] = $myins_driver_summary_data->errorMessage;
+
+        if ($myins_driver_summary_data->isOk()) {
+            $data['DOCUMENT'] = $param_document;
+            $data['LAST_NAME_LATIN'] = $myins_driver_summary_data->DriverPersonInfo->lastNameLatin;
+            ;
+            $data['FIRST_NAME_LATIN'] = $myins_driver_summary_data->DriverPersonInfo->firstNameLatin;
+            $data['MIDDLE_NAME_LATIN'] = $myins_driver_summary_data->DriverPersonInfo->middleNameLatin;
+            $data['BIRTH_DATE'] = $myins_driver_summary_data->DriverPersonInfo->getBirthDate();
+            $data['OBLAST'] = $myins_driver_summary_data->DriverPersonInfo->regionId;
+            $data['RAYON'] = $myins_driver_summary_data->DriverPersonInfo->districtId;
+            $data['ADDRESS'] = !empty($myins_driver_summary_data->DriverPersonInfo->address) ? trim(mb_strtoupper($myins_driver_summary_data->DriverPersonInfo->address)) : null;
+            $data['GENDER'] = $myins_driver_summary_data->DriverPersonInfo->gender;
+            $data['ISPENSIONER'] = $myins_driver_summary_data->DiscountInfo->isPensioner;
+
+            if ($myins_driver_summary_data->DriverInfo->isOk()) {
+                $data['LICENSE_NUMBER'] = $myins_driver_summary_data->DriverInfo->licenseNumber;
+                $data['LICENSE_SERIA'] = $myins_driver_summary_data->DriverInfo->licenseSeria;
+            } else {
+                $data['LICENSE_NUMBER'] = null;
+                $data['LICENSE_SERIA'] = null;
+            }
+            
+
+            if ($myins_driver_summary_data->DriverPersonInfo->getIdCardDocument()) {
+                $data['ISSUED_BY'] = $myins_driver_summary_data->DriverPersonInfo->getIdCardDocument()->docgiveplace;
+
+                $data['START_DATE'] = $myins_driver_summary_data->DriverPersonInfo->getIdCardDocument()->getDatebegin();
+            }
+        } else {
+            $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+            _send_error("_getDriverSummaryData - " . $title, json_encode($data, JSON_UNESCAPED_UNICODE));
+            $data['ERROR'] = 422;
+            $data['ERROR_MESSAGE'] = $title;
+        }
+
+        return $data;
     }
 }

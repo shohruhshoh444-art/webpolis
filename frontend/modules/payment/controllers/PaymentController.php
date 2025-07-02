@@ -3,6 +3,7 @@
 namespace frontend\modules\payment\controllers;
 
 use backend\modules\handbook\models\HandbookDocType;
+use backend\modules\policy\models\CheckPolicy;
 use backend\modules\policy\models\PolicyOsgo;
 use common\library\payment\models\PaymentTransaction;
 use Yii;
@@ -48,6 +49,7 @@ class PaymentController extends Controller
             $model = $modelClassName::findOne($id_model['id']);
         }
         if (!empty($model)) {
+            $response = CheckPolicy::_checkPayment($h);
             if (!empty($model->policyOrder->payment_status) && $model->policyOrder->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID) {
                 return $this->redirect(['/policy/check/status', 'h' => $h]);
             } elseif (!empty($model->policyOrder->paymentTransaction) && ( $model->policyOrder->paymentTransaction->status == PaymentTransaction::STATUS_PAYMENT_CANCELLED_AFTER_COMPLETE || $model->policyOrder->paymentTransaction->status == PaymentTransaction::STATUS_PAYMENT_CANCELED )) {

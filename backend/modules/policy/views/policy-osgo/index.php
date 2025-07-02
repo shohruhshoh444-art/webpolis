@@ -1,9 +1,14 @@
 <?php
 
+use backend\models\insurance\InsuranceProduct;
 use backend\models\page\SourceCounter;
 use backend\modules\admin\components\Helper;
+use backend\modules\handbook\models\HandbookFondRegion;
+use backend\modules\handbook\models\InsAgent;
 use backend\modules\policy\models\PolicyOsgo;
 use backend\modules\telegram\models\BotUser;
+use backend\modules\user\models\UserCard;
+use backend\modules\user\models\UserProduct;
 use common\library\payment\models\PaymentTransaction;
 use common\models\User;
 use kartik\daterange\DateRangePicker;
@@ -37,7 +42,7 @@ $gridColumns = [
     ],
     [
         'attribute' => 'created_by',
-        'label' => Yii::t('model','Agent'),
+        'label' => Yii::t('model', 'Agent'),
         'format' => 'raw',
         'value' => function (PolicyOsgo $data) {
             $full_str = !empty($data->created_by) ? $data->createdBy->getFullName() : $data->created_by;
@@ -48,19 +53,44 @@ $gridColumns = [
             PolicyOsgo::PRODUCT_TYPE_OSGOR,
             PolicyOsgo::PRODUCT_TYPE_OSGOP
         ]) && Yii::$app->user->can('accessAdmin'),
-        'contentOptions' => ['style'=>'vertical-align: middle;'],
+        'contentOptions' => ['style' => 'vertical-align: middle;'],
         'filter' => User::getAgentList(),
     ],
     [
+        'attribute' => 'status',
+        'label' => Yii::t('model', 'Status'),
+        'value' => function (PolicyOsgo $data) {
+            return $data->getStatusName();
+        },
+        'format' => 'raw',
+
+        'visible' => (Yii::$app->user->can('administrator')),
+    ],
+    [
+        'label' => Yii::t('model', 'Oldingi polis'),
+
+        'visible' => (Yii::$app->user->can('administrator')),
+    ],
+    [
+        'label' => Yii::t('model', 'ID доп.договора'),
+
+        'visible' => (Yii::$app->user->can('administrator')),
+    ],
+    [
+        'label' => Yii::t('model', 'Kod'),
+
+        'visible' => (Yii::$app->user->can('administrator')),
+    ],
+    [
         'attribute' => 'sub_agent',
-        'label' => Yii::t('model','Sub agent'),
+        'label' => Yii::t('model', 'Sub agent'),
         'format' => 'raw',
         'value' => function (PolicyOsgo $data) {
             $full_str = !empty($data->created_by) ? $data->createdBy->getFullName() : $data->created_by;
             return $full_str;
         },
         'visible' => ($productType == PolicyOsgo::PRODUCT_TYPE_OSGO && !empty($searchModel->created_by)),
-        'contentOptions' => ['style'=>'vertical-align: middle;'],
+        'contentOptions' => ['style' => 'vertical-align: middle;'],
         'filter' => User::getSubAgentList($searchModel->created_by),
     ],
     [
@@ -82,7 +112,7 @@ $gridColumns = [
     [
         'attribute' => 'start_date',
         'format' => 'raw',
-//                'value' => function (PolicyOsgo $data) {
+        //                'value' => function (PolicyOsgo $data) {
 //                    $full_str = date('d.m.Y', strtotime($data->start_date));
 //                    return $full_str;
 //                },
@@ -90,7 +120,7 @@ $gridColumns = [
     [
         'attribute' => 'end_date',
         'format' => 'raw',
-//                'value' => function (PolicyOsgo $data) {
+        //                'value' => function (PolicyOsgo $data) {
 //                    $full_str = date('d.m.Y', strtotime($data->end_date));
 //                    return $full_str;
 //                },
@@ -160,6 +190,65 @@ $gridColumns = [
         'format' => 'raw',
         'visible' => in_array($productType, [PolicyOsgo::PRODUCT_TYPE_OSGO, PolicyOsgo::PRODUCT_TYPE_OSGOP]),
     ],
+    [
+        'attribute' => 'region_id',
+        'value' => function (PolicyOsgo $model) {
+            $model = HandbookFondRegion::_getByTerritory($model->region_id);
+            if (!empty($model)) {
+                return $model->shortName;
+            }
+            return null;
+        },
+    ],
+    [
+        'attribute' => 'discount_id',
+        'value' => function (PolicyOsgo $model) {
+            if (!empty($model->discount_id)) {
+                $list = $model->_getDiscountList();
+                return $list[$model->discount_id] ?? null;
+            }
+            return null;
+        },
+
+        'label' => Yii::t('policy', 'Imtiyoz'),
+    ],
+    [
+        'label' => Yii::t('policy', 'Agent %'),
+        'value' => function (PolicyOsgo $model) {
+            $order = $model->policyOrder;
+            if (!empty($order)) {
+                return $order->agent_percent . '%';
+            }
+            return null;
+        },
+
+    ],
+    [
+        'label' => Yii::t('policy', 'Agent foydasi'),
+        'value' => function (PolicyOsgo $model) {
+            $order = $model->policyOrder;
+            if (!empty($order)) {
+                $percent = $order->agent_percent;
+                $order_amount = $order->total_amount;
+                $agent_earning = ($percent / 100) * $order_amount;
+                return $agent_earning . ' UZS';
+            }
+            return null;
+        },
+
+    ],
+    [
+        'label' => Yii::t('policy', 'Agent kartasi'),
+        'value' => function (PolicyOsgo $model) {
+            $id = $model->created_by;
+            $userCards = UserCard::find()->where(['user_id' => $id])->all();
+            if (!empty($userCards)) {
+                return $userCards[0]->card_number ?? null;
+            }
+            return null;
+        },
+
+    ],
     //'tech_pass_series',
     //'tech_pass_number',
     //'tech_pass_issue_date',
@@ -183,7 +272,7 @@ $gridColumns = [
             }
             return null;
         },
-        'visible' => (Yii::$app->user->can('administrator')),
+        'visible' => (Yii::$app->user->can('accessAdmin')),
     ],
     [
         'attribute' => 'payment_status',
@@ -202,8 +291,8 @@ $gridColumns = [
         'format' => 'raw',
         'value' => 'company.name',
         'visible' => $productType == PolicyOsgo::PRODUCT_TYPE_OSGO,
-        'contentOptions' => ['style'=>'vertical-align: middle;'],
-        'filter' => ArrayHelper::map(PolicyOsgo::find()->with(['company'])->where(['not', ['company_id' => null]])->all(),'company_id','company.name'),
+        'contentOptions' => ['style' => 'vertical-align: middle;'],
+        'filter' => ArrayHelper::map(PolicyOsgo::find()->with(['company'])->where(['not', ['company_id' => null]])->all(), 'company_id', 'company.name'),
     ],
     'ins_anketa_id',
     //'ins_policy_id',
@@ -232,19 +321,60 @@ $gridColumns = [
             'clientOptions' => ['class' => 'form-control'],
             'options' => ['class' => 'form-control'],
         ]),
-        'visible' => (Yii::$app->user->can('administrator')),
+        'visible' => (Yii::$app->user->can('accessAdmin')),
     ],
     //'updated_at',
 
+
     [
-        'class' => 'yii\grid\ActionColumn',
-        'template' => Helper::filterActionColumn(['view', 'update', 'delete', ]),
-        'visibleButtons' => [
-            'update' => function ($model) {
-                return ($model->status != PolicyOsgo::STATUS_GIVEN);
-            },
-        ]
+        'label' => Yii::t('policy', 'Kompaniya beradigan %'),
+        'value' => function (PolicyOsgo $model) {
+            $order = $model->policyOrder;
+            if (empty($order)) {
+                return null;
+            }
+
+            return strval($order->agent_percent_parent) . '%';
+        },
+
+        'visible' => (Yii::$app->user->can('accessAdmin')),
     ],
+
+    [
+        'label' => Yii::t('policy', 'Qoladigan %'),
+        'value' => function (PolicyOsgo $model) {
+            $order = $model->policyOrder;
+            if (empty($order)) {
+                return null;
+            }
+
+            $company_percent = $order->agent_percent_parent;
+
+            return $company_percent - $order->agent_percent . '%';
+        },
+
+        'visible' => (Yii::$app->user->can('accessAdmin')),
+    ],
+
+    [
+        'label' => Yii::t('policy', 'Qoladigan summa'),
+        'value' => function (PolicyOsgo $model) {
+            $order = $model->policyOrder;
+            if (empty($order)) {
+                return null;
+            }
+
+            $total = $model->policyOrder->total_amount;
+            $company_percent = $order->agent_percent_parent;
+            $agent_percent = $order->agent_percent;
+
+            $leftover_percent = $company_percent - $agent_percent;
+
+            return Yii::$app->formatter->asDecimal(($total * $leftover_percent) / 100, 0);
+        },
+        'visible' => (Yii::$app->user->can('accessAdmin')),
+    ],
+
     [
         'format' => 'raw',
         'filter' => PolicyOsgo::getStatusArray(),
@@ -261,11 +391,19 @@ $gridColumns = [
             }
             return '';
         },
-
+    ],
+    [
+        'class' => 'yii\grid\ActionColumn',
+        'template' => Helper::filterActionColumn(['view', 'update', 'delete',]),
+        'visibleButtons' => [
+            'update' => function ($model) {
+                return ($model->status != PolicyOsgo::STATUS_GIVEN);
+            },
+        ]
     ],
 
 
-];?>
+]; ?>
 <div class="policy-osgo-index">
     <div class="row">
         <div class="col-lg-12 col-md-12 col-sm-12 d-flex flex-row">
@@ -278,38 +416,38 @@ $gridColumns = [
                     'options' => [
                         'data-pjax' => 1 // Enable PJAX for this form
                     ],
-                ]);?>
+                ]); ?>
                 <div class="row d-flex flex-row">
                     <div class="col-md-4">
                         <?php
                         // DateRangePicker with ActiveForm and model. Check the `required` model validation for
                         // the attribute. This also features configuration of Bootstrap input group addon.
                         echo $form->field($searchModel, 'dateRange', [
-                            'addon'=>['prepend'=>['content'=>'<i class="fas fa-calendar-alt"></i>']],
-                            'options'=>['class'=>'drp-container mb-2']
+                            'addon' => ['prepend' => ['content' => '<i class="fas fa-calendar-alt"></i>']],
+                            'options' => ['class' => 'drp-container mb-2']
                         ])->widget(DateRangePicker::class, [
-                            'convertFormat' => true,
-                            'pluginOptions' => [
-                                'locale' => [
-                                    'format' => 'd.m.Y',
-                                    'separator' => ' dan ',
-                                ],
-                                'opens' => 'left',
-                            ],
-                            'pluginEvents' => [
-                                "apply.daterangepicker" => "function(ev, picker) {
+                                    'convertFormat' => true,
+                                    'pluginOptions' => [
+                                        'locale' => [
+                                            'format' => 'd.m.Y',
+                                            'separator' => ' dan ',
+                                        ],
+                                        'opens' => 'left',
+                                    ],
+                                    'pluginEvents' => [
+                                        "apply.daterangepicker" => "function(ev, picker) {
                                 $('#date-range-form').submit();
                             }",
-                                "cancel.daterangepicker" => "function() {
+                                        "cancel.daterangepicker" => "function() {
                                         $('#policyordersearch-daterange').val('');
                                         $('#date-range-form').trigger('submit');
                                     }",
-                            ],
-                        ])->label(Yii::t('app','Davr'));
+                                    ],
+                                ])->label(Yii::t('app', 'Davr'));
                         ?>
                     </div>
                 </div>
-                <?php  ActiveForm::end(); ?>
+                <?php ActiveForm::end(); ?>
             </div>
             <div class="col-lg-4 col-md-4 col-sm-4">
                 <div class="text-right">
@@ -323,34 +461,34 @@ $gridColumns = [
                             echo Html::a(Yii::t('views', 'Count'), ['count-policy'], ['class' => 'btn btn-warning']); ?>
 
                         <?php $controller_name = Yii::$app->controller->id; ?>
-                        <?php $report_name = 'Report_'.$controller_name.'_'.date('Y-m-d_-_H_i_s'); ?>
+                        <?php $report_name = 'Report_' . $controller_name . '_' . date('Y-m-d_-_H_i_s'); ?>
                         <div class="action-buttons">
 
-                                <?php echo ExportMenu::widget([
-                                    'dataProvider' => $dataProvider,
-                                    'bsVersion' => '3.x',
-                                    'asDropdown' => false,
-                                    'columns' => $gridColumns,
-                                    'filename' => 'report_agent',
-                                    'exportConfig' => [
-                                        ExportMenu::FORMAT_HTML => false,
-                                        ExportMenu::FORMAT_TEXT => false,
-                                        ExportMenu::FORMAT_PDF => false,
-                                        ExportMenu::FORMAT_CSV => false,
-                                        ExportMenu::FORMAT_EXCEL => false,
-                                        ExportMenu::FORMAT_EXCEL_X => [
-                                            'label' => '<i class="fa fa-download"></i>&nbsp&nbsp&nbsp'. Yii::t('policy','Yuklab olish'),
-                                            'icon' => 'file-code-o',
-                                            'iconOptions' => ['class' => 'text-danger'],
-                                            'linkOptions' => [
-                                                'class' => 'btn btn-danger',
-                                                'target' => '_blank'
-                                            ],
-                                            'alertMsg' => 'The export file will be generated for download.',
-                                            'showConfirmAlert' => false,
-                                        ]
-                                    ],
-                                ]); ?>
+                            <?php echo ExportMenu::widget([
+                                'dataProvider' => $dataProvider,
+                                'bsVersion' => '3.x',
+                                'asDropdown' => false,
+                                'columns' => $gridColumns,
+                                'filename' => 'report_agent',
+                                'exportConfig' => [
+                                    ExportMenu::FORMAT_HTML => false,
+                                    ExportMenu::FORMAT_TEXT => false,
+                                    ExportMenu::FORMAT_PDF => false,
+                                    ExportMenu::FORMAT_CSV => false,
+                                    ExportMenu::FORMAT_EXCEL => false,
+                                    ExportMenu::FORMAT_EXCEL_X => [
+                                        'label' => '<i class="fa fa-download"></i>&nbsp&nbsp&nbsp' . Yii::t('policy', 'Yuklab olish'),
+                                        'icon' => 'file-code-o',
+                                        'iconOptions' => ['class' => 'text-danger'],
+                                        'linkOptions' => [
+                                            'class' => 'btn btn-danger',
+                                            'target' => '_blank'
+                                        ],
+                                        'alertMsg' => 'The export file will be generated for download.',
+                                        'showConfirmAlert' => false,
+                                    ]
+                                ],
+                            ]); ?>
                         </div>
 
                     </div>
@@ -364,14 +502,17 @@ $gridColumns = [
 
     <?php if (Yii::$app->user->can('administrator')) {
 
-        echo Html::beginForm(Url::current(['visibleColumns' => null]), 'get',
-                ['data-pjax' => true, 'class' => 'form-inline margin-bottom-10'])
+        echo Html::beginForm(
+            Url::current(['visibleColumns' => null]),
+            'get',
+            ['data-pjax' => true, 'class' => 'form-inline margin-bottom-10']
+        )
             . Html::checkboxList('visibleColumns', $visibleColumns, $allColumns, ['class' => 'form-group'])
             . '&nbsp;&nbsp;'
             . Html::submitButton(Yii::t('kvdrp', 'Apply'), ['class' => 'btn btn-sm btn-primary'])
             . Html::endForm();
     }
-        ?>
+    ?>
 
     <div class="table-responsive">
         <?= GridView::widget([
@@ -384,7 +525,7 @@ $gridColumns = [
 
 </div>
 <style>
-    .action-buttons{
+    .action-buttons {
         display: flex;
         justify-content: end;
     }

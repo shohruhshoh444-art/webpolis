@@ -17,6 +17,7 @@ use yii\httpclient\Client;
  */
 class HandBookIns extends Model
 {
+    const SENDER_PINFL = "30101995750028";
     const API_ON_MAINTENANCE = false;
     const APP_VERSION = '0.0.1';
     const APP_VERSION_UPDATED = false;
@@ -46,8 +47,11 @@ class HandBookIns extends Model
     const METHOD_OSGOR_GET_OKED_LIST = 'product/osgor/oked';
     const METHOD_OSGOR_GET_OKONX_LIST = 'product/osgor/okonx';
     const METHOD_OSGOR_POST_CALC_PREM = 'product/osgor/calculate';
+    const METHOD_OSGOR_POST_CALC_PREM_ALSKOM = 'v1/osgor/calculator';
 
     const METHOD_OSGOR_POST_CREATE_ANKETA = 'product/osgor/create';
+    const METHOD_OSGOR_POST_CREATE_ANKETA_ALSKOM = 'v1/osgor/contract/create';
+
 
     public $policy_series;
     public $policy_number;
@@ -120,6 +124,14 @@ class HandBookIns extends Model
 
     const METHOD_OSGO_POST_CREATE_ANKETA_KS_V2 = 'osgo/create';
     const METHOD_OSGO_POST_VEHICLE_KS_V2 = 'provider/v2/vehicle';
+    const METHOD_OSGO_POST_VEHICLE_MYINSURANCE = '/api/provider/osago/vehicle';
+    const METHOD_OSGO_POST_PASSPORT_BIRTH_DATE_MYINSURANCE = '/api/provider/passport-birth-date-v2';
+    const METHOD_OSGO_POST_DRIVER_LICENSE_MYINSURANCE = '/api/provider/driver-license';
+    const METHOD_OSGO_POST_PROVIDED_DISCOUNTS_MYINSURANCE = '/api/provider/provided-discounts';
+    const METHOD_OSGO_POST_PASSPORT_PERSONAL_ID_MYINSURANCE = '/api/provider/pinfl-v2';
+    const METHOD_OSGO_POST_DRIVER_SUMMARY_MYINSURANCE = '/api/provider/driver-summary-v2';
+    const METHOD_OSGO_POST_IS_PENSIONER_MYINSURANCE = '/api/provider/is-pensioner';
+    const METHOD_OSGO_POST_PROXY_MYINSURANCE = 'osago/proxy';
     const METHOD_OSGO_POST_PASSPORT_BIRTH_DATE_KS_V2 = 'provider/v2/passport-birth-date';
     const METHOD_OSGO_POST_PASSPORT_PERSONAL_ID_KS_V2 = 'provider/v2/passport-pinfl';
     const METHOD_OSGO_POST_IS_PENSIONER_KS_V2 = 'provider/v2/is-pensioner';
@@ -329,7 +341,6 @@ class HandBookIns extends Model
 
         $baseUrl = $this->baseUrl.$this->method.$suffix;
         $client = new Client(['baseUrl' => $baseUrl]);
-
         $lang = $this->lang;
         if ($this->methodRequest == HandBookIns::METHOD_REQUEST_POST) {
 

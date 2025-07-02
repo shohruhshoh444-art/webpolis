@@ -2,7 +2,6 @@
 
 namespace backend\models\rent;
 
-use common\components\Utils;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use backend\models\rent\Rent;

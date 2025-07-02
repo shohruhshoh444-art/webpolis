@@ -34,8 +34,21 @@ $isShow = !empty($result['osgo']['prem']);
             </div>
 
             <div class="kalkulator-button mb-4">
-                <button id="btn-osago" class="bg-transparent btn-option fw-medium mb-3">
+                <button id="btn-osago" class="bg-transparent btn-option fw-medium mb-3 active">
                     <?= Yii::t('frontend', 'OSAGO') ?>
+                </button>
+                <button
+                        id="btn-osgop"
+                        class="bg-transparent fw-medium mb-3"
+                        onclick="window.open('<?= Url::to(['/policy/osgop/form'], true) ?>', '_blank')">
+                    <?= Yii::t('frontend', 'OSGOP') ?>
+                </button>
+
+                <button
+                        id="btn-osgor"
+                        class="bg-transparent fw-medium mb-3"
+                        onclick="window.open('<?= Url::to(['/policy/osgor/form'], true) ?>', '_blank')">
+                    <?= Yii::t('frontend', 'OSGOR') ?>
                 </button>
             </div>
 
@@ -67,7 +80,7 @@ $isShow = !empty($result['osgo']['prem']);
                         <?= $form->field($model, 'vehicle_gov_number')->textInput([
                             'maxlength' => 9,
                             'autocomplete' => 'off',
-                            'class' => 'form-control kalkulator-number latin_letters_and_number form-style',
+                            'class' => 'form-control kalkulator-number latin_letters_and_number form-style on-change-vehicle change-driver_limit',
                             'oninput' => 'this.value = this.value.toUpperCase()',
                             'placeholder' => Yii::t('policy', '01A001AA'),
                         ])->label(false) ?>
@@ -84,7 +97,7 @@ $isShow = !empty($result['osgo']['prem']);
                             <?= $form->field($model, 'tech_pass_series')->textInput([
                                 'maxlength' => 3,
                                 'autocomplete' => 'off',
-                                'class' => 'form-control form-aag form-style',
+                                'class' => 'form-control form-aag form-style on-change-vehicle change-driver_limit',
                                 'oninput' => 'this.value = this.value.toUpperCase()',
                                 'placeholder' => Yii::t('policy', 'AAF'),
                             ])->label(false) ?>
@@ -93,7 +106,7 @@ $isShow = !empty($result['osgo']['prem']);
                             <?= $form->field($model, 'tech_pass_number')->textInput([
                                 'maxlength' => 7,
                                 'autocomplete' => 'off',
-                                'class' => 'form-control pasport-namber kalkulator-number form-style',
+                                'class' => 'form-control pasport-namber kalkulator-number form-style on-change-vehicle change-driver_limit',
                                 'placeholder' => Yii::t('policy', '0000000'),
                                 'onkeypress' => 'return (event.charCode >= 48 && event.charCode <= 57)',
                             ])->label(false) ?>
@@ -108,7 +121,7 @@ $isShow = !empty($result['osgo']['prem']);
                             'options' => ['class' => 'form-group w-100'],
                         ])->dropDownList(
                             $model->_getDriverLimitList(),
-                            ['class' => 'form-control get-calc-ajax custom-dropdown-select']
+                            ['class' => 'form-control get-calc-ajax custom-dropdown-select on-change-vehicle change-driver_limit',]
                         )->label($model->getAttributeLabel('driver_limit_id'), ['class' => 'form-label fw-medium ms-1']) ?>
                     </div>
                 </div>
@@ -121,7 +134,7 @@ $isShow = !empty($result['osgo']['prem']);
                         <label class="control-label d-block w-100 invisible fs-7 fw-bold text-black my-2"></label>
                         <div class="cursor-responsive-calculate-js <?= (!empty($result['osgo']['prem'])) ? 'cursor-not-allowed' : '' ?>">
                             <button type="submit"
-                                    class="border-0 mb-5 kalkulator-akkardion fw-medium calculate-result-js scrollButton-js fs-7 fw-bold w-100<?= ($isShow) ? 'disabled' : '' ?>">
+                                    class="border-0 mb-5 kalkulator-akkardion fw-medium calculate-result-js scrollButton-js fs-7 fw-bold w-100 <?= (!empty($result['osgo']['prem'])) ? 'disabled' : '' ?>">
                                 <?= Yii::t('frontend', 'Hisoblash') ?>
                             </button>
                         </div>
@@ -129,7 +142,7 @@ $isShow = !empty($result['osgo']['prem']);
                 </div>
             </div>
 
-            <div class="collapse mb-5 <?= $isShow ? 'show' : '' ?>" id="collapseExample">
+            <div class="collapse mb-5 <?= $result ? 'show' : '' ?>" id="collapseExample">
                 <?php if (!empty($companies)): ?>
                     <div class="insurance-company d-flex flex-column align-items-center">
                         <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/company-line.svg"
@@ -183,12 +196,12 @@ $isShow = !empty($result['osgo']['prem']);
     <?php Pjax::end(); ?>
 <?php endif; ?>
 <script>
-    document.querySelector('.calculate-result-js').addEventListener('click', function (e) {
-        e.preventDefault();
-        $('#policy-osgo-form').trigger('submit');
+    document.addEventListener('click', function (e) {
+        if (e.target.closest('.calculate-result-js')) {
+            e.preventDefault();
+            $('#policy-osgo-form').trigger('submit');
+        }
     });
-
-
 </script>
 
 

@@ -1,5 +1,6 @@
 <?php
 
+use common\components\Utils;
 use frontend\modules\policy\assets\OsgorAsset;
 
 /* @var $this yii\web\View */
@@ -21,11 +22,9 @@ if (!empty($modelPage->image)) {
 } else {
     $this->params['meta_image'] = $logo;
 }
-if ($modelPage->meta_keywords)
-    $this->params['meta_keywords'] = $modelPage->meta_keywords;
-if ($modelPage->meta_description)
-    $this->params['meta_description'] = $modelPage->meta_description;
 
+Utils::safe_set($this->params, 'meta_keywords', $modelPage, 'meta_keywords');
+Utils::safe_set($this->params,  'meta_description', $modelPage, 'meta_description');
 ?>
 
 <?php if (!empty($modelPage->body)):?>

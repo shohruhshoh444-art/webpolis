@@ -3,8 +3,12 @@
 namespace backend\modules\user\models;
 
 use backend\modules\handbook\models\HandbookFondRegion;
-use backend\modules\user\models\UserCard; // BU QATORni QO'SHING
-use Exception; // BU QATORNI QO'SHING
+use backend\modules\user\models\UserCard;
+
+// BU QATORni QO'SHING
+use Exception;
+
+// BU QATORNI QO'SHING
 use Yii;
 use yii\base\Model;
 use yii\imagine\Image;
@@ -35,7 +39,16 @@ use yii\web\UploadedFile;
  */
 class SignupForm extends Model
 {
-    const SCENARIO_USER_UPDATE = 'user-update';
+    // SCENARIO CONSTANTS
+    const SCENARIO_DEFAULT = 'default';           // Standart scenario
+    const SCENARIO_USER_CREATE = 'user-create';   // Yangi user yaratish
+    const SCENARIO_USER_UPDATE = 'user-update';   // Mavjud user yangilash
+    const SCENARIO_PROFILE_UPDATE = 'profile-update'; // Profil yangilash (o'zini)
+
+    // Yoki oddiy:
+    const SCENARIO_CREATE = 'create';
+    const SCENARIO_UPDATE = 'update';
+
     public $id;
     public $username;
     public $email;
@@ -69,7 +82,7 @@ class SignupForm extends Model
     {
         return [
             [['username'], 'trim'],
-            [['username'], 'unique', 'targetClass' => '\common\models\User',    'filter' => function ($query) {
+            [['username'], 'unique', 'targetClass' => '\common\models\User', 'filter' => function ($query) {
                 if ($this->scenario === self::SCENARIO_USER_UPDATE && !empty($this->id)) {
                     $query->andWhere(['not', ['id' => $this->id]]);
                 }
@@ -101,17 +114,37 @@ class SignupForm extends Model
             //            [['username', 'first_name', 'last_name'], 'required'],
 
 
-            [['password', 'password_repeat'], 'required','except' => self::SCENARIO_USER_UPDATE],
+            [['password', 'password_repeat'], 'required', 'except' => self::SCENARIO_USER_UPDATE],
             [['password'], 'string', 'min' => 6],
             [['password_repeat'], 'compare', 'compareAttribute' => 'password', 'skipOnEmpty' => false],
-            [['first_name', 'last_name','middle_name'],'required','on' => self::SCENARIO_USER_UPDATE],
+            [['first_name', 'last_name', 'middle_name'], 'required', 'on' => self::SCENARIO_USER_UPDATE],
             [['image'], 'string', 'max' => 255],
             [['info', 'pass_series', 'pass_number'], 'string'],
             // Unique constraint - bir xil passport bo'lmasligi uchun
             [['pass_series', 'pass_number'], 'validateUniquePassport'],
 
             [['location_id', 'region_id', 'district_id'], 'integer'],
-            [['phone'], 'required'],
+//            [['phone'], 'required'],
+
+            // PHONE - FAQAT AGENT/SUBAGENT UCHUN REQUIRED
+            [['phone'], 'required',
+                'when' => function ($model) {
+                    // CREATE scenario - har doim required (agent/subagent yaratiladi)
+                    if ($model->scenario !== self::SCENARIO_USER_UPDATE) {
+                        return true;
+                    }
+
+                    // UPDATE scenario - faqat agent/subagent uchun required
+                    if (!empty($model->id)) {
+                        $userRole = User::getRoleName($model->id);
+                        return in_array($userRole, ['agent', 'subagent']);
+                    }
+
+                    return false;
+                },
+                'enableClientValidation' => false,
+                'message' => 'Telefon raqami majburiy maydon'
+            ],
             [['phone', 'address'], 'string', 'max' => 255],
             [['phone'], 'match', 'pattern' => '/^\+998 \((\d{2})\) (\d{3})-(\d{2})-(\d{2})$/'],
 
@@ -156,7 +189,7 @@ class SignupForm extends Model
     public function validateUniquePassport($attribute, $params)
     {
         if (!empty($this->pass_series) && !empty($this->pass_number)) {
-            $existingUser = \common\models\User::find()
+            $existingUser = User::find()
                 ->where(['pass_series' => $this->pass_series, 'pass_number' => $this->pass_number])
                 ->andWhere(['!=', 'id', $this->id ?? 0]) // Update uchun
                 ->one();
@@ -253,7 +286,26 @@ class SignupForm extends Model
     public function beforeValidate()
     {
         if (parent::beforeValidate()) {
-            $this->username = clear_phone_full($this->phone);
+
+            // FAQAT AGENT/SUBAGENT UCHUN PHONE = USERNAME
+            if ($this->scenario === self::SCENARIO_USER_UPDATE && !empty($this->id)) {
+                $userRole = User::getRoleName($this->id);
+
+                // Agent/subagent uchun phone = username
+                if (in_array($userRole, ['agent', 'subagent']) && !empty($this->phone)) {
+                    $this->username = clear_phone_full($this->phone);
+                }
+                // Administrator/admin/moderator uchun username o'zgarmasin
+                // (username field'ini o'zgartirilmasin)
+
+            } else {
+                // CREATE scenario - har doim phone = username (agent/subagent yaratiladi)
+                if (!empty($this->phone)) {
+                    $this->username = clear_phone_full($this->phone);
+                }
+            }
+
+//            $this->username = clear_phone_full($this->phone);
 
             if ($file = UploadedFile::getInstance($this, 'image')) {
                 $ext = pathinfo($file->name, PATHINFO_EXTENSION);
@@ -280,7 +332,14 @@ class SignupForm extends Model
     public function signup()
     {
         $user = new User();
-        $user->username = $this->username;
+
+        // Phone bo'sh bo'lmasa username yaratish
+        if (!empty($this->phone)) {
+            $user->username = clear_phone_full($this->phone);
+            $user->phone = clear_phone_full($this->phone);
+        } else {
+            $user->username = 'user_' . time() . '_' . rand(1000, 9999);
+        }
         $user->email = $this->email;
         $user->first_name = $this->first_name;
         $user->last_name = $this->last_name;
@@ -294,7 +353,6 @@ class SignupForm extends Model
         $user->pass_number = $this->pass_number;
 
         $user->image = $this->image;
-        $user->phone = clear_phone_full($this->phone);
         $user->status = $this->status;
         $user->user_id = Yii::$app->user->getId();
         $user->setPassword($this->password);
@@ -357,9 +415,9 @@ class SignupForm extends Model
 
     public static function getStatusArray($status = null)
     {
-        $statuses =  [
-            User::STATUS_ACTIVE => Yii::t('policy','АКТИВНЫЙ'),
-            User::STATUS_INACTIVE => Yii::t('policy','НЕАКТИВНЫЙ'),
+        $statuses = [
+            User::STATUS_ACTIVE => Yii::t('policy', 'АКТИВНЫЙ'),
+            User::STATUS_INACTIVE => Yii::t('policy', 'НЕАКТИВНЫЙ'),
         ];
 
         return !empty($status) ? $statuses[$status] : $statuses;
@@ -402,20 +460,43 @@ class SignupForm extends Model
             }
         }
     }
-    
+
+    /**
+     * @throws \yii\db\Exception
+     * @throws Exception
+     *  updateUserInformation - ROLE ASOSIDA USERNAME UPDATE
+     */
     public function updateUserInformation(User $user): bool
-    {   
+    {
         if (!$this->validate())
             return false;
 
-        // USERNAME MUAMMOSI - TO'G'RILASH
-        $this->username = clear_phone_full($this->phone); // BU QATORNI QO'SHING
+        // ROLE TEKSHIRISH
+        $userRole = User::getRoleName($user->id);
+        $isCurrentUser = ($user->id == Yii::$app->user->getId()); // Hozirgi foydalanuvchimi?
 
-        $user->username = $this->username;
+        // FAQAT AGENT/SUBAGENT UCHUN USERNAME VA PHONE UPDATE
+        if (in_array($userRole, ['agent', 'subagent'])) {
+            if (!empty($this->phone)) {
+                $this->username = clear_phone_full($this->phone);
+                $user->username = $this->username;
+                $user->phone = clear_phone_full($this->phone);
+            }
+        } else {
+            // ADMINISTRATOR/ADMIN/MODERATOR UCHUN - USERNAME O'ZGARMASIN
+            // Faqat phone field'ini yangilash (agar kiritilgan bo'lsa)
+            if (!empty($this->phone)) {
+                $user->phone = clear_phone_full($this->phone);
+            }
+            // $user->username ni o'zgartirmaslik!
+        }
+//
+
+//        // USERNAME MUAMMOSI - TO'G'RILASH
+
         $user->first_name = $this->first_name;
         $user->last_name = $this->last_name;
         $user->middle_name = $this->middle_name;
-        $user->phone = clear_phone_full($this->phone);
         $user->status = $this->status;
         $user->address = $this->address;
 
@@ -424,12 +505,21 @@ class SignupForm extends Model
         $user->latitude = $this->latitude;
         $user->longitude = $this->longitude;
         $user->district_id = $this->district_id;
-        $user->pass_series = strtoupper($this->pass_series); // Katta harfga o'tkazish
+        $user->pass_series = strtoupper($this->pass_series);
         $user->pass_number = $this->pass_number;
 
-        if (!empty($this->password))
-        {
+        if (!empty($this->password)) {
             $user->setPassword($this->password);
+            // Agar password o'zgarsa, har doim auth key yangilash kerak
+            $user->generateAuthKey();
+        }
+        else {
+            // PASSWORD O'ZGARMAGANDA:
+            // Agar current user o'zini yangilayotgan bo'lsa - auth key yangilamaslik
+            if (!$isCurrentUser) {
+                $user->generateAuthKey(); // Faqat boshqa userlarni yangilashda
+            }
+            // Agar current user o'zini yangilayotgan bo'lsa - auth key o'zgarmasin (logout bo'lmasin)
         }
         $user->generateAuthKey();
 
