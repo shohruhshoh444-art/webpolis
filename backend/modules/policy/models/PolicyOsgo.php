@@ -2731,6 +2731,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         if (!empty($data)) {
             $handBookService->setParams($data);
             $data = $handBookService->sendRequestIns();
+            dd($data);
             if (empty($data['data']['contractId']) && empty($data['data']['uuid'])) {
                 $data = $handBookService->sendRequestIns();
             }
@@ -3428,6 +3429,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             if (!empty($data)) {
                 $handBookService->setParams($data);
                 $data = $handBookService->sendRequestIns();
+                dd($data);
                 if (!empty($data['result']) && !empty($data['result_message']) && ($data['result_message'] == 'Authorization incorrect')) {
                     $this->ins_agent_id = 63;
                     $insAgentModel = InsAgent::findOne(['id' => $this->ins_agent_id]);
@@ -3594,6 +3596,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 if (!empty($data['contractID']) && !empty($data['contractUUID'])) {
                     $response = $data;
                     $this->uuid_fond = $response['contractUUID'] ?: null;
+                    $this->ins_anketa_id = $response['contractID'] ?: null;
                     if (!$this->save(false)) {
                         _send_error('Policy Osgor model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                         if (LOG_DEBUG_SITE) {
