@@ -140,7 +140,7 @@ class Company extends \yii\db\ActiveRecord
 
     public function getRuleUrlOsgo()
     {
-        return $this->base_url.$this->rule_osgo;
+        return $this->rule_osgo;
     }
 
     /**
