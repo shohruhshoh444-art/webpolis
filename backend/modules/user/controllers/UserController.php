@@ -15,9 +15,13 @@ use backend\modules\user\models\UserSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
-use backend\modules\handbook\models\HandbookFondRegion; // Import qo'shish kerak
+use backend\modules\handbook\models\HandbookFondRegion;
+
+// Import qo'shish kerak
 use kartik\depdrop\DepDrop;
-use backend\modules\user\models\UserCard; // Import qo'shing
+use backend\modules\user\models\UserCard;
+
+// Import qo'shing
 
 /**
  * UserController implements the CRUD actions for User model.
@@ -61,9 +65,9 @@ class UserController extends Controller
      * @throws NotFoundHttpException if the model cannot be found
      */
     public function actionView($id)
-    {   
+    {
         $searchModel = new PolicyOrderSearch();
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams,$id);
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, $id);
 
         // User kartalarini olish - YANGI
         $userCards = UserCard::find()->where(['user_id' => $id])->all();
@@ -100,6 +104,7 @@ class UserController extends Controller
             // Kartalar ma'lumotini olish
             $model->cards = Yii::$app->request->post('cards', []);
 
+
             $modelItems = Model::createMultiple(UserProduct::classname());
             Model::loadMultiple($modelItems, Yii::$app->request->post());
             $company_percents = Yii::$app->request->post()['UserProduct'];
@@ -115,8 +120,7 @@ class UserController extends Controller
                     if (($user = $model->signup())) {
                         if (Yii::$app->user->can('accessAdmin') || Yii::$app->user->can('administrator')) {
                             $user->assignAgentRole();
-                        }
-                        elseif (Yii::$app->user->can('agent')) {
+                        } elseif (Yii::$app->user->can('agent')) {
                             $user->assignSubAgentRole();
                         }
 
@@ -194,6 +198,10 @@ class UserController extends Controller
         $model = new SignupForm(['scenario' => SignupForm::SCENARIO_USER_UPDATE]);
         $model->loadUpdateInformation($user);
 
+        // CURRENT USER O'ZINI YANGILAYOTGANINI ANIQLASH
+        $isCurrentUser = ($user->id == Yii::$app->user->getId());
+        $oldAuthKey = $user->auth_key; // Eski auth key'ni saqlash
+
         // DEBUG - User ID va kartalarni tekshirish
         echo "<!-- DEBUG: User ID = $id -->";
 
@@ -256,7 +264,12 @@ class UserController extends Controller
 
             if ($model->updateUserInformation($user)) {
                 echo "<!-- USER UPDATE SUCCESS -->";
-
+                //LOGOUT MUAMMOSINI HAL QILISH
+                if ($isCurrentUser && $user->auth_key !== $oldAuthKey) {
+                    // Agar current user'ning auth key'i o'zgargan bo'lsa, session'ni qayta tiklash
+                    Yii::$app->user->login($user, 3600 * 24 * 30); // 30 kun
+                    Yii::info("Auth key changed for current user, session refreshed", 'auth-debug');
+                }
                 $modelItems = Model::createMultiple(UserProduct::classname());
                 Model::loadMultiple($modelItems, Yii::$app->request->post());
                 $company_percents = Yii::$app->request->post()['UserProduct'];
@@ -298,6 +311,12 @@ class UserController extends Controller
                         if ($flag) {
                             $transaction->commit();
                             UserProduct::deleteAll(['id' => $oldDataDeleteId]);
+                            // SUCCESS MESSAGE
+                            if ($isCurrentUser) {
+                                $session->addFlash('success', 'Profil muvaffaqiyatli yangilandi!');
+                            } else {
+                                $session->addFlash('success', 'Foydalanuvchi ma\'lumotlari muvaffaqiyatli yangilandi!');
+                            }
                             return $this->redirect(['view', 'id' => $user->id], 301);
                         } else {
                             $session->addFlash('error', _generate_error($model->errors));
@@ -388,7 +407,7 @@ class UserController extends Controller
             if (!empty($post['depdrop_all_params']['policyosgo-owner_region'])) {
                 if (($_id = (int)$post['depdrop_all_params']['policyosgo-owner_region']) > 0) {
                     if (!empty($out = HandbookFondRegion::_getItemsListByInsParam($_id, false))) {
-                        return ['output'=>$out, 'selected'=>''];
+                        return ['output' => $out, 'selected' => ''];
                     }
                 }
             }
@@ -397,7 +416,7 @@ class UserController extends Controller
             if (!empty($post['depdrop_all_params']['policyosgo-app_region'])) {
                 if (($_id = (int)$post['depdrop_all_params']['policyosgo-app_region']) > 0) {
                     if (!empty($out = HandbookFondRegion::_getItemsListByInsParam($_id, false))) {
-                        return ['output'=>$out, 'selected'=>''];
+                        return ['output' => $out, 'selected' => ''];
                     }
                 }
             }
@@ -406,13 +425,13 @@ class UserController extends Controller
             if (!empty($post['depdrop_all_params']['user-region_id'])) {
                 if (($_id = (int)$post['depdrop_all_params']['user-region_id']) > 0) {
                     if (!empty($out = HandbookFondRegion::_getItemsListByInsParam($_id, false))) {
-                        return ['output'=>$out, 'selected'=>''];
+                        return ['output' => $out, 'selected' => ''];
                     }
                 }
             }
         }
 
-        return ['output'=>'', 'selected'=>''];
+        return ['output' => '', 'selected' => ''];
     }
 
     /**

@@ -74,6 +74,7 @@ class User extends ActiveRecord implements IdentityInterface
     const STATUS_PROFILE_PREMIUM = 5;
 
     const EXPIRE_TIME = 86400 * 360; //token expiration time, 7 days valid
+    const SCENARIO_USER_UPDATE = 'user-update';   // Mavjud user yangilash
 
     /**
      * @var mixed|string|null

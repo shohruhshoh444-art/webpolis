@@ -38,6 +38,8 @@ use yii\helpers\ArrayHelper;
  * @property CompanyPayment[] $companyPayments
  * @property CompanyPayment $companyPaymentPayme
  * @property CompanyPayment $companyPaymentClick
+ * @property CompanyPayment $companyPaymentUzum
+ * @property CompanyPayment $companyPaymentPaynet
  * @property PolicyAccident[] $policyAccidents
  * @property PolicyOsgo[] $policyOsgos
  */
@@ -189,6 +191,26 @@ class Company extends \yii\db\ActiveRecord
     public function getCompanyPaymentClick()
     {
         return $this->hasOne(CompanyPayment::className(), ['company_id' => 'id'])->andOnCondition(['status' => CompanyPayment::STATUS_ACTIVE, 'type' => CompanyPayment::PAYMENT_TYPE_CLICK]);
+    }
+
+    /**
+     * Gets query for [[CompanyPayments]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCompanyPaymentUzum()
+    {
+        return $this->hasOne(CompanyPayment::className(), ['company_id' => 'id'])->andOnCondition(['status' => CompanyPayment::STATUS_ACTIVE, 'type' => CompanyPayment::PAYMENT_TYPE_UZUM]);
+    }
+
+    /**
+     * Gets query for [[CompanyPayments]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCompanyPaymentPaynet()
+    {
+        return $this->hasOne(CompanyPayment::className(), ['company_id' => 'id'])->andOnCondition(['status' => CompanyPayment::STATUS_ACTIVE, 'type' => CompanyPayment::PAYMENT_TYPE_PAYNET]);
     }
 
     public static function getCompanyList($use_territory_id = PolicyOsgo::USE_TERRITORY_REGION_CITY, $driver_limit = PolicyOsgo::DRIVER_UNLIMITED)
