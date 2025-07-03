@@ -298,6 +298,8 @@ class OsgoController extends Controller
 
         if ($session->has('model_osgo_vehicle') && !empty($session['model_osgo_vehicle'])) {
             $model->attributes = $session['model_osgo_vehicle'];
+        } else {
+            return $this->redirect(['osgo/calculate'], 301);
         }
         $model->calculatePremPrice();
 
