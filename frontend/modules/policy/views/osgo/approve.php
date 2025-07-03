@@ -321,8 +321,8 @@ $model->_ins_plus_amount = PolicyOsgo::INSURANCE_PLUS_SUM;
                     </div>
 
                     <?php
-                    $isAgent = Yii::$app->user->can('agent');
-                    $this->registerJsVar('isAgent', $isAgent); // JavaScriptga uzatamiz
+                    $isAgent = Yii::$app->user->can('agent') || Yii::$app->user->can('subagent');
+                    $this->registerJsVar('isAgent', $isAgent);
                     ?>
 
                     <?php if (!$isAgent): ?>
@@ -331,8 +331,8 @@ $model->_ins_plus_amount = PolicyOsgo::INSURANCE_PLUS_SUM;
                             <?php
                             $label = $model->getAttributeLabel('offer');
                             $lang = _lang();
-//                            $offer_link = $model->company->ruleUrlOsgo;
-                            $offer_link = Url::to(['/rule/osgo']);
+                            $offer_link = $model->company->ruleUrlOsgo;
+//                            $offer_link = Url::to(['/rule/osgo']);
                             $offer_label = Yii::t('policy', '«Пользовательского соглашения»');
                             $offer_label = '<a class="text-danger text-decoration-underline" href="' . $offer_link . '" target="_blank"><i>' . $offer_label . '</i></a>';
                             $label_complate = Yii::t('policy', '{label} {link}', ['label' => $label, 'link' => $offer_label]);
