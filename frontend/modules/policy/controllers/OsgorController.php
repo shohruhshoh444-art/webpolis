@@ -150,7 +150,7 @@ class OsgorController extends Controller
             $model->product_type = PolicyOsgo::PRODUCT_TYPE_OSGOR;
 
         }
-        $model->company_id = Company::COMPANY_KS;
+        $model->company_id = Company::COMPANY_ALSKOM;
         if ($session->has('model_osgor_okonx_list')) {
             $session_model_osgor_okonx_list = $session->get('model_osgor_okonx_list');
             if (!empty($session_model_osgor_okonx_list)) {
