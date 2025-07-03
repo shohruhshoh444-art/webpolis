@@ -256,6 +256,11 @@ class PolicyOrder extends \yii\db\ActiveRecord
         }
         if (mb_strtolower($product_name) == self::PRODUCT_TYPE_OSGO ) {
             $product_name = mb_strtoupper($this->type);
+
+            // Type mapping uchun agent commission
+            if ($this->type == 'osgo') {
+                $product_name = 'OSGO_VTS';
+            }
         }
         return $product_name;
     }

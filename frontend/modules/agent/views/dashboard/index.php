@@ -644,7 +644,7 @@ $this->registerCss($css);
         <div class="stats-container">
             <div class="stat-card">
                 <div class="stat-icon">
-                    <i class="bx bx-wallet"></i>
+                    <i class="bx bx-trending-up"></i>
                 </div>
                 <div class="stat-value number-format"><?= number_format($totalSold, 0, '.', ' ') ?></div>
                 <div class="stat-label"><?= Yii::t('policy', 'Umumiy sug\'urta premyasi') ?></div>
@@ -652,7 +652,7 @@ $this->registerCss($css);
 
             <div class="stat-card">
                 <div class="stat-icon">
-                    <i class="bx bx-trending-up"></i>
+                    <i class="bx bx-wallet"></i>
                 </div>
                 <div class="stat-value number-format"><?= number_format($totalAgentEarning, 0, '.', ' ') ?></div>
                 <div class="stat-label"><?= Yii::t('policy', 'Umumiy daromad') ?></div>
@@ -664,15 +664,6 @@ $this->registerCss($css);
                 </div>
                 <div class="stat-value"><?= count($data_agent) ?></div>
                 <div class="stat-label"><?= Yii::t('policy', 'Sug\'urta turlari') ?></div>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class='bx bx-purchase-tag'></i>
-                </div>
-                <div class="stat-value"><?= $totalSold > 0 ? round(($totalAgentEarning / $totalSold) * 100, 1) : 0 ?>%
-                </div>
-                <div class="stat-label"><?= Yii::t('policy', 'O\'rtacha komissiya') ?></div>
             </div>
         </div>
 
@@ -740,13 +731,12 @@ $this->registerCss($css);
                         <th class="sticky-column"><?= Yii::t('policy', 'Sug\'urta turi') ?></th>
                         <th class="text-right"><?= Yii::t('policy', 'Sug\'urta premyasi') ?></th>
                         <th class="text-right"><?= Yii::t('policy', 'Daromad') ?></th>
-                        <th class="text-right" width="100"><?= Yii::t('policy', 'Umumiy o\'rtacha') ?>  %</th>
 
                         <!-- 🔧 DINAMIK: Har kampaniya uchun alohida ustun -->
                         <?php foreach ($companies as $company): ?>
                             <th class="text-center company-column" width="120">
                                 <div class="company-header">
-                                    <div class="company-name company"><?= Html::encode($company->name) . Yii::t('policy', ' o\'rtacha') ?>%</div>
+                                    <div class="company-name company"><?= Html::encode($company->name) ?></div>
                                 </div>
                             </th>
                         <?php endforeach; ?>
@@ -778,10 +768,6 @@ $this->registerCss($css);
                                 <td class="text-right number-format">
                                     <?= number_format(($value_a['total_agent_earning']), 0, '.', ' ') ?>
                                 </td>
-                                <td class="text-right">
-                                    <?= $value_a['total_sold'] > 0 ? round(($value_a['total_agent_earning'] / $value_a['total_sold']) * 100, 1) : 0 ?>
-                                    %
-                                </td>
 
                                 <!-- 🔧 DINAMIK: Har kampaniya uchun ma'lumot -->
                                 <?php foreach ($companies as $company): ?>
@@ -800,7 +786,6 @@ $this->registerCss($css);
                                         data-product="<?= $productKey ?>">
                                         <?php if ($productData && $productData['policy_count'] > 0): ?>
                                             <div class="company-percent success">
-                                                <strong><?= $productData['avg_percent'] ?>%</strong>
                                                 <small class="policy-count"><?= number_format($productData['total_sold'], 0, '.', ' ') ?> so'm</small>
                                                 <small class="agent-earning"><?= number_format($productData['total_earning'], 0, '.', ' ') ?> so'm</small>
                                                 <small class="policy-count">(<?= $productData['policy_count'] ?>
@@ -808,7 +793,6 @@ $this->registerCss($css);
                                             </div>
                                         <?php else: ?>
                                             <div class="company-percent empty">
-                                                <span class="text-muted">0%</span>
                                                 <small class="text-muted">0 so'm</small>
                                                 <small class="text-muted">0 so'm</small>
                                                 <small class="text-muted">(0 ta)</small>
@@ -838,7 +822,10 @@ $this->registerCss($css);
                             <?php
                             $productSlug = $product->slug;
 
-                            if (in_array($productSlug, ['osgo_other', 'osgo_limit_city', 'osgo_limit_other'])) {
+//                            if (in_array($productSlug, ['osgo_other', 'osgo_limit_city', 'osgo_limit_other'])) {
+//                                continue;
+//                            }
+                            if (in_array($productSlug, ['osgo_other', 'osgo_limit_city', 'osgo_vts'])) {
                                 continue;
                             }
 
@@ -849,12 +836,11 @@ $this->registerCss($css);
                                     <td class="sticky-column">
                                         <div class="d-flex align-items-center">
                                             <i class="bx bx-minus-circle text-muted me-2"></i>
-                                            <span class="product-name text-muted"><?= Html::encode($product->title ?: $product->subtitle) ?></span>
+                                            <span class="product-name text-muted"><?= Html::encode($product->subtitle ?: $product->title) ?></span>
                                         </div>
                                     </td>
                                     <td class="text-right number-format text-muted">0</td>
                                     <td class="text-right number-format text-muted">0</td>
-                                    <td class="text-right text-muted">0%</td>
 
                                     <?php foreach ($companies as $company): ?>
                                         <?php
@@ -865,7 +851,6 @@ $this->registerCss($css);
                                             data-product="<?= $productSlug ?>">
                                             <?php if ($productData && $productData['policy_count'] > 0): ?>
                                                 <div class="company-percent success">
-                                                    <strong><?= $productData['avg_percent'] ?>%</strong>
                                                     <small class="policy-count"><?= number_format($productData['total_sold'], 0, '.', ' ') ?> so'm</small>
                                                     <small class="agent-earning"><?= number_format($productData['total_earning'], 0, '.', ' ') ?> so'm</small>
                                                     <small class="policy-count">(<?= $productData['policy_count'] ?>
@@ -873,7 +858,6 @@ $this->registerCss($css);
                                                 </div>
                                             <?php else: ?>
                                                 <div class="company-percent empty">
-                                                    <span class="text-muted">0%</span>
                                                     <small class="text-muted">0 so'm</small>
                                                     <small class="text-muted">0 so'm</small>
                                                     <small class="text-muted">(0 ta)</small>
@@ -895,9 +879,9 @@ $this->registerCss($css);
                         </td>
                         <td class="text-right font-bold number-format"><?= number_format($totalSold, 0, '.', ' ') ?></td>
                         <td class="text-right font-bold number-format"><?= number_format($totalAgentEarning, 0, '.', ' ') ?></td>
-                        <td class="text-right font-bold">
-                            <?= $totalSold > 0 ? round(($totalAgentEarning / $totalSold) * 100, 1) : 0 ?>%
-                        </td>
+<!--                        <td class="text-right font-bold">-->
+<!--                            --><?php //= $totalSold > 0 ? round(($totalAgentEarning / $totalSold) * 100, 1) : 0 ?><!--%-->
+<!--                        </td>-->
 
                         <!-- 🔧 DINAMIK: Har kampaniya uchun jami -->
                         <?php foreach ($companies as $company): ?>
@@ -918,14 +902,12 @@ $this->registerCss($css);
                             <td class="text-center font-bold company-total" data-company="<?= $company->id ?>">
                                 <?php if ($totalPolicies > 0): ?>
                                     <div class="company-percent success">
-                                        <strong><?= $avgPercent ?>%</strong>
                                         <small><?= number_format($totalSoldForCompany, 0, '.', ' ') ?> so'm</small>
                                         <small><?= number_format($totalEarning, 0, '.', ' ') ?> so'm</small>
                                         <small>(<?= $totalPolicies ?> ta)</small>
                                     </div>
                                 <?php else: ?>
                                     <div class="company-percent empty">
-                                        <span>0%</span>
                                         <span>0</span>
                                         <span>0</span>
                                         <small>(0 ta)</small>

@@ -61,9 +61,25 @@ class SiteController extends Controller
                 'borderColor' => 'rgba(54,162,235, 1)',
                 'borderWidth' => 1,
             ],
+
             PolicyOrder::PRODUCT_TYPE_OSGOR => [
                 'backgroundColor' => 'rgba(254,99,131, 0.8)',
                 'borderColor' => 'rgba(254,99,131, 1)',
+                'borderWidth' => 1,
+            ],// YANGI QATOR'LAR QO'SHING:
+            PolicyOrder::PRODUCT_TYPE_OSGO_OTHER => [
+                'backgroundColor' => 'rgba(75,192,192, 0.8)',
+                'borderColor' => 'rgba(75,192,192, 1)',
+                'borderWidth' => 1,
+            ],
+            PolicyOrder::PRODUCT_TYPE_OSGO_LIMIT => [
+                'backgroundColor' => 'rgba(153,102,255, 0.8)',
+                'borderColor' => 'rgba(153,102,255, 1)',
+                'borderWidth' => 1,
+            ],
+            PolicyOrder::PRODUCT_TYPE_OSGO_LIMIT_OTHER => [
+                'backgroundColor' => 'rgba(255,159,64, 0.8)',
+                'borderColor' => 'rgba(255,159,64, 1)',
                 'borderWidth' => 1,
             ],
             PolicyOrder::PRODUCT_TYPE_OSGOP => [

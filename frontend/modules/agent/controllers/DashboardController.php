@@ -56,7 +56,7 @@ class DashboardController extends Controller
         $productTitles = [];
         foreach ($activeProducts as $product) {
             $productSlugs[] = $product->slug;
-            $productTitles[$product->slug] = $product->title ?: $product->subtitle;
+            $productTitles[$product->slug] = $product->subtitle ?: $product->title;
         }
 
         // Kompaniyalar ro'yxatini olish
@@ -115,13 +115,26 @@ class DashboardController extends Controller
         }
 
         // ✅ Agent earnings query - FAQAT O'ZI UCHUN
+//        $query2 = (new Query())
+//            ->select([
+//                "CASE
+//            WHEN po.type IN ('osgo', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other')
+//            THEN 'osgo_all'
+//            ELSE po.type
+//        END AS type_group",
+//                'COUNT(po.id) AS policy_count',
+//                'SUM(po.total_amount) AS total_sold',
+//                "SUM(
+//            CASE
+//                WHEN po.user_id IS NULL OR po.agent_percent = 0
+//                THEN 0
+//                ELSE (po.total_amount * (po.agent_percent/100))
+//            END
+//        ) AS total_agent_earning"
+//            ])
         $query2 = (new Query())
             ->select([
-                "CASE 
-            WHEN po.type IN ('osgo', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other') 
-            THEN 'osgo_all' 
-            ELSE po.type 
-        END AS type_group",
+                "po.type AS type_group",
                 'COUNT(po.id) AS policy_count',
                 'SUM(po.total_amount) AS total_sold',
                 "SUM(
@@ -140,13 +153,14 @@ class DashboardController extends Controller
                 strtotime($startDate . ' 00:00:00'),
                 strtotime($endDate . ' 23:59:59')
             ])
-            ->groupBy([
-                "CASE 
-            WHEN po.type IN ('osgo', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other') 
-            THEN 'osgo_all' 
-            ELSE po.type 
-        END"
-            ]);
+            ->groupBy(['po.type']);
+//            ->groupBy([
+//                "CASE
+//            WHEN po.type IN ('osgo', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other')
+//            THEN 'osgo_all'
+//            ELSE po.type
+//        END"
+//            ]);
 
         $data_agent = $query2->all();
 
@@ -181,15 +195,60 @@ class DashboardController extends Controller
     /**
      * 🔧 YANGI: Product title olish
      */
+//    private function getProductTitle($productType, $productTitles)
+//    {
+//        // OSGO group'ni handle qilish
+//        if ($productType === 'osgo_all' || in_array($productType, ['osgo', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other'])) {
+//            return $productTitles['osgo'] ?? 'Avtotransport';
+//        }
+//
+//        // Boshqa productlar
+//        return $productTitles[$productType] ?? ucfirst($productType);
+//    }
+
     private function getProductTitle($productType, $productTitles)
     {
-        // OSGO group'ni handle qilish
-        if ($productType === 'osgo_all' || in_array($productType, ['osgo', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other'])) {
-            return $productTitles['osgo'] ?? 'Avtotransport';
+        // Insurance product title'dan olish
+        if (isset($productTitles[$productType])) {
+            return $productTitles[$productType];
+        }
+        // 2. PolicyOrder type'ini InsuranceProduct slug'iga mapping qilish
+//        $typeToSlugMapping = [
+//            'osgo' => 'osgo_vts',  // osgo -> osgo_vts ga mapping
+//            // Boshqa mapping'lar kerak bo'lsa qo'shing
+//        ];
+        // Type mapping: PolicyOrder type -> InsuranceProduct slug
+        $typeMapping = [
+            'osgo' => 'osgo_vts',  // Bu muhim mapping!
+        ];
+//        $mappedType = $typeToSlugMapping[$productType] ?? $productType;
+        $mappedType = $typeMapping[$productType] ?? $productType;
+
+//        if (isset($productTitles[$mappedType])) {
+//            return $productTitles[$mappedType];
+//        }
+        // InsuranceProduct jadvalidagi title/subtitle dan olish
+        if (isset($productTitles[$mappedType])) {
+            return $productTitles[$mappedType];
         }
 
-        // Boshqa productlar
-        return $productTitles[$productType] ?? ucfirst($productType);
+//        // PolicyOrder mapping'dan olish (xavfsiz)
+//        $typeMapping = [
+//            'osgo' => 'OSAGO (Toshkent)',
+//            'osgo_vts' => 'OSAGO VTS',
+//            'osgo_other' => 'OSAGO (Boshqa viloyatlar)',
+//            'osgo_limit_city' => 'OSAGO Cheklangan (Toshkent)',
+//            'osgo_limit_other' => 'OSAGO Cheklangan (Boshqa)',
+//            'travel' => 'Sayohat',
+//            'accident' => 'Baxtsiz hodisa',
+//            'sport' => 'Sport',
+//            'document' => 'Hujjat',
+//        ];
+
+//        return $typeMapping[$productType] ?? ucfirst($productType);
+
+        // 3. Fallback
+        return ucfirst($productType);
     }
 
     /**
@@ -199,12 +258,19 @@ class DashboardController extends Controller
     {
         // O'sha kampaniya orqali sotilgan sug'urtalarni olish
         $query = (new Query())
+//            ->select([
+//                "CASE
+//                WHEN po.type IN ('osgo', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other')
+//                THEN 'osgo_all'
+//                ELSE po.type
+//            END AS type_group",
+//                'COUNT(po.id) AS policy_count',
+//                'SUM(po.total_amount) AS total_sold',
+//                'SUM(po.total_amount * (po.agent_percent/100)) AS total_agent_earning',
+//                'AVG(po.agent_percent) AS avg_agent_percent'
+//            ])
             ->select([
-                "CASE 
-                WHEN po.type IN ('osgo', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other') 
-                THEN 'osgo_all' 
-                ELSE po.type 
-            END AS type_group",
+                "po.type AS type_group",
                 'COUNT(po.id) AS policy_count',
                 'SUM(po.total_amount) AS total_sold',
                 'SUM(po.total_amount * (po.agent_percent/100)) AS total_agent_earning',
@@ -220,14 +286,14 @@ class DashboardController extends Controller
                 'between', "po.created_at",
                 strtotime($startDate . ' 00:00:00'),
                 strtotime($endDate . ' 23:59:59')
-            ])
-            ->groupBy([
-                "CASE 
-                WHEN po.type IN ('osgo', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other') 
-                THEN 'osgo_all' 
-                ELSE po.type 
-            END"
-            ]);
+            ])->groupBy(['po.type']);
+//            ->groupBy([
+//                "CASE
+//                WHEN po.type IN ('osgo', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other')
+//                THEN 'osgo_all'
+//                ELSE po.type
+//            END"
+//            ]);
 
         $results = $query->all();
 
@@ -235,12 +301,13 @@ class DashboardController extends Controller
         foreach ($results as $result) {
             $productType = $result['type_group'];
 
-            // Product type mapping
-            if ($productType === 'osgo_all') {
-                $productKey = 'osgo';
-            } else {
-                $productKey = $productType;
-            }
+//            // Product type mapping
+//            if ($productType === 'osgo_all') {
+//                $productKey = 'osgo';
+//            } else {
+//                $productKey = $productType;
+//            }
+            $productKey = $productType;
 
             $data[$productKey] = [
                 'policy_count' => (int)$result['policy_count'],
@@ -271,57 +338,27 @@ class DashboardController extends Controller
         .section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
     </style>";
 
-        echo "<h1>🔍 Debug: Agent Commission Data</h1>";
-        echo "<p><strong>User ID:</strong> $userID</p>";
+        // Debug'ga qo'shing
+        echo "<h3>OSGO Type'lar bo'yicha Agent %:</h3>";
+        $osgoData = PolicyOrder::find()
+            ->where(['user_id' => $userID])
+            ->andWhere(['IN', 'type', ['osgo_vts', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other']])
+            ->all();
 
-        // 1. UserProduct ma'lumotlarini tekshirish
-        echo "<div class='section'>";
-        echo "<h2>1. UserProduct::getCurrentUserProductsAsArray() natijasi:</h2>";
-        $userProducts = \backend\modules\user\models\UserProduct::getCurrentUserProductsAsArray($userID);
-
-        if (empty($userProducts)) {
-            echo "<p class='bad'>❌ MUAMMO: UserProduct ma'lumotlari bo'sh!</p>";
-            echo "<p>Bu degani agent form'da commission ma'lumotlari saqlanmagan.</p>";
-        } else {
-            echo "<p class='good'>✅ UserProduct ma'lumotlari mavjud:</p>";
-            echo "<pre style='background: #f5f5f5; padding: 10px;'>";
-            print_r($userProducts);
-            echo "</pre>";
+        echo "<table border='1'>";
+        echo "<tr><th>Type</th><th>Company</th><th>Total</th><th>Agent%</th></tr>";
+        foreach ($osgoData as $order) {
+            echo "<tr>";
+            echo "<td>{$order->type}</td>";
+            echo "<td>{$order->company_id}</td>";
+            echo "<td>" . number_format($order->total_amount) . "</td>";
+            echo "<td>{$order->agent_percent}%</td>";
+            echo "</tr>";
         }
-        echo "</div>";
-
-        // 2. Kampaniya bo'yicha test
-        echo "<div class='section'>";
-        echo "<h2>2. Kampaniya bo'yicha ma'lumotlar:</h2>";
-
-        $companies = Company::find()->where(['status' => Company::STATUS_ACTIVE])->all();
-
-        foreach ($companies as $company) {
-            echo "<h3>Kampaniya: {$company->name} (ID: {$company->id})</h3>";
-
-            $companyData = $this->getAgentDataByCompany($userID, $company->id, date('01.m.Y'), date('d.m.Y'));
-
-            if (empty($companyData)) {
-                echo "<p class='bad'>❌ Bu kampaniya orqali hech narsa sotilmagan</p>";
-            } else {
-                echo "<table>";
-                echo "<tr><th>Product Type</th><th>Policy Count</th><th>Total Sold</th><th>Total Earning</th><th>Avg %</th></tr>";
-
-                foreach ($companyData as $productType => $data) {
-                    echo "<tr>";
-                    echo "<td>$productType</td>";
-                    echo "<td class='good'>{$data['policy_count']}</td>";
-                    echo "<td>" . number_format($data['total_sold']) . "</td>";
-                    echo "<td>" . number_format($data['total_earning']) . "</td>";
-                    echo "<td class='good'>{$data['avg_percent']}%</td>";
-                    echo "</tr>";
-                }
-                echo "</table>";
-            }
-        }
-        echo "</div>";
-
+        echo "</table>";
         echo "<p><a href='/agent/dashboard'>⬅️ Dashboard'ga qaytish</a></p>";
+
+
         exit;
     }
 }
