@@ -67,8 +67,8 @@ class Provider
             case Company::COMPANY_KS:
                 $response = self::tryApiChain(
                     [
-                        [self::class, '_getTechPassDataKSV2'],
                         [self::class, '_getTechPassDataMyInsurance'],
+                        [self::class, '_getTechPassDataKSV2'],
                     ],
                     [$items, $model, $sessionName]
                 );
@@ -88,8 +88,8 @@ class Provider
             case Company::COMPANY_KS:
                 $response = self::tryApiChain(
                     [
+                        [self::class, '_getPassBirthdayDataMyInsurance'],
                         [self::class, '_getPassBirthdayDataKSV2'],
-                        [self::class,'_getPassBirthdayDataMyInsurance'],
                     ],
                     [$items]
                 );
@@ -365,6 +365,7 @@ class Provider
 //                }
             }
             $response['USE_TERRITORY_ID'] = $_use_territory_id_by_car_number;
+            $response['USE_TERRITORY'] = $_use_territory_id_by_car_number;
 
             $data = $handBookService->sendRequestIns();
             if (!empty($data) && is_array($data) && empty($data['error'])) {
@@ -541,7 +542,7 @@ class Provider
 //                    ];
 //                }
         }
-        $data['USE_TERRITORY_ID'] = $_use_territory_id_by_car_number;
+        $data['USE_TERRITORY'] = $_use_territory_id_by_car_number;
         $response = $handBookService->sendRequestIns();
 
         $myins_vehicle_data = new MyinsuranceVehicleData();
@@ -555,10 +556,10 @@ class Provider
                 'owner_pass_issued_by' => null,
                 'owner_pass_issue_date' => null,
                 'owner_pinfl' => $myins_vehicle_data->pinfl,
-                'owner_inn' => $myins_vehicle_data->inn,
-                'owner_fy' => $myins_vehicle_data->pinfl ? 1 : 0,
+                'owner_inn' => Utils::safe_get($myins_vehicle_data, 'inn', null),
+                'owner_fy' => $myins_vehicle_data->pinfl ? PolicyOsgo::LEGAL_TYPE_FIZ : PolicyOsgo::LEGAL_TYPE_YUR,
                 'owner_is_pensioner' => PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
-                'tech_pass_issue_date' => $myins_vehicle_data->techPassportIssueDate,
+                'tech_pass_issue_date' => $myins_vehicle_data->getTechPassportIssueDate(),
                 'vehicle_gov_number' => Utils::safe_get($items, 'vehicle_gov_number'),
                 'tech_pass_series' => Utils::safe_get($items, 'tech_pass_series'),
                 'tech_pass_number' => Utils::safe_get($items, 'tech_pass_number'),
@@ -607,7 +608,7 @@ class Provider
             $data['VEHICLE_TERRITORY_ID'] = $_use_territory_id_by_car_number;
             $data['VEHICLE_TERRITORY_ID'] = $_use_territory_id_by_car_number;
             $data['REGION_NAME'] = $_region_name;
-            $data['TECH_PASSPORT_ISSUE_DATE'] = $myins_vehicle_data->techPassportIssueDate;
+            $data['TECH_PASSPORT_ISSUE_DATE'] = $myins_vehicle_data->getTechPassportIssueDate();
             $data['VEHICLE_TYPE_ID'] = $myins_vehicle_data->vehicleTypeId;
             $data['BODY_NUMBER'] = $myins_vehicle_data->bodyNumber;
             $data['ENGINE_NUMBER'] = $myins_vehicle_data->engineNumber;
@@ -622,8 +623,12 @@ class Provider
             $data['PASSPORT_ISSUE_DATE'] = null;
             $data['BIRTHDAY'] = null;
             $data['ADDRESS'] = null;
-            $data['FY'] = null;
-            $data['INN'] = null;
+            if (empty($myins_vehicle_data->pinfl) && !empty($myins_vehicle_data->inn)) {
+                $data['FY'] = PolicyOsgo::LEGAL_TYPE_YUR;
+            } else {
+                $data['FY'] = PolicyOsgo::LEGAL_TYPE_FIZ;
+            }
+            $data['INN'] = $myins_vehicle_data->inn;
             $data['PASSPORT_SERIES'] = null;
 
         } else {
@@ -775,7 +780,13 @@ class Provider
             if (!empty($myins_personal_data->getIdCardDocument()))
                 $data['ISPENSIONER'] = PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER;
 
-            $data['FY'] = null;
+            if (empty($myins_personal_data->person->currentPinfl) && !empty($myins_personal_data->person->inn)) {
+                $data['FY'] = PolicyOsgo::LEGAL_TYPE_YUR;
+            } else {
+                $data['FY'] = PolicyOsgo::LEGAL_TYPE_FIZ;
+            }
+
+
             $data['INN'] = null;
         } else {
             $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
@@ -840,7 +851,8 @@ class Provider
 
         return $data;
     }
-    public static function getDriverSummaryData($items = null, $companyID = Company::COMPANY_DEFAULT): array {
+    public static function getDriverSummaryData($items = null, $companyID = Company::COMPANY_DEFAULT): array
+    {
         $response = [];
         switch ($companyID) {
             case Company::COMPANY_KS:
@@ -907,7 +919,7 @@ class Provider
         $response = $handBookService->sendRequestIns();
         $myins_driver_summary_data = new MyinsuranceDriverSummaryData();
         $myins_driver_summary_data->load($response);
-	
+
 
         $data['ERROR'] = $myins_driver_summary_data->error;
         $data['ERROR_MESSAGE'] = $myins_driver_summary_data->errorMessage;
@@ -924,6 +936,11 @@ class Provider
             $data['ADDRESS'] = !empty($myins_driver_summary_data->DriverPersonInfo->address) ? trim(mb_strtoupper($myins_driver_summary_data->DriverPersonInfo->address)) : null;
             $data['GENDER'] = $myins_driver_summary_data->DriverPersonInfo->gender;
             $data['ISPENSIONER'] = $myins_driver_summary_data->DiscountInfo->isPensioner;
+            if (empty($myins_driver_summary_data->DriverPersonInfo->currentPinfln) && !empty($myins_driver_summary_data->DriverPersonInfo->inn)) {
+                $data['FY'] = PolicyOsgo::LEGAL_TYPE_YUR;
+            } else {
+                $data['FY'] = PolicyOsgo::LEGAL_TYPE_FIZ;
+            }
 
             if ($myins_driver_summary_data->DriverInfo->isOk()) {
                 $data['LICENSE_NUMBER'] = $myins_driver_summary_data->DriverInfo->licenseNumber;
@@ -932,7 +949,7 @@ class Provider
                 $data['LICENSE_NUMBER'] = null;
                 $data['LICENSE_SERIA'] = null;
             }
-            
+
 
             if ($myins_driver_summary_data->DriverPersonInfo->getIdCardDocument()) {
                 $data['ISSUED_BY'] = $myins_driver_summary_data->DriverPersonInfo->getIdCardDocument()->docgiveplace;

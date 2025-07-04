@@ -36,9 +36,17 @@ class Utils extends Component
     }
   }
 
-  public static function safe_get($array, $key, $default = null)
+  public static function safe_get($source, $key, $default = null)
   {
-    return isset($array[$key]) ? $array[$key] : $default;
+    if (is_array($source) && array_key_exists($key, $source)) {
+      return $source[$key];
+    }
+
+    if (is_object($source) && property_exists($source, $key)) {
+      return $source->$key;
+    }
+
+    return $default;
   }
 
 }
