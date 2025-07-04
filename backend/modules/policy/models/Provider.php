@@ -67,8 +67,8 @@ class Provider
             case Company::COMPANY_KS:
                 $response = self::tryApiChain(
                     [
-                        [self::class, '_getTechPassDataMyInsurance'],
                         [self::class, '_getTechPassDataKSV2'],
+                        [self::class, '_getTechPassDataMyInsurance'],
                     ],
                     [$items, $model, $sessionName]
                 );
@@ -622,7 +622,7 @@ class Provider
             $data['PASSPORT_ISSUE_DATE'] = null;
             $data['BIRTHDAY'] = null;
             $data['ADDRESS'] = null;
-            $data['FY'] = null;
+            $data['FY'] = $myins_vehicle_data->pinfl ? 1 : 0;
             $data['INN'] = null;
             $data['PASSPORT_SERIES'] = null;
 
@@ -923,6 +923,8 @@ class Provider
             $data['RAYON'] = $myins_driver_summary_data->DriverPersonInfo->districtId;
             $data['ADDRESS'] = !empty($myins_driver_summary_data->DriverPersonInfo->address) ? trim(mb_strtoupper($myins_driver_summary_data->DriverPersonInfo->address)) : null;
             $data['GENDER'] = $myins_driver_summary_data->DriverPersonInfo->gender;
+            $data['FY'] = null;
+            $data['OWNER_FY'] = null;
             $data['ISPENSIONER'] = $myins_driver_summary_data->DiscountInfo->isPensioner;
 
             if ($myins_driver_summary_data->DriverInfo->isOk()) {
