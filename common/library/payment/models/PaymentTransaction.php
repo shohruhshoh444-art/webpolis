@@ -184,6 +184,7 @@ class PaymentTransaction extends \yii\db\ActiveRecord
     const PAYMENT_TYPE_TEST = 'test';
     const PAYMENT_TYPE_TEST_1 = 'test-1';
     const PAYMENT_TYPE_UZUM = 'uzum';
+    const PAYMENT_TYPE_PAYNET = 'paynet';
 
     /**
      * Status Array
@@ -217,6 +218,7 @@ class PaymentTransaction extends \yii\db\ActiveRecord
         ];
 
         if (!empty($company_id) && $company_id == Company::COMPANY_MY) {
+            $array[self::PAYMENT_TYPE_PAYNET] = Html::img('@web/payment/paynet-logo-svg.svg', ['class' => 'w-100 px-0 payment-type-img']);
             $array[self::PAYMENT_TYPE_UZUM] = Html::img('@web/payment/uzum.webp', ['class' => 'w-100 px-0 payment-type-img']);
         }
 

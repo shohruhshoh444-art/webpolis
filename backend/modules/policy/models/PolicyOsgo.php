@@ -2731,7 +2731,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         if (!empty($data)) {
             $handBookService->setParams($data);
             $data = $handBookService->sendRequestIns();
-            dd($data);
             if (empty($data['data']['contractId']) && empty($data['data']['uuid'])) {
                 $data = $handBookService->sendRequestIns();
             }
@@ -3597,6 +3596,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     $response = $data;
                     $this->uuid_fond = $response['contractUUID'] ?: null;
                     $this->ins_anketa_id = $response['contractID'] ?: null;
+                    $this->ins_log = json_encode($data);
                     if (!$this->save(false)) {
                         _send_error('Policy Osgor model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                         if (LOG_DEBUG_SITE) {

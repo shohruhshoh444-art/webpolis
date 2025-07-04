@@ -203,26 +203,22 @@ class UserController extends Controller
         $oldAuthKey = $user->auth_key; // Eski auth key'ni saqlash
 
         // DEBUG - User ID va kartalarni tekshirish
-        echo "<!-- DEBUG: User ID = $id -->";
 
         // Mavjud kartalarni olish - DEBUG bilan
         $existingCards = [];
         try {
             // 1. UserCard modelni tekshirish
             if (!class_exists('backend\modules\user\models\UserCard')) {
-                echo "<!-- DEBUG ERROR: UserCard class not found -->";
                 throw new Exception('UserCard class not found');
             }
 
             // 2. Database'dan olish
             $userCards = UserCard::find()->where(['user_id' => $id])->all();
-            echo "<!-- DEBUG: Found " . count($userCards) . " cards in database -->";
 
             // 3. Raw SQL bilan ham tekshirish
             $rawCount = \Yii::$app->db->createCommand("SELECT COUNT(*) FROM user_card WHERE user_id = :user_id")
                 ->bindValue(':user_id', $id)
                 ->queryScalar();
-            echo "<!-- DEBUG: Raw SQL count = $rawCount -->";
 
             // 4. Kartalarni array'ga o'girish
             foreach ($userCards as $card) {
@@ -231,13 +227,10 @@ class UserController extends Controller
                     'name' => $card->card_name ?: 'Номсиз карта',
                 ];
                 $existingCards[] = $cardData;
-                echo "<!-- DEBUG: Added card: " . json_encode($cardData) . " -->";
             }
 
-            echo "<!-- DEBUG: Final existingCards: " . json_encode($existingCards) . " -->";
 
         } catch (Exception $e) {
-            echo "<!-- DEBUG ERROR: " . $e->getMessage() . " -->";
             $existingCards = [];
         }
 
@@ -260,7 +253,6 @@ class UserController extends Controller
             // POST logic...
             // Kartalar ma'lumotini modelga yuklash
             $model->cards = Yii::$app->request->post('cards', []);
-            echo "<!-- CARDS: " . json_encode($model->cards) . " -->";
 
             if ($model->updateUserInformation($user)) {
                 echo "<!-- USER UPDATE SUCCESS -->";
@@ -332,7 +324,6 @@ class UserController extends Controller
                 }
             } else {
                 echo "<!-- USER UPDATE FAILED -->";
-                echo "<!-- ERRORS: " . json_encode($model->errors) . " -->";
             }
         }
 

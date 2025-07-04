@@ -22,9 +22,9 @@ class ResponseStatus
     {
         return [
             'default' => [
-                'uz' => 'EpolisPlus xizmati bilan ulanishda muammo!',
-                'oz' => 'EpolisPlus хизмати билан уланишда муаммо!',
-                'ru' => 'EpolisPlus Сервис временно недоступен!',
+                'uz' => 'Server xizmati bilan ulanishda muammo!',
+                'oz' => 'Server хизмати билан уланишда муаммо!',
+                'ru' => 'Server Сервис временно недоступен!',
             ],
             '10100' => [
                 'uz' => 'Паспортные данные сохранены',

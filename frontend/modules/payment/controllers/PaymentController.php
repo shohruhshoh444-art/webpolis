@@ -92,6 +92,13 @@ class PaymentController extends Controller
                             'h' => $h
                         ];
                         break;
+                    case PaymentTransaction::PAYMENT_TYPE_PAYNET:
+                        $payment_type_list[$type] = [
+                            'name' => $payment,
+                            'url' => $model->policyOrder->getPaymentPaynetLink(),
+                            'h' => $h
+                        ];
+                        break;
                 }
             }
             $handBookDocType = HandbookDocType::findOne(['ins_id' => 4]);

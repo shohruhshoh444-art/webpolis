@@ -7,6 +7,7 @@ use backend\modules\user\models\UserProduct;
 use common\library\click\Click;
 use common\library\paycom\Paycom\PaycomSubscribeForm;
 use common\library\payment\models\PaymentTransaction;
+use common\library\paynet\Paynet;
 use common\library\uzumbank\UzumBank;
 use common\models\User;
 use Yii;
@@ -255,6 +256,11 @@ class PolicyOrder extends \yii\db\ActiveRecord
         }
         if (mb_strtolower($product_name) == self::PRODUCT_TYPE_OSGO ) {
             $product_name = mb_strtoupper($this->type);
+
+            // Type mapping uchun agent commission
+            if ($this->type == 'osgo') {
+                $product_name = 'OSGO_VTS';
+            }
         }
         return $product_name;
     }
@@ -357,6 +363,32 @@ class PolicyOrder extends \yii\db\ActiveRecord
             'orderId' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? $model->ins_anketa_id : $model->policyOrder->id,
             'amount' => $model->policyOrder->total_amount,
             'service_id' => !empty($model->company->companyPaymentUzum->service_id) ? $model->company->companyPaymentUzum->service_id : null,
+        ]);
+        return ($paylink);
+    }
+
+
+    public function getPaymentPaynetLink()
+    {
+        $model = $this->policyModel;
+        $model->refresh();
+        $h = _model_encrypt($model);
+        $id_model = _model_decrypt($h);
+        $paymentService = new Paynet();
+        if (!empty($model->pay_link_paynet)) {
+            $paylink = $model->pay_link_paynet;
+            return ($paylink);
+        }
+        $content = [
+            'orderId' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? $model->ins_anketa_id : $model->policyOrder->id,
+            'amount' => $model->policyOrder->totalAmountPolicy*1,
+        ];
+        $paymentService->performTransaction($content);
+        $paylink = $paymentService->generatePayLink([
+            'h' => $h,
+            'orderId' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? $model->ins_anketa_id : $model->policyOrder->id,
+            'amount' => $model->policyOrder->total_amount,
+            'service_id' => !empty($model->company->companyPaymentPaynet->service_id) ? $model->company->companyPaymentPaynet->service_id : null,
         ]);
         return ($paylink);
     }
