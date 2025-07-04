@@ -2,6 +2,8 @@
 
 namespace backend\modules\policy\dto\myinsurance;
 
+use common\components\Utils;
+
 class MyinsuranceResponse
 {
     public int $error = 0;
@@ -34,7 +36,7 @@ class MyinsuranceResponse
             $isOk = false;
         }
 
-	if (!empty($this->data) && $this->data['code'] == 'Unauthorized') $isOk = false;
+	if (!empty($this->data) && Utils::safe_get($this->data, 'code') == 'Unauthorized') $isOk = false;
 
         return $isOk;
     }

@@ -67,8 +67,8 @@ class Provider
             case Company::COMPANY_KS:
                 $response = self::tryApiChain(
                     [
-                        [self::class, '_getTechPassDataKSV2'],
                         [self::class, '_getTechPassDataMyInsurance'],
+                        [self::class, '_getTechPassDataKSV2'],
                     ],
                     [$items, $model, $sessionName]
                 );
@@ -88,8 +88,8 @@ class Provider
             case Company::COMPANY_KS:
                 $response = self::tryApiChain(
                     [
-                        [self::class, '_getPassBirthdayDataKSV2'],
                         [self::class,'_getPassBirthdayDataMyInsurance'],
+                        [self::class, '_getPassBirthdayDataKSV2'],
                     ],
                     [$items]
                 );
