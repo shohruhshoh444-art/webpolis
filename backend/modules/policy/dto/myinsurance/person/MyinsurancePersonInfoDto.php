@@ -8,6 +8,7 @@ class MyinsurancePersonInfoDto
     public string $currentPinfl;
     /** @var string[] */
     public array $pinfls = [];
+    public string $inn;
     public string $currentDocument;
     /** @var BirthdayDocumentDto[] */
     public array $documents = [];
