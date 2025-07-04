@@ -67,8 +67,8 @@ class Provider
             case Company::COMPANY_KS:
                 $response = self::tryApiChain(
                     [
-                        [self::class, '_getTechPassDataKSV2'],
                         [self::class, '_getTechPassDataMyInsurance'],
+                        [self::class,'_getTechPassDataKSV2'],
                     ],
                     [$items, $model, $sessionName]
                 );
@@ -541,7 +541,7 @@ class Provider
 //                    ];
 //                }
         }
-        $data['USE_TERRITORY_ID'] = $_use_territory_id_by_car_number;
+        $data['USE_TERRITORY'] = $_use_territory_id_by_car_number;
         $response = $handBookService->sendRequestIns();
 
         $myins_vehicle_data = new MyinsuranceVehicleData();
@@ -558,7 +558,7 @@ class Provider
                 'owner_inn' => $myins_vehicle_data->inn,
                 'owner_fy' => $myins_vehicle_data->pinfl ? 1 : 0,
                 'owner_is_pensioner' => PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
-                'tech_pass_issue_date' => $myins_vehicle_data->techPassportIssueDate,
+                'tech_pass_issue_date' => $myins_vehicle_data->getTechPassportIssueDate(),
                 'vehicle_gov_number' => Utils::safe_get($items, 'vehicle_gov_number'),
                 'tech_pass_series' => Utils::safe_get($items, 'tech_pass_series'),
                 'tech_pass_number' => Utils::safe_get($items, 'tech_pass_number'),
@@ -607,7 +607,7 @@ class Provider
             $data['VEHICLE_TERRITORY_ID'] = $_use_territory_id_by_car_number;
             $data['VEHICLE_TERRITORY_ID'] = $_use_territory_id_by_car_number;
             $data['REGION_NAME'] = $_region_name;
-            $data['TECH_PASSPORT_ISSUE_DATE'] = $myins_vehicle_data->techPassportIssueDate;
+            $data['TECH_PASSPORT_ISSUE_DATE'] = $myins_vehicle_data->getTechPassportIssueDate();
             $data['VEHICLE_TYPE_ID'] = $myins_vehicle_data->vehicleTypeId;
             $data['BODY_NUMBER'] = $myins_vehicle_data->bodyNumber;
             $data['ENGINE_NUMBER'] = $myins_vehicle_data->engineNumber;
