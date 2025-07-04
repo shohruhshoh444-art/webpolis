@@ -628,7 +628,7 @@ class Provider
             } else {
                 $data['FY'] = PolicyOsgo::LEGAL_TYPE_FIZ;
             }
-            $data['INN'] = null;
+            $data['INN'] = $myins_vehicle_data->inn;
             $data['PASSPORT_SERIES'] = null;
 
         } else {
