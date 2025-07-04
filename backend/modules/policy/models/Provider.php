@@ -636,7 +636,6 @@ class Provider
             $data['ERROR'] = 422;
             $data['ERROR_MESSAGE'] = $title;
         }
-        dd($data);
         return $data;
     }
 
