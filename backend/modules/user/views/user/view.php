@@ -59,6 +59,32 @@ $this->params['breadcrumbs'][] = $this->title;
                     'pass_series',
                     'pass_number',
                     [
+                        'label' => 'Files',
+                        'format' => 'raw',
+                        'value' => function ($model) {
+                            $files = $model->userFiles;
+
+                            if (empty($files)) {
+                                return '(no files)';
+                            }
+
+                            $html = '';
+                            foreach ($files as $file) {
+                                $url = Yii::getAlias('/' . ltrim($file->file_path, '/'));
+
+                                $html .= Html::a(Html::encode($file->file_name), $url, [
+                                        'target' => '_blank',
+                                    ]) . '<br>';
+                            }
+
+                            return $html;
+                        },
+                    ],
+
+
+
+
+                    [
                         'attribute' => 'regionName',
                         'format' => 'raw',
                         'value' => $model->getRegionName(),

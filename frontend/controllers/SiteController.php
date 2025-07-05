@@ -136,11 +136,11 @@ class SiteController extends Controller
                 'vehicle_gov_number' => mb_strtoupper($session_osgo_calc['vehicle_gov_number']),
             ];
 
-            if($session->has(PolicyOsgo::MODEL_CAR_VALIDATE)){
+            if(false){
                 $result['osgo'] = $modelOsgo->calculatePremPrice();
             }else{
                 if ($modelOsgo->checkVehicleDataAuto()) {
-                    $out = PolicyOsgo::_getTechPassData($items, $modelOsgo);
+                    $out = Provider::_getTechPassData($items, $modelOsgo);
                     if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
                         $result['osgo'] = $modelOsgo->calculatePremPrice();
                     } else {

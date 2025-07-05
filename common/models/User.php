@@ -5,6 +5,7 @@ use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\handbook\models\InsAgent;
 use backend\modules\policy\models\PolicyOsgoDriver;
 use backend\modules\translatemanager\models\Language;
+use backend\modules\user\models\UserFiles;
 use backend\modules\user\models\UserProduct;
 use backend\modules\user\models\UserCard; // Import qo'shing
 use mdm\admin\components\UserStatus;
@@ -113,6 +114,11 @@ class User extends ActiveRecord implements IdentityInterface
             ['status', 'in', 'range' => [self::STATUS_ACTIVE, self::STATUS_INACTIVE, self::STATUS_DELETED]],
         ];
     }
+    public function getUserFiles()
+    {
+        return $this->hasMany(UserFiles::class, ['user_id' => 'id']);
+    }
+
 
     /**
      * {@inheritdoc}

@@ -748,62 +748,65 @@ $this->registerCss($css);
                     <?php $total_agent_earning = 0; ?>
                     <?php $table_index = 1; ?>
 
-                    <!-- 🔧 DINAMIK: Mavjud ma'lumotlarni ko'rsatish -->
-                    <?php if (!empty($data_agent)): ?>
-                        <?php foreach ($data_agent as $key_a => $value_a): ?>
-                            <?php $total_sold += $value_a['total_sold']; ?>
-                            <?php $total_agent_earning += $value_a['total_agent_earning']; ?>
-                            <?php $product_list[] = $value_a['type_group']; ?>
-                            <tr>
-                                <td><?= ($table_index++) ?></td>
-                                <td class="sticky-column">
-                                    <div class="d-flex align-items-center">
-                                        <i class="bx bx-check-circle text-success me-2"></i>
-                                        <span class="product-name"><?= Html::encode($value_a['title'] ?? PolicyOrder::getProductsListAsArrayFiltered($value_a['type_group'])) ?></span>
-                                    </div>
-                                </td>
-                                <td class="text-right number-format">
-                                    <?= number_format(($value_a['total_sold']), 0, '.', ' ') ?>
-                                </td>
-                                <td class="text-right number-format">
-                                    <?= number_format(($value_a['total_agent_earning']), 0, '.', ' ') ?>
-                                </td>
 
-                                <!-- 🔧 DINAMIK: Har kampaniya uchun ma'lumot -->
-                                <?php foreach ($companies as $company): ?>
-                                    <?php
-                                    $productType = $value_a['type_group'];
-                                    if ($productType === 'osgo_all') {
-                                        $productKey = 'osgo';
-                                    } else {
-                                        $productKey = $productType;
-                                    }
+                    <!-- ===== YANGI: 4 ta FIXED OSGO QATORLARI ===== -->
+                    <?php
+                    $fixedOsgoTypes = [
+                        'osgo' => 'osgo_vts',
+                        'osgo_limit_city' => 'osgo_limit_city',
+                        'osgo_other' => 'osgo_other',
+                        'osgo_limit_other' => 'osgo_limit_other'
+                    ];
 
-                                    $companyDataForThisCompany = $companyData[$company->id] ?? [];
-                                    $productData = $companyDataForThisCompany[$productKey] ?? null;
-                                    ?>
-                                    <td class="text-center company-cell" data-company="<?= $company->id ?>"
-                                        data-product="<?= $productKey ?>">
-                                        <?php if ($productData && $productData['policy_count'] > 0): ?>
-                                            <div class="company-percent success">
-                                                <small class="policy-count"><?= number_format($productData['total_sold'], 0, '.', ' ') ?> so'm</small>
-                                                <small class="agent-earning"><?= number_format($productData['total_earning'], 0, '.', ' ') ?> so'm</small>
-                                                <small class="policy-count">(<?= $productData['policy_count'] ?>
-                                                    ta)</small>
-                                            </div>
-                                        <?php else: ?>
-                                            <div class="company-percent empty">
-                                                <small class="text-muted">0 so'm</small>
-                                                <small class="text-muted">0 so'm</small>
-                                                <small class="text-muted">(0 ta)</small>
-                                            </div>
-                                        <?php endif; ?>
-                                    </td>
-                                <?php endforeach; ?>
-                            </tr>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
+                    // Agent sotgan type'larni mapping qilish
+                    $soldTypes = [];
+                    foreach ($data_agent as $agent) {
+                        $soldTypes[$agent['type_group']] = $agent;
+                        $total_sold += $agent['total_sold'];
+                        $total_agent_earning += $agent['total_agent_earning'];
+                    }
+                    ?>
 
+                    <?php foreach ($fixedOsgoTypes as $type => $slug): ?>
+                        <?php $agentData = $soldTypes[$type] ?? null; ?>
+                        <tr <?= $agentData ? '' : 'class="zero-product"' ?>>
+                            <td><?= ($table_index++) ?></td>
+                            <td class="sticky-column">
+                                <div class="d-flex align-items-center">
+                                    <i class="bx <?= $agentData ? 'bx-check-circle text-success' : 'bx-minus-circle text-muted' ?> me-2"></i>
+                                    <span class="product-name <?= $agentData ? '' : 'text-muted' ?>"><?= $productTitles[$slug] ?? ucfirst($type) ?></span>
+                                </div>
+                            </td>
+                            <td class="text-right <?= $agentData ? '' : 'text-muted' ?>">
+                                <?= number_format($agentData['total_sold'] ?? 0, 0, '.', ' ') ?>
+                            </td>
+                            <td class="text-right <?= $agentData ? '' : 'text-muted' ?>">
+                                <?= number_format($agentData['total_agent_earning'] ?? 0, 0, '.', ' ') ?>
+                            </td>
+
+                            <?php foreach ($companies as $company): ?>
+                                <?php
+                                $companyDataForThisCompany = $companyData[$company->id] ?? [];
+                                $productData = $companyDataForThisCompany[$type] ?? null;
+                                ?>
+                                <td class="text-center company-cell">
+                                    <?php if ($productData && $productData['policy_count'] > 0): ?>
+                                        <div class="company-percent success">
+                                            <small class="policy-count"><?= number_format($productData['total_sold'], 0, '.', ' ') ?> so'm</small>
+                                            <small class="agent-earning"><?= number_format($productData['total_earning'], 0, '.', ' ') ?> so'm</small>
+                                            <small class="policy-count">(<?= $productData['policy_count'] ?> ta)</small>
+                                        </div>
+                                    <?php else: ?>
+                                        <div class="company-percent empty">
+                                            <small class="text-muted">0 so'm</small>
+                                            <small class="text-muted">0 so'm</small>
+                                            <small class="text-muted">(0 ta)</small>
+                                        </div>
+                                    <?php endif; ?>
+                                </td>
+                            <?php endforeach; ?>
+                        </tr>
+                    <?php endforeach; ?>
                     <!-- 🔧 DINAMIK: Active products'dan yo'q bo'lganlarni ko'rsatish -->
                     <?php if (!empty($activeProducts) && ($tableConfig['show_zero_products'] ?? true)): ?>
                         <?php
@@ -825,7 +828,7 @@ $this->registerCss($css);
 //                            if (in_array($productSlug, ['osgo_other', 'osgo_limit_city', 'osgo_limit_other'])) {
 //                                continue;
 //                            }
-                            if (in_array($productSlug, ['osgo_other', 'osgo_limit_city', 'osgo_vts'])) {
+                            if (in_array($productSlug, ['osgo_other', 'osgo_limit_city', 'osgo_vts','osgo_limit_other'])) {
                                 continue;
                             }
 
