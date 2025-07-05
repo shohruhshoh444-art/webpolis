@@ -6,6 +6,7 @@ use backend\models\insurance\InsuranceProduct;
 use backend\modules\policy\models\Company;
 use backend\modules\policy\models\search\PolicyOrderSearch;
 use backend\modules\user\models\SignupForm;
+use backend\modules\user\models\UserFiles;
 use backend\modules\user\models\UserProduct;
 use common\base\Model;
 use Exception;
@@ -78,6 +79,32 @@ class UserController extends Controller
             'userCards' => $userCards, // BU QATOR BOR LEKIN ISHLATILMAYAPTI
         ]);
     }
+
+   public function actionFile($id)
+   {
+       $model = new UserFiles();
+
+       if (Yii::$app->request->isPost) {
+           $post = Yii::$app->request->post('UserFiles');
+
+           foreach ($post['file_name'] as $key => $fileName) {
+               if (!empty($fileName) && !empty($post['file_path'][$key])) {
+                   $file = new UserFiles();
+                   $file->user_id = $id;
+                   $file->file_name = $fileName;
+                   $file->file_path = $post['file_path'][$key];
+                   $file->save(false);
+               }
+           }
+
+           return $this->redirect(['index']);
+       }
+
+       return $this->render('file', [
+           'model' => $model,
+       ]);
+
+   }
 
     /**
      * Creates a new User model.

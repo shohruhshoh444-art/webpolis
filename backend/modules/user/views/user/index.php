@@ -12,6 +12,8 @@ use yii\widgets\Pjax;
 $this->title = Yii::t('menu_items', 'Sotuvchlar');
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+<link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+
 <div class="user-index">
 
     <p>
@@ -67,7 +69,17 @@ $this->params['breadcrumbs'][] = $this->title;
 
             [
                 'class' => 'yii\grid\ActionColumn',
-                'template' => Helper::filterActionColumn(['view', 'update', 'delete', ]),
+                'template' => Helper::filterActionColumn(['view', 'update', 'delete']) . ' {file}',
+                'buttons' => [
+                    'file' => function ($url, $model, $key) {
+                        return Html::a(
+                            "<i class='bx bxs-file'></i>",
+                            ['user/file', 'id' => $model->id],
+                            ['title' => 'Fayl', 'data-pjax' => '0']
+                        );
+
+                    },
+                ],
             ],
         ],
     ]); ?>
