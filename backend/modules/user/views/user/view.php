@@ -70,7 +70,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
                             $html = '';
                             foreach ($files as $file) {
-                                $url = Yii::getAlias(ltrim($file->file_path, '/'));
+                                $url = Yii::getAlias('/' . ltrim($file->file_path, '/'));
 
                                 $html .= Html::a(Html::encode($file->file_name), $url, [
                                         'target' => '_blank',
