@@ -118,6 +118,7 @@ class SiteController extends Controller
             ->where(['status' => Posts::STATUS_ACTIVE])
             ->andWhere(['!=', 'video_url', ''])
             ->andWhere(['is not', 'video_url', null])
+            ->orderBy(['weight' => SORT_ASC, 'id' => SORT_DESC])
             ->all();
 
         if ($modelOsgo->load(Yii::$app->request->post()) && Yii::$app->request->isAjax && $modelOsgo->validate()) {

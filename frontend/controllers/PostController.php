@@ -46,6 +46,7 @@ class PostController extends Controller
             ->where(['status' => Posts::STATUS_ACTIVE])
             ->andWhere(['!=', 'video_url', ''])
             ->andWhere(['is not', 'video_url', null])
+            ->orderBy(['weight' => SORT_ASC, 'id' => SORT_DESC])
             ->all();
 
         return $this->render('video', [
