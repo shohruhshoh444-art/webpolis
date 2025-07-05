@@ -16,7 +16,7 @@ use yii\helpers\Url;
 
                 <div class="value__accordion">
 
-                    <div class="row gap-2">
+                    <div class="row">
                         <?php foreach ($models as $post): ?>
                             <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-4">
                                 <div class="card video-card h-100 shadow-sm">
