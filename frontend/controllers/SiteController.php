@@ -3,6 +3,7 @@
 namespace frontend\controllers;
 
 use backend\models\insurance\InsuranceProduct;
+use backend\models\post\Posts;
 use Yii;
 use backend\modules\policy\models\Provider;
 use backend\models\comment\Comments;
@@ -113,6 +114,12 @@ class SiteController extends Controller
         $session = Yii::$app->session;
         if (!$session->isActive) $session->open();
 
+        $videos = Posts::find()
+            ->where(['status' => Posts::STATUS_ACTIVE])
+            ->andWhere(['!=', 'video_url', ''])
+            ->andWhere(['is not', 'video_url', null])
+            ->all();
+
         if ($modelOsgo->load(Yii::$app->request->post()) && Yii::$app->request->isAjax && $modelOsgo->validate()) {
             $session_osgo_calc = [
                 'vehicle_gov_number' => !empty($modelOsgo->vehicle_gov_number) ? $modelOsgo->vehicle_gov_number : null,
@@ -191,6 +198,7 @@ class SiteController extends Controller
                 'result' => $result,
                 'type' => $type,
                 'product_list_online' => InsuranceProduct::_getOnlineItems(),
+                'videos' => $videos,
             ]);
         }
 
@@ -215,6 +223,7 @@ class SiteController extends Controller
             'result' => $result,
             'type' => $type,
             'product_list_online' => InsuranceProduct::_getOnlineItems(),
+            'videos' => $videos,
         ]);
     }
 

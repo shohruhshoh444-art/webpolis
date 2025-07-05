@@ -7,6 +7,7 @@
 /* @var $metaDescription string */
 /* @var $footerText string */
 /* @var $result array */
+/* @var $videos \backend\models\post\Posts */
 /* @var $slider \backend\models\sliders\Sliders */
 /* @var $home_about_us_part \backend\models\parts\HtmlParts */
 /* @var $why_choose_us \backend\models\post\PostCategories */
@@ -56,6 +57,14 @@ if ($footerText !== null)
     <!--SECTION LATEST NEWS END-->
 <?php endif; ?>
 <?= $this->render('inc/_block_about_us') ?>
+<?php if (!empty($videos)): ?>
+    <!--SECTION VIDEOS-->
+    <?= $this->render('inc/_block_video', [
+        'models' => $videos,
+    ]) ?>
+    <!--SECTION VIDEOS END-->
+<?php endif; ?>
+
 <?php if (!empty($partners) && 0): ?>
     <!--SECTION LATEST NEWS-->
     <?= $this->render('inc/_block_partners', [
