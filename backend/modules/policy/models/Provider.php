@@ -935,7 +935,7 @@ class Provider
             $data['RAYON'] = $myins_driver_summary_data->DriverPersonInfo->districtId;
             $data['ADDRESS'] = !empty($myins_driver_summary_data->DriverPersonInfo->address) ? trim(mb_strtoupper($myins_driver_summary_data->DriverPersonInfo->address)) : null;
             $data['GENDER'] = $myins_driver_summary_data->DriverPersonInfo->gender;
-            $data['ISPENSIONER'] = $myins_driver_summary_data->DiscountInfo->isPensioner;
+            $data['ISPENSIONER'] = $myins_driver_summary_data->DiscountInfo->isPensioner ? 2 : 1;
             if (empty($myins_driver_summary_data->DriverPersonInfo->currentPinfln) && !empty($myins_driver_summary_data->DriverPersonInfo->inn)) {
                 $data['FY'] = PolicyOsgo::LEGAL_TYPE_YUR;
             } else {
