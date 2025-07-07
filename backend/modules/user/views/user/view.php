@@ -28,6 +28,9 @@ $this->params['breadcrumbs'][] = $this->title;
                 if (Helper::checkRoute('update'))
                     echo Html::a(Yii::t('policy', 'Update'), ['update', 'id' => $model->id], ['class' => 'btn btn-primary']);
 
+                if (Helper::checkRoute('update-products'))
+                    echo Html::a(Yii::t('policy', 'Update Products'), ['update-products', 'id' => $model->id], ['class' => 'btn btn-primary']);
+
                 if (Helper::checkRoute('delete'))
                     echo Html::a(Yii::t('policy', 'Delete'), ['delete', 'id' => $model->id], [
                         'class' => 'btn btn-danger',

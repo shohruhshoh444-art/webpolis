@@ -2942,23 +2942,30 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             if ($this->status == self::STATUS_GIVEN && !empty($this->policy_series)) {
                 $model->payment_status = PaymentTransaction::STATUS_PAYMENT_PAID;
             }
-            if ($this->product_type == self::PRODUCT_TYPE_OSGOR) {
-                $model->type = PolicyOrder::PRODUCT_TYPE_OSGOR;
-            } elseif ($this->product_type == self::PRODUCT_TYPE_OSGOP) {
-                $model->type = PolicyOrder::PRODUCT_TYPE_OSGOP;
-            } elseif ($this->product_type == PolicyOrder::PRODUCT_TYPE_OSGO && $this->driver_limit_id == self::DRIVER_LIMITED) {
-                if ($this->_getUseTerritoryId() == self::USE_TERRITORY_REGION_CITY) {
-                    $model->type = PolicyOrder::PRODUCT_TYPE_OSGO_LIMIT;
-                } elseif ($this->_getUseTerritoryId() == self::USE_TERRITORY_REGION_OTHER) {
-                    $model->type = PolicyOrder::PRODUCT_TYPE_OSGO_LIMIT;
-                }
-            } else {
-                if ($this->_getUseTerritoryId() == self::USE_TERRITORY_REGION_CITY) {
-                    $model->type = PolicyOrder::PRODUCT_TYPE_OSGO;
-                } elseif ($this->_getUseTerritoryId() == self::USE_TERRITORY_REGION_OTHER) {
-                    $model->type = PolicyOrder::PRODUCT_TYPE_OSGO_OTHER;
-                }
+            $type = null;
+            switch ($this->product_type) {
+
+                case self::PRODUCT_TYPE_OSGOR:
+                    $type = PolicyOrder::PRODUCT_TYPE_OSGOR;
+                    break;
+
+                case self::PRODUCT_TYPE_OSGOP:
+                    $type = PolicyOrder::PRODUCT_TYPE_OSGOP;
+                    break;
+
+                case PolicyOrder::PRODUCT_TYPE_OSGO:
+                    if ($this->driver_limit_id == self::DRIVER_LIMITED) {
+                        $type = PolicyOrder::PRODUCT_TYPE_OSGO_LIMIT;
+                    } else {
+                        $type = PolicyOrder::PRODUCT_TYPE_OSGO;
+                    }
             }
+
+            if ($type) {
+                $model->type = $type;
+            }
+
+            
             if (!$model->save()) {
                 $title = 'Policy osgo order save error';
                 _send_error($title, json_encode(['error' => $model->errors], JSON_UNESCAPED_UNICODE));

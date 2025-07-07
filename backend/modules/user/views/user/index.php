@@ -69,7 +69,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
             [
                 'class' => 'yii\grid\ActionColumn',
-                'template' => Helper::filterActionColumn(['view', 'update', 'delete']) . ' {file}',
+                'template' => Helper::filterActionColumn(['view', 'update', 'delete', 'file', 'update-products']) ,
                 'buttons' => [
                     'file' => function ($url, $model, $key) {
                         return Html::a(
@@ -77,7 +77,13 @@ $this->params['breadcrumbs'][] = $this->title;
                             ['user/file', 'id' => $model->id],
                             ['title' => 'Fayl', 'data-pjax' => '0']
                         );
-
+                    },
+                    'update-products' => function ($url, $model, $key) {
+                        return Html::a(
+                            "%",
+                            ['user/update-products', 'id' => $model->id],
+                            ['title' => Yii::t('views', 'Update Products'), 'data-pjax' => '0']
+                        );
                     },
                 ],
             ],

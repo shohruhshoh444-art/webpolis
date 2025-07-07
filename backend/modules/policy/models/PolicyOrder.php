@@ -39,6 +39,7 @@ use yii\web\BadRequestHttpException;
  * @property int $agent_percent_parent
  * @property int $company_id
  * @property int $parent_user_id
+ * @property int|null $region_id
  *
  * @property string $productName
  * @property float $totalAmountPolicy
@@ -85,7 +86,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
             [
                 'class' => TimestampBehavior::className(),
             ],
-//            [
+            //            [
 //                'class' => TimestampBehavior::className(),
 //                'attributes' => [
 //                    ActiveRecord::EVENT_BEFORE_INSERT => ['created_date'],
@@ -105,9 +106,9 @@ class PolicyOrder extends \yii\db\ActiveRecord
             [['user_id', 'revision_id', 'payment_status', 'status', 'created_at', 'updated_at'], 'integer'],
             [['total_amount'], 'number'],
             [['comment'], 'string'],
-            [['payment_type', 'agent_percent', 'agent_percent_parent', 'company_id', 'parent_user_id', ], 'safe'],
+            [['payment_type', 'agent_percent', 'agent_percent_parent', 'company_id', 'parent_user_id',], 'safe'],
             [['status'], 'default', 'value' => self::STATUS_NEW],
-            [['session_id', 'revision_model', 'first_name', 'last_name', 'phone','type'], 'string', 'max' => 255],
+            [['session_id', 'revision_model', 'first_name', 'last_name', 'phone', 'type'], 'string', 'max' => 255],
             [['user_id'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['user_id' => 'id']],
             [['parent_user_id'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['user_id' => 'id']],
         ];
@@ -119,26 +120,26 @@ class PolicyOrder extends \yii\db\ActiveRecord
     public function attributeLabels()
     {
         return [
-            'id' => Yii::t('policy','ID'),
+            'id' => Yii::t('policy', 'ID'),
             'company_id' => Yii::t('policy', 'Company'),
-            'parent_user_id' => Yii::t('policy','Agent'),
-            'user_id' => Yii::t('policy','Agent ()'),
-            'session_id' => Yii::t('policy','Session ID'),
-            'revision_id' => Yii::t('policy','Revision ID'),
-            'revision_model' => Yii::t('policy','Revision Model'),
-            'first_name' => Yii::t('policy','First Name'),
-            'last_name' => Yii::t('policy','Last Name'),
-            'phone' => Yii::t('policy','Phone'),
-            'total_amount' => Yii::t('policy','Total Amount'),
-            'payment_type' => Yii::t('policy','Payment Type'),
-            'payment_status' => Yii::t('policy','Payment Status'),
-            'status' => Yii::t('policy','Status'),
-            'comment' => Yii::t('policy','Comment'),
-            'created_at' => Yii::t('policy','Created At'),
-            'updated_at' => Yii::t('policy','Updated At'),
-            'agent_percent' => Yii::t('policy','Agent percent'),
-            'agent_percent_parent' => Yii::t('policy','Agent percent'),
-            'type' => Yii::t('policy','Product Type'),
+            'parent_user_id' => Yii::t('policy', 'Agent'),
+            'user_id' => Yii::t('policy', 'Agent ()'),
+            'session_id' => Yii::t('policy', 'Session ID'),
+            'revision_id' => Yii::t('policy', 'Revision ID'),
+            'revision_model' => Yii::t('policy', 'Revision Model'),
+            'first_name' => Yii::t('policy', 'First Name'),
+            'last_name' => Yii::t('policy', 'Last Name'),
+            'phone' => Yii::t('policy', 'Phone'),
+            'total_amount' => Yii::t('policy', 'Total Amount'),
+            'payment_type' => Yii::t('policy', 'Payment Type'),
+            'payment_status' => Yii::t('policy', 'Payment Status'),
+            'status' => Yii::t('policy', 'Status'),
+            'comment' => Yii::t('policy', 'Comment'),
+            'created_at' => Yii::t('policy', 'Created At'),
+            'updated_at' => Yii::t('policy', 'Updated At'),
+            'agent_percent' => Yii::t('policy', 'Agent percent'),
+            'agent_percent_parent' => Yii::t('policy', 'Agent percent'),
+            'type' => Yii::t('policy', 'Product Type'),
         ];
     }
 
@@ -180,7 +181,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
         $modelClassName = $this->revision_model;
 
         if (!empty($modelId) && !empty($modelClassName)) {
-            $modelClassName = 'backend\modules\policy\models\\'.$modelClassName;
+            $modelClassName = 'backend\modules\policy\models\\' . $modelClassName;
             $model = $modelClassName::findOne($modelId);
         }
         return $model;
@@ -192,27 +193,60 @@ class PolicyOrder extends \yii\db\ActiveRecord
      */
     public function beforeSave($insert)
     {
-//        $user_id = $this->user_id;
+        //        $user_id = $this->user_id;
 //        Yii::warning("\n\n POLICY ORDER beforeSave user_id");
 //        Yii::warning("\n\n$user_id\n\n");
         if ($this->isNewRecord || $this->isAttributeChanged('user_id') || $this->isAttributeChanged('parent_user_id')) {
             if ((Yii::$app->id != 'app-console')) {
                 $user_id = $this->user_id;
-//                Yii::warning("\n\n POLICY ORDER beforeSave user_id if");
+                //                Yii::warning("\n\n POLICY ORDER beforeSave user_id if");
 //                Yii::warning("\n\n$user_id\n\n");
                 $this->user_id = (Yii::$app->user->getId() && empty($this->user_id)) ? Yii::$app->user->getId() : $this->user_id;
                 $this->session_id = Yii::$app->session->getId();
             }
-//            Yii::warning("PolicyOrder beforeSave");
+            //            Yii::warning("PolicyOrder beforeSave");
             if ($this->user_id && empty($this->agent_percent)) {
                 /* @var $productModel InsuranceProduct */
                 /* @var $userProductModel UserProduct */
                 /* @var $userProductModelParent UserProduct */
+                $this->region_id = $this->policyModel->region_id;
                 $product_name = mb_strtolower($this->getProductName()); // TODO if product osgo check type also, may be osgor, osgop
                 $productModel = InsuranceProduct::find()->where(['slug' => $product_name])->one();
                 if (!empty($productModel)) {
-                    $userProductModel = UserProduct::find()->where(['user_id' => $this->user_id, 'company_id' => $this->company_id, 'product_id' => $productModel->id])->one();
-                    $userProductModelParent = UserProduct::find()->where(['user_id' => $this->parent_user_id, 'company_id' => $this->company_id, 'product_id' => $productModel->id])->one();
+                    $userProductModel = UserProduct::find()
+                        ->where(['user_id' => $user_id, 'product_id' => $productModel->id])
+                        ->andWhere([
+                            'or',
+                            ['company_id' => $this->company_id],
+                            ['company_id' => null],
+                        ])
+                        ->andWhere([
+                            'or',
+                            ['region_id' => $this->region_id],
+                            ['region_id' => null],
+                        ])
+                        ->orderBy([
+                            'company_id' => SORT_DESC,
+                            'region_id' => SORT_DESC,
+                        ])
+                        ->one();
+                    $userProductModelParent = UserProduct::find()
+                        ->where(['user_id' => $this->parent_user_id, 'product_id' => $productModel->id])
+                        ->andWhere([
+                            'or',
+                            ['company_id' => $this->company_id],
+                            ['company_id' => null],
+                        ])
+                        ->andWhere([
+                            'or',
+                            ['region_id' => $this->region_id],
+                            ['region_id' => null],
+                        ])
+                        ->orderBy([
+                            'company_id' => SORT_DESC,
+                            'region_id' => SORT_DESC,
+                        ])
+                        ->one();
                     if (!empty($userProductModel->agent_percent)) {
                         $this->agent_percent = $userProductModel->agent_percent;
                     }
@@ -220,7 +254,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
                         $this->agent_percent_parent = $userProductModelParent->agent_percent;
                     } else {
                         $admin_user_id = 2;
-                        $userProductModelParent = UserProduct::find()->where(['user_id' => $admin_user_id, 'company_id' => $this->company_id, 'product_id' => $productModel->id])->one();
+                        $userProductModelParent = UserProduct::find()->where(['region_id' => $this->policyModel->region_id, 'user_id' => $admin_user_id, 'company_id' => $this->company_id, 'product_id' => $productModel->id])->one();
                         if (!empty($userProductModelParent->agent_percent)) {
                             $this->agent_percent_parent = $userProductModelParent->agent_percent;
                         }
@@ -235,11 +269,12 @@ class PolicyOrder extends \yii\db\ActiveRecord
     /**
      * @inheritdoc
      */
-    public function afterSave($insert, $changedAttributes) {
+    public function afterSave($insert, $changedAttributes)
+    {
         parent::afterSave($insert, $changedAttributes);
-        if (array_key_exists('payment_status',$changedAttributes) && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID)) {
+        if (array_key_exists('payment_status', $changedAttributes) && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID)) {
             $this->policyModel->confirmPayment();
-        } elseif (array_key_exists('payment_status',$changedAttributes) && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_CANCELED || $this->payment_status == PaymentTransaction::STATUS_PAYMENT_CANCELLED_AFTER_COMPLETE)) {
+        } elseif (array_key_exists('payment_status', $changedAttributes) && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_CANCELED || $this->payment_status == PaymentTransaction::STATUS_PAYMENT_CANCELLED_AFTER_COMPLETE)) {
             $this->policyModel->cancelPayment();
         }
         return true;
@@ -252,9 +287,9 @@ class PolicyOrder extends \yii\db\ActiveRecord
     {
         $product_name = 'TRAVEL';
         if ($this->revision_model) {
-            $product_name = mb_strtoupper(mb_substr($this->revision_model,6));
+            $product_name = mb_strtoupper(mb_substr($this->revision_model, 6));
         }
-        if (mb_strtolower($product_name) == self::PRODUCT_TYPE_OSGO ) {
+        if (mb_strtolower($product_name) == self::PRODUCT_TYPE_OSGO) {
             $product_name = mb_strtoupper($this->type);
 
             // Type mapping uchun agent commission
@@ -293,7 +328,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
             'order_id' => (!empty($id_model['formName'])) ? $model->ins_anketa_id : $model->policyOrder->id,
             'contract_id' => (!empty($id_model['formName'])) ? $model->ins_policy_id : $model->policyOrder->id,
             'product_name' => $model->policyOrder->productName,
-            'amount' => $model->policyOrder->totalAmountPolicy*100,
+            'amount' => $model->policyOrder->totalAmountPolicy * 100,
             'merchant_id' => !empty($model->company->companyPaymentPayme->merchant_id) ? $model->company->companyPaymentPayme->merchant_id : null,
             'h' => $h,
             'osgo' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? 'osgo' : null,
@@ -308,7 +343,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
         if (($paylink = $paymentModel->generatePayLink($params))) {
             $this->payment_status = PaymentTransaction::STATUS_PAYMENT_WAIT;
             if (!$model->policyOrder->save()) {
-                _send_error('Policy Order not saved in payme pay',json_encode($model->policyOrder->errors,JSON_UNESCAPED_UNICODE));
+                _send_error('Policy Order not saved in payme pay', json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
             }
         } else {
             $paylink = $model->pay_link_payme;
@@ -355,7 +390,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
         }
         $content = [
             'orderId' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? $model->ins_anketa_id : $model->policyOrder->id,
-            'amount' => $model->policyOrder->totalAmountPolicy*1,
+            'amount' => $model->policyOrder->totalAmountPolicy * 1,
         ];
         $paymentService->performTransaction($content);
         $paylink = $paymentService->generatePayLink([
@@ -381,7 +416,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
         }
         $content = [
             'orderId' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? $model->ins_anketa_id : $model->policyOrder->id,
-            'amount' => $model->policyOrder->totalAmountPolicy*1,
+            'amount' => $model->policyOrder->totalAmountPolicy * 1,
         ];
         $paymentService->performTransaction($content);
         $paylink = $paymentService->generatePayLink([
@@ -401,16 +436,16 @@ class PolicyOrder extends \yii\db\ActiveRecord
     public static function getProductsListAsArray($type = null)
     {
         $array = [
-            self::PRODUCT_TYPE_OSGO => Yii::t('menu_items','OSAGO VIP TASHKENT'),
-            self::PRODUCT_TYPE_OSGO_OTHER => Yii::t('menu_items','OSAGO VIP Другие регионы'),
-            self::PRODUCT_TYPE_OSGO_LIMIT => Yii::t('menu_items','OSAGO LIMIT TASHKENT'),
-            self::PRODUCT_TYPE_OSGO_LIMIT_OTHER => Yii::t('menu_items','OSAGO LIMIT Другие регионы'),
-            self::PRODUCT_TYPE_OSGOR => Yii::t('menu_items','Osgor'),
-            self::PRODUCT_TYPE_OSGOP => Yii::t('menu_items','Osgop'),
-            self::PRODUCT_TYPE_ACCIDENT => Yii::t('menu_items','Accident'),
-            self::PRODUCT_TYPE_DOCUMENT => Yii::t('menu_items','Document'),
-            self::PRODUCT_TYPE_SPORT => Yii::t('menu_items','SPORT'),
-            self::PRODUCT_TYPE_TRAVEL => Yii::t('menu_items','Sayohat'),
+            self::PRODUCT_TYPE_OSGO => Yii::t('menu_items', 'OSAGO VIP TASHKENT'),
+            self::PRODUCT_TYPE_OSGO_OTHER => Yii::t('menu_items', 'OSAGO VIP Другие регионы'),
+            self::PRODUCT_TYPE_OSGO_LIMIT => Yii::t('menu_items', 'OSAGO LIMIT TASHKENT'),
+            self::PRODUCT_TYPE_OSGO_LIMIT_OTHER => Yii::t('menu_items', 'OSAGO LIMIT Другие регионы'),
+            self::PRODUCT_TYPE_OSGOR => Yii::t('menu_items', 'Osgor'),
+            self::PRODUCT_TYPE_OSGOP => Yii::t('menu_items', 'Osgop'),
+            self::PRODUCT_TYPE_ACCIDENT => Yii::t('menu_items', 'Accident'),
+            self::PRODUCT_TYPE_DOCUMENT => Yii::t('menu_items', 'Document'),
+            self::PRODUCT_TYPE_SPORT => Yii::t('menu_items', 'SPORT'),
+            self::PRODUCT_TYPE_TRAVEL => Yii::t('menu_items', 'Sayohat'),
         ];
         return $type === null ? $array : $array[$type];
     }
@@ -422,13 +457,13 @@ class PolicyOrder extends \yii\db\ActiveRecord
     public static function getProductsListAsArrayFiltered($type = null)
     {
         $array = [
-            self::PRODUCT_TYPE_OSGO_ALL => Yii::t('menu_items','OSAGO'),
-            self::PRODUCT_TYPE_OSGOR => Yii::t('menu_items','OSGOR'),
-            self::PRODUCT_TYPE_OSGOP => Yii::t('menu_items','OSGOP'),
-//            self::PRODUCT_TYPE_ACCIDENT => Yii::t('menu_items','Accident'),
+            self::PRODUCT_TYPE_OSGO_ALL => Yii::t('menu_items', 'OSAGO'),
+            self::PRODUCT_TYPE_OSGOR => Yii::t('menu_items', 'OSGOR'),
+            self::PRODUCT_TYPE_OSGOP => Yii::t('menu_items', 'OSGOP'),
+                //            self::PRODUCT_TYPE_ACCIDENT => Yii::t('menu_items','Accident'),
 //            self::PRODUCT_TYPE_DOCUMENT => Yii::t('menu_items','Document'),
 //            self::PRODUCT_TYPE_SPORT => Yii::t('menu_items','SPORT'),
-            self::PRODUCT_TYPE_TRAVEL => Yii::t('menu_items','SAYOHAT'),
+            self::PRODUCT_TYPE_TRAVEL => Yii::t('menu_items', 'SAYOHAT'),
         ];
         return $type === null ? $array : $array[$type];
     }
@@ -462,13 +497,13 @@ class PolicyOrder extends \yii\db\ActiveRecord
     public static function getProductsListGroupName($type = null)
     {
         $array = [
-            self::PRODUCT_TYPE_OSGO => Yii::t('menu_items','OSAGO'),
-            self::PRODUCT_TYPE_OSGOR => Yii::t('menu_items','Osgor'),
-            self::PRODUCT_TYPE_OSGOP => Yii::t('menu_items','Osgop'),
-            self::PRODUCT_TYPE_ACCIDENT => Yii::t('menu_items','Accident'),
-            self::PRODUCT_TYPE_DOCUMENT => Yii::t('menu_items','Document'),
-            self::PRODUCT_TYPE_SPORT => Yii::t('menu_items','SPORT'),
-            self::PRODUCT_TYPE_TRAVEL => Yii::t('menu_items','Sayohat'),
+            self::PRODUCT_TYPE_OSGO => Yii::t('menu_items', 'OSAGO'),
+            self::PRODUCT_TYPE_OSGOR => Yii::t('menu_items', 'Osgor'),
+            self::PRODUCT_TYPE_OSGOP => Yii::t('menu_items', 'Osgop'),
+            self::PRODUCT_TYPE_ACCIDENT => Yii::t('menu_items', 'Accident'),
+            self::PRODUCT_TYPE_DOCUMENT => Yii::t('menu_items', 'Document'),
+            self::PRODUCT_TYPE_SPORT => Yii::t('menu_items', 'SPORT'),
+            self::PRODUCT_TYPE_TRAVEL => Yii::t('menu_items', 'Sayohat'),
         ];
         return $type === null ? $array : $array[$type];
     }
@@ -478,8 +513,8 @@ class PolicyOrder extends \yii\db\ActiveRecord
     {
         return (new Query())->select($condition)
             ->from('policy_order')
-            ->where(['not',['user_id' => null]])
-            ->andWhere(['>','user_id', 4])
+            ->where(['not', ['user_id' => null]])
+            ->andWhere(['>', 'user_id', 4])
             ->scalar();
     }
 

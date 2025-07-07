@@ -364,6 +364,71 @@ class UserController extends Controller
         ]);
     }
 
+    public function actionUpdateProducts($id)
+    {
+        $user = $this->findModel($id);
+        $modelsUserProduct = $user->userProducts;
+
+        $products = InsuranceProduct::find()->all();
+        $companies = Company::find()->all();
+        $regions = HandbookFondRegion::_getItemsListByInsParam();
+
+
+        if (Yii::$app->request->post()) {
+
+            $oldIDs = \yii\helpers\ArrayHelper::map($modelsUserProduct, 'id', 'id');
+            $modelsUserProduct = Model::createMultiple(UserProduct::class, $modelsUserProduct);
+            Model::loadMultiple($modelsUserProduct, Yii::$app->request->post());
+            $deletedIDs = array_diff($oldIDs, array_filter(\yii\helpers\ArrayHelper::map($modelsUserProduct, 'id', 'id')));
+
+            // ajax validation
+            if (Yii::$app->request->isAjax) {
+                Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+                return \yii\widgets\ActiveForm::validateMultiple($modelsUserProduct);
+            }
+
+            $valid = Model::validateMultiple($modelsUserProduct);
+
+            if ($valid) {
+                $transaction = \Yii::$app->db->beginTransaction();
+                try {
+                    $flag = true; // Assume success initially
+                    if (! empty($deletedIDs)) {
+                        UserProduct::deleteAll(['id' => $deletedIDs]);
+                    }
+                    foreach ($modelsUserProduct as $modelUserProduct) {
+                        $modelUserProduct->user_id = $user->id;
+                        if (! ($flag = $modelUserProduct->save())) { // Enable validation here
+                            Yii::$app->session->addFlash('error', _generate_error($modelUserProduct->errors));
+                            $transaction->rollBack();
+                            break;
+                        }
+                    }
+                    if ($flag) {
+                        $transaction->commit();
+                        Yii::$app->session->addFlash('success', 'User products updated successfully!');
+                        return $this->redirect(['update-products', 'id' => $user->id]);
+                    } else {
+                        Yii::$app->session->addFlash('error', 'Failed to update user products.');
+                    }
+                } catch (Exception $e) {
+                    $transaction->rollBack();
+                    Yii::$app->session->addFlash('error', 'An error occurred: ' . $e->getMessage());
+                }
+            } else {
+                Yii::$app->session->addFlash('error', 'Validation failed for user products.');
+            }
+        }
+
+        return $this->render('update-products', [
+            'user' => $user,
+            'modelsUserProduct' => (empty($modelsUserProduct)) ? [new UserProduct] : $modelsUserProduct,
+            'products' => \yii\helpers\ArrayHelper::map($products, 'id', 'subtitle'),
+            'companies' => \yii\helpers\ArrayHelper::map($companies, 'id', 'name'),
+            'regions' => $regions,
+        ]);
+    }
+
     /**
      * Ko'p karta saqlash - oddiy va ishonchli
      */
