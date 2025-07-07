@@ -39,14 +39,14 @@ $isShow = !empty($result['osgo']['prem']);
                 </button>
                 <button
                         id="btn-osgop"
-                        class="bg-transparent fw-medium mb-3"
+                        class="bg-transparent fw-medium mb-3 d-none"
                         onclick="window.open('<?= Url::to(['/policy/osgop/form'], true) ?>', '_blank')">
                     <?= Yii::t('frontend', 'OSGOP') ?>
                 </button>
 
                 <button
                         id="btn-osgor"
-                        class="bg-transparent fw-medium mb-3"
+                        class="bg-transparent fw-medium mb-3 d-none"
                         onclick="window.open('<?= Url::to(['/policy/osgor/form'], true) ?>', '_blank')">
                     <?= Yii::t('frontend', 'OSGOR') ?>
                 </button>
