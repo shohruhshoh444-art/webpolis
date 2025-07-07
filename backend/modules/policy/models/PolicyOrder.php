@@ -54,7 +54,7 @@ use yii\web\BadRequestHttpException;
  */
 class PolicyOrder extends \yii\db\ActiveRecord
 {
-    const PRODUCT_TYPE_OSGO = 'osgo';
+    const PRODUCT_TYPE_OSGO = 'osgo_vts';
     const PRODUCT_TYPE_OSGO_ALL = 'osgo_all';
     const PRODUCT_TYPE_OSGO_OTHER = 'osgo_other';
     const PRODUCT_TYPE_OSGO_LIMIT = 'osgo_limit_city';
@@ -256,6 +256,11 @@ class PolicyOrder extends \yii\db\ActiveRecord
         }
         if (mb_strtolower($product_name) == self::PRODUCT_TYPE_OSGO ) {
             $product_name = mb_strtoupper($this->type);
+
+            // Type mapping uchun agent commission
+            if ($this->type == 'osgo') {
+                $product_name = 'OSGO_VTS';
+            }
         }
         return $product_name;
     }
