@@ -46,6 +46,7 @@ phpunit.phar
 /backend/web/index-test.php
 /backend/web/robots.txt
 /backend/web/error_log
+/backend/web/.htaccess
 
 # log folders
 /logs
