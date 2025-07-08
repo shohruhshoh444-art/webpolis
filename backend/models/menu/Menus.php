@@ -107,7 +107,7 @@ class Menus extends ActiveRecord
      */
     public function getMenuItemsActive()
     {
-        return $this->hasMany(MenuItems::className(), ['parent_id' => 'id'])
+        return $this->hasMany(MenuItems::className(), ['menu_id' => 'id'])
             ->andOnCondition(['status' => MenuItems::STATUS_ACTIVE])
             ->orderBy(['weight' => SORT_ASC]);
     }
