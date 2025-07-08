@@ -203,19 +203,26 @@ class Menus extends ActiveRecord
                         continue; // Faqat kurator ko'ra oladi
                     }
 
-                    // ⭐ AGENTLAR - ADMIN KO'RA OLMAYDI!
                     if ($model->url === '/user/user/index') {
-                        // Faqat curator yoki agent ko'ra oladi, admin emas
+                        // ⭐ ADMIN ko'ra olmaydi
                         if (Yii::$app->user->can('accessAdmin') && !Yii::$app->user->can('accessCurator')) {
-                            continue; // Admin (curator bo'lmagan) ko'ra olmaydi
+                            continue;
                         }
 
-                        // ⭐ AGENT HAM KO'RA OLMAYDI!
+                        // ⭐ KURATOR ham ko'ra olmaydi (Mening Agentlarim yetarli!)
+                        if (Yii::$app->user->can('accessCurator') && !Yii::$app->user->can('accessAdmin')) {
+                            continue; // Kurator uchun yashirish
+                        }
+
+                        // ⭐ AGENT ham ko'ra olmaydi
                         if (Yii::$app->user->can('agent') &&
                             !Yii::$app->user->can('accessCurator') &&
                             !Yii::$app->user->can('accessAdmin')) {
-                            continue; // Agent ko'ra olmaydi
+                            continue;
                         }
+
+                        // ⭐ UMUMAN HECH KIM KO'RMAYDI!
+                        continue;
                     }
 
                     // ⭐ ADMIN PANEL MENU'LAR - AGENT KO'RA OLMAYDI
