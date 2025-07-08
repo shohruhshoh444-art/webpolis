@@ -11,6 +11,10 @@ use yii\widgets\Pjax;
 
 $this->title = Yii::t('menu_items', 'Sotuvchlar');
 $this->params['breadcrumbs'][] = $this->title;
+
+// ⭐ USER ROLE TEKSHIRISH
+$isCurator = Yii::$app->user->can('accessCurator') && !Yii::$app->user->can('accessAdmin');
+$isAgent = Yii::$app->user->can('accessAgent') && !Yii::$app->user->can('accessCurator');
 ?>
 <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
 
@@ -20,6 +24,16 @@ $this->params['breadcrumbs'][] = $this->title;
         <?php if (Helper::checkRoute('create'))
             echo Html::a(Yii::t('views', 'Sotuvchi qo`shish'), ['create'], ['class' => 'btn btn-danger']); ?>
     </p>
+    <!-- ⭐ KURATOR UCHUN ESLATMA -->
+    <?php if ($isCurator): ?>
+        <div class="alert alert-info">
+            <i class="fa fa-info-circle"></i>
+            <strong>Kurator uchun eslatma:</strong>
+            Agentlarni o'chirish taqiqlangan. Siz faqat
+            <?= Html::a('Mening Agentlarim', ['/user/curator/my-agents'], ['class' => 'alert-link']) ?>
+            sahifasidan o'z agentlaringizni boshqarishingiz mumkin.
+        </div>
+    <?php endif; ?>
 
     <?php Pjax::begin(); ?>
     <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
@@ -69,8 +83,30 @@ $this->params['breadcrumbs'][] = $this->title;
 
             [
                 'class' => 'yii\grid\ActionColumn',
-                'template' => Helper::filterActionColumn(['view', 'update', 'delete']) . ' {file}',
+                // ⭐ DELETE TUGMASI O'CHIRILDI! Faqat view, update qoldi
+                'template' => Helper::filterActionColumn(['view', 'update']) . ' {file}',
                 'buttons' => [
+                    'view' => function ($url, $model, $key) {
+                        return Html::a('<i class="fa fa-eye"></i>', ['view', 'id' => $model->id], [
+                            'class' => 'btn btn-sm btn-info',
+                            'title' => 'Ko\'rish',
+                        ]);
+                    },
+                    'update' => function ($url, $model, $key) use ($isCurator) {
+                        // ⭐ KURATOR UPDATE QILA OLMASLIGI KERAK (faqat my-agents orqali)
+                        if ($isCurator) {
+                            return Html::a('<i class="fa fa-edit"></i>', ['/user/curator/update-agent', 'id' => $model->id], [
+                                'class' => 'btn btn-sm btn-primary',
+                                'title' => 'Yangilash (Kurator rejimi)',
+                            ]);
+                        }
+
+                        // Agent uchun oddiy update
+                        return Html::a('<i class="fa fa-edit"></i>', ['update', 'id' => $model->id], [
+                            'class' => 'btn btn-sm btn-primary',
+                            'title' => 'Yangilash',
+                        ]);
+                    },
                     'file' => function ($url, $model, $key) {
                         return Html::a(
                             "<i class='bx bxs-file'></i>",

@@ -192,6 +192,70 @@ class Menus extends ActiveRecord
             if (!empty($models = MenuItems::getActiveMenuItemsByCondition(['menu_id' => $menu->id, 'parent_id' => NULL]))) {
                 /** @var MenuItems $model */
                 foreach ($models as $model) {
+                    // Role-based menu filtering
+
+                    // Kuratorlar - faqat admin ko'ra oladi
+                    if ($model->url === '/user/curator/index' && !Yii::$app->user->can('accessAdmin')) {
+                        continue;
+                    }
+                    // Mening Agentlarim - faqat kurator ko'ra oladi
+                    if ($model->url === '/user/curator/my-agents' && !Yii::$app->user->can('accessCurator')) {
+                        continue; // Faqat kurator ko'ra oladi
+                    }
+
+                    // ⭐ AGENTLAR - ADMIN KO'RA OLMAYDI!
+                    if ($model->url === '/user/user/index') {
+                        // Faqat curator yoki agent ko'ra oladi, admin emas
+                        if (Yii::$app->user->can('accessAdmin') && !Yii::$app->user->can('accessCurator')) {
+                            continue; // Admin (curator bo'lmagan) ko'ra olmaydi
+                        }
+
+                        // ⭐ AGENT HAM KO'RA OLMAYDI!
+                        if (Yii::$app->user->can('agent') &&
+                            !Yii::$app->user->can('accessCurator') &&
+                            !Yii::$app->user->can('accessAdmin')) {
+                            continue; // Agent ko'ra olmaydi
+                        }
+                    }
+
+                    // ⭐ ADMIN PANEL MENU'LAR - AGENT KO'RA OLMAYDI
+                    $adminOnlyMenus = [
+                        '/admin/user',
+                        '/admin/role',
+                        '/admin/permission',
+                        '/admin/route',
+                        '/admin/rule',
+                        '/menu/index',
+                        '/translatemanager/language/list',
+                        '/site/setting',
+                        '/gii',
+                        '/debug'
+                    ];
+
+                    if (in_array($model->url, $adminOnlyMenus)) {
+                        if (Yii::$app->user->can('agent') &&
+                            !Yii::$app->user->can('accessAdmin') &&
+                            !Yii::$app->user->can('accessCurator')) {
+                            continue; // Agent bu menu'larni ko'ra olmaydi
+                        }
+                    }
+
+                    // ⭐ USER/REPORTS - AGENT UCHUN TAQIQLASH
+                    $userRelatedMenus = [
+                        '/user/users',
+                        '/policy/report/agent',
+                        '/site/comments',
+                        '/site/files'
+                    ];
+
+                    if (in_array($model->url, $userRelatedMenus)) {
+                        if (Yii::$app->user->can('agent') &&
+                            !Yii::$app->user->can('accessAdmin') &&
+                            !Yii::$app->user->can('accessCurator')) {
+                            continue; // Agent bu menu'larni ko'ra olmaydi
+                        }
+                    }
+
                     $url = '#';
 
                     if ($model->url !== '#') {
