@@ -45,6 +45,13 @@ class SignupForm extends Model
     const SCENARIO_USER_UPDATE = 'user-update';   // Mavjud user yangilash
     const SCENARIO_PROFILE_UPDATE = 'profile-update'; // Profil yangilash (o'zini)
 
+    // Scenario constants qo'shish
+    const SCENARIO_CURATOR_CREATE = 'curator-create';
+    const SCENARIO_CURATOR_UPDATE = 'curator-update';
+    const SCENARIO_AGENT_CREATE = 'agent-create';    // Yangi
+    const SCENARIO_AGENT_UPDATE = 'agent-update';    // Yangi
+
+
     // Yoki oddiy:
     const SCENARIO_CREATE = 'create';
     const SCENARIO_UPDATE = 'update';
@@ -113,8 +120,11 @@ class SignupForm extends Model
             //            [['username'], 'match', 'pattern' => '/^[A-Za-z0-9_]+$/u'],
             //            [['username', 'first_name', 'last_name'], 'required'],
 
-
-            [['password', 'password_repeat'], 'required', 'except' => self::SCENARIO_USER_UPDATE],
+            [['password', 'password_repeat'], 'required', 'except' => [
+                self::SCENARIO_USER_UPDATE,
+                self::SCENARIO_CURATOR_UPDATE,  // ⭐ QO'SHILDI
+                self::SCENARIO_AGENT_UPDATE     // ⭐ QO'SHILDI
+            ]],
             [['password'], 'string', 'min' => 6],
             [['password_repeat'], 'compare', 'compareAttribute' => 'password', 'skipOnEmpty' => false],
             [['first_name', 'last_name', 'middle_name'], 'required', 'on' => self::SCENARIO_USER_UPDATE],
@@ -127,8 +137,17 @@ class SignupForm extends Model
 //            [['phone'], 'required'],
 
             // PHONE - FAQAT AGENT/SUBAGENT UCHUN REQUIRED
+            // YANGI KOD:
             [['phone'], 'required',
                 'when' => function ($model) {
+                    // ✅ KURATOR UCHUN HAM TELEFON MAJBURIY
+                    if (in_array($model->scenario, [self::SCENARIO_CURATOR_CREATE, self::SCENARIO_CURATOR_UPDATE])) {
+                        return true; // ⭐ FALSE DAN TRUE GA O'ZGARTIRDIK
+                    }
+                    // Agent uchun telefon majburiy
+                    if (in_array($model->scenario, [self::SCENARIO_AGENT_CREATE, self::SCENARIO_AGENT_UPDATE])) {
+                        return true;
+                    }
                     // CREATE scenario - har doim required (agent/subagent yaratiladi)
                     if ($model->scenario !== self::SCENARIO_USER_UPDATE) {
                         return true;
@@ -137,7 +156,7 @@ class SignupForm extends Model
                     // UPDATE scenario - faqat agent/subagent uchun required
                     if (!empty($model->id)) {
                         $userRole = User::getRoleName($model->id);
-                        return in_array($userRole, ['agent', 'subagent']);
+                        return in_array($userRole, ['agent', 'subagent', 'curator']); // ⭐ 'curator' QO'SHILDI
                     }
 
                     return false;
@@ -145,10 +164,40 @@ class SignupForm extends Model
                 'enableClientValidation' => false,
                 'message' => 'Telefon raqami majburiy maydon'
             ],
+            // Phone unique validation ham qo'shish kerak:
+            [['phone'], 'unique',
+                'targetClass' => '\common\models\User',
+                'filter' => function ($query) {
+                    if ($this->scenario === self::SCENARIO_USER_UPDATE && !empty($this->id)) {
+                        $query->andWhere(['not', ['id' => $this->id]]);
+                    }
+                    // Update scenario'larda ham check qilish
+                    if (in_array($this->scenario, [self::SCENARIO_CURATOR_UPDATE, self::SCENARIO_AGENT_UPDATE]) && !empty($this->id)) {
+                        $query->andWhere(['not', ['id' => $this->id]]);
+                    }
+                },
+                'message' => 'Bu telefon raqami allaqachon ishlatilgan'
+            ],
             [['phone', 'address'], 'string', 'max' => 255],
             [['phone'], 'match', 'pattern' => '/^\+998 \((\d{2})\) (\d{3})-(\d{2})-(\d{2})$/'],
 
         ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function scenarios()
+    {
+        $scenarios = parent::scenarios();
+
+        // Barcha scenario'larni qo'shish
+        $scenarios[self::SCENARIO_CURATOR_CREATE] = ['first_name', 'last_name', 'middle_name', 'password', 'password_repeat', 'birth_date', 'pass_series', 'pass_number', 'latitude', 'longitude', 'region_id', 'district_id', 'address', 'phone', 'status'];
+        $scenarios[self::SCENARIO_CURATOR_UPDATE] = ['first_name', 'last_name', 'middle_name', 'password', 'password_repeat', 'birth_date', 'pass_series', 'pass_number', 'latitude', 'longitude', 'region_id', 'district_id', 'address', 'phone', 'status'];
+        $scenarios[self::SCENARIO_AGENT_CREATE] = ['first_name', 'last_name', 'middle_name', 'password', 'password_repeat', 'birth_date', 'pass_series', 'pass_number', 'latitude', 'longitude', 'region_id', 'district_id', 'address', 'phone', 'status', 'cards'];
+        $scenarios[self::SCENARIO_AGENT_UPDATE] = ['first_name', 'last_name', 'middle_name', 'password', 'password_repeat', 'birth_date', 'pass_series', 'pass_number', 'latitude', 'longitude', 'region_id', 'district_id', 'address', 'phone', 'status', 'cards'];
+
+        return $scenarios;
     }
 
     /**
@@ -287,23 +336,62 @@ class SignupForm extends Model
     {
         if (parent::beforeValidate()) {
 
-            // FAQAT AGENT/SUBAGENT UCHUN PHONE = USERNAME
-            if ($this->scenario === self::SCENARIO_USER_UPDATE && !empty($this->id)) {
-                $userRole = User::getRoleName($this->id);
-
-                // Agent/subagent uchun phone = username
-                if (in_array($userRole, ['agent', 'subagent']) && !empty($this->phone)) {
-                    $this->username = clear_phone_full($this->phone);
+            // Kurator uchun username yaratish
+//            if (in_array($this->scenario, [self::SCENARIO_CURATOR_CREATE, self::SCENARIO_CURATOR_UPDATE])) {
+//                if (!empty($this->first_name) && !empty($this->last_name)) {
+//                    $this->username = strtolower(
+//                        $this->transliterate($this->first_name) . '_' .
+//                        $this->transliterate($this->last_name) . '_' . time()
+//                    );
+//                } else {
+//                    $this->username = 'curator_' . time() . '_' . rand(1000, 9999);
+//                }
+//            }
+            // YANGI KOD (TO'G'RI):
+            // ✅ KURATOR UCHUN HAM PHONE = USERNAME
+            if (in_array($this->scenario, [self::SCENARIO_CURATOR_CREATE, self::SCENARIO_CURATOR_UPDATE])) {
+                if (!empty($this->phone)) {
+                    $this->username = clear_phone_full($this->phone); // ⭐ PHONE = USERNAME
+                } else {
+                    // Fallback (agar phone bo'sh bo'lsa - bu holat bo'lmasligi kerak validation tufayli)
+                    $this->username = 'curator_' . time() . '_' . rand(1000, 9999);
                 }
-                // Administrator/admin/moderator uchun username o'zgarmasin
-                // (username field'ini o'zgartirilmasin)
-
-            } else {
-                // CREATE scenario - har doim phone = username (agent/subagent yaratiladi)
+            } // Agent uchun telefon = username
+            elseif (in_array($this->scenario, [self::SCENARIO_AGENT_CREATE, self::SCENARIO_AGENT_UPDATE])) {
                 if (!empty($this->phone)) {
                     $this->username = clear_phone_full($this->phone);
                 }
+            } // Qolgan user scenario'lar uchun
+            else {
+                if ($this->scenario === self::SCENARIO_USER_UPDATE && !empty($this->id)) {
+                    $userRole = User::getRoleName($this->id);
+                    if (in_array($userRole, ['agent', 'subagent', 'curator']) && !empty($this->phone)) {
+                        $this->username = clear_phone_full($this->phone);
+                    }
+                } else {
+                    if (!empty($this->phone)) {
+                        $this->username = clear_phone_full($this->phone);
+                    }
+                }
             }
+
+//            // FAQAT AGENT/SUBAGENT UCHUN PHONE = USERNAME
+//            if ($this->scenario === self::SCENARIO_USER_UPDATE && !empty($this->id)) {
+//                $userRole = User::getRoleName($this->id);
+//
+//                // Agent/subagent uchun phone = username
+//                if (in_array($userRole, ['agent', 'subagent']) && !empty($this->phone)) {
+//                    $this->username = clear_phone_full($this->phone);
+//                }
+//                // Administrator/admin/moderator uchun username o'zgarmasin
+//                // (username field'ini o'zgartirilmasin)
+//
+//            } else {
+//                // CREATE scenario - har doim phone = username (agent/subagent yaratiladi)
+//                if (!empty($this->phone)) {
+//                    $this->username = clear_phone_full($this->phone);
+//                }
+//            }
 
 //            $this->username = clear_phone_full($this->phone);
 
@@ -333,13 +421,22 @@ class SignupForm extends Model
     {
         $user = new User();
 
-        // Phone bo'sh bo'lmasa username yaratish
+        // USERNAME allaqachon beforeValidate() da to'g'ri yaratilgan!
+        $user->username = $this->username;
+
+        // Phone field'ini set qilish (agar bor bo'lsa)
         if (!empty($this->phone)) {
-            $user->username = clear_phone_full($this->phone);
             $user->phone = clear_phone_full($this->phone);
-        } else {
-            $user->username = 'user_' . time() . '_' . rand(1000, 9999);
         }
+
+        // Phone bo'sh bo'lmasa username yaratish
+//        if (!empty($this->phone)) {
+//            $user->username = clear_phone_full($this->phone);
+//            $user->phone = clear_phone_full($this->phone);
+//        } else {
+//            $user->username = 'user_' . time() . '_' . rand(1000, 9999);
+//        }
+
         $user->email = $this->email;
         $user->first_name = $this->first_name;
         $user->last_name = $this->last_name;
@@ -429,7 +526,10 @@ class SignupForm extends Model
         $this->first_name = $user->first_name;
         $this->last_name = $user->last_name;
         $this->middle_name = $user->middle_name;
-        $this->phone = $user->username;
+        // ❌ MUAMMO:
+        // $this->phone = $user->username;
+        // ✅ TO'G'RI:
+        $this->phone = $user->phone; // username emas, phone field'ini olish
         $this->status = $user->status;
         $this->address = $user->address;
 
@@ -475,24 +575,36 @@ class SignupForm extends Model
         $userRole = User::getRoleName($user->id);
         $isCurrentUser = ($user->id == Yii::$app->user->getId()); // Hozirgi foydalanuvchimi?
 
-        // FAQAT AGENT/SUBAGENT UCHUN USERNAME VA PHONE UPDATE
-        if (in_array($userRole, ['agent', 'subagent'])) {
+        // ⭐ SECURITY O'ZGARISHLARINI TRACKING QILISH
+        $securityChanges = false;
+
+        // FAQAT AGENT/SUBAGENT/CURATOR UCHUN USERNAME VA PHONE UPDATE
+        if (in_array($userRole, ['agent', 'subagent', 'curator'])) {
             if (!empty($this->phone)) {
-                $this->username = clear_phone_full($this->phone);
-                $user->username = $this->username;
-                $user->phone = clear_phone_full($this->phone);
+                $newUsername = clear_phone_full($this->phone);
+                $newPhone = clear_phone_full($this->phone);
+
+                // Username yoki phone o'zgarganmi?
+                if ($user->username !== $newUsername || $user->phone !== $newPhone) {
+                    $securityChanges = true;
+                    Yii::info("Security change detected: username/phone change for user {$user->id}", 'auth-update');
+                }
+
+                $this->username = $newUsername;
+                $user->username = $newUsername;
+                $user->phone = $newPhone;
             }
         } else {
             // ADMINISTRATOR/ADMIN/MODERATOR UCHUN - USERNAME O'ZGARMASIN
-            // Faqat phone field'ini yangilash (agar kiritilgan bo'lsa)
             if (!empty($this->phone)) {
-                $user->phone = clear_phone_full($this->phone);
+                $newPhone = clear_phone_full($this->phone);
+                if ($user->phone !== $newPhone) {
+                    $securityChanges = true;
+                    Yii::info("Security change detected: phone change for user {$user->id}", 'auth-update');
+                }
+                $user->phone = $$newPhone;
             }
-            // $user->username ni o'zgartirmaslik!
         }
-//
-
-//        // USERNAME MUAMMOSI - TO'G'RILASH
 
         $user->first_name = $this->first_name;
         $user->last_name = $this->last_name;
@@ -508,20 +620,15 @@ class SignupForm extends Model
         $user->pass_series = strtoupper($this->pass_series);
         $user->pass_number = $this->pass_number;
 
+        // ⭐ AUTH KEY LOGIC - FAQAT SECURITY O'ZGARISHLARIDA
         if (!empty($this->password)) {
+            // PASSWORD O'ZGARSA - har doim auth key yangilash
             $user->setPassword($this->password);
-            // Agar password o'zgarsa, har doim auth key yangilash kerak
+            $user->generateAuthKey();
+        } elseif ($securityChanges) {
+            // USERNAME/PHONE O'ZGARSA - auth key yangilash
             $user->generateAuthKey();
         }
-        else {
-            // PASSWORD O'ZGARMAGANDA:
-            // Agar current user o'zini yangilayotgan bo'lsa - auth key yangilamaslik
-            if (!$isCurrentUser) {
-                $user->generateAuthKey(); // Faqat boshqa userlarni yangilashda
-            }
-            // Agar current user o'zini yangilayotgan bo'lsa - auth key o'zgarmasin (logout bo'lmasin)
-        }
-        $user->generateAuthKey();
 
         if ($user->save()) {
             return true;
@@ -557,5 +664,10 @@ class SignupForm extends Model
             // Xatolik bo'lsa, bo'sh array
             $this->cards = [];
         }
+    }
+
+    private function transliterate($str)
+    {
+        return str_replace([' ', '.', ','], '_', strtolower($str));
     }
 }

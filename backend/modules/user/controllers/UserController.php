@@ -50,6 +50,33 @@ class UserController extends Controller
      */
     public function actionIndex()
     {
+        // ⭐ ADMINISTRATOR UCHUN BLOK
+        if (Yii::$app->user->can('accessAdmin') && !Yii::$app->user->can('accessCurator')) {
+            throw new \yii\web\ForbiddenHttpException(
+                'Bu sahifa faqat kuratorlar va agentlar uchun mo\'ljallangan. ' .
+                'Administrator sifatida siz agentlarni "Kuratorlar" sahifasidan ko\'rishingiz mumkin.'
+            );
+        }
+
+        // ⭐ KURATOR REDIRECT - Kurator bu sahifaga kirmasligi yaxshi
+        if (Yii::$app->user->can('accessCurator') && !Yii::$app->user->can('accessAdmin')) {
+            // Kurator bo'lsa, flash message bilan my-agents sahifasiga redirect
+            Yii::$app->session->addFlash('info', 'Siz o\'z agentlaringizni "Mening Agentlarim" sahifasidan boshqarishingiz mumkin.');
+            return $this->redirect(['/user/curator/my-agents']);
+        }
+
+        // ⭐ AGAR HECH QANDAY RUXSAT BO'LMASA
+        if (!Yii::$app->user->can('accessAgent') && !Yii::$app->user->can('accessAgentsList')) {
+            throw new \yii\web\ForbiddenHttpException('Sizga bu sahifaga kirish ruxsati yo\'q.');
+        }
+
+        // ⭐ RUXSAT TEKSHIRISH
+        if (!Yii::$app->user->can('accessCurator') &&
+            !Yii::$app->user->can('accessAgent') &&
+            !Yii::$app->user->can('accessAgentsList')) {
+            throw new \yii\web\ForbiddenHttpException('Sizga bu sahifaga kirish ruxsati yo\'q.');
+        }
+
         $searchModel = new UserSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
@@ -67,6 +94,16 @@ class UserController extends Controller
      */
     public function actionView($id)
     {
+        // ⭐ AGENT TAQIQLASH
+        if (Yii::$app->user->can('agent') &&
+            !Yii::$app->user->can('accessAdmin') &&
+            !Yii::$app->user->can('accessCurator')) {
+
+            throw new \yii\web\ForbiddenHttpException(
+                'Agent uchun boshqa user\'larni ko\'rish taqiqlangan!'
+            );
+        }
+
         $searchModel = new PolicyOrderSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams, $id);
 
@@ -80,31 +117,31 @@ class UserController extends Controller
         ]);
     }
 
-   public function actionFile($id)
-   {
-       $model = new UserFiles();
+    public function actionFile($id)
+    {
+        $model = new UserFiles();
 
-       if (Yii::$app->request->isPost) {
-           $post = Yii::$app->request->post('UserFiles');
+        if (Yii::$app->request->isPost) {
+            $post = Yii::$app->request->post('UserFiles');
 
-           foreach ($post['file_name'] as $key => $fileName) {
-               if (!empty($fileName) && !empty($post['file_path'][$key])) {
-                   $file = new UserFiles();
-                   $file->user_id = $id;
-                   $file->file_name = $fileName;
-                   $file->file_path = $post['file_path'][$key];
-                   $file->save(false);
-               }
-           }
+            foreach ($post['file_name'] as $key => $fileName) {
+                if (!empty($fileName) && !empty($post['file_path'][$key])) {
+                    $file = new UserFiles();
+                    $file->user_id = $id;
+                    $file->file_name = $fileName;
+                    $file->file_path = $post['file_path'][$key];
+                    $file->save(false);
+                }
+            }
 
-           return $this->redirect(['index']);
-       }
+            return $this->redirect(['index']);
+        }
 
-       return $this->render('file', [
-           'model' => $model,
-       ]);
+        return $this->render('file', [
+            'model' => $model,
+        ]);
 
-   }
+    }
 
     /**
      * Creates a new User model.
@@ -148,7 +185,12 @@ class UserController extends Controller
                         if (Yii::$app->user->can('accessAdmin') || Yii::$app->user->can('administrator')) {
                             $user->assignAgentRole();
                         } elseif (Yii::$app->user->can('agent')) {
-                            $user->assignSubAgentRole();
+                            // Agent subagent yarata oladi (hozir disable qilindi, lekin kelajakda kerak bo'lishi mumkin)
+                            // $user->assignSubAgentRole(); // Comment qilib qo'yamiz
+                            throw new Exception('Hozircha subagent yaratish imkoniyati mavjud emas');
+                        } else {
+                            // Boshqa rolelar agent yarata olmaydi
+                            throw new Exception('Sizga agent yaratish huquqi berilmagan');
                         }
 
                         // Kartalarni saqlash
@@ -408,6 +450,16 @@ class UserController extends Controller
      */
     public function actionDelete($id)
     {
+        // ⭐ AGENT TAQIQLASH
+        if (Yii::$app->user->can('agent') &&
+            !Yii::$app->user->can('accessAdmin') &&
+            !Yii::$app->user->can('accessCurator')) {
+
+            throw new \yii\web\ForbiddenHttpException(
+                'Agent uchun user o\'chirish taqiqlangan!'
+            );
+        }
+
         $this->findModel($id)->delete();
 
         return $this->redirect(['index']);

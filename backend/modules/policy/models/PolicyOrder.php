@@ -228,6 +228,46 @@ class PolicyOrder extends \yii\db\ActiveRecord
                 }
             }
         }
+        // PROFESSIONAL QOSHIMCHA: agent_percent_parent ni tekshirish
+        if ($this->user_id && empty($this->agent_percent_parent)) {
+            // Parent user ni o'rnatish (agar bo'sh bo'lsa)
+            if (empty($this->parent_user_id)) {
+                $currentUser = User::findOne($this->user_id);
+                if (!empty($currentUser->user_id)) {
+                    $this->parent_user_id = $currentUser->user_id;
+                }
+            }
+
+            // Product va parent agent percent ni topish
+            $product_name = mb_strtolower($this->getProductName());
+            $productModel = InsuranceProduct::find()->where(['slug' => $product_name])->one();
+
+            if (!empty($productModel) && !empty($this->parent_user_id)) {
+                // Parent uchun UserProduct qidirish
+                $userProductModelParent = UserProduct::find()->where([
+                    'user_id' => $this->parent_user_id,
+                    'company_id' => $this->company_id,
+                    'product_id' => $productModel->id
+                ])->one();
+
+                if (!empty($userProductModelParent->agent_percent)) {
+                    $this->agent_percent_parent = $userProductModelParent->agent_percent;
+                } else {
+                    // Admin (id=2) fallback
+                    $adminUserProduct = UserProduct::find()->where([
+                        'user_id' => 2,
+                        'company_id' => $this->company_id,
+                        'product_id' => $productModel->id
+                    ])->one();
+
+                    if (!empty($adminUserProduct->agent_percent)) {
+                        $this->agent_percent_parent = $adminUserProduct->agent_percent;
+                    }
+                }
+            }
+        }
+
+
         return parent::beforeSave($insert);
     }
 

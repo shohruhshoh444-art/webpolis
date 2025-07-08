@@ -402,7 +402,23 @@ class User extends ActiveRecord implements IdentityInterface
     {
         return ArrayHelper::map(self::getActiveUsers(), 'id', 'username');
     }
-
+    /**
+     * @throws \Exception
+     */
+    public function assignCuratorRole()
+    {
+        $auth = Yii::$app->authManager;
+        $role = $auth->getRole('curator');
+        $auth->assign($role, $this->id);
+    }
+    /**
+     * Subagent metodlari qoldirildi (kelajakda kerak bo'lishi mumkin)
+     * Hozircha ishlatilmaydi, lekin kodda saqlanadi:
+     * - assignSubAgentRole()
+     * - getSubAgents()
+     * - getSubAgentIds()
+     * - getSubAgentList()
+     */
     /**
      * @throws \Exception
      */
@@ -440,12 +456,15 @@ class User extends ActiveRecord implements IdentityInterface
     }
 
 
+
     /**
+     * Agent/Subagent check - subagent kodini qoldiramiz (kelajakda kerak bo'lishi mumkin)
      * @throws \Exception
      */
-    public static function checkIsAgent()
+    public static function checkIsAgent(): bool
     {
-        return (self::getRoleName() == 'subagent' || self::getRoleName() == 'agent');
+        $role = self::getRoleName();
+        return in_array($role, ['agent', 'subagent']); // subagent qoldirildi
     }
 
 
@@ -734,5 +753,31 @@ class User extends ActiveRecord implements IdentityInterface
     {
         return $this->getActiveUserCards()->count() > 0;
     }
+
+
+
+    /**
+     * Kurator uchun agentlarni olish
+     */
+    public static function getAgentsByCurator($curatorId): array
+    {
+        return User::find()
+            ->joinWith(['authAssignments' => function($query) {
+                $query->where(['item_name' => 'agent']);
+            }])
+            ->where(['user_id' => $curatorId])
+            ->all();
+    }
+
+    /**
+     * Auth assignments relation qo'shish
+     */
+    public function getAuthAssignments()
+    {
+        return $this->hasMany(\yii\db\ActiveRecord::className(), ['user_id' => 'id'])
+            ->from('auth_assignment');
+    }
+
+
 
 }
