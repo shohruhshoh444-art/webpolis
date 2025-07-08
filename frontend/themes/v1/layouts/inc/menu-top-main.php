@@ -16,8 +16,7 @@ $menu_front_header = Menus::findOne(['key' => 'front_header', 'status' => Menus:
             <?php if (empty($item->menuItemsActive)): ?>
                 <li class="nav-item mx-md-3 d-flex align-items-center">
                     <a class="colors position-relative fw-medium ps-1"
-                       href="" id="navbarDropdown-<?= $key_item ?>" role="button"
-                       data-bs-toggle="dropdown" aria-expanded="false">
+                       href="<?= $item->url ?>">
                         <img src="<?= Yii::getAlias('@web') ?><?= $item->svg ?>">
                         <?= $item->label ?>
                     </a>
