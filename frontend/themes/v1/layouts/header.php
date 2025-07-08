@@ -116,22 +116,7 @@ $marqueeText = $latestPost ? $latestPost->title : '';
                 [isAgentModule() ? Url::to("/agent/dashboard") : Yii::$app->homeUrl],
                 ['class' => 'd-flex align-items-center column-gap-2']) ?>
         </div>
-        <ul class="navbar-nav d-xl-flex align-items-start gap-3 ms-auto me-auto my-md-2 my-lg-0 navbar-nav-scroll">
-            <li class="nav-item mx-md-3 d-flex align-items-center">
-                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/kasko-logo.svg" alt="">
-                <a class="colors position-relative fw-medium active ps-1" aria-current="page"
-                   href=""><?= Yii::t('frontend', 'OSAGO') ?></a>
-            </li>
-            <li class="nav-item mx-md-3 d-flex align-items-center">
-                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/osago-logo.svg" alt="">
-                <a class="colors position-relative fw-medium ps-1" href=""><?= Yii::t('frontend', 'OSGOR') ?></a>
-            </li>
-            <li class="nav-item mx-md-3 d-flex align-items-center">
-                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/sayohat-logo.svg" alt="">
-                <a class="colors position-relative fw-medium ps-1" href=""><?= Yii::t('frontend', 'Sayohat') ?></a>
-            </li>
-        </ul>
-        <!--            --><?php //= $this->render('inc/menu-top-main') ?>
+                    <?= $this->render('inc/menu-top-main') ?>
         <a href="https://t.me/+Bb1AbILVmmM0Yzgy" target="_blank">
             <button class="header-navbar-button fw-medium me-4" data-bs-toggle="modal"
                     data-bs-target="#SendmessageModal" data-bs-whatever="@fat">

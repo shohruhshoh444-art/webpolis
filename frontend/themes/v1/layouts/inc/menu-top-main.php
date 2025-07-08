@@ -11,31 +11,15 @@ $menu_front_header = Menus::findOne(['key' => 'front_header', 'status' => Menus:
 ?>
 
 <?php if ((($menuItems = $menu_front_header->getMenuItemsActive()->all()) !== null)) { ?>
-    <ul class="d-lg-flex d-none align-items-center column-gap-2 ms-auto">
+    <ul class="navbar-nav d-xl-flex align-items-start gap-3 ms-auto me-auto my-md-2 my-lg-0 navbar-nav-scroll">
         <?php foreach ($menuItems as $key_item => $item) : ?>
-            <?php if (!empty($item->menuItemsActive)): ?>
-                <li class="nav-item dropdown">
-                    <a class="nav-link-md dropdown-toggle dropdown-arrow dropdown-toggle-not position-relative pe-3 "
-                       href="javascript:void(0)" id="navbarDropdown-<?= $key_item ?>" role="button"
-                       data-bs-toggle="dropdown" aria-expanded="false">
+            <?php if (empty($item->menuItemsActive)): ?>
+                <li class="nav-item mx-md-3 d-flex align-items-center">
+                    <a class="colors position-relative fw-medium ps-1"
+                       href="<?= $item->url ?>">
+                        <img src="<?= Yii::getAlias('@web') ?><?= $item->svg ?>">
                         <?= $item->label ?>
                     </a>
-                    <ul class="dropdown-menu dropdown-transition" aria-labelledby="navbarDropdown-<?= $key_item ?>">
-                        <?php foreach ($item->menuItemsActive as $item2) : ?>
-                            <li>
-                                <?= Html::a($item2->label, '#', ['class' => 'dropdown-item']) ?>
-                            </li>
-                        <?php endforeach; ?>
-                    </ul>
-                </li>
-            <?php else: ?>
-                <li class="nav-item position-relative">
-                    <?php if ($item->url === '#'): ?>
-                        <p class="fs-9 bg-danger-subtle rounded-3 px-1 text-danger fw-normal position-absolute" style="right: 15px; top: -8px;">
-                            <?= Yii::t('frontend', 'Скоро!') ?>
-                        </p>
-                    <?php endif; ?>
-                    <?= Html::a($item->svg . '' . $item->label, $item->url, ['class' => 'primary-hover transition opacity-7 fs-7 fw-bold text-white d-flex align-items-center column-gap-2 rounded-3 px-3 py-2']) ?>
                 </li>
             <?php endif; ?>
         <?php endforeach; ?>
