@@ -26,6 +26,7 @@ $location = HtmlParts::getItemByKey(HtmlParts::KEY_MAIN_LOCATION);
                                 ['class' => 'd-flex align-items-center column-gap-2']) ?>
                             <p class="fw-medium"><?= Yii::t('frontend', 'Siz hayotingizga ishonch bilan <br> qarang, biz sizni himoya qilamiz.') ?></p>
                         </div>
+                        <a href="/site/prices" style="color: var(--primary-red);font-size: 20px;"><?=Yii::t('frontend','Sug\'urta narxlari')?></a>
                     </div>
                     <div class="col-xl-2 col-md-3 col-sm-5 col-12 mb-5">
                         <ul class="navbar-na d-block ms-auto me-auto my-lg-0">
