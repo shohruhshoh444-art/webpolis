@@ -46,7 +46,7 @@ $location = HtmlParts::getItemByKey(HtmlParts::KEY_MAIN_LOCATION);
                         </ul>
                     </div>
                     <div class="col-xl-3 col-md-5 col-12 mb-5">
-                        <a href="https://t.me/bekinternet_007" target="_blank">
+                        <a href="https://t.me/+Bb1AbILVmmM0Yzgy" target="_blank">
                         <button class="header-navbar-button fw-medium me-4" data-bs-toggle="modal" data-bs-target="#SendmessageModal" data-bs-whatever="@fat">
                             <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/teligram-logo.svg" class="me-2" alt="">
                             <?=Yii::t('frontend','Biz bilan bog‘lanish')?>
