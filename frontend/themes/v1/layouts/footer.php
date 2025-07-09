@@ -58,13 +58,13 @@ $location = HtmlParts::getItemByKey(HtmlParts::KEY_MAIN_LOCATION);
                     <div class="col-xl-4 col-12 mb-5">
                         <div class="icone-groups">
                             <div class="icons d-flex align-items-center mb-3">
-                                <a href="">
+                                <a href="https://www.facebook.com/share/1AWwu3Pzar/?mibextid=wwXIfr" target="_blank">
                                     <i class="fa-brands fa-facebook-f text-black  d-flex align-items-center justify-content-center me-3"></i>
                                 </a>
                                 <a href="https://www.instagram.com/webpolis.uz" target="_blank">
                                     <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/Social.svg" class="me-3" alt="">
                                 </a>
-                                <a href="">
+                                <a href="https://x.com/webpolisuz" target="_blank">
                                     <i class="fa-brands fa-x-twitter text-black d-flex align-items-center justify-content-center"></i>
                                 </a>
                             </div>
