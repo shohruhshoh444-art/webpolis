@@ -368,6 +368,10 @@ class SiteController extends Controller
     {
         return $this->render('about');
     }
+    public function actionPrices()
+    {
+        return $this->render('prices');
+    }
 
     /**
      * Displays about page.
