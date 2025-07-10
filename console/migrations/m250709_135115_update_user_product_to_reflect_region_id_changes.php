@@ -51,8 +51,8 @@ class m250709_135115_update_user_product_to_reflect_region_id_changes extends Mi
         );
 
         $this->execute("
-            INSERT INTO user_product (user_id, product_id, company_id, region_id)
-            SELECT user_id, product_id, company_id, 2 from user_product WHERE region_id = 1
+            INSERT INTO user_product (user_id, product_id, company_id, region_id, agent_percent)
+            SELECT user_id, product_id, company_id, 2, agent_percent from user_product WHERE region_id = 1
         ");
 
 
