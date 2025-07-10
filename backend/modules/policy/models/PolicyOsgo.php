@@ -2951,6 +2951,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     }
             }
 
+            $model->region_id = $this->region_id;
+
             if ($type) {
                 $model->type = $type;
             }
