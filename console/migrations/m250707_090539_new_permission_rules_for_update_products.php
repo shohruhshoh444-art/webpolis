@@ -39,7 +39,7 @@ class m250707_090539_new_permission_rules_for_update_products extends Migration
             $authManager->itemChildTable,
             ['parent', 'child'],
             [
-                ['accessAdmin', $this->update_products_route]
+                ['accessCurator', $this->update_products_route]
             ]
         );
     }
