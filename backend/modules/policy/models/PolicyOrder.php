@@ -56,10 +56,7 @@ use yii\web\BadRequestHttpException;
 class PolicyOrder extends \yii\db\ActiveRecord
 {
     const PRODUCT_TYPE_OSGO = 'osgo';
-    const PRODUCT_TYPE_OSGO_ALL = 'osgo_all';
-    const PRODUCT_TYPE_OSGO_OTHER = 'osgo_other';
-    const PRODUCT_TYPE_OSGO_LIMIT = 'osgo_limit_city';
-    const PRODUCT_TYPE_OSGO_LIMIT_OTHER = 'osgo_limit_other';
+    const PRODUCT_TYPE_OSGO_LIMIT = 'osgo_limit';
     const PRODUCT_TYPE_OSGOR = 'osgor';
     const PRODUCT_TYPE_OSGOP = 'osgop';
     const PRODUCT_TYPE_ACCIDENT = 'accident';
@@ -291,11 +288,6 @@ class PolicyOrder extends \yii\db\ActiveRecord
         }
         if (mb_strtolower($product_name) == self::PRODUCT_TYPE_OSGO) {
             $product_name = mb_strtoupper($this->type);
-
-            // Type mapping uchun agent commission
-            if ($this->type == 'osgo') {
-                $product_name = 'OSGO_VTS';
-            }
         }
         return $product_name;
     }
@@ -436,10 +428,8 @@ class PolicyOrder extends \yii\db\ActiveRecord
     public static function getProductsListAsArray($type = null)
     {
         $array = [
-            self::PRODUCT_TYPE_OSGO => Yii::t('menu_items', 'OSAGO VIP TASHKENT'),
-            self::PRODUCT_TYPE_OSGO_OTHER => Yii::t('menu_items', 'OSAGO VIP Другие регионы'),
-            self::PRODUCT_TYPE_OSGO_LIMIT => Yii::t('menu_items', 'OSAGO LIMIT TASHKENT'),
-            self::PRODUCT_TYPE_OSGO_LIMIT_OTHER => Yii::t('menu_items', 'OSAGO LIMIT Другие регионы'),
+            self::PRODUCT_TYPE_OSGO => Yii::t('menu_items', 'OSAGO VIP'),
+            self::PRODUCT_TYPE_OSGO_LIMIT => Yii::t('menu_items', 'OSAGO LIMIT'),
             self::PRODUCT_TYPE_OSGOR => Yii::t('menu_items', 'Osgor'),
             self::PRODUCT_TYPE_OSGOP => Yii::t('menu_items', 'Osgop'),
             self::PRODUCT_TYPE_ACCIDENT => Yii::t('menu_items', 'Accident'),
@@ -457,7 +447,6 @@ class PolicyOrder extends \yii\db\ActiveRecord
     public static function getProductsListAsArrayFiltered($type = null)
     {
         $array = [
-            self::PRODUCT_TYPE_OSGO_ALL => Yii::t('menu_items', 'OSAGO'),
             self::PRODUCT_TYPE_OSGOR => Yii::t('menu_items', 'OSGOR'),
             self::PRODUCT_TYPE_OSGOP => Yii::t('menu_items', 'OSGOP'),
                 //            self::PRODUCT_TYPE_ACCIDENT => Yii::t('menu_items','Accident'),
@@ -475,11 +464,8 @@ class PolicyOrder extends \yii\db\ActiveRecord
     public static function getProductsListGroup($type = null)
     {
         $array = [
-            self::PRODUCT_TYPE_OSGO_ALL => self::PRODUCT_TYPE_OSGO,
             self::PRODUCT_TYPE_OSGO => self::PRODUCT_TYPE_OSGO,
-            self::PRODUCT_TYPE_OSGO_OTHER => self::PRODUCT_TYPE_OSGO,
             self::PRODUCT_TYPE_OSGO_LIMIT => self::PRODUCT_TYPE_OSGO,
-            self::PRODUCT_TYPE_OSGO_LIMIT_OTHER => self::PRODUCT_TYPE_OSGO,
             self::PRODUCT_TYPE_OSGOR => self::PRODUCT_TYPE_OSGOR,
             self::PRODUCT_TYPE_OSGOP => self::PRODUCT_TYPE_OSGOP,
             self::PRODUCT_TYPE_ACCIDENT => self::PRODUCT_TYPE_ACCIDENT,
