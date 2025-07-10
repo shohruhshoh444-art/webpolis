@@ -2981,7 +2981,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 if ($this->_getUseTerritoryId() == self::USE_TERRITORY_REGION_CITY) {
                     $model->type = PolicyOrder::PRODUCT_TYPE_OSGO_LIMIT;
                 } elseif ($this->_getUseTerritoryId() == self::USE_TERRITORY_REGION_OTHER) {
-                    $model->type = PolicyOrder::PRODUCT_TYPE_OSGO_LIMIT;
+                    $model->type = PolicyOrder::PRODUCT_TYPE_OSGO_LIMIT_OTHER;
                 }
             } else {
                 if ($this->_getUseTerritoryId() == self::USE_TERRITORY_REGION_CITY) {
