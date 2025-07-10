@@ -219,7 +219,7 @@ class DashboardController extends Controller
 //        ];
         // Type mapping: PolicyOrder type -> InsuranceProduct slug
         $typeMapping = [
-            'osgo' => 'osgo_vts',  // Bu muhim mapping!
+            'osgo' => 'osgo',  // Bu muhim mapping!
         ];
 //        $mappedType = $typeToSlugMapping[$productType] ?? $productType;
         $mappedType = $typeMapping[$productType] ?? $productType;
@@ -342,7 +342,7 @@ class DashboardController extends Controller
         echo "<h3>OSGO Type'lar bo'yicha Agent %:</h3>";
         $osgoData = PolicyOrder::find()
             ->where(['user_id' => $userID])
-            ->andWhere(['IN', 'type', ['osgo_vts', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other']])
+            ->andWhere(['IN', 'type', ['osgo', 'osgo_limit']])
             ->all();
 
         echo "<table border='1'>";

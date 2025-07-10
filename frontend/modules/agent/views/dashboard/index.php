@@ -752,10 +752,8 @@ $this->registerCss($css);
                     <!-- ===== YANGI: 4 ta FIXED OSGO QATORLARI ===== -->
                     <?php
                     $fixedOsgoTypes = [
-                        'osgo' => 'osgo_vts',
-                        'osgo_limit_city' => 'osgo_limit_city',
-                        'osgo_other' => 'osgo_other',
-                        'osgo_limit_other' => 'osgo_limit_other'
+                        'osgo' => 'osgo',
+                        'osgo_limit' => 'osgo_limit',
                     ];
 
                     // Agent sotgan type'larni mapping qilish
@@ -828,7 +826,7 @@ $this->registerCss($css);
 //                            if (in_array($productSlug, ['osgo_other', 'osgo_limit_city', 'osgo_limit_other'])) {
 //                                continue;
 //                            }
-                            if (in_array($productSlug, ['osgo_other', 'osgo_limit_city', 'osgo_vts','osgo_limit_other'])) {
+                            if (in_array($productSlug, ['osgo','osgo_limit'])) {
                                 continue;
                             }
 
