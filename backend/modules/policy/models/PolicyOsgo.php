@@ -942,8 +942,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $this->_policy_price_usd = 0;
                 $this->_policy_price_uzs = 0;
                 //            $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
-//            _send_error($title, $title);
-//            throw new BadRequestHttpException($title);
+                //            _send_error($title, $title);
+                //            throw new BadRequestHttpException($title);
             }
         } else {
             $vehicle_type_coeff = is_numeric($this->_getVehicleTypesCoeffList($this->vehicle_type_id)) ? $this->_getVehicleTypesCoeffList($this->vehicle_type_id) : 1;
@@ -1017,7 +1017,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 _send_error($title, json_encode($data, JSON_UNESCAPED_UNICODE));
                 throw new BadRequestHttpException($title);
             }
-
         } else {
             $response = [
                 self::VEHICLE_TYPE_CAR => Yii::t('policy', 'Легковые автомобили'),
@@ -1417,9 +1416,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                         $response = $data;
                     }
                 }
-
             }
-
         }
 
         return $response;
@@ -1468,7 +1465,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public function confirmPayment()
     {
         //        $this->sendNewPolicyInfoMessage();
-//        $this->policyAccident->savePolicy();
+        //        $this->policyAccident->savePolicy();
     }
 
     /**
@@ -1596,7 +1593,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 }
             }
         }
-
     }
 
     /**
@@ -1618,7 +1614,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'text' => $text,
             'parse_mode' => 'HTML'
         ], BOT_TOKENT_SALE, 'policy_buy_travel');
-
     }
 
     /**
@@ -1889,7 +1884,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 if (!$session->isActive)
                     $session->open();
                 $session->addFlash('error', $title);
-
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
@@ -2044,7 +2038,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 if (!$session->isActive)
                     $session->open();
                 $session->addFlash('error', $title);
-
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
@@ -2294,7 +2287,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 if (!$session->isActive)
                     $session->open();
                 $session->addFlash('error', $title);
-
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
@@ -2544,7 +2536,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 if (!$session->isActive)
                     $session->open();
                 $session->addFlash('error', $title);
-
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
@@ -2794,7 +2785,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 if (!$session->isActive)
                     $session->open();
                 $session->addFlash('error', $title);
-
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
@@ -2866,7 +2856,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
 
         return false;
-
     }
 
     /**
@@ -2942,6 +2931,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             if ($this->status == self::STATUS_GIVEN && !empty($this->policy_series)) {
                 $model->payment_status = PaymentTransaction::STATUS_PAYMENT_PAID;
             }
+
             $type = null;
             switch ($this->product_type) {
 
@@ -2965,7 +2955,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $model->type = $type;
             }
 
-            
+
             if (!$model->save()) {
                 $title = 'Policy osgo order save error';
                 _send_error($title, json_encode(['error' => $model->errors], JSON_UNESCAPED_UNICODE));
@@ -2977,26 +2967,35 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
             $model->user_id = $user_id;
             $model->parent_user_id = $parent_user_id;
+
             if ($this->status == self::STATUS_GIVEN && !empty($this->policy_series)) {
                 $model->payment_status = PaymentTransaction::STATUS_PAYMENT_PAID;
             }
-            if ($this->product_type == self::PRODUCT_TYPE_OSGOR) {
-                $model->type = PolicyOrder::PRODUCT_TYPE_OSGOR;
-            } elseif ($this->product_type == self::PRODUCT_TYPE_OSGOP) {
-                $model->type = PolicyOrder::PRODUCT_TYPE_OSGOP;
-            } elseif ($this->product_type == PolicyOrder::PRODUCT_TYPE_OSGO && $this->driver_limit_id == self::DRIVER_LIMITED) {
-                if ($this->_getUseTerritoryId() == self::USE_TERRITORY_REGION_CITY) {
-                    $model->type = PolicyOrder::PRODUCT_TYPE_OSGO_LIMIT;
-                } elseif ($this->_getUseTerritoryId() == self::USE_TERRITORY_REGION_OTHER) {
-                    $model->type = PolicyOrder::PRODUCT_TYPE_OSGO_LIMIT;
-                }
-            } else {
-                if ($this->_getUseTerritoryId() == self::USE_TERRITORY_REGION_CITY) {
-                    $model->type = PolicyOrder::PRODUCT_TYPE_OSGO;
-                } elseif ($this->_getUseTerritoryId() == self::USE_TERRITORY_REGION_OTHER) {
-                    $model->type = PolicyOrder::PRODUCT_TYPE_OSGO_OTHER;
-                }
+
+            $type = null;
+            switch ($this->product_type) {
+
+                case self::PRODUCT_TYPE_OSGOR:
+                    $type = PolicyOrder::PRODUCT_TYPE_OSGOR;
+                    break;
+
+                case self::PRODUCT_TYPE_OSGOP:
+                    $type = PolicyOrder::PRODUCT_TYPE_OSGOP;
+                    break;
+
+                case PolicyOrder::PRODUCT_TYPE_OSGO:
+                    if ($this->driver_limit_id == self::DRIVER_LIMITED) {
+                        $type = PolicyOrder::PRODUCT_TYPE_OSGO_LIMIT;
+                    } else {
+                        $type = PolicyOrder::PRODUCT_TYPE_OSGO;
+                    }
             }
+
+            if ($type) {
+                $model->type = $type;
+            }
+
+
             if (!$model->save()) {
                 $title = 'Policy osgo order save error';
                 _send_error($title, json_encode(['error' => $model->errors], JSON_UNESCAPED_UNICODE));
@@ -3004,10 +3003,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 throw new BadRequestHttpException($title);
             }
             //            else {
-//                $title = 'Policy osgo attributes';
-//                Yii::warning("\n\n\n$title\n\n");
-//                Yii::warning($model->attributes);
-//            }
+            //                $title = 'Policy osgo attributes';
+            //                Yii::warning("\n\n\n$title\n\n");
+            //                Yii::warning($model->attributes);
+            //            }
         } elseif (!empty($this->policyOrder) && $this->policyOrder->total_amount !== $this->amount_uzs) {
             $this->policyOrder->total_amount = $this->amount_uzs;
             if (!$this->policyOrder->save(false)) {
@@ -3018,11 +3017,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             }
         }
         //        else {
-//            $title = 'Policy osgo attributes';
-//            Yii::warning("\n\n\n$title\n\n");
-//            Yii::warning($this->policyOrder->attributes);
-//            Yii::warning("\n\n\n$force\n\n");
-//        }
+        //            $title = 'Policy osgo attributes';
+        //            Yii::warning("\n\n\n$title\n\n");
+        //            Yii::warning($this->policyOrder->attributes);
+        //            Yii::warning("\n\n\n$force\n\n");
+        //        }
         return true;
     }
 
@@ -3187,17 +3186,17 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             return $path;
 
             //            // Use file_get_contents() function to get the file
-//            // from url and use file_put_contents() function to
-//            // save the file by using base name
-//            $file_headers = get_headers($baseUrl);
-//            if ( (strpos($file_headers[7], '404') == false) && file_get_contents($baseUrl) && file_put_contents($path, file_get_contents($baseUrl)))
-//            {
-//                return $path;
-//            }
-//            else
-//            {
-//                return 0;
-//            }
+            //            // from url and use file_put_contents() function to
+            //            // save the file by using base name
+            //            $file_headers = get_headers($baseUrl);
+            //            if ( (strpos($file_headers[7], '404') == false) && file_get_contents($baseUrl) && file_put_contents($path, file_get_contents($baseUrl)))
+            //            {
+            //                return $path;
+            //            }
+            //            else
+            //            {
+            //                return 0;
+            //            }
         }
     }
 
@@ -3357,7 +3356,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
 
         return $response;
-
     }
 
     public static function _getOkonxData($item = null)
@@ -3384,8 +3382,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $response['ERROR'] = 422;
                 $response['ERROR_MESSAGE'] = $title;
             }
-
-
         }
 
         return $response;
@@ -3501,7 +3497,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     if (!$session->isActive)
                         $session->open();
                     $session->addFlash('error', $title);
-
                 } elseif (!empty($data['error_code']) && !empty($data['error_text'])) {
                     $this->ins_log = json_encode($data);
                     if (!$this->save(false)) {
@@ -3521,7 +3516,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     if (!$session->isActive)
                         $session->open();
                     $session->addFlash('error', $title);
-
                 } else {
                     $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                     $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
@@ -3654,7 +3648,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     if (!$session->isActive)
                         $session->open();
                     $session->addFlash('error', $title);
-
                 } else {
                     $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                     $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
@@ -3792,7 +3785,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 _send_error($title, json_encode($data, JSON_UNESCAPED_UNICODE));
                 throw new BadRequestHttpException($title);
             }
-
         } else {
             $response = [
                 self::VEHICLE_TYPE_OSGOP_CAR => Yii::t('policy', 'Легковые автомобили'),
@@ -4005,7 +3997,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     if (!$session->isActive)
                         $session->open();
                     $session->addFlash('error', $title);
-
                 } elseif (!empty($data['error_code']) && !empty($data['error_text'])) {
                     $this->ins_log = json_encode($data);
                     if (!$this->save(false)) {
@@ -4025,7 +4016,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     if (!$session->isActive)
                         $session->open();
                     $session->addFlash('error', $title);
-
                 } else {
                     $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                     $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
@@ -4056,8 +4046,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 }
             } else {
                 //            $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
-//            _send_error($title, $title);
-//            throw new BadRequestHttpException($title);
+                //            _send_error($title, $title);
+                //            throw new BadRequestHttpException($title);
             }
         }
 
@@ -4174,7 +4164,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                                 ]);
                             }
                         }
-
                     } else {
                         $response['ERROR'] = $pinfl_data['ERROR'];
                         $response['ERROR_MESSAGE'] = $pinfl_data['ERROR_MESSAGE'];
@@ -4183,7 +4172,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             } else {
                 $response = $data;
             }
-
         }
 
         if (!empty($item)) {
