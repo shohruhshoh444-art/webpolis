@@ -11,49 +11,37 @@ use yii\widgets\Pjax;
 /* @var $companies \backend\modules\policy\models\Company */
 /* @var $company \backend\modules\policy\models\Company */
 /* @var $result array */
+
 $isShow = !empty($result['osgo']['prem']);
 
 ?>
 <?php if (!empty($companies) || 1): ?>
     <?php Pjax::begin(['id' => 'pjax_policy_osgo_calc_result', 'enablePushState' => false,]); ?>
 
-    <!--==================== CALCULATOR | Shohrux ====================-->
+    <!--==================== OSAGO CALCULATOR FORM ====================-->
     <div class="container-lg container-fluid ps-0 pe-0 d-flex justify-content-center position-relative">
-        <div class="bottom-image">
-            <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/rectangle.svg" class="z-n1 position-absolute"
-                 alt="">
-        </div>
-
-        <div class="kalkulator-polis d-flex align-items-center flex-column position-relative z-3">
+        <?php if (is_front()): ?>
+        <?php else: ?>
+            <div class="bottom-image">
+                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/rectangle.svg" class="z-n1 position-absolute"
+                     alt="">
+            </div>
+        <?php endif; ?>
+        <div class="<?php if (is_front()): ?><?php else: ?>kalkulator-polis d-flex align-items-center flex-column position-relative z-3<?php endif; ?> d-flex align-items-center flex-column position-relative z-3 ">
+            <?php if (is_front()): ?>
+            <?php else: ?>
             <div class="group-image position-absolute">
                 <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/Group 4.svg" alt="">
             </div>
+            <?php endif; ?>
+            <?php if (is_front()): ?>
 
+            <?php else: ?>
             <div class="kalkulator-title pt-5 mb-4">
                 <h1 class="fw-bold"><?= Yii::t('frontend', 'Kalkulyator') ?></h1>
             </div>
-
-            <div class="kalkulator-button mb-4">
-                <button id="btn-osago" class="bg-transparent btn-option fw-medium mb-3 active">
-                    <?= Yii::t('frontend', 'OSAGO') ?>
-                </button>
-                <button
-                        id="btn-osgop"
-                        class="bg-transparent fw-medium mb-3 d-none"
-                        onclick="window.open('<?= Url::to(['/policy/osgop/form'], true) ?>', '_blank')">
-                    <?= Yii::t('frontend', 'OSGOP') ?>
-                </button>
-
-                <button
-                        id="btn-osgor"
-                        class="bg-transparent fw-medium mb-3 d-none"
-                        onclick="window.open('<?= Url::to(['/policy/osgor/form'], true) ?>', '_blank')">
-                    <?= Yii::t('frontend', 'OSGOR') ?>
-                </button>
-            </div>
-
-
-            <!-- PJAX BEGIN -->
+            <?php endif; ?>
+            <!-- OSAGO Form -->
             <div class="kalkulator-input mb-lg-4 d-flex align-items-center flex-column">
                 <?php $form = ActiveForm::begin([
                     'id' => 'policy-osgo-form',
@@ -65,7 +53,6 @@ $isShow = !empty($result['osgo']['prem']);
                         'class' => 'd-md-flex mb-4',
                     ]
                 ]); ?>
-
 
                 <?php if (!$model->isNewRecord): ?>
                     <?= Html::activeHiddenInput($model, "id"); ?>
@@ -142,13 +129,14 @@ $isShow = !empty($result['osgo']['prem']);
                 </div>
             </div>
 
+            <!-- Results Section -->
             <div class="collapse mb-5 <?= $result ? 'show' : '' ?>" id="collapseExample">
                 <?php if (!empty($companies)): ?>
                     <div class="insurance-company d-flex flex-column align-items-center">
                         <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/company-line.svg"
                              class="company-line" alt="">
                         <div class="kalkulator-title pt-4 mb-4">
-                            <h1 class="fw-bold text-center"><?= Yii::t('frontend', 'Sug‘urta kompaniyalari') ?></h1>
+                            <h1 class="fw-bold text-center"><?= Yii::t('frontend', 'Sug\'urta kompaniyalari') ?></h1>
                         </div>
 
                         <div class="row">
@@ -195,6 +183,7 @@ $isShow = !empty($result['osgo']['prem']);
     </div>
     <?php Pjax::end(); ?>
 <?php endif; ?>
+
 <script>
     document.addEventListener('click', function (e) {
         if (e.target.closest('.calculate-result-js')) {
@@ -203,9 +192,3 @@ $isShow = !empty($result['osgo']['prem']);
         }
     });
 </script>
-
-
-
-
-
-

@@ -17,7 +17,7 @@ $menu_front_header = Menus::findOne(['key' => 'front_header', 'status' => Menus:
                 <li class="nav-item mx-md-3 d-flex align-items-center">
                     <a class="colors position-relative fw-medium ps-1"
                        href="<?= $item->url ?>">
-                        <img src="<?= Yii::getAlias('@web') ?><?= $item->svg ?>">
+                        <img style="width: 50px; height: 40px" src="<?= Yii::getAlias('@web') ?><?= $item->svg ?>">
                         <?= $item->label ?>
                     </a>
                 </li>
