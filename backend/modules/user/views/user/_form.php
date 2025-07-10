@@ -212,58 +212,8 @@ use yii\helpers\Url;
             <?= $form->field($model, 'status')->dropDownList($model->getStatusArray()) ?>
         </div>
     </div>
-    <?php if (!empty($products) && !empty($modelItems)): ?>
-        <div class="user-product-form  box box-body mt-4">
-            <?php foreach ($products as $key => $product): ?>
-                <?php if (!empty($modelItems[$key])): ?>
-                    <div class="row mt-2">
-                        <div class="col-md-2">
-                            <?= $product->subtitle; ?>
-                            <span>
-                            <?= Html::activeHiddenInput($modelItems[$key], "[{$product->id}]user_id"); ?>
-                            <?= Html::activeHiddenInput($modelItems[$key], "[{$product->id}]product_id"); ?>
-                            </span>
-                        </div>
-                        <?php foreach ($companies as $key_c => $company): ?>
-                            <?php if ($key_c < 4): ?>
-                                <div class="col-md-2">
-                                    <?php $label = $modelItems[$key_c]->getAttributeLabel('agent_percent'); ?>
-                                    <?php $label .= ' - ' . $company->name; ?> <!--TODO CHECK OLD DATA WHEN UPDATE-->
-                                    <?php
-                                    if (isset($oldData[$product->id][$company->id])) {
-                                        $modelItems[$key_c]->agent_percent = $oldData[$product->id][$company->id];
-                                    } else {
-                                        $modelItems[$key_c]->agent_percent = null;
-                                    }
-                                    ?>
-                                    <?= $form->field($modelItems[$key_c], "[{$product->id}][{$company->id}]agent_percent")
-                                        ->textInput(['maxlength' => true])
-                                        ->label($label)
-                                    ?>
-                                </div>
-                            <?php elseif ($key_c > 3): ?>
-                                <div class="col-md-2">
-                                    <?php $label = $modelItems[$key_c]->getAttributeLabel('agent_percent'); ?>
-                                    <?php $label .= ' - ' . $company->name; ?>
-                                    <?php $modelItems[$key_c]->agent_percent = !empty($oldData[$product->id][$company->id]) ? $oldData[$product->id][$company->id] : $modelItems[$key_c]->agent_percent; ?>
-                                    <?= $form->field($modelItems[$key_c], "[{$product->id}][{$company->id}]agent_percent")
-                                        ->textInput(['maxlength' => true])
-                                        ->label($label)
-                                    ?>
-                                </div>
-                            <?php endif; ?>
-                        <?php endforeach; ?>
-                        <div class="col-md-12">
-                            <hr class="my-2">
-                        </div>
-                    </div>
-                    <div class="clearfix"></div>
-                <?php endif; ?>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
 
-    <div class="form-group">
+    <div class="form-group mt-2">
         <?= Html::submitButton(Yii::t('model', 'Save'), ['class' => 'btn btn-danger']) ?>
     </div>
 
