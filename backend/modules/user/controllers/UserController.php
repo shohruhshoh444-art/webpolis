@@ -134,7 +134,6 @@ class UserController extends Controller
 
             $modelItems = Model::createMultiple(UserProduct::classname());
             Model::loadMultiple($modelItems, Yii::$app->request->post());
-            $company_percents = Yii::$app->request->post()['UserProduct'];
 
             // validate all models
             $valid = $model->validate();
@@ -155,27 +154,6 @@ class UserController extends Controller
                         $this->saveUserCards($user->id, $model->cards);
 
                         $flag = true;
-                        /* @var $modelItem UserProduct */
-                        foreach ($company_percents as $product_id => $product_data) {
-                            $user_id = $user->id;
-                            if (!empty($product_data['product_id'])) {
-                                foreach ($product_data as $company_id => $agent_data) {
-                                    if (is_numeric($company_id) && !is_null($agent_data['agent_percent'])) {
-                                        $modelItem = new UserProduct([
-                                            'user_id' => $user_id,
-                                            'product_id' => $product_id,
-                                            'company_id' => $company_id,
-                                            'agent_percent' => $agent_data['agent_percent'],
-                                        ]);
-                                        if (!($flag = $modelItem->save(false))) {
-                                            $session->addFlash('error', _generate_error($modelItem->errors));
-                                            $transaction->rollBack();
-                                            break;
-                                        }
-                                    }
-                                }
-                            }
-                        }
 
                         if ($flag) {
                             $transaction->commit();
@@ -367,62 +345,66 @@ class UserController extends Controller
     public function actionUpdateProducts($id)
     {
         $user = $this->findModel($id);
-        $modelsUserProduct = $user->userProducts;
-
         $products = InsuranceProduct::find()->all();
         $companies = Company::find()->all();
-        $regions = HandbookFondRegion::_getItemsListByInsParam();
+        $regions = HandbookFondRegion::getTerritoryList();
 
+        $userProducts = \yii\helpers\ArrayHelper::index($user->userProducts, 'id');
+        $modelsForView = $user->userProducts;
 
-        if (Yii::$app->request->post()) {
+        if (Yii::$app->request->isPost) {
+            $postData = Yii::$app->request->post('UserProduct', []);
+            $modelsToSave = [];
+            $keptIds = [];
 
-            $oldIDs = \yii\helpers\ArrayHelper::map($modelsUserProduct, 'id', 'id');
-            $modelsUserProduct = Model::createMultiple(UserProduct::class, $modelsUserProduct);
-            Model::loadMultiple($modelsUserProduct, Yii::$app->request->post());
-            $deletedIDs = array_diff($oldIDs, array_filter(\yii\helpers\ArrayHelper::map($modelsUserProduct, 'id', 'id')));
-
-            // ajax validation
-            if (Yii::$app->request->isAjax) {
-                Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
-                return \yii\widgets\ActiveForm::validateMultiple($modelsUserProduct);
+            if(is_array($postData) || is_object($postData))
+            {
+                foreach ($postData as $item) {
+                    $modelId = $item['id'] ?? null;
+                    if ($modelId && isset($userProducts[$modelId])) {
+                        // existing
+                        $model = $userProducts[$modelId];
+                        $keptIds[] = $modelId;
+                    } else {
+                        // new
+                        $model = new UserProduct(['user_id' => $user->id]);
+                    }
+                    $model->load($item, '');
+                    $modelsToSave[] = $model;
+                }
             }
 
-            $valid = Model::validateMultiple($modelsUserProduct);
 
-            if ($valid) {
+            $deletedIDs = array_diff(array_keys($userProducts), $keptIds);
+            $modelsForView = $modelsToSave;
+
+            if (Model::validateMultiple($modelsToSave)) {
                 $transaction = \Yii::$app->db->beginTransaction();
                 try {
-                    $flag = true; // Assume success initially
-                    if (! empty($deletedIDs)) {
+                    if (!empty($deletedIDs)) {
                         UserProduct::deleteAll(['id' => $deletedIDs]);
                     }
-                    foreach ($modelsUserProduct as $modelUserProduct) {
-                        $modelUserProduct->user_id = $user->id;
-                        if (! ($flag = $modelUserProduct->save())) { // Enable validation here
-                            Yii::$app->session->addFlash('error', _generate_error($modelUserProduct->errors));
-                            $transaction->rollBack();
-                            break;
+
+                    foreach ($modelsToSave as $model) {
+                        if (!$model->save(false)) {
+                            throw new \Exception('Failed to save user product.');
                         }
                     }
-                    if ($flag) {
-                        $transaction->commit();
-                        Yii::$app->session->addFlash('success', 'User products updated successfully!');
-                        return $this->redirect(['update-products', 'id' => $user->id]);
-                    } else {
-                        Yii::$app->session->addFlash('error', 'Failed to update user products.');
-                    }
-                } catch (Exception $e) {
+
+                    $transaction->commit();
+                    Yii::$app->session->addFlash('success', 'User products updated successfully!');
+                    return $this->redirect(['update-products', 'id' => $user->id]);
+
+                } catch (\Exception $e) {
                     $transaction->rollBack();
-                    Yii::$app->session->addFlash('error', 'An error occurred: ' . $e->getMessage());
+                    Yii::$app->session->addFlash('error', $e->getMessage());
                 }
-            } else {
-                Yii::$app->session->addFlash('error', 'Validation failed for user products.');
             }
         }
 
         return $this->render('update-products', [
             'user' => $user,
-            'modelsUserProduct' => (empty($modelsUserProduct)) ? [new UserProduct] : $modelsUserProduct,
+            'modelsUserProduct' => (empty($modelsForView)) ? [new UserProduct()] : array_values($modelsForView),
             'products' => \yii\helpers\ArrayHelper::map($products, 'id', 'subtitle'),
             'companies' => \yii\helpers\ArrayHelper::map($companies, 'id', 'name'),
             'regions' => $regions,

@@ -9,6 +9,14 @@ use wbraganca\dynamicform\DynamicFormWidget;
 /* @var $user common\models\User */
 /* @var $modelsUserProduct backend\modules\user\models\UserProduct */
 /* @var $form yii\widgets\ActiveForm */
+
+$js = <<<JS
+    $('.dynamicform_wrapper').on('afterInsert', function(e, item) {
+        $(item).find('input[type="hidden"][name$="[id]"]').remove();
+    });
+JS;
+
+$this->registerJs($js);
 ?>
 
 <div class="user-form">
@@ -74,7 +82,7 @@ use wbraganca\dynamicform\DynamicFormWidget;
                                                 'template' => '{input}{error}',
                                                 'options' => ['class' => '']
                                             ])->dropDownList($companies, [
-                                                'prompt' => Yii::t('backend','All companies'),
+                                                'prompt' => Yii::t('backend', 'All companies'),
                                                 'class' => 'form-select form-select-sm'
                                             ]) ?>
                                         </div>
@@ -116,16 +124,16 @@ use wbraganca\dynamicform\DynamicFormWidget;
                     </div>
                 <?php endforeach; ?>
             </div>
-<button type="button" class="btn btn-secondary add-item">
-                    <i class="fas fa-plus me-2"></i>
-                   <?= Yii::t('backend', 'Add Another Product') ?>
-                </button>
+            <button type="button" class="btn btn-secondary add-item">
+                <i class="fas fa-plus me-2"></i>
+                <?= Yii::t('backend', 'Add Another Product') ?>
+            </button>
 
             <?php DynamicFormWidget::end(); ?>
         </div>
 
         <div class="mt-4 pt-3 border-top">
-            <div class="d-flex justify-content-between"> 
+            <div class="d-flex justify-content-between">
                 <?= Html::submitButton($user->isNewRecord ? 'Create' : 'Update', [
                     'class' => 'btn btn-primary',
                     'id' => 'submit-btn'
@@ -135,4 +143,5 @@ use wbraganca\dynamicform\DynamicFormWidget;
 
         <?php ActiveForm::end(); ?>
     </div>
+
 </div>
