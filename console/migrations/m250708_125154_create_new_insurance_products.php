@@ -3,9 +3,9 @@
 use yii\db\Migration;
 
 /**
- * Class m250710_125154_create_new_insurance_products
+ * Class m250708_125154_create_new_insurance_products
  */
-class m250710_125154_create_new_insurance_products extends Migration
+class m250708_125154_create_new_insurance_products extends Migration
 {
     /**
      * {@inheritdoc}
