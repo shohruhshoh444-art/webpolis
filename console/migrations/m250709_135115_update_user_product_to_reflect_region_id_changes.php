@@ -23,15 +23,15 @@ class m250709_135115_update_user_product_to_reflect_region_id_changes extends Mi
                 'new' => 8,
                 'old' => 9,
             ],
-            ['osgo'] => [
+            'osgo' => [
                 'new' => 1,
                 'old' => 1
             ],
-            ['osgo_other_limited'] => [
+            'osgo_other_limited' => [
                 'new' => null,
                 'old' => 10
             ],
-            ['osgo_other'] => [
+            'osgo_other' => [
                 'new' => null,
                 'old' => 8
             ]
