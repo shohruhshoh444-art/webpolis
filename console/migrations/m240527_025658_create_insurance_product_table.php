@@ -62,7 +62,7 @@ class m240527_025658_create_insurance_product_table extends Migration
 
 
         $row_data = [
-            ['ОСГО ВТС (OSAGO)', 'osgo_vts', 1, 'OSAGO (VIP - г.Ташкент и Ташкентская область)', '', 'bx bxs-car-crash fs-1', null, 'ОСГО ВТС', '/policy/osgo/form',  -200, 1, time(), time()],
+            ['ОСГО ВТС (OSAGO)', 'osgo', 1, 'OSAGO (VIP)', '', 'bx bxs-car-crash fs-1', null, 'ОСГО ВТС', '/policy/osgo/form',  -200, 1, time(), time()],
 
             ['Страхование  выезжающих за рубеж (ВЗР)', 'travel', 0, 'TRAVEL', '', 'bx bxs-plane-take-off fs-1', null, null, '/policy/travel/calculate',  -100, 0, time(), time()],
 
@@ -84,11 +84,7 @@ class m240527_025658_create_insurance_product_table extends Migration
         );
 
         $row_data = [
-            ['OSAGO (VIP - Другие регионы)', 'OSAGO (VIP - Другие регионы)', 'osgo_other', 0, null, '', 'bx bxs-car-crash fs-1', null, 'OSAGO', null,  -190, 1, time(), time()],
-
-            ['OSAGO (Ограничено - г.Ташкент и Ташкентская область)', 'OSAGO (Ограничено - г.Ташкент и Ташкентская область)', 'osgo_limit_city', 0, null, '', 'bx bxs-car-crash fs-1', null, 'OSAGO', null,  -180, 1, time(), time()],
-            ['OSAGO (Ограничено - Другие регионы)', 'OSAGO (Ограничено - Другие регионы)', 'osgo_limit_other', 0, null, '', 'bx bxs-car-crash fs-1', null, 'OSAGO', null,  -170, 1, time(), time()],
-
+            ['OSAGO (Ограничено)', 'OSAGO (Ограничено)', 'osgo_limit', 0, null, '', 'bx bxs-car-crash fs-1', null, 'OSAGO', null,  -180, 1, time(), time()],
         ];
 
         $this->batchInsert('insurance_product',
