@@ -27,6 +27,14 @@ class m250709_141212_update_policy_order_product_slug_with_region_id extends Mig
             ],
             ['type' => ['osgo_limit_city', 'osgo_limit_other']]
         );
+
+        $this->execute("
+            UPDATE policy_order
+            SET region_id = osgo.region_id
+            FROM policy_osgo osgo
+            WHERE policy_order.revision_id = osgo.id
+            AND policy_order.revision_model = 'PolicyOsgo';
+        ");
     }
 
     /**
