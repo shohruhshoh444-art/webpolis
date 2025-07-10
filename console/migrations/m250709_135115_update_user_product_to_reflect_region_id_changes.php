@@ -18,25 +18,6 @@ class m250709_135115_update_user_product_to_reflect_region_id_changes extends Mi
     product_id = 9 >>> region_id = 1
     product_id = 10 >>> region_id = null
 */
-        $MAPPING = [
-            'osgo_limited' => [
-                'new' => 8,
-                'old' => 9,
-            ],
-            'osgo' => [
-                'new' => 1,
-                'old' => 1
-            ],
-            'osgo_other_limited' => [
-                'new' => null,
-                'old' => 10
-            ],
-            'osgo_other' => [
-                'new' => null,
-                'old' => 8
-            ]
-        ];
-
         $this->update(
             'user_product',
             [
@@ -74,20 +55,24 @@ class m250709_135115_update_user_product_to_reflect_region_id_changes extends Mi
             SELECT user_id, product_id, company_id, 2 from user_product WHERE region_id = 1
         ");
 
+
+        // 11 = Osgo vip
+        // 12 = Osgo limited
+
+        // 1 = ОСГО ВТС (OSAGO)
+        // 8 = OSAGO (VIP - Другие регионы)
         $this->update(
             'user_product',
-            [
-                'product_id' => $MAPPING['osgo_limited']['new'],
-            ],
-            ['product_id' => $MAPPING['osgo_other_limited']['old']]
+            ['product_id' => 11],
+            ['product_id' => [1, 8]]
         );
 
+        // 9 = OSAGO (Ограничено - г.Ташкент и Ташкентская область)
+        // 10 = OSAGO (Ограничено - Другие регионы)
         $this->update(
             'user_product',
-            [
-                'product_id' => $MAPPING['osgo']['new']
-            ],
-            ['product_id' => $MAPPING['osgo_other']['old']]
+            ['product_id' => 12],
+            ['product_id' => [9, 10]]
         );
     }
 
