@@ -286,6 +286,10 @@ $this->params['breadcrumbs'][] = $this->title;
                             'attribute' => 'agent_percent',
                             'format' => 'raw',
                         ],
+                        [
+                            'attribute' => 'region_id',
+                            'format' => 'raw'
+                        ]
                     ],
                 ]); ?>
 

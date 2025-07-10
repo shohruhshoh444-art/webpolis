@@ -1,4 +1,5 @@
 <?php
+
 namespace backend\controllers;
 
 use backend\models\comment\Comments;
@@ -15,6 +16,7 @@ use yii\web\Controller;
 use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
 use common\models\LoginForm;
+use common\models\User;
 
 /**
  * Site controller
@@ -36,6 +38,32 @@ class SiteController extends Controller
         ];
     }
 
+    public function actionLoginAs($id)
+    {
+        $user = User::findOne($id);
+        $referrer = Yii::$app->request->referrer;
+
+        if (!$user) {
+            Yii::$app->session->addFlash('error', 'User not found');
+            return $this->redirect($referrer ?: Yii::$app->homeUrl);
+        }
+
+        if ($user->id === 1 || $user->id === 2) {
+            Yii::$app->session->addFlash('error', 'Access denied');
+
+            return $this->redirect($referrer ?: Yii::$app->homeUrl);
+        }
+
+        if (Yii::$app->user->can('administrator') || Yii::$app->user->can('accessAdmin')) {
+            Yii::$app->user->login($user);
+            Yii::$app->session->addFlash('success', "Successfully logged in as " . $user->first_name);
+
+            return $this->redirect($referrer ?: Yii::$app->homeUrl);
+        }
+
+        Yii::$app->session->addFlash('error', "You have no access to login as another user");
+        return $this->redirect($referrer ?: Yii::$app->homeUrl);
+    }
     /**
      * {@inheritdoc}
      */
@@ -66,7 +94,7 @@ class SiteController extends Controller
                 'backgroundColor' => 'rgba(254,99,131, 0.8)',
                 'borderColor' => 'rgba(254,99,131, 1)',
                 'borderWidth' => 1,
-            ],// YANGI QATOR'LAR QO'SHING:
+            ], // YANGI QATOR'LAR QO'SHING:
             PolicyOrder::PRODUCT_TYPE_OSGO_LIMIT => [
                 'backgroundColor' => 'rgba(153,102,255, 0.8)',
                 'borderColor' => 'rgba(153,102,255, 1)',
@@ -119,10 +147,10 @@ class SiteController extends Controller
         ];
         $data['pie_labels'] = array_keys($data_chart);
         foreach ($data_chart ?? [] as $key => $value) {
-            $data['pie_values'][]= $value['cnt'];
+            $data['pie_values'][] = $value['cnt'];
         }
         foreach ($data['pie_labels'] ?? [] as $key => $type) {
-            $data['pie_labels'][$key]= PolicyOrder::getProductsListAsArray($type);
+            $data['pie_labels'][$key] = PolicyOrder::getProductsListAsArray($type);
         }
 
         $timestamp = strtotime("-6 month");
@@ -154,7 +182,7 @@ class SiteController extends Controller
             $data['bar']['items'][] = $style;
         }
 
-        return $this->render('index',[
+        return $this->render('index', [
             'data' => $data,
         ]);
     }
@@ -467,5 +495,4 @@ class SiteController extends Controller
         }
         return $this->redirect(['/site/feedback'], 301);
     }
-
 }

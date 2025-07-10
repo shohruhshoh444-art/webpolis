@@ -65,6 +65,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 'address',
                 'pass_series',
                 'pass_number',
+                'username',
                 [
                     'attribute' => 'regionName',
                     'format' => 'raw',
