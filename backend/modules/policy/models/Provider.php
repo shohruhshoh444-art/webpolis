@@ -12,6 +12,8 @@ use backend\modules\policy\dto\myinsurance\MyinsuranceDriverLicenseData;
 use common\components\Utils;
 use backend\modules\policy\dto\myinsurance\MyinsurancePassportBirthDateData;
 use DateTime;
+use Error;
+use Exception;
 use Yii;
 use yii\web\BadRequestHttpException;
 
@@ -39,6 +41,7 @@ class Provider
             if (!is_callable($function)) {
                 continue;
             }
+
 
             try {
                 $result = call_user_func_array($function, $args);
@@ -150,7 +153,6 @@ class Provider
                 $response['ERROR'] = 422;
                 $response['ERROR_MESSAGE'] = $title;
             }
-
         }
 
         return $response;
@@ -186,6 +188,7 @@ class Provider
             $response['ERROR_MESSAGE'] = $title;
         }
 
+        return $response;
     }
 
     public static function _getPassBirthdayDataKSV2($items = null): ?array
@@ -227,13 +230,11 @@ class Provider
                         $response['LICENSE_SERIA'] = trim(mb_strtoupper($driver_data['LICENSE_SERIA']));
                         $response['LICENSE_NUMBER'] = trim(mb_strtoupper($driver_data['LICENSE_NUMBER']));
                         $response['ISSUE_DATE'] = trim(mb_strtoupper($driver_data['ISSUE_DATE']));
-
                     }
                 }
             } else {
                 $response = array_change_key_case($data, CASE_UPPER);
             }
-
         }
 
         return $response;
@@ -248,7 +249,7 @@ class Provider
 
         // Add passport series and number
         $param_document = Utils::safe_get($items, 'pass_series', '') . Utils::safe_get($items, 'pass_number', '');
-        $param_date = DateTime::createFromFormat('d.m.Y', Utils::safe_get($items, 'birthday', ));
+        $param_date = DateTime::createFromFormat('d.m.Y', Utils::safe_get($items, 'birthday',));
         $param_date = $param_date->format('Y-m-d');
 
         $handBookService->setParams([
@@ -297,8 +298,6 @@ class Provider
                     $data['ISSUE_DATE'] = trim(mb_strtoupper($driver_data['ISSUE_DATE']));
                 }
             }
-
-
         }
         return $data;
     }
@@ -337,11 +336,11 @@ class Provider
             $_region_name = null;
             if (!empty($model->region_id) || PolicyOsgo::CALC_TYPE_SECOND || 1) {
                 //                if ($model->_isEnabledOsgoLimited()) {
-//                    return [
-//                        'ERROR' => HandBookIns::FOND_ERROR_503,
-//                        'ERROR_MESSAGE' => HandBookIns::getFondError(HandBookIns::FOND_ERROR_503),
-//                    ];
-//                }
+                //                    return [
+                //                        'ERROR' => HandBookIns::FOND_ERROR_503,
+                //                        'ERROR_MESSAGE' => HandBookIns::getFondError(HandBookIns::FOND_ERROR_503),
+                //                    ];
+                //                }
                 foreach ($region_list_info as $_key => $region) {
                     if (in_array($car_number_prefix, explode(',', $region->car_number_prefixes))) {
 
@@ -358,11 +357,11 @@ class Provider
                 }
 
                 //                if (!empty($model->region_id) && !in_array($_use_territory_id_by_car_number, _checkRegionByUseTerritory($model->region_id))) {
-//                    return [
-//                        'ERROR' => HandBookIns::FOND_ERROR_422,
-//                        'ERROR_MESSAGE' => HandBookIns::getFondError(HandBookIns::FOND_ERROR_422),
-//                    ];
-//                }
+                //                    return [
+                //                        'ERROR' => HandBookIns::FOND_ERROR_422,
+                //                        'ERROR_MESSAGE' => HandBookIns::getFondError(HandBookIns::FOND_ERROR_422),
+                //                    ];
+                //                }
             }
             $response['USE_TERRITORY_ID'] = $_use_territory_id_by_car_number;
             $response['USE_TERRITORY'] = $_use_territory_id_by_car_number;
@@ -442,15 +441,15 @@ class Provider
                     $didox_tin = trim($data['inn']);
                 }
                 //                if (!empty($didox_tin)) {
-//                    $didox_data = self::_getDidoxTinData($didox_tin);
-//                    if ( (!is_null($data['FY']) && $data['FY'] == 0) && !empty($didox_data['passSeries']) && !empty($didox_data['passNumber'])) {
-//                        $response['PASSPORT_SERIES'] = trim(mb_strtoupper($didox_data['passSeries']));
-//                        $response['PASSPORT_NUMBER'] = trim(mb_strtoupper($didox_data['passNumber']));
-//                        $response['PASSPORT_ISSUED_BY'] = trim(mb_strtoupper($didox_data['passOrg']));
-//                        $response['PASSPORT_ISSUE_DATE'] = trim(mb_strtoupper($didox_data['passIssueDate']));
-//                        $response['ADDRESS'] = trim(mb_strtoupper($didox_data['address']));
-//                    }
-//                }
+                //                    $didox_data = self::_getDidoxTinData($didox_tin);
+                //                    if ( (!is_null($data['FY']) && $data['FY'] == 0) && !empty($didox_data['passSeries']) && !empty($didox_data['passNumber'])) {
+                //                        $response['PASSPORT_SERIES'] = trim(mb_strtoupper($didox_data['passSeries']));
+                //                        $response['PASSPORT_NUMBER'] = trim(mb_strtoupper($didox_data['passNumber']));
+                //                        $response['PASSPORT_ISSUED_BY'] = trim(mb_strtoupper($didox_data['passOrg']));
+                //                        $response['PASSPORT_ISSUE_DATE'] = trim(mb_strtoupper($didox_data['passIssueDate']));
+                //                        $response['ADDRESS'] = trim(mb_strtoupper($didox_data['address']));
+                //                    }
+                //                }
                 if (!empty($response['PINFL']) && !empty($response['PASSPORT_SERIES']) && !empty($response['PASSPORT_NUMBER'])) {
                     $items_pinfl = [
                         'pinfl' => !empty($response['PINFL']) ? trim($response['PINFL']) : '',
@@ -477,7 +476,6 @@ class Provider
                                 ]);
                             }
                         }
-
                     } else {
                         $response['ERROR'] = $pinfl_data['ERROR'];
                         $response['ERROR_MESSAGE'] = $pinfl_data['ERROR_MESSAGE'];
@@ -490,7 +488,6 @@ class Provider
                 $response['ERROR'] = 422;
                 $response['ERROR_MESSAGE'] = $title;
             }
-
         }
 
         if (!empty($item)) {
@@ -517,11 +514,11 @@ class Provider
         $_region_name = null;
         if (!empty($model->region_id) || PolicyOsgo::CALC_TYPE_SECOND || 1) {
             //                if ($model->_isEnabledOsgoLimited()) {
-//                    return [
-//                        'ERROR' => HandBookIns::FOND_ERROR_503,
-//                        'ERROR_MESSAGE' => HandBookIns::getFondError(HandBookIns::FOND_ERROR_503),
-//                    ];
-//                }
+            //                    return [
+            //                        'ERROR' => HandBookIns::FOND_ERROR_503,
+            //                        'ERROR_MESSAGE' => HandBookIns::getFondError(HandBookIns::FOND_ERROR_503),
+            //                    ];
+            //                }
             foreach ($region_list_info as $_key => $region) {
                 if (in_array($car_number_prefix, explode(',', $region->car_number_prefixes))) {
 
@@ -536,17 +533,21 @@ class Provider
             }
 
             //                if (!empty($model->region_id) && !in_array($_use_territory_id_by_car_number, _checkRegionByUseTerritory($model->region_id))) {
-//                    return [
-//                        'ERROR' => HandBookIns::FOND_ERROR_422,
-//                        'ERROR_MESSAGE' => HandBookIns::getFondError(HandBookIns::FOND_ERROR_422),
-//                    ];
-//                }
+            //                    return [
+            //                        'ERROR' => HandBookIns::FOND_ERROR_422,
+            //                        'ERROR_MESSAGE' => HandBookIns::getFondError(HandBookIns::FOND_ERROR_422),
+            //                    ];
+            //                }
         }
         $data['USE_TERRITORY'] = $_use_territory_id_by_car_number;
         $response = $handBookService->sendRequestIns();
 
         $myins_vehicle_data = new MyinsuranceVehicleData();
         $myins_vehicle_data->load($response);
+
+        if (empty($myins_vehicle_data->vehicleTypeId)) {
+            throw new Exception('Vehicle Type Id is not available');
+        }
 
         $session_osgo_vehicle = [];
         if ($myins_vehicle_data->isOk()) {
@@ -566,7 +567,7 @@ class Provider
                 'vehicle_model_name' => $myins_vehicle_data->modelName,
                 'vehicle_marka_id' => null,
                 'vehicle_model_id' => $myins_vehicle_data->pVehicleId,
-                'vehicle_type_id' => $myins_vehicle_data->vehicleTypeId,
+                'vehicle_type_id' => Utils::safe_get($myins_vehicle_data, 'vehicleTypeId') ?: 1,
                 'vehicle_issue_year' => $myins_vehicle_data->issueYear,
                 'vehicle_body_number' => $myins_vehicle_data->bodyNumber,
                 'vehicle_engine_number' => $myins_vehicle_data->engineNumber,
@@ -609,7 +610,9 @@ class Provider
             $data['VEHICLE_TERRITORY_ID'] = $_use_territory_id_by_car_number;
             $data['REGION_NAME'] = $_region_name;
             $data['TECH_PASSPORT_ISSUE_DATE'] = $myins_vehicle_data->getTechPassportIssueDate();
-            $data['VEHICLE_TYPE_ID'] = $myins_vehicle_data->vehicleTypeId;
+
+            Utils::safe_set($data, 'VEHICLE_TYPE_ID', $myins_vehicle_data, 'vehicleTypeId');
+
             $data['BODY_NUMBER'] = $myins_vehicle_data->bodyNumber;
             $data['ENGINE_NUMBER'] = $myins_vehicle_data->engineNumber;
             $data['MODEL_NAME'] = $myins_vehicle_data->modelName;
@@ -623,6 +626,10 @@ class Provider
             $data['PASSPORT_ISSUE_DATE'] = null;
             $data['BIRTHDAY'] = null;
             $data['ADDRESS'] = null;
+
+            if (empty($data['VEHICLE_TYPE_ID'])) {
+                $data['VEHICLE_TYPE_ID'] = 1;
+            }
             if (empty($myins_vehicle_data->pinfl) && !empty($myins_vehicle_data->inn)) {
                 $data['FY'] = PolicyOsgo::LEGAL_TYPE_YUR;
             } else {
@@ -630,7 +637,6 @@ class Provider
             }
             $data['INN'] = $myins_vehicle_data->inn;
             $data['PASSPORT_SERIES'] = null;
-
         } else {
             $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
             $data['ERROR'] = 422;
@@ -668,7 +674,6 @@ class Provider
                 $response['ERROR'] = 422;
                 $response['ERROR_MESSAGE'] = $title;
             }
-
         }
 
         return $response;
@@ -733,7 +738,6 @@ class Provider
                 $response['ERROR'] = 422;
                 $response['ERROR_MESSAGE'] = $title;
             }
-
         }
 
         return $response;
@@ -819,7 +823,6 @@ class Provider
             if (!empty($data)) {
                 $response = array_change_key_case($data, CASE_UPPER);
             }
-
         }
 
         return $response;
@@ -895,7 +898,6 @@ class Provider
                 }
                 $response = array_change_key_case($data, CASE_UPPER);
             }
-
         }
 
         return $response;
@@ -926,8 +928,7 @@ class Provider
 
         if ($myins_driver_summary_data->isOk()) {
             $data['DOCUMENT'] = $param_document;
-            $data['LAST_NAME_LATIN'] = $myins_driver_summary_data->DriverPersonInfo->lastNameLatin;
-            ;
+            $data['LAST_NAME_LATIN'] = $myins_driver_summary_data->DriverPersonInfo->lastNameLatin;;
             $data['FIRST_NAME_LATIN'] = $myins_driver_summary_data->DriverPersonInfo->firstNameLatin;
             $data['MIDDLE_NAME_LATIN'] = $myins_driver_summary_data->DriverPersonInfo->middleNameLatin;
             $data['BIRTH_DATE'] = $myins_driver_summary_data->DriverPersonInfo->getBirthDate();
