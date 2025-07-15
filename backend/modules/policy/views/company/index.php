@@ -14,12 +14,12 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="company-index box box-default">
     <div class="box-body">
-        <p>
-            <?php
-            if (Helper::checkRoute('create'))
-                echo Html::a(Yii::t('policy', 'Create'), ['create'], ['class' => 'btn btn-success']);
-            ?>
-        </p>
+<!--        <p>-->
+<!--            --><?php
+//            if (Helper::checkRoute('create'))
+//                echo Html::a(Yii::t('policy', 'Create'), ['create'], ['class' => 'btn btn-success']);
+//            ?>
+<!--        </p>-->
         <div class="row">
             <div class="col-lg-8 col-md-10">
                 <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
