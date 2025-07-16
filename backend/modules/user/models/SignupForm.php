@@ -89,8 +89,18 @@ class SignupForm extends Model
     {
         return [
             [['username'], 'trim'],
-            [['username'], 'unique', 'targetClass' => '\common\models\User', 'filter' => function ($query) {
-                if ($this->scenario === self::SCENARIO_USER_UPDATE && !empty($this->id)) {
+
+            // ⭐ YANGI: Universal username unique validation
+            [['username'], 'unique',
+                'targetClass' => '\common\models\User',
+                'message' => 'Bu username allaqachon ishlatilgan',
+                'filter' => function ($query) {
+                // UPDATE scenario'larida hozirgi user'ni exclude qilish
+                if (in_array($this->scenario, [
+                        self::SCENARIO_USER_UPDATE,
+                        self::SCENARIO_CURATOR_UPDATE,
+                        self::SCENARIO_AGENT_UPDATE
+                    ]) && !empty($this->id)) {
                     $query->andWhere(['not', ['id' => $this->id]]);
                 }
             }],
@@ -164,20 +174,36 @@ class SignupForm extends Model
                 'enableClientValidation' => false,
                 'message' => 'Telefon raqami majburiy maydon'
             ],
-            // Phone unique validation ham qo'shish kerak:
+            // ⭐ YANGI: Phone unique validation (barcha scenario'lar uchun)
             [['phone'], 'unique',
                 'targetClass' => '\common\models\User',
+                'message' => 'Bu telfon raqami allaqachon ishlatilgan',
                 'filter' => function ($query) {
-                    if ($this->scenario === self::SCENARIO_USER_UPDATE && !empty($this->id)) {
-                        $query->andWhere(['not', ['id' => $this->id]]);
-                    }
-                    // Update scenario'larda ham check qilish
-                    if (in_array($this->scenario, [self::SCENARIO_CURATOR_UPDATE, self::SCENARIO_AGENT_UPDATE]) && !empty($this->id)) {
+                    // UPDATE scenario'larida hozirgi user'ni exclude qilish
+                    if (in_array($this->scenario, [
+                            self::SCENARIO_USER_UPDATE,
+                            self::SCENARIO_CURATOR_UPDATE,
+                            self::SCENARIO_AGENT_UPDATE
+                        ]) && !empty($this->id)) {
                         $query->andWhere(['not', ['id' => $this->id]]);
                     }
                 },
                 'message' => 'Bu telefon raqami allaqachon ishlatilgan'
             ],
+//            // Phone unique validation ham qo'shish kerak:
+//            [['phone'], 'unique',
+//                'targetClass' => '\common\models\User',
+//                'filter' => function ($query) {
+//                    if ($this->scenario === self::SCENARIO_USER_UPDATE && !empty($this->id)) {
+//                        $query->andWhere(['not', ['id' => $this->id]]);
+//                    }
+//                    // Update scenario'larda ham check qilish
+//                    if (in_array($this->scenario, [self::SCENARIO_CURATOR_UPDATE, self::SCENARIO_AGENT_UPDATE]) && !empty($this->id)) {
+//                        $query->andWhere(['not', ['id' => $this->id]]);
+//                    }
+//                },
+//                'message' => 'Bu telefon raqami allaqachon ishlatilgan'
+//            ],
             [['phone', 'address'], 'string', 'max' => 255],
             [['phone'], 'match', 'pattern' => '/^\+998 \((\d{2})\) (\d{3})-(\d{2})-(\d{2})$/'],
 

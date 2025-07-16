@@ -108,6 +108,14 @@ class CuratorController extends Controller
             $userProducts = Yii::$app->request->post('UserProduct', []); // ⭐ QOSHILDI
             $valid = $model->validate();
 
+            if (!empty($model->phone)) {
+                $username = clear_phone_full($model->phone);
+                if (User::find()->where(['username' => $username])->exists()) {
+                    $session->addFlash('error', 'Bu telefon raqami allaqachon ishlatilgan!');
+                    return $this->render('create-agent', ['model' => $model, 'existingCards' => []]);
+                }
+            }
+
             if ($valid) {
                 $transaction = \Yii::$app->db->beginTransaction();
                 try {
