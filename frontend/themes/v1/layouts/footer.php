@@ -32,7 +32,7 @@ $menu_front_header = Menus::findOne(['key' => 'front_header', 'status' => Menus:
                     </div>
                     <div class="col-xl-2 col-md-3 col-sm-5 col-12 mb-5">
                         <?php if ((($menuItems = $menu_front_header->getMenuItemsActive()->all()) !== null)) { ?>
-                            <ul class="navbar-na d-block ms-auto me-auto my-lg-0">
+                            <ul class="navbar-nav d-xl-flex align-items-start gap-3 ms-auto me-auto my-md-2 my-lg-0 navbar-nav-scroll">
                                 <?php foreach ($menuItems as $key_item => $item) : ?>
                                     <?php if (empty($item->menuItemsActive)): ?>
                                         <li class="nav-item mx-md-3 d-flex align-items-center">
