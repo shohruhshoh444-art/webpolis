@@ -20,6 +20,8 @@
 /* @var $companies \backend\modules\policy\models\Company */
 /* @var $product_list_online \backend\models\insurance\InsuranceProduct */
 
+use backend\models\insurance\InsuranceProduct;
+
 $this->title = $title;
 
 $this->params['meta_type'] = 'page';
@@ -33,30 +35,35 @@ if ($metaDescription !== null)
 if ($footerText !== null)
     $this->params['footer_text'] = $footerText;
 
+// Online va active productlarni tekshirish
+$hasOnlineProducts = false;
+if (!empty($product_list_online)) {
+    foreach ($product_list_online as $item) {
+        if ($item->is_online == InsuranceProduct::IS_ONLINE && $item->status == InsuranceProduct::STATUS_ACTIVE) {
+            $hasOnlineProducts = true;
+            break;
+        }
+    }
+}
+
 ?>
 
 <?= $this->render('inc/_block_header_intro', [
     'slider' => $slider
 ]) ?>
 
-<?= $this->render('@frontend/modules/policy/views/osgo/_form_osgo', [
-    'model' => $modelOsgo,
-    'companies' => $companies,
-    'result' => $result,
-]) ?>
-
-
-<?php if (!empty($companies)): ?>
-    <!--SECTION LATEST NEWS-->
-    <?= $this->render('inc/_block_product_list_with_company', [
+<?php if ($hasOnlineProducts): ?>
+    <!-- Nav Tabs va OSAGO Form birgalikda -->
+    <?= $this->render('inc/_block_product_list', [
         'model' => $modelOsgo,
         'companies' => $companies,
         'result' => $result,
         'product_list_online' => $product_list_online,
     ]) ?>
-    <!--SECTION LATEST NEWS END-->
 <?php endif; ?>
+
 <?= $this->render('inc/_block_about_us') ?>
+
 <?php if (!empty($videos)): ?>
     <!--SECTION VIDEOS-->
     <?= $this->render('inc/_block_video', [

@@ -26,6 +26,7 @@ $location = HtmlParts::getItemByKey(HtmlParts::KEY_MAIN_LOCATION);
                                 ['class' => 'd-flex align-items-center column-gap-2']) ?>
                             <p class="fw-medium"><?= Yii::t('frontend', 'Siz hayotingizga ishonch bilan <br> qarang, biz sizni himoya qilamiz.') ?></p>
                         </div>
+                        <a href="/site/prices" style="color: var(--primary-red);font-size: 20px;"><?=Yii::t('frontend','Sug\'urta narxlari')?></a>
                     </div>
                     <div class="col-xl-2 col-md-3 col-sm-5 col-12 mb-5">
                         <ul class="navbar-na d-block ms-auto me-auto my-lg-0">
@@ -46,7 +47,7 @@ $location = HtmlParts::getItemByKey(HtmlParts::KEY_MAIN_LOCATION);
                         </ul>
                     </div>
                     <div class="col-xl-3 col-md-5 col-12 mb-5">
-                        <a href="https://t.me/bekinternet_007" target="_blank">
+                        <a href="https://t.me/+Bb1AbILVmmM0Yzgy" target="_blank">
                         <button class="header-navbar-button fw-medium me-4" data-bs-toggle="modal" data-bs-target="#SendmessageModal" data-bs-whatever="@fat">
                             <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/teligram-logo.svg" class="me-2" alt="">
                             <?=Yii::t('frontend','Biz bilan bog‘lanish')?>
@@ -57,13 +58,13 @@ $location = HtmlParts::getItemByKey(HtmlParts::KEY_MAIN_LOCATION);
                     <div class="col-xl-4 col-12 mb-5">
                         <div class="icone-groups">
                             <div class="icons d-flex align-items-center mb-3">
-                                <a href="">
+                                <a href="https://www.facebook.com/share/1AWwu3Pzar/?mibextid=wwXIfr" target="_blank">
                                     <i class="fa-brands fa-facebook-f text-black  d-flex align-items-center justify-content-center me-3"></i>
                                 </a>
                                 <a href="https://www.instagram.com/webpolis.uz" target="_blank">
                                     <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/Social.svg" class="me-3" alt="">
                                 </a>
-                                <a href="">
+                                <a href="https://x.com/webpolisuz" target="_blank">
                                     <i class="fa-brands fa-x-twitter text-black d-flex align-items-center justify-content-center"></i>
                                 </a>
                             </div>
