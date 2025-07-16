@@ -77,6 +77,10 @@ class User extends ActiveRecord implements IdentityInterface
     const EXPIRE_TIME = 86400 * 360; //token expiration time, 7 days valid
     const SCENARIO_USER_UPDATE = 'user-update';   // Mavjud user yangilash
 
+    const USER_ROLE_CURATOR = 'curator';
+    const USER_ROLE_AGENT = 'agent';
+    const USER_ROLE_SUBAGENT = 'subagent';
+
     /**
      * @var mixed|string|null
      */
@@ -425,7 +429,7 @@ class User extends ActiveRecord implements IdentityInterface
     public function assignAgentRole()
     {
         $auth = Yii::$app->authManager;
-        $role = $auth->getRole('agent');
+        $role = $auth->getRole(self::USER_ROLE_AGENT);
         $auth->assign($role, $this->id);
     }
     /**
@@ -434,7 +438,7 @@ class User extends ActiveRecord implements IdentityInterface
     public function assignSubAgentRole()
     {
         $auth = Yii::$app->authManager;
-        $role = $auth->getRole('subagent');
+        $role = $auth->getRole(self::USER_ROLE_SUBAGENT);
         $auth->assign($role, $this->id);
     }
 
@@ -461,10 +465,10 @@ class User extends ActiveRecord implements IdentityInterface
      * Agent/Subagent check - subagent kodini qoldiramiz (kelajakda kerak bo'lishi mumkin)
      * @throws \Exception
      */
-    public static function checkIsAgent(): bool
+    public static function checkIsAgent()
     {
         $role = self::getRoleName();
-        return in_array($role, ['agent', 'subagent']); // subagent qoldirildi
+        return in_array($role, [self::USER_ROLE_AGENT, self::USER_ROLE_SUBAGENT]); // subagent qoldirildi
     }
 
 
@@ -478,13 +482,13 @@ class User extends ActiveRecord implements IdentityInterface
             ->where(['user_id' => $user_id])
             ->scalar();
 
-        // Agar foydalanuvchi admin bo'lsa, faqat 'agent' roliga ega bo'lgan userlarni olish
+        // Agar foydalanuvchi admin bo'lsa, faqat self::self::USER_ROLE_AGENT roliga ega bo'lgan userlarni olish
         if (Yii::$app->user->can('admin')) {
-            // 1. Agentlarni olish (faqat 'agent' roliga ega userlar)
+            // 1. Agentlarni olish (faqat self::self::USER_ROLE_AGENT roliga ega userlar)
             $agentIds = (new Query())
                 ->select(['user_id'])
                 ->from('auth_assignment')
-                ->where(['item_name' => 'agent'])
+                ->where(['item_name' => self::USER_ROLE_AGENT])
                 ->column();
 
             // 2. Ushbu agentlarning subagentlarini olish
@@ -531,11 +535,11 @@ class User extends ActiveRecord implements IdentityInterface
     // Agentlarni olish funksiyasi
     public static function getAgentList($user_id = null, $filter = false)
     {
-        // 1. Agentlarni olish (faqat 'agent' roliga ega userlar)
+        // 1. Agentlarni olish (faqat self::self::USER_ROLE_AGENT roliga ega userlar)
         $agentIds = (new Query())
             ->select(['user_id'])
             ->from('auth_assignment')
-            ->where(['item_name' => 'agent'])
+            ->where(['item_name' => self::USER_ROLE_AGENT])
             ->column();
 
         // Faqat o‘zining subagentlarini qaytarish
@@ -763,7 +767,7 @@ class User extends ActiveRecord implements IdentityInterface
     {
         return User::find()
             ->joinWith(['authAssignments' => function($query) {
-                $query->where(['item_name' => 'agent']);
+                $query->where(['item_name' => self::USER_ROLE_AGENT]);
             }])
             ->where(['user_id' => $curatorId])
             ->all();
