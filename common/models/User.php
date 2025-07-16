@@ -1,6 +1,7 @@
 <?php
 namespace common\models;
 
+use backend\models\post\Posts;
 use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\handbook\models\InsAgent;
 use backend\modules\policy\models\PolicyOsgoDriver;
@@ -778,6 +779,88 @@ class User extends ActiveRecord implements IdentityInterface
             ->from('auth_assignment');
     }
 
+    /**
+     * Konkurs ishtirokchilarini olish (faqat agentlar)
+     * @return array [user_id => display_name]
+     */
+    public static function getContestParticipants()
+    {
+        try {
+            // 1. Auth assignment dan agent user ID larni olish
+            $userIds = (new \yii\db\Query())
+                ->select('user_id')
+                ->from('auth_assignment')
+                ->where(['item_name' => 'agent'])
+                ->column();
+
+            if (empty($userIds)) {
+                return [];
+            }
+
+            // 2. User ID lar bo'yicha faol agentlarni olish
+            $users = self::find()
+                ->where(['status' => self::STATUS_ACTIVE])
+                ->andWhere(['IN', 'id', $userIds])
+                ->all();
+
+            $result = [];
+            foreach ($users as $user) {
+                $result[$user->id] = $user->getContestDisplayName();
+            }
+
+            return $result;
+
+        } catch (Exception $e) {
+            Yii::error("User::getContestParticipants xatolik: " . $e->getMessage(), 'contest-participants');
+            return [];
+        }
+    }
 
 
+    /**
+     * Mavjud rollarni tekshirish
+     */
+    public static function getAvailableRoles()
+    {
+        try {
+            $roles = Yii::$app->db->createCommand(
+                "SELECT DISTINCT item_name FROM auth_assignment"
+            )->queryColumn();
+
+            return $roles;
+        } catch (Exception $e) {
+            // Agar jadval yo'q bo'lsa yoki xatolik bo'lsa
+            return ['administrator', 'moderator', 'translator']; // default
+        }
+    }
+
+    /**
+     * User rolini xavfsiz olish
+     */
+    public function getUserMainRole()
+    {
+        try {
+            $role = Yii::$app->db->createCommand("
+            SELECT item_name FROM auth_assignment WHERE user_id = :user_id LIMIT 1
+        ")->bindValue(':user_id', $this->id)->queryScalar();
+
+            return $role ?: 'user';
+
+        } catch (Exception $e) {
+            return 'user';
+        }
+    }
+
+    /**
+     * Contest display name - faqat agentlar uchun
+     */
+    public function getContestDisplayName()
+    {
+        $fullName = trim($this->first_name . ' ' . $this->last_name);
+        $displayName = !empty($fullName) ? $fullName : $this->username;
+
+        // Faqat "Agent" yozish - role check kerak emas
+        return $displayName . ' (Agent)';
+    }
+    
 }

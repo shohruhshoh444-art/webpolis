@@ -2,6 +2,7 @@
 
 use backend\models\menu\MenuItems;
 use backend\models\menu\Menus;
+use backend\models\post\ContestWinner;
 use yii\helpers\Html;
 use yii\helpers\Url;
 
@@ -18,13 +19,15 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
         <nav class="sidebar-nav">
             <!-- Home Link -->
             <div class="nav-section mb-4">
-                <a href="<?= Url::to(['index']) ?>" class="nav-item nav-link active">
+                <a href="<?= Url::to(['index']) ?>" class="nav-item nav-link">
                     <div class="nav-icon">
                         <i class="bx bx-home"></i>
                     </div>
                     <span class="nav-text"><?= Yii::t('frontend', 'Home') ?></span>
                 </a>
             </div>
+
+
 
             <!-- Menu Items -->
             <?php foreach ($menusItems as $key => $menu): ?>
@@ -96,11 +99,40 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
                     </div>
                 <?php endif; ?>
             <?php endforeach ?>
+            <!-- ✅ YANGI: Mening sovrinlarim - CONDITIONAL -->
+            <!--            --><?php //if (ContestWinner::hasWinnerHistory(Yii::$app->user->id)): ?>
+            <div class="nav-section mb-4">
+                <a href="<?= Url::to(['my-prizes']) ?>" class="nav-item nav-link">
+                    <div class="nav-icon">
+                        <i class="bx bx-trophy"></i>
+                    </div>
+                    <span class="nav-text"><?= Yii::t('frontend', 'Mening sovrinlarim') ?></span>
+                    <div class="nav-badge">
+                        <?php
+                        $winCount = ContestWinner::find()->where(['user_id' => Yii::$app->user->id])->count();
+                        if ($winCount > 0):
+                            ?>
+                            <span class="badge rounded-pill ms-2 "><?= $winCount ?></span>
+                        <?php endif; ?>
+                    </div>
+                </a>
+            </div>
+            <!--            --><?php //endif; ?>
+            <!-- ✅ YANGI: Konkurslar - HAMMA UCHUN -->
+            <div class="nav-section mb-3">
+                <a href="<?= Url::to(['contests']) ?>" class="nav-item nav-link">
+                    <div class="nav-icon">
+                        <i class="bx bx-award"></i>
+                    </div>
+                    <span class="nav-text"><?= Yii::t('frontend', 'Konkurslar') ?></span>
+                </a>
+            </div>
         </nav>
     </div>
 </div>
 <!-- Sidebar Footer -->
 <div class="sidebar-footer px-2 pb-3 mt-auto">
+    <?php if (!Yii::$app->user->isGuest && Yii::$app->user->identity): ?>
     <div class="dropdown dropup w-100">
         <?= Html::button(
             '<div class="d-flex align-items-center w-100">
@@ -108,7 +140,7 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
                         <i class="bx bx-log-out fs-5"></i>
                     </div>
                     <div class="flex-grow-1 text-start">
-                        <div class="fw-semibold">' . Yii::$app->user->identity->first_name . '</div>
+                        <div class="fw-semibold">' . (Yii::$app->user->identity->first_name) . '</div>
                         <small class="text-muted">' . Yii::t('frontend', 'Sozlamalar') . '</small>
                     </div>
                     <i class="bx bx-dots-vertical-rounded fs-6"></i>
@@ -120,6 +152,12 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
                 'id' => 'logoutDropdown'
             ]
         ) ?>
+        <?php else: ?>
+        <!-- Login tugmasini ko'rsating yoki boshqa UI -->
+        <a href="/login" class="btn btn-primary w-100">
+            <?= Yii::t('frontend', 'Kirish') ?>
+        </a>
+        <?php endif; ?>
 
         <ul class="dropdown-menu dropdown-menu-end w-100 shadow-lg border-0" aria-labelledby="logoutDropdown">
             <li class="dropdown-header px-md-3 px-2 py-2">
@@ -236,6 +274,101 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
 
 <!-- Modern Sidebar CSS -->
 <style>
+
+    /* ✅ YANGI: Prize badge styling */
+    .nav-badge {
+        margin-left: auto;
+    }
+
+    .nav-badge .badge {
+        font-size: 0.7rem;
+        padding: 3px 7px;
+        font-weight: 600;
+        min-width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+
+        /* Default state - subtle and professional */
+        background: #f8f9fa;
+        color: #6c757d;
+        border: 1px solid #e9ecef;
+
+        /* Smooth transitions */
+        transition: all 0.3s ease;
+
+        /* Typography */
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        letter-spacing: 0.02em;
+    }
+
+    /* Badge on hover (when parent nav item is hovered) */
+    .nav-item:hover .nav-badge .badge {
+        background: rgba(220, 53, 69, 0.5);
+        color: #dc3545;
+        border-color: rgba(220, 53, 69, 0.6);
+        transform: scale(1.05);
+    }
+    /* Badge when parent nav item is active */
+    .nav-item.active .nav-badge .badge {
+        background: rgba(255, 255, 255, 0.5);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.6);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Special styling for high counts (10+) */
+    .nav-badge .badge[data-count="high"] {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+        border: none;
+        animation: pulse 2s infinite;
+    }
+
+    /* Pulse animation for important badges */
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4);
+        }
+        70% {
+            box-shadow: 0 0 0 6px rgba(220, 53, 69, 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(220, 53, 69, 0);
+        }
+    }
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .nav-badge .badge {
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 9px;
+        }
+    }
+    /* Focus states for accessibility */
+    .nav-item:focus-within .nav-badge .badge {
+        outline: 2px solid rgba(220, 53, 69, 0.5);
+        outline-offset: 2px;
+    }
+
+    /* Dark mode support (if needed) */
+    @media (prefers-color-scheme: dark) {
+        .nav-badge .badge {
+            background: #343a40;
+            color: #adb5bd ;
+            border-color: #495057;
+        }
+
+        .nav-item:hover .nav-badge .badge {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+        }
+    }
+
     /* Sidebar Container */
     .modern-sidebar {
         /*background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);*/

@@ -92,6 +92,11 @@ class PostCategories extends ActiveRecord
 
     const KEY_ONLINE_VOTING = 'online_voting';
 
+    // KEY constantlar qatoriga qo'shing
+    const KEY_KONKURS = 'konkurs';
+    const KEY_VIDEO_FOR_AGENT = 'video_for_agent';
+
+
     const ACTIVE_CHILD_LIMIT = 4;
     const ACTIVE_CHILD_LIMIT_INFORMER = 3;
     const ACTIVE_CHILD_LIMIT_FAQ = 5;
@@ -182,6 +187,8 @@ class PostCategories extends ActiveRecord
             'status' => Yii::t('model', 'Status'),
             'created_at' => Yii::t('model', 'Created At'),
             'updated_at' => Yii::t('model', 'Updated At'),
+            // ⭐ QO'SHISH KERAK:
+            'end_date' => Yii::t('model', 'End Date'), // Konkurs tugash sanasi
         ];
     }
 
@@ -388,6 +395,10 @@ class PostCategories extends ActiveRecord
             self::KEY_AUDIT_REPORT => self::KEY_AUDIT_REPORT,
             self::KEY_ONLINE_VOTING => self::KEY_ONLINE_VOTING,
             self::KEY_TEXT_BLOCK => self::KEY_TEXT_BLOCK,
+
+            self::KEY_VIDEO_FOR_AGENT => self::KEY_VIDEO_FOR_AGENT,
+            // getKeyListArray() method ga qo'shing
+            self::KEY_KONKURS => self::KEY_KONKURS,
         ];
 
         return $key === null ? $array : $array[$key];
@@ -449,6 +460,9 @@ class PostCategories extends ActiveRecord
             self::KEY_ONLINE_VOTING => [
                 self::KEY_ONLINE_VOTING,
             ],
+            self::KEY_VIDEO_FOR_AGENT => [self::KEY_VIDEO_FOR_AGENT],
+            // getKeyTypeArray() method ga qo'shing
+            self::KEY_KONKURS => [self::KEY_KONKURS],
         ];
 
         $response = $key;
@@ -482,6 +496,8 @@ class PostCategories extends ActiveRecord
             self::KEY_HEAD => 'col-lg-12 col-md-8 col-sm-12 col-12',
             self::KEY_HOW_SERVICE => 'col py-4 my-2 my-sm-3',
             self::KEY_FAQ => 'col-md-9 col-12 mb-2',
+            // ⭐ QO'SHISH KERAK:
+            self::KEY_KONKURS => 'col-12 col-sm-6 col-md-4 col-lg-3 my-3',
         ];
 
         $response = $array;
@@ -547,6 +563,9 @@ class PostCategories extends ActiveRecord
             self::KEY_FILES => 12,
             self::KEY_HOW_SERVICE => 8,
             self::KEY_FAQ => 12,
+
+            // ⭐ QO'SHISH KERAK:
+            self::KEY_KONKURS => 15, // Konkurslar uchun 15 ta pagination
         ];
 
         $response = 12;
