@@ -8,6 +8,7 @@ use backend\modules\policy\models\CompanySearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\web\Response;
 
 /**
  * CompanyController implements the CRUD actions for Company model.
@@ -43,6 +44,46 @@ class CompanyController extends Controller
             'dataProvider' => $dataProvider,
         ]);
     }
+    public function actionToggleStatus()
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+
+        $id = Yii::$app->request->post('id');
+        $status = Yii::$app->request->post('status');
+
+        if (!$id || !isset($status)) {
+            return [
+                'success' => false,
+                'message' => 'Invalid parameters'
+            ];
+        }
+
+        try {
+            $company = $this->findModel($id);
+            $company->status = $status ? Company::STATUS_ACTIVE : Company::STATUS_INACTIVE;
+
+            if ($company->save()) {
+                return [
+                    'success' => true,
+                    'message' => 'Company status updated successfully',
+                    'status' => $company->status,
+                    'statusName' => $company->getStatusName()
+                ];
+            } else {
+                return [
+                    'success' => false,
+                    'message' => 'Failed to update company status',
+                    'errors' => $company->errors
+                ];
+            }
+        } catch (\Exception $e) {
+            return [
+                'success' => false,
+                'message' => 'Error: ' . $e->getMessage()
+            ];
+        }
+    }
+
 
     /**
      * Displays a single Company model.
