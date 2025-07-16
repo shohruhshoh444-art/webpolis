@@ -120,11 +120,13 @@ AgentAsset::register($this);
             dropdownCssClass  : 'form-control',
         });*/
 
-        $('[data-toggle="datepicker"]').datepicker({
-            autoHide: true,
-            format: 'dd.mm.yyyy'
-        });
-
+        // ✅ TO'G'IRLANGAN: Datepicker conditional check
+        if (typeof $.fn.datepicker !== 'undefined' && $('[data-toggle="datepicker"]').length > 0) {
+            $('[data-toggle="datepicker"]').datepicker({
+                autoHide: true,
+                format: 'dd.mm.yyyy'
+            });
+        }
     })
 
     const swiper = new Swiper('.partnerSwiper', {

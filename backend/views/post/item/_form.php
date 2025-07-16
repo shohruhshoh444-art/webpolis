@@ -49,7 +49,7 @@ $visible_field_in_types = Posts::_getVisibilityFields();
             <?php endif; ?>
         </div>
         <div class="col-lg-6 col-md-10">
-            <?php if (in_array($model->category_key, $visible_field_in_types['video_url']) || Yii::$app->user->can('accessAdmin')):?>
+            <?php if (in_array($model->category_key, $visible_field_in_types['video_url']) || Yii::$app->user->can('administrator')):?>
 
                 <?= $form->field($model, 'video_url')->widget(InputFile::className(), [
                     'controller' => 'elfinder',
@@ -258,6 +258,53 @@ $visible_field_in_types = Posts::_getVisibilityFields();
         </div>
     </div>
 
+    <?php if ($model->category && $model->category->key === 'konkurs'): ?>
+        <!-- KONKURS MA'LUMOTLARI BO'LIMI -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="box box-info">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">
+                            <i class="fa fa-trophy"></i><?= Yii::t('frontend', 'Konkurs Ma\'lumotlari') ?>
+                        </h3>
+                        <small class="text-muted"><?= Yii::t('frontend', 'Bu konkurs agentlar o\'rtasida bo\'lib o\'tadi.') ?> </small>
+                    </div>
+
+                    <div class="box-body">
+                        <div class="alert alert-info">
+                            <i class="fa fa-info-circle"></i>
+                            <strong><?= Yii::t('frontend', 'Ishtirokchilar') ?>:</strong><?= Yii::t('frontend', 'Barcha faol agentlar') ?>
+                            <span id="participants-info"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // Sahifa yuklanganda agentlar sonini olish
+            document.addEventListener('DOMContentLoaded', function() {
+                fetch('/post/get-contest-participants-count')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            document.getElementById('participants-info').innerHTML =
+                                `<br><strong>Jami ishtirokchilar:</strong> ${data.count} ta agent`;
+                        } else {
+                            document.getElementById('participants-info').innerHTML =
+                                '<br><strong>Ishtirokchilar soni:</strong> Aniqlanmadi';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        document.getElementById('participants-info').innerHTML =
+                            '<br><strong>Ishtirokchilar soni:</strong> Xatolik';
+                    });
+            });
+        </script>
+    <?php endif; ?>
+
+
     <div class="form-group">
         <?= Html::submitButton($model->isNewRecord ? Yii::t('views', 'Create') : Yii::t('views', 'Update'), ['class' => 'btn btn-primary']) ?>
     </div>
@@ -265,3 +312,44 @@ $visible_field_in_types = Posts::_getVisibilityFields();
     <?php ActiveForm::end(); ?>
 
 </div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const contestTypeSelect = document.getElementById('contest-type-select');
+        const contestPreview = document.getElementById('contest-preview');
+        const selectedType = document.getElementById('selected-type');
+        const participantsCount = document.getElementById('participants-count');
+
+        if (contestTypeSelect) {
+            contestTypeSelect.addEventListener('change', function() {
+                const selectedValue = this.value;
+                const selectedText = this.options[this.selectedIndex].text;
+
+                if (selectedValue) {
+                    selectedType.textContent = selectedText;
+                    contestPreview.style.display = 'block';
+
+                    // Ajax orqali ishtirokchilar sonini olish
+                    fetch('/post/get-contest-participants-count?type=' + selectedValue)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                participantsCount.textContent = data.count + ' ta';
+                            } else {
+                                participantsCount.textContent = 'Aniqlanmadi';
+                            }
+                        })
+                        .catch(error => {
+                            participantsCount.textContent = 'Aniqlanmadi';
+                        });
+                } else {
+                    contestPreview.style.display = 'none';
+                }
+            });
+
+            // Mavjud qiymatni ko'rsatish (update paytida)
+            if (contestTypeSelect.value) {
+                contestTypeSelect.dispatchEvent(new Event('change'));
+            }
+        }
+    });
+</script>

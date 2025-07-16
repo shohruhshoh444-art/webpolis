@@ -4,9 +4,7 @@ use yii\helpers\Html;
 use yii\widgets\Pjax;
 use yii\grid\GridView;
 use yii\widgets\DetailView;
-use backend\widgets\PageSize;
 use backend\models\post\Posts;
-use backend\widgets\ActionsApply;
 use backend\modules\admin\components\Helper;
 
 /* @var $this yii\web\View */
@@ -20,43 +18,21 @@ if (Helper::checkRoute('index')) {
 }
 $this->params['breadcrumbs'][] = $this->title;
 
-$visible_field_in_types = Posts::_getVisibilityFields();
-
 ?>
 <div class="post-categories-view box box-info">
     <div class="box-body">
-
-<!--        <p class="btn-group">-->
-<!--            --><?php
-//            if (Helper::checkRoute('update'))
-//                echo Html::a(Yii::t('views', 'Update'), ['update', 'id' => $model->id], ['class' => 'btn btn-primary']);
-//
-//            if (Helper::checkRoute('delete'))
-//                echo Html::a(Yii::t('views', 'Delete'), ['delete', 'id' => $model->id], [
-//                    'class' => 'btn btn-danger',
-//                    'data' => [
-//                        'confirm' => Yii::t('views', 'Are you sure you want to delete this item?'),
-//                        'method' => 'post',
-//                    ],
-//                ]); ?>
-<!--        </p>-->
 
         <div class="row">
             <div class="col-md-8 col-lg-6">
                 <?= DetailView::widget([
                     'model' => $model,
                     'attributes' => [
-//                        'id',
                         'slug',
                         'name',
-//                        'description:ntext',
-//                        'meta_title',
-//                        'meta_keywords',
-//                        'meta_description:ntext',
                         [
                             'attribute' => 'image',
                             'format' => 'raw',
-                            'value' => Html::img($model->image, ['alt' => 'post','width' => '200',]),
+                            'value' => Html::img($model->image, ['alt' => 'post','width' => '200']),
                             'visible' => (Yii::$app->user->can('administrator')),
                         ],
                         [
@@ -68,13 +44,6 @@ $visible_field_in_types = Posts::_getVisibilityFields();
                         [
                             'attribute' => 'created_at',
                             'format' => 'date',
-                            'filter' => false,
-                            'visible' => (Yii::$app->user->can('administrator')),
-                        ],
-                        [
-                            'attribute' => 'updated_at',
-                            'format' => 'date',
-                            'filter' => false,
                             'visible' => (Yii::$app->user->can('administrator')),
                         ],
                     ],
@@ -83,41 +52,28 @@ $visible_field_in_types = Posts::_getVisibilityFields();
         </div>
 
         <h3><?= Html::encode(Yii::t('views', 'Posts')) ?></h3>
-        <p>
-            <?php if (Helper::checkRoute('create-item'))
-            if (Yii::$app->user->can('accessAdmin')):
-            echo Html::a(Yii::t('views', 'Create'), ['create-item', 'category_id' => $model->id], ['class' => 'btn btn-primary']);
-            endif;
-            ?>
 
-        </p><br>
+        <?php if (Helper::checkRoute('create-item') && Yii::$app->user->can('accessAdmin')): ?>
+            <p>
+                <?= Html::a(Yii::t('views', 'Create'), ['create-item', 'category_id' => $model->id], ['class' => 'btn btn-primary']) ?>
+            </p>
+        <?php endif; ?>
 
         <div class="row">
-            <div class="col-lg-10">
-                <?php
-//                ActionsApply::begin([
-//                    'action' => ['apply-items', 'category_id' => $model->id],
-//                    'template' => '<div class="form-inline margin-bottom-5">{list}{button}'
-//                ]);
-//
-//                echo PageSize::widget([
-//                    'template' => Helper::checkRoute('apply-items') ? '{list}&nbsp;{label}</div>' :
-//                        '<div class="form-inline margin-bottom-5">{list}&nbsp;{label}</div>'
-//                ]);
+            <div class="col-lg-12">
+                <?php Pjax::begin(['id' => 'pjax-gridview']); ?>
 
-                Pjax::begin();
-                echo GridView::widget([
+                <?= GridView::widget([
                     'dataProvider' => $dataProvider,
                     'filterModel' => $searchModel,
-                    'filterSelector' => 'select[name="per_page"]',
                     'columns' => [
                         ['class' => 'yii\grid\SerialColumn'],
-                        ['class' => 'yii\grid\CheckboxColumn'],
+//                        ['class' => 'yii\grid\CheckboxColumn'],
 
-                        [
-                            'attribute' => 'id',
-                            'options' => ['width' => '70'],
-                        ],
+//                        [
+//                            'attribute' => 'id',
+//                            'options' => ['width' => '70'],
+//                        ],
                         [
                             'attribute' => 'title',
                             'format' => 'raw',
@@ -145,6 +101,36 @@ $visible_field_in_types = Posts::_getVisibilityFields();
                             'format' => 'date',
                             'filter' => false,
                             'visible' => (Yii::$app->user->can('accessAdmin')),
+                        ],
+                        // ✅ G'oliblar kolumnasi
+                        [
+                            'label' => 'G\'olib(lar)',
+                            'format' => 'raw',
+                            'value' => function (Posts $data) {
+                                if ($data->category && $data->category->key === 'konkurs') {
+                                    $winners = \backend\models\post\ContestWinner::find()
+                                        ->where(['post_id' => $data->id])
+                                        ->with('user')
+                                        ->all();
+
+                                    if (empty($winners)) {
+                                        return '<span class="text-muted"><i> '. Yii::t('frontend', 'Belgilanmagan') .'</i></span>';
+                                    }
+
+                                    $winnerNames = [];
+                                    foreach ($winners as $winner) {
+                                        if ($winner->user) {
+                                            $fullName = trim($winner->user->first_name . ' ' . $winner->user->last_name);
+                                            $displayName = !empty($fullName) ? $fullName : $winner->user->username;
+                                            $winnerNames[] = '<span class="text-success"><i class="fa fa-trophy"></i> ' . Html::encode($displayName) . '</span>';
+                                        }
+                                    }
+
+                                    return implode('<br>', $winnerNames);
+                                }
+                                return '';
+                            },
+                            'options' => ['width' => '200'],
                         ],
 
                         [
@@ -175,11 +161,9 @@ $visible_field_in_types = Posts::_getVisibilityFields();
                             ]
                         ],
                     ],
-                ]);
+                ]) ?>
 
-                Pjax::end();
-//                ActionsApply::end();
-                ?>
+                <?php Pjax::end(); ?>
             </div>
         </div>
     </div>

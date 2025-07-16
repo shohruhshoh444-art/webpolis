@@ -66,6 +66,11 @@ class Posts extends ActiveRecord
 {
     const MAX_IMAGE_SIZE = 2; // MB
 
+    // ⭐ KONKURS TURLARI CONSTANTLARI
+//    const CONTEST_TYPE_AGENT = 'agent';
+//    const CONTEST_TYPE_CURATOR = 'curator';
+//    const CONTEST_TYPE_ALL = 'all';
+
     public $category_key; // for validation
 
     public $uploaded_images;
@@ -196,7 +201,21 @@ class Posts extends ActiveRecord
             [['created_by'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['created_by' => 'id']],
             [['deleted_by'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['deleted_by' => 'id']],
             [['updated_by'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['updated_by' => 'id']],
-        ];
+            // Konkurs uchun majburiy fieldlar (konkurs kategoriyasida)
+            [['published_date', 'end_date'], 'required', 'when' => function($model) {
+                return $model->category && $model->category->key === 'konkurs';
+            }],
+            // End date validation - boshlanish sanasidan keyin bo'lishi kerak
+            [['end_date'], 'compare', 'compareAttribute' => 'published_date', 'operator' => '>', 'when' => function($model) {
+                return $model->category && $model->category->key === 'konkurs';
+            }],
+//            [['contest_type'], 'string', 'max' => 20],
+//            [['contest_type'], 'validateContestType'],
+//            [['contest_type'], 'in', 'range' => self::getValidContestTypes()],
+//            [['contest_type'], 'required', 'when' => function($model) {
+//                return $model->category && $model->category->key === 'konkurs';
+//            }],
+            ];
     }
 
     /**
@@ -325,13 +344,7 @@ class Posts extends ActiveRecord
         return $this->hasMany(PostFile::className(), ['post_id' => 'id']);
     }
 
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getCategory()
-    {
-        return $this->hasOne(PostCategories::className(), ['id' => 'category_id']);
-    }
+
     public function getPostCategory()
     {
         return $this->hasOne(PostCategories::class, ['id' => 'category_id']);
@@ -405,6 +418,7 @@ class Posts extends ActiveRecord
                 PostCategories::KEY_CLIENTS,
                 PostCategories::KEY_PARTNERS,
                 PostCategories::KEY_INFORMER,
+                PostCategories::KEY_KONKURS,
                 ],
             'slug' => [
                 PostCategories::KEY_PRESS_CENTER,
@@ -428,15 +442,20 @@ class Posts extends ActiveRecord
                 PostCategories::KEY_VACANCY,
                 PostCategories::KEY_INFORMER,
                 PostCategories::KEY_HOW_SERVICE,
+                PostCategories::KEY_KONKURS,
                 ],
             'icon' => [
                 ],
+            'title' => [
+                PostCategories::KEY_KONKURS,
+            ],
             'svg_code' => [
                 ],
             'file' => [
                 PostCategories::KEY_FILES,
                 ],
             'video_url' => [
+                PostCategories::KEY_VIDEO_FOR_AGENT,
                 PostCategories::KEY_FILES,
             ],
             'url' => [
@@ -445,6 +464,7 @@ class Posts extends ActiveRecord
                 ],
             'published_date' => [
                 PostCategories::KEY_FILES,
+                PostCategories::KEY_KONKURS, // ← BU QATOR QO'SHILADI
                 ],
             'address' => [
                 PostCategories::KEY_BRANCHES,
@@ -511,6 +531,7 @@ class Posts extends ActiveRecord
                 ],
             'end_date'=>[
                 PostCategories::KEY_FILES,
+                PostCategories::KEY_KONKURS, // ← BU QATOR QO'SHILADI
             ],
         ];
     }
@@ -575,6 +596,264 @@ class Posts extends ActiveRecord
                 }
             }
         }
+    }
+
+    // ========== KONKURS METHODLARI (MAVJUD FIELDLAR BILAN) ==========
+
+    /**
+     * Konkurs faolmi?
+     *
+     */
+    public function isContestActive()
+    {
+        if (!$this->isContest()) {
+            return false;
+        }
+
+        $now = time();
+        $start = $this->published_date ? strtotime($this->published_date) : 0;
+        $end = $this->end_date ? strtotime($this->end_date) : 0;
+
+        return $this->status === self::STATUS_ACTIVE &&
+            $start <= $now &&
+            $now <= $end;
+    }
+
+    /**
+     * Konkurs tugaganmi?
+     */
+    public function isContestFinished()
+    {
+        if (!$this->isContest()) {
+            return false;
+        }
+
+        $now = time();
+        $end = $this->end_date ? strtotime($this->end_date) : 0;
+
+        return $end > 0 && $now > $end;
+    }
+
+    /**
+     * ✅ YANGI: Konkurs hali boshlanmaganmi?
+     * @return bool
+     */
+    public function isContestComing()
+    {
+        if (!$this->isContest()) {
+            return false;
+        }
+
+        $now = time();
+        $start = $this->published_date ? strtotime($this->published_date) : 0;
+
+        return $this->status === self::STATUS_ACTIVE &&
+            $start > 0 &&
+            $now < $start;
+    }
+
+    /**
+     * Konkurs g'oliblari bormi?
+     */
+    public function hasWinners()
+    {
+        return $this->getContestWinners()->count() > 0;
+    }
+
+    /**
+     * Konkurs g'oliblari
+     */
+    public function getContestWinners()
+    {
+        return $this->hasMany(ContestWinner::class, ['post_id' => 'id']);
+    }
+
+    /**
+     * G'olib belgilash
+     * @param int $userId Agent ID
+     * @param string $prizeText Sovrin tavsifi
+     * @return bool
+     */
+    public function setWinner($userId, $prizeText = null)
+    {
+        if (!$this->isContest()) {
+            return false;
+        }
+
+        $winner = ContestWinner::setWinner($this->id, $userId, $prizeText);
+        return $winner !== false;
+    }
+
+    /**
+     * G'olibni o'chirish
+     * @param int $userId Agent ID
+     * @return bool
+     */
+    public function removeWinner($userId)
+    {
+        if (!$this->isContest()) {
+            return false;
+        }
+
+        $winner = ContestWinner::findOne(['post_id' => $this->id, 'user_id' => $userId]);
+        return $winner ? $winner->delete() : false;
+    }
+
+    /**
+     * Konkurs ma'lumotlarini array shaklida qaytarish
+     */
+    public function getContestInfo()
+    {
+        if (!$this->isContest()) {
+            return null;
+        }
+
+        $winners = [];
+        foreach ($this->contestWinners as $winner) {
+            $winners[] = [
+                'id' => $winner->id,
+                'user_id' => $winner->user_id,
+                'user' => $winner->user ? [
+                    'id' => $winner->user->id,
+                    'username' => $winner->user->username,
+                    'full_name' => $winner->user->getFullName(),
+                ] : null,
+                'prize_text' => $winner->prize_text,
+                'created_at' => $winner->created_at,
+            ];
+        }
+
+        return [
+            'id' => $this->id,
+            'title' => $this->title,
+            'description' => $this->body,
+            'image' => $this->image,
+            'start_date' => $this->published_date,
+            'end_date' => $this->end_date,
+            'status' => $this->status,
+            'is_active' => $this->isContestActive(),
+            'is_finished' => $this->isContestFinished(),
+            'has_winners' => $this->hasWinners(),
+            'winners' => $winners,
+            'winners_count' => count($winners),
+        ];
+    }
+
+    /**
+     * Faol konkurslarni olish
+     */
+    public static function getActiveContests()
+    {
+        return self::find()
+            ->joinWith('category')
+            ->where(['post_categories.key' => 'konkurs'])
+            ->andWhere(['posts.status' => self::STATUS_ACTIVE])
+            ->andWhere(['<=', 'posts.published_date', date('Y-m-d H:i:s')])
+            ->andWhere(['>=', 'posts.end_date', date('Y-m-d H:i:s')])
+            ->orderBy(['posts.published_date' => SORT_DESC])
+            ->all();
+    }
+
+    /**
+     * Tugagan konkurslarni olish
+     */
+    public static function getFinishedContests()
+    {
+        return self::find()
+            ->joinWith('category')
+            ->where(['post_categories.key' => 'konkurs'])
+            ->andWhere(['posts.status' => self::STATUS_ACTIVE])
+            ->andWhere(['<', 'posts.end_date', date('Y-m-d H:i:s')])
+            ->orderBy(['posts.end_date' => SORT_DESC])
+            ->all();
+    }
+
+    /**
+     * Agent yutuqlarini olish
+     * @param int $userId Agent ID
+     * @return array Contest info array
+     */
+    public static function getAgentContestWins($userId)
+    {
+        $winners = ContestWinner::getAgentWins($userId);
+        $contests = [];
+
+        foreach ($winners as $winner) {
+            if ($winner->post && $winner->post->isContest()) {
+                $contestInfo = $winner->post->getContestInfo();
+                $contestInfo['my_prize'] = $winner->prize_text;
+                $contestInfo['won_at'] = $winner->created_at;
+                $contests[] = $contestInfo;
+            }
+        }
+
+        return $contests;
+    }
+
+//    /**
+//     * Database dan mavjud rollarni olish va contest types yaratish
+//     * @return array
+//     */
+//    public static function getContestTypeArray($type = null)
+//    {
+//        // Database dan mavjud rollarni olish
+//        $availableRoles = self::getAvailableRoles();
+//
+//        $array = [];
+//
+//        // Dynamic ravishda array yaratish
+//        if (in_array('agent', $availableRoles)) {
+//            $array['agent'] = 'Agentlar o\'rtasida';
+//        }
+//
+//        if (in_array('curator', $availableRoles)) {
+//            $array['curator'] = 'Kuratorlar o\'rtasida';
+//        }
+//
+//        // Agent va curator ikkalasi ham bor bo'lsa - "all" variant qo'shish
+//        if (in_array('agent', $availableRoles) && in_array('curator', $availableRoles)) {
+//            $array['all'] = 'Barcha ishtirokchilar (Agent + Kurator)';
+//        }
+//
+//        return $type === null ? $array : ($array[$type] ?? 'Noma\'lum');
+//    }
+    /**
+     * Database dan mavjud rollarni olish
+     * @return array
+     */
+    public static function getAvailableRoles()
+    {
+        static $roles = null;
+
+        if ($roles === null) {
+            try {
+                $roles = Yii::$app->db->createCommand(
+                    "SELECT DISTINCT item_name FROM auth_assignment WHERE item_name IN ('agent', 'curator')"
+                )->queryColumn();
+            } catch (Exception $e) {
+                // Fallback - agar database muammosi bo'lsa
+                $roles = [];
+            }
+        }
+
+        return $roles;
+    }
+
+    /**
+     * Bu post konkursmi?
+     * @return bool
+     */
+    public function isContest()
+    {
+        return $this->category && $this->category->key === 'konkurs';
+    }
+
+    /**
+     * Konkurs kategoriyasiga tegishli relation
+     */
+    public function getCategory()
+    {
+        return $this->hasOne(PostCategories::class, ['id' => 'category_id']);
     }
 
 }
