@@ -47,6 +47,7 @@ class Company extends \yii\db\ActiveRecord
 {
     const STATUS_ACTIVE = 1;
     const STATUS_INACTIVE = 0;
+    const STATUS_DELETED = -1;
 
     const COMPANY_DEFAULT = 1;
     const COMPANY_KS = 1;
