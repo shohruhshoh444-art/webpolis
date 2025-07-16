@@ -95,15 +95,15 @@ class SignupForm extends Model
                 'targetClass' => '\common\models\User',
                 'message' => 'Bu username allaqachon ishlatilgan',
                 'filter' => function ($query) {
-                // UPDATE scenario'larida hozirgi user'ni exclude qilish
-                if (in_array($this->scenario, [
-                        self::SCENARIO_USER_UPDATE,
-                        self::SCENARIO_CURATOR_UPDATE,
-                        self::SCENARIO_AGENT_UPDATE
-                    ]) && !empty($this->id)) {
-                    $query->andWhere(['not', ['id' => $this->id]]);
-                }
-            }],
+                    // UPDATE scenario'larida hozirgi user'ni exclude qilish
+                    if (in_array($this->scenario, [
+                            self::SCENARIO_USER_UPDATE,
+                            self::SCENARIO_CURATOR_UPDATE,
+                            self::SCENARIO_AGENT_UPDATE
+                        ]) && !empty($this->id)) {
+                        $query->andWhere(['!=', 'id', $this->id]); // ⭐ TUZATILDI: 'not' o'rniga '!='
+                    }
+                }],
 
             ['latitude', 'number', 'min' => -90, 'max' => 90],
             ['longitude', 'number', 'min' => -180, 'max' => 180],
@@ -177,7 +177,7 @@ class SignupForm extends Model
             // ⭐ YANGI: Phone unique validation (barcha scenario'lar uchun)
             [['phone'], 'unique',
                 'targetClass' => '\common\models\User',
-                'message' => 'Bu telfon raqami allaqachon ishlatilgan',
+                'message' => 'Bu telefon raqami allaqachon ishlatilgan',
                 'filter' => function ($query) {
                     // UPDATE scenario'larida hozirgi user'ni exclude qilish
                     if (in_array($this->scenario, [
@@ -185,11 +185,24 @@ class SignupForm extends Model
                             self::SCENARIO_CURATOR_UPDATE,
                             self::SCENARIO_AGENT_UPDATE
                         ]) && !empty($this->id)) {
-                        $query->andWhere(['not', ['id' => $this->id]]);
+                        $query->andWhere(['!=', 'id', $this->id]); // ⭐ TUZATILDI: 'not' o'rniga '!='
                     }
-                },
-                'message' => 'Bu telefon raqami allaqachon ishlatilgan'
-            ],
+                }],
+            // ⭐ QOSHIMCHA: Username ham phone field'i bilan unique bo'lishi kerak
+            [['username'], 'unique',
+                'targetClass' => '\common\models\User',
+                'targetAttribute' => 'phone', // username phone field'i bilan unique
+                'message' => 'Bu telefon raqami allaqachon ishlatilgan',
+                'filter' => function ($query) {
+                    if (in_array($this->scenario, [
+                            self::SCENARIO_USER_UPDATE,
+                            self::SCENARIO_CURATOR_UPDATE,
+                            self::SCENARIO_AGENT_UPDATE
+                        ]) && !empty($this->id)) {
+                        $query->andWhere(['!=', 'id', $this->id]);
+                    }
+                }],
+
 //            // Phone unique validation ham qo'shish kerak:
 //            [['phone'], 'unique',
 //                'targetClass' => '\common\models\User',
@@ -594,12 +607,17 @@ class SignupForm extends Model
      */
     public function updateUserInformation(User $user): bool
     {
-        if (!$this->validate())
+        // ⭐ MUHIM: ID ni to'g'ri set qilish
+        $this->id = $user->id;
+
+        // ⭐ VALIDATION - agar fail bo'lsa to'xtatish
+        if (!$this->validate()) {
             return false;
+        }
 
         // ROLE TEKSHIRISH
         $userRole = User::getRoleName($user->id);
-        $isCurrentUser = ($user->id == Yii::$app->user->getId()); // Hozirgi foydalanuvchimi?
+        $isCurrentUser = ($user->id == Yii::$app->user->getId());
 
         // ⭐ SECURITY O'ZGARISHLARINI TRACKING QILISH
         $securityChanges = false;
@@ -609,6 +627,19 @@ class SignupForm extends Model
             if (!empty($this->phone)) {
                 $newUsername = clear_phone_full($this->phone);
                 $newPhone = clear_phone_full($this->phone);
+
+                // ⭐ DOUBLE CHECK: Manual duplicate check
+                if ($user->username !== $newUsername) {
+                    $existingUser = User::find()
+                        ->where(['username' => $newUsername])
+                        ->andWhere(['!=', 'id', $user->id])
+                        ->one();
+
+                    if ($existingUser) {
+                        $this->addError('phone', 'Bu telefon raqami allaqachon ishlatilgan!');
+                        return false;
+                    }
+                }
 
                 // Username yoki phone o'zgarganmi?
                 if ($user->username !== $newUsername || $user->phone !== $newPhone) {
@@ -628,7 +659,7 @@ class SignupForm extends Model
                     $securityChanges = true;
                     Yii::info("Security change detected: phone change for user {$user->id}", 'auth-update');
                 }
-                $user->phone = $$newPhone;
+                $user->phone = $newPhone; // ⭐ TYPO TUZATISH: $$newPhone -> $newPhone
             }
         }
 
@@ -663,6 +694,77 @@ class SignupForm extends Model
             return false;
         }
     }
+//    public function updateUserInformation(User $user): bool
+//    {
+//        if (!$this->validate())
+//            return false;
+//
+//        // ROLE TEKSHIRISH
+//        $userRole = User::getRoleName($user->id);
+//        $isCurrentUser = ($user->id == Yii::$app->user->getId()); // Hozirgi foydalanuvchimi?
+//
+//        // ⭐ SECURITY O'ZGARISHLARINI TRACKING QILISH
+//        $securityChanges = false;
+//
+//        // FAQAT AGENT/SUBAGENT/CURATOR UCHUN USERNAME VA PHONE UPDATE
+//        if (in_array($userRole, ['agent', 'subagent', 'curator'])) {
+//            if (!empty($this->phone)) {
+//                $newUsername = clear_phone_full($this->phone);
+//                $newPhone = clear_phone_full($this->phone);
+//
+//                // Username yoki phone o'zgarganmi?
+//                if ($user->username !== $newUsername || $user->phone !== $newPhone) {
+//                    $securityChanges = true;
+//                    Yii::info("Security change detected: username/phone change for user {$user->id}", 'auth-update');
+//                }
+//
+//                $this->username = $newUsername;
+//                $user->username = $newUsername;
+//                $user->phone = $newPhone;
+//            }
+//        } else {
+//            // ADMINISTRATOR/ADMIN/MODERATOR UCHUN - USERNAME O'ZGARMASIN
+//            if (!empty($this->phone)) {
+//                $newPhone = clear_phone_full($this->phone);
+//                if ($user->phone !== $newPhone) {
+//                    $securityChanges = true;
+//                    Yii::info("Security change detected: phone change for user {$user->id}", 'auth-update');
+//                }
+//                $user->phone = $$newPhone;
+//            }
+//        }
+//
+//        $user->first_name = $this->first_name;
+//        $user->last_name = $this->last_name;
+//        $user->middle_name = $this->middle_name;
+//        $user->status = $this->status;
+//        $user->address = $this->address;
+//
+//        // Birth date - form formatdan DB formatiga o'girish
+//        $user->birth_date = $this->convertDateToDb($this->birth_date);
+//        $user->latitude = $this->latitude;
+//        $user->longitude = $this->longitude;
+//        $user->district_id = $this->district_id;
+//        $user->pass_series = strtoupper($this->pass_series);
+//        $user->pass_number = $this->pass_number;
+//
+//        // ⭐ AUTH KEY LOGIC - FAQAT SECURITY O'ZGARISHLARIDA
+//        if (!empty($this->password)) {
+//            // PASSWORD O'ZGARSA - har doim auth key yangilash
+//            $user->setPassword($this->password);
+//            $user->generateAuthKey();
+//        } elseif ($securityChanges) {
+//            // USERNAME/PHONE O'ZGARSA - auth key yangilash
+//            $user->generateAuthKey();
+//        }
+//
+//        if ($user->save()) {
+//            return true;
+//        } else {
+//            Yii::$app->session->addFlash('error', _generate_error($user->errors));
+//            return false;
+//        }
+//    }
 
 
     /**
