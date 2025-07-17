@@ -259,6 +259,18 @@ $visible_field_in_types = Posts::_getVisibilityFields();
     </div>
 
     <?php if ($model->category && $model->category->key === 'konkurs'): ?>
+        <?php
+        // ✅ PHP da agentlar sonini hisoblash
+        try {
+            $agentsCount = \common\models\User::find()
+                ->leftJoin('auth_assignment', 'auth_assignment.user_id = user.id')
+                ->where(['auth_assignment.item_name' => 'agent'])
+                ->andWhere(['user.status' => \common\models\User::STATUS_ACTIVE])
+                ->count();
+        } catch (Exception $e) {
+            $agentsCount = 0;
+        }
+        ?>
         <!-- KONKURS MA'LUMOTLARI BO'LIMI -->
         <div class="row">
             <div class="col-md-12">
@@ -273,35 +285,13 @@ $visible_field_in_types = Posts::_getVisibilityFields();
                     <div class="box-body">
                         <div class="alert alert-info">
                             <i class="fa fa-info-circle"></i>
-                            <strong><?= Yii::t('frontend', 'Ishtirokchilar') ?>:</strong><?= Yii::t('frontend', 'Barcha faol agentlar') ?>
+                            <strong><?= Yii::t('frontend', 'Ishtirokchilar') ?>:</strong> <?= $agentsCount ?> <?= Yii::t('frontend', 'ta faol agent') ?>
                             <span id="participants-info"></span>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-
-        <script>
-            // Sahifa yuklanganda agentlar sonini olish
-            document.addEventListener('DOMContentLoaded', function() {
-                fetch('/post/get-contest-participants-count')
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            document.getElementById('participants-info').innerHTML =
-                                `<br><strong>Jami ishtirokchilar:</strong> ${data.count} ta agent`;
-                        } else {
-                            document.getElementById('participants-info').innerHTML =
-                                '<br><strong>Ishtirokchilar soni:</strong> Aniqlanmadi';
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                        document.getElementById('participants-info').innerHTML =
-                            '<br><strong>Ishtirokchilar soni:</strong> Xatolik';
-                    });
-            });
-        </script>
     <?php endif; ?>
 
 

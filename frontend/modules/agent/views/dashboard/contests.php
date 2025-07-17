@@ -138,6 +138,14 @@ $css = <<<CSS
     position: relative;
 }
 
+.contest-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 8px 8px 0 0;
+    margin-bottom: 1rem;
+}
+
 .contest-title {
     font-size: 1.1rem;
     font-weight: 600;
@@ -198,7 +206,13 @@ $css = <<<CSS
 .contest-winners {
     margin-bottom: 1rem;
 }
+.contest-header.with-image {
+    padding-top: 1rem;
+}
 
+.contest-header.without-image {
+    padding-top: 1.5rem;
+}
 .winners-title {
     font-size: 0.9rem;
     font-weight: 600;
@@ -311,7 +325,9 @@ $css = <<<CSS
         padding: 1.5rem;
         margin: 1rem 0;
     }
-    
+    .contest-image {
+        height: 150px;
+    }
     .contests-header h1 {
         font-size: 1.5rem;
     }
@@ -617,7 +633,10 @@ $this->registerCss($css);
             <div class="contests-grid">
                 <?php foreach ($allContests as $contest): ?>
                     <div class="contest-card">
-                        <!-- Contest Header -->
+                        <!-- Contest Image -->
+                        <?php if (!empty($contest['image'])): ?>
+                            <img src="<?= $contest['image'] ?>" alt="<?= Html::encode($contest['title']) ?>" class="contest-image">
+                        <?php endif; ?>
                         <div class="contest-header">
                             <h3 class="contest-title"><?= Html::encode($contest['title']) ?></h3>
                             <div class="contest-date">

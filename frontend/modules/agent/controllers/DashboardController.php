@@ -310,11 +310,17 @@ class DashboardController extends Controller
             // ✅ CONTESTS ARRAY YARATISH (Pagination bilan)
             $allContests = [];
             foreach ($dataProvider->getModels() as $contest) {
+                // ✅ To'g'ridan-to'g'ri database'dan image olish
+                $imageUrl = Yii::$app->db->createCommand(
+                    'SELECT image FROM posts WHERE id = :id'
+                )->bindValue(':id', $contest->id)->queryScalar();
+
                 $contestData = [
                     'id' => $contest->id,
                     'title' => $contest->title,
                     'summary' => $contest->summary,
                     'body' => $contest->body,
+                    'image' => $imageUrl ?: null,  // ← BU QATOR QO'SHILADI
                     'created_at' => $contest->created_at,
                     'published_date' => $contest->published_date,
                     'end_date' => $contest->end_date,
