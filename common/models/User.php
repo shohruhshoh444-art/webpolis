@@ -21,6 +21,7 @@ use yii\helpers\Url;
 use yii\web\Cookie;
 use yii\web\IdentityInterface;
 use yii\web\UnauthorizedHttpException;
+use common\models\AuthAssignment;
 
 /**
  * User model
@@ -149,6 +150,24 @@ class User extends ActiveRecord implements IdentityInterface
             return $user;
         }
     }
+    public static function getCuratorsAsArray(): array
+    {
+        return ArrayHelper::map(
+            self::find()
+                ->joinWith('authAssignments')
+                ->where(['auth_assignment.item_name' => self::USER_ROLE_CURATOR])
+                ->all(),
+            'id',
+            'username'
+        );
+    }
+
+
+    public function getAuthAssignments()
+    {
+        return $this->hasMany(AuthAssignment::class, ['user_id' => 'id']);
+    }
+
 
     /**
      * Finds user by username
@@ -777,11 +796,7 @@ class User extends ActiveRecord implements IdentityInterface
     /**
      * Auth assignments relation qo'shish
      */
-    public function getAuthAssignments()
-    {
-        return $this->hasMany(\yii\db\ActiveRecord::className(), ['user_id' => 'id'])
-            ->from('auth_assignment');
-    }
+
 
     /**
      * Konkurs ishtirokchilarini olish (faqat agentlar)

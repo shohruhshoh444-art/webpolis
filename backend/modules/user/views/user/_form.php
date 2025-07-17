@@ -3,6 +3,7 @@
 use backend\models\insurance\InsuranceProduct;
 use backend\modules\policy\models\Company;
 use backend\modules\user\models\UserProduct;
+use common\models\User;
 use kartik\daterange\DateRangePicker;
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
@@ -199,7 +200,7 @@ use yii\helpers\Url;
     </div>
 
     <div class="row">
-        <div class="col-lg-6 col-md-6 col-sm-6 col-6">
+        <div class="col-md-4 ">
             <?php $label = $model->getAttributeLabel('phone'); ?>
             <?= $form->field($model, 'phone', ['options' => ['class' => 'form-group']])->textInput([
                 'type' => 'tel',
@@ -211,6 +212,11 @@ use yii\helpers\Url;
         <div class="col-md-4">
             <?= $form->field($model, 'status')->dropDownList($model->getStatusArray()) ?>
         </div>
+        <?php if (empty($model->id)): ?>
+            <div class="col-md-4">
+                <?= $form->field($model, 'user_id')->dropDownList(User::getCuratorsAsArray()) ?>
+            </div>
+        <?php endif; ?>
     </div>
     <?php if (!empty($products) && !empty($modelItems)): ?>
         <div class="user-product-form  box box-body mt-4">

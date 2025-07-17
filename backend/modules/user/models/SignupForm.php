@@ -77,6 +77,7 @@ class SignupForm extends Model
     public $password;
     public $password_repeat;
     public $status;
+    public $user_id;
     public $verify_code;
     public $offer;
 //    private array $cards;
@@ -97,14 +98,14 @@ class SignupForm extends Model
 
             ['latitude', 'number', 'min' => -90, 'max' => 90],
             ['longitude', 'number', 'min' => -180, 'max' => 180],
-            [['username', 'first_name', 'last_name'], 'string', 'min' => 2, 'max' => 32],
+            [['username', 'first_name', 'last_name'], 'safe',],
 
             // Birth date validation - yangilangan
             ['birth_date', 'required', 'message' => 'Tug\'ilgan sanani kiriting'],
             ['birth_date', 'validateBirthDate'], // Custom validator
 
 
-            [['middle_name', 'status', 'latitude', 'longitude', 'region_id', 'district_id', 'birth_date', 'address', 'cards'], 'safe'],
+            [['middle_name', 'status','user_id', 'latitude', 'longitude', 'region_id', 'district_id', 'birth_date', 'address', 'cards'], 'safe'],
 
             //            ['birth_date', 'date', 'format' => 'php:d.m.Y', 'message' => 'Sana noto\'g\'ri formatda'],
             //            ['birth_date', 'date', 'format' => 'dd.MM.yyyy'], // aniqroq qoida
@@ -421,37 +422,28 @@ class SignupForm extends Model
     {
         $user = new User();
 
-        // USERNAME allaqachon beforeValidate() da to'g'ri yaratilgan!
         $user->username = $this->username;
 
-        // Phone field'ini set qilish (agar bor bo'lsa)
         if (!empty($this->phone)) {
             $user->phone = clear_phone_full($this->phone);
         }
-
-        // Phone bo'sh bo'lmasa username yaratish
-//        if (!empty($this->phone)) {
-//            $user->username = clear_phone_full($this->phone);
-//            $user->phone = clear_phone_full($this->phone);
-//        } else {
-//            $user->username = 'user_' . time() . '_' . rand(1000, 9999);
-//        }
 
         $user->email = $this->email;
         $user->first_name = $this->first_name;
         $user->last_name = $this->last_name;
         $user->middle_name = $this->middle_name;
-        $user->birth_date = $this->convertDateToDb($this->birth_date); // Convert to DB format
+        $user->birth_date = $this->convertDateToDb($this->birth_date);
         $user->latitude = $this->latitude;
         $user->longitude = $this->longitude;
         $user->district_id = $this->district_id;
         $user->address = $this->address;
-        $user->pass_series = strtoupper($this->pass_series); // Katta harfga o'tkazish
+        $user->pass_series = strtoupper($this->pass_series);
         $user->pass_number = $this->pass_number;
-
         $user->image = $this->image;
         $user->status = $this->status;
-        $user->user_id = Yii::$app->user->getId();
+
+        $user->user_id = $this->user_id;
+
         $user->setPassword($this->password);
         $user->generateAuthKey();
 
