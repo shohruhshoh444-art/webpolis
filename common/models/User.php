@@ -158,7 +158,7 @@ class User extends ActiveRecord implements IdentityInterface
                 ->where(['auth_assignment.item_name' => self::USER_ROLE_CURATOR])
                 ->all(),
             'id',
-            'username'
+            'first_name'
         );
     }
 
