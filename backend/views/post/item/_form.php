@@ -282,13 +282,13 @@ $visible_field_in_types = Posts::_getVisibilityFields();
                         <small class="text-muted"><?= Yii::t('frontend', 'Bu konkurs agentlar o\'rtasida bo\'lib o\'tadi.') ?> </small>
                     </div>
 
-                    <div class="box-body">
-                        <div class="alert alert-info">
-                            <i class="fa fa-info-circle"></i>
-                            <strong><?= Yii::t('frontend', 'Ishtirokchilar') ?>:</strong> <?= $agentsCount ?> <?= Yii::t('frontend', 'ta faol agent') ?>
-                            <span id="participants-info"></span>
-                        </div>
-                    </div>
+<!--                    <div class="box-body">-->
+<!--                        <div class="alert alert-info">-->
+<!--                            <i class="fa fa-info-circle"></i>-->
+<!--                            <strong>--><?php //= Yii::t('frontend', 'Ishtirokchilar') ?><!--:</strong> --><?php //= $agentsCount ?><!-- --><?php //= Yii::t('frontend', 'ta faol agent') ?>
+<!--                            <span id="participants-info"></span>-->
+<!--                        </div>-->
+<!--                    </div>-->
                 </div>
             </div>
         </div>
