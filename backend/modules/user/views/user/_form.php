@@ -214,7 +214,7 @@ use yii\helpers\Url;
         </div>
         <?php if (empty($model->id)): ?>
             <div class="col-md-4">
-                <?= $form->field($model, 'user_id')->dropDownList(User::getCuratorsAsArray()) ?>
+                <?= $form->field($model, 'user_id')->label(Yii::t('frontend', 'Kurator'))->dropDownList(User::getCuratorsAsArray()) ?>
             </div>
         <?php endif; ?>
     </div>
