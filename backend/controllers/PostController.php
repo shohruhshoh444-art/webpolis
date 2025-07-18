@@ -5,6 +5,8 @@ namespace backend\controllers;
 use backend\models\product\Products;
 use Yii;
 use yii\data\ActiveDataProvider;
+use yii\db\Exception;
+use yii\db\StaleObjectException;
 use yii\imagine\Image;
 use yii\web\Controller;
 use yii\filters\VerbFilter;
@@ -18,6 +20,9 @@ use backend\models\post\PostCategoriesSearch;
 use backend\models\product\search\ProductsSearch;
 use yii\web\Response;
 use yii\web\UploadedFile;
+use backend\models\post\ContestWinner;
+use common\models\User;
+
 
 /**
  * PostController implements the CRUD actions for PostCategories model.
@@ -38,6 +43,7 @@ class PostController extends Controller
             ],
         ];
     }
+// ========== POST CATEGORIES ACTIONS ==========
 
     /**
      * Lists all PostCategories models.
@@ -53,32 +59,49 @@ class PostController extends Controller
             'dataProvider' => $dataProvider,
         ]);
     }
-
-    public function actionVideo(){
-        $posts = Posts::find()
-            ->where(['status' => 1])
-            ->andWhere(['!=', 'video_url', ''])
-            ->andWhere(['is not', 'video_url', null])
-            ->all();
-
-        return $this->render('video', [
-            'posts' => $posts
-        ]);    }
+//    /**
+//     * Lists all PostCategories models.
+//     * @return mixed
+//     */
+//    public function actionIndex()
+//    {
+//        $searchModel = new PostCategoriesSearch();
+//        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+//        $model = new PostCategories();
+//
+//        return $this->render('index', [
+//            'searchModel' => $searchModel,
+//            'dataProvider' => $dataProvider,
+//            'model' => $model,
+//        ]);
+//    }
 
     /**
      * Displays a single PostCategories model.
      * @param integer $id
      * @return mixed
+     * @throws NotFoundHttpException
      */
     public function actionView($id)
     {
+        $model = $this->findModel($id);
         $searchModel = new PostsSearch(['category_id' => $id]);
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+        // Konkurs kategoriyasini olish
+        $konkursCategory = \backend\models\post\PostCategories::findOne(['key' => 'konkurs']);
+        // Konkurs kategoriyasiga filter qo'shish
+        if (!isset($queryParams['PostSearch']['category_id'])) {
+            $queryParams['PostSearch']['category_id'] = $konkursCategory->id;
+        }
+
+        // ✅ Winner model - har doim yaratish (view.php da ishlatiladi)
+        $winnerModel = new ContestWinner();
 
         return $this->render('view', [
             'model' => $this->findModel($id),
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
+            'winnerModel' => $winnerModel, // ✅ QO'SHILDI
         ]);
     }
 
@@ -86,6 +109,7 @@ class PostController extends Controller
      * Creates a new PostCategories model.
      * If creation is successful, the browser will be redirected to the 'view' page.
      * @return mixed
+     * @throws Exception
      */
     public function actionCreate()
     {
@@ -109,8 +133,10 @@ class PostController extends Controller
      * If update is successful, the browser will be redirected to the 'view' page.
      * @param integer $id
      * @return mixed
+     * @throws Exception
+     * @throws NotFoundHttpException
      */
-    public function actionUpdate($id)
+    public function actionUpdate(int $id)
     {
         $model = $this->findModel($id);
 
@@ -132,7 +158,7 @@ class PostController extends Controller
      * @param integer $id
      * @return mixed
      */
-    public function actionDelete($id)
+    public function actionDelete(int $id)
     {
         $this->findModel($id)->delete();
 
@@ -146,7 +172,7 @@ class PostController extends Controller
      * @return PostCategories the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
-    protected function findModel($id)
+    protected function findModel(int $id): PostCategories
     {
         if (($model = PostCategories::findOne($id)) !== null) {
             return $model;
@@ -155,19 +181,57 @@ class PostController extends Controller
         }
     }
 
-    /* ********** Posts Model ********** */
+
+
+    // ========== POSTS ACTIONS ==========
+
+    /**
+     * Video posts
+     */
+    public function actionVideo()
+    {
+        $posts = Posts::find()
+            ->where(['status' => 1])
+            ->andWhere(['!=', 'video_url', ''])
+            ->andWhere(['is not', 'video_url', null])
+            ->all();
+
+        return $this->render('video', [
+            'posts' => $posts
+        ]);
+    }
 
     /**
      * Displays a single Posts model.
      * @param integer $id
      * @return mixed
+     * @throws NotFoundHttpException
      */
     public function actionViewItem($id)
     {
         $model = $this->findModelItem($id);
 
+        // ✅ Winners load qilish (faqat konkurs uchun)
+        $winners = [];
+        $winnerModel = null;
+
+        if ($model->category && $model->category->key === 'konkurs') {
+            // Mavjud g'oliblar
+            $winners = \backend\models\post\ContestWinner::find()
+                ->where(['post_id' => $model->id])
+                ->with('user')
+                ->orderBy(['created_at' => SORT_ASC])
+                ->all();
+
+            // Modal form uchun model
+            $winnerModel = new \backend\models\post\ContestWinner();
+            $winnerModel->post_id = $model->id; // Pre-set post ID
+        }
+
         return $this->render('item/view', [
             'model' => $model,
+            'winners' => $winners,
+            'winnerModel' => $winnerModel,
         ]);
     }
 
@@ -185,7 +249,7 @@ class PostController extends Controller
 
         if ($model->load(Yii::$app->request->post())) {
             if (!empty($model->published_date)) {
-                $model->published_date = date('Y-m-d',strtotime($model->published_date));
+                $model->published_date = date('Y-m-d', strtotime($model->published_date));
             }
             if ($model->save()) {
                 return $this->redirect(['view-item', 'id' => $model->id]);
@@ -214,7 +278,7 @@ class PostController extends Controller
 
         if ($model->load(Yii::$app->request->post())) {
             if (!empty($model->published_date)) {
-                $model->published_date = date('Y-m-d',strtotime($model->published_date));
+                $model->published_date = date('Y-m-d', strtotime($model->published_date));
             }
             if ($model->save()) {
                 return $this->redirect(['view-item', 'id' => $model->id]);
@@ -325,6 +389,8 @@ class PostController extends Controller
     }
 
 
+// ========== UPLOAD ACTIONS ==========
+
     /**
      * Upload Post Image.
      * @return object
@@ -336,7 +402,7 @@ class PostController extends Controller
         if ($file_image = UploadedFile::getInstancesByName('_image')) {
             foreach ($file_image as $file) {
                 $folder = '/post/images/';
-                $directory = Yii::getAlias('@uploadsPath'.$folder);
+                $directory = Yii::getAlias('@uploadsPath' . $folder);
                 if (!is_dir($directory)) {
                     \yii\helpers\FileHelper::createDirectory($directory);
                 }
@@ -369,5 +435,735 @@ class PostController extends Controller
         return ($post = Yii::$app->request->post()) ? $post['key'] : null;
     }
 
+
+    // ========== AJAX ACTIONS ==========
+
+    /**
+     * PostgreSQL uchun optimallashtirilgan Konkurs search
+     * ✅ Faqat g'olibsiz konkurslarni qaytaradi
+     */
+    public function actionSearchContests()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+        $search = trim(Yii::$app->request->get('search', ''));
+
+        try {
+            $contestCategory = \backend\models\post\PostCategories::findOne(['key' => 'konkurs']);
+            if (!$contestCategory) {
+                return ['results' => []];
+            }
+
+            // ✅ Faqat g'olibsiz konkurslarni qidirish
+            $query = \backend\models\post\Posts::find()
+                ->leftJoin('contest_winners cw', 'cw.post_id = posts.id')
+                ->where(['posts.category_id' => $contestCategory->id])
+                ->andWhere(['posts.status' => \backend\models\post\Posts::STATUS_ACTIVE])
+                ->andWhere(['cw.id' => null]) // ✅ G'olibi yo'q konkurslar
+                ->groupBy('posts.id'); // Duplicate'larni oldini olish
+
+            if (!empty($search)) {
+                $searchWords = preg_split('/\s+/', $search, -1, PREG_SPLIT_NO_EMPTY);
+
+                if (!empty($searchWords)) {
+                    $conditions = ['OR'];
+
+                    // 1. To'liq search term (eng yuqori priority)
+                    $conditions[] = ['ILIKE', 'posts.title', '%' . $search . '%', false];
+
+                    // 2. Har bir word uchun qidirish
+                    foreach ($searchWords as $word) {
+                        $word = trim($word);
+                        if (strlen($word) >= 2) { // 2 harfdan kam bo'lsa ignore
+                            $conditions[] = ['ILIKE', 'posts.title', '%' . $word . '%', false];
+                            $conditions[] = ['ILIKE', 'posts.summary', '%' . $word . '%', false];
+                        }
+                    }
+
+                    $query->andWhere($conditions);
+                }
+            }
+
+            $contests = $query
+                ->limit(10)
+                ->orderBy(['posts.id' => SORT_DESC])
+                ->all();
+
+            $results = [];
+            foreach ($contests as $contest) {
+                $results[] = [
+                    'id' => $contest->id,
+                    'text' => $contest->title . ' (G\'olibsiz)'
+                ];
+            }
+
+            return ['results' => $results];
+
+        } catch (Exception $e) {
+            Yii::error("Search contests error: " . $e->getMessage(), 'contest-search');
+            return ['results' => []];
+        }
+    }
+
+    /**
+     * PostgreSQL uchun optimallashtirilgan Agent search
+     */
+    public function actionSearchAgents()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+        $search = trim(Yii::$app->request->get('search', ''));
+
+        try {
+            $agentIds = (new \yii\db\Query())
+                ->select('user_id')
+                ->from('auth_assignment')
+                ->where(['item_name' => 'agent'])
+                ->column();
+
+            if (empty($agentIds)) {
+                return ['results' => []];
+            }
+
+            $query = \common\models\User::find()
+                ->where(['status' => \common\models\User::STATUS_ACTIVE])
+                ->andWhere(['IN', 'id', $agentIds]);
+
+            if (!empty($search)) {
+                // PostgreSQL textsearch ga o'xshash, lekin oddiy
+                $searchWords = preg_split('/\s+/', $search, -1, PREG_SPLIT_NO_EMPTY);
+
+                if (!empty($searchWords)) {
+                    $conditions = ['OR'];
+
+                    // 1. To'liq ism qidiruvi (eng yuqori priority)
+                    $fullName = "CONCAT(COALESCE(first_name, ''), ' ', COALESCE(last_name, ''))";
+                    $conditions[] = ['ILIKE', $fullName, '%' . $search . '%', false];
+
+                    // 2. Har bir word uchun qidirish
+                    foreach ($searchWords as $word) {
+                        $word = trim($word);
+                        if (strlen($word) >= 2) { // 2 harfdan kam bo'lsa ignore
+                            $conditions[] = ['ILIKE', 'first_name', '%' . $word . '%', false];
+                            $conditions[] = ['ILIKE', 'last_name', '%' . $word . '%', false];
+                            $conditions[] = ['ILIKE', 'username', '%' . $word . '%', false];
+                        }
+                    }
+
+                    $query->andWhere($conditions);
+                }
+            }
+
+            $users = $query
+                ->limit(10)
+                ->orderBy([
+                    'first_name' => SORT_ASC,
+                    'last_name' => SORT_ASC
+                ])
+                ->all();
+
+            $results = [];
+            foreach ($users as $user) {
+                $fullName = trim($user->first_name . ' ' . $user->last_name);
+                $displayName = !empty($fullName) ? $fullName : $user->username;
+
+                $results[] = [
+                    'id' => $user->id,
+                    'text' => $displayName
+                ];
+            }
+            // ✅ DEBUG: Faol userlarni tekshirish
+            $activeUsers = \common\models\User::find()
+                ->where(['status' => \common\models\User::STATUS_ACTIVE])
+                ->andWhere(['IN', 'id', $agentIds])
+                ->count();
+            return [
+                'debug' => [
+                    'agent_ids_count' => count($agentIds),
+                    'agent_ids' => array_slice($agentIds, 0, 5), // Birinchi 5ta
+                    'active_users_count' => $activeUsers,
+                    'status_active_constant' => \common\models\User::STATUS_ACTIVE
+                ],
+                'results' => $results];
+
+
+        } catch (Exception $e) {
+            Yii::error("Search agents error: " . $e->getMessage(), 'agent-search');
+            return ['results' => []];
+        }
+    }
+
+    /**
+     * Ajax - G'olib belgilash (JSON response)
+     */
+    public function actionSetWinner()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+        if (!Yii::$app->request->isPost) {
+            return [
+                'success' => false,
+                'message' => 'Faqat POST so\'rov qabul qilinadi'
+            ];
+        }
+
+        try {
+            $model = new \backend\models\post\ContestWinner();
+
+            if ($model->load(Yii::$app->request->post())) {
+
+                // Custom validation - agent va contest mavjudligini tekshirish
+                if (empty($model->post_id)) {
+                    return [
+                        'success' => false,
+                        'message' => 'Konkurs tanlanmagan'
+                    ];
+                }
+
+                if (empty($model->user_id)) {
+                    return [
+                        'success' => false,
+                        'message' => 'Agent tanlanmagan'
+                    ];
+                }
+
+                // Check if already winner
+                $existingWinner = \backend\models\post\ContestWinner::findOne([
+                    'post_id' => $model->post_id,
+                    'user_id' => $model->user_id
+                ]);
+
+                if ($existingWinner) {
+                    return [
+                        'success' => false,
+                        'message' => 'Bu agent allaqachon ushbu konkursda g\'olib!'
+                    ];
+                }
+
+                // Save
+                if ($model->save()) {
+
+                    // Get winner info for message
+                    $user = \common\models\User::findOne($model->user_id);
+                    $post = \backend\models\post\Posts::findOne($model->post_id);
+
+                    $userName = $user ? $user->getContestDisplayName() : 'N/A';
+                    $postTitle = $post ? $post->title : 'N/A';
+
+                    return [
+                        'success' => true,
+                        'message' => $userName . ' "' . $postTitle . '" konkursida g\'olib belgilandi!',
+                        'data' => [
+                            'winner_id' => $model->id,
+                            'user_name' => $userName,
+                            'post_title' => $postTitle,
+                            'prize_text' => $model->prize_text
+                        ]
+                    ];
+                } else {
+                    // Validation errors
+                    $errorMessages = [];
+                    foreach ($model->errors as $fieldName => $fieldErrors) {
+                        foreach ($fieldErrors as $error) {
+                            $errorMessages[] = $error;
+                        }
+                    }
+
+                    return [
+                        'success' => false,
+                        'message' => 'Validation xatolik: ' . implode('; ', $errorMessages)
+                    ];
+                }
+            } else {
+                return [
+                    'success' => false,
+                    'message' => 'Ma\'lumotlar to\'liq emas'
+                ];
+            }
+
+        } catch (\Exception $exception) {
+            Yii::error('Set winner error: ' . $exception->getMessage(), 'winner');
+
+            return [
+                'success' => false,
+                'message' => 'Server xatoligi: ' . $exception->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Ajax - G'olibni yangilash/o'chirish
+     * ✅ Extended: user_id ham yangilanadi
+     */
+    public function actionUpdateWinner()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+        if (!Yii::$app->request->isPost) {
+            return [
+                'success' => false,
+                'message' => 'Faqat POST so\'rov qabul qilinadi'
+            ];
+        }
+
+        try {
+            $winnerId = Yii::$app->request->post('id');
+            $action = Yii::$app->request->post('action', 'update'); // ✅ Default 'update'
+
+            if (empty($winnerId)) {
+                return [
+                    'success' => false,
+                    'message' => 'G\'olib ID kiritilmagan'
+                ];
+            }
+
+            $winner = \backend\models\post\ContestWinner::findOne($winnerId);
+
+            if (!$winner) {
+                return [
+                    'success' => false,
+                    'message' => 'G\'olib topilmadi'
+                ];
+            }
+
+            // Get info before action
+            $userName = $winner->user ? $winner->user->getContestDisplayName() : 'N/A';
+            $postTitle = $winner->post ? $winner->post->title : 'N/A';
+
+            if ($action === 'delete') {
+                // O'chirish (eski funksiya)
+                if ($winner->delete()) {
+                    return [
+                        'success' => true,
+                        'message' => $userName . ' "' . $postTitle . '" konkursidan g\'olib maqomi olib tashlandi',
+                        'action' => 'deleted'
+                    ];
+                } else {
+                    return [
+                        'success' => false,
+                        'message' => 'G\'olibni o\'chirishda xatolik yuz berdi'
+                    ];
+                }
+            } elseif ($action === 'update') {
+                // ✅ YANGILASH - user_id va prize_text
+                $newUserId = Yii::$app->request->post('user_id');
+                $newPrizeText = Yii::$app->request->post('prize_text', '');
+
+                // ✅ User ID validation
+                if (!empty($newUserId)) {
+                    // Agent rolini tekshirish
+                    $userRole = Yii::$app->db->createCommand(
+                        "SELECT item_name FROM auth_assignment WHERE user_id = :user_id"
+                    )->bindValue(':user_id', $newUserId)->queryScalar();
+
+                    if ($userRole !== 'agent') {
+                        return [
+                            'success' => false,
+                            'message' => 'Faqat agent ro\'lga ega foydalanuvchilar g\'olib bo\'lishi mumkin'
+                        ];
+                    }
+
+                    // Duplicate check (agar boshqa user_id bo'lsa)
+                    if ($newUserId != $winner->user_id) {
+                        $duplicate = \backend\models\post\ContestWinner::findOne([
+                            'post_id' => $winner->post_id,
+                            'user_id' => $newUserId
+                        ]);
+
+                        if ($duplicate) {
+                            return [
+                                'success' => false,
+                                'message' => 'Bu agent allaqachon ushbu konkursda g\'olib!'
+                            ];
+                        }
+                    }
+
+                    $winner->user_id = $newUserId;
+                }
+
+                $winner->prize_text = $newPrizeText;
+
+                if ($winner->save()) {
+                    // ✅ Yangi user ma'lumotlarini olish
+                    $newUser = \common\models\User::findOne($winner->user_id);
+                    $newUserName = $newUser ? $newUser->getContestDisplayName() : 'N/A';
+
+                    return [
+                        'success' => true,
+                        'message' => $newUserName . ' konkurs g\'olibi sifatida yangilandi!',
+                        'action' => 'updated',
+                        'data' => [
+                            'winner_id' => $winner->id,
+                            'user_id' => $winner->user_id,
+                            'user_name' => $newUserName,
+                            'prize_text' => $winner->prize_text
+                        ]
+                    ];
+                } else {
+                    // Validation errors
+                    $errorMessages = [];
+                    foreach ($winner->errors as $fieldName => $fieldErrors) {
+                        foreach ($fieldErrors as $error) {
+                            $errorMessages[] = $error;
+                        }
+                    }
+
+                    return [
+                        'success' => false,
+                        'message' => 'Yangilashda xatolik: ' . implode('; ', $errorMessages)
+                    ];
+                }
+            } else {
+                return [
+                    'success' => false,
+                    'message' => 'Noto\'g\'ri amal: ' . $action
+                ];
+            }
+
+        } catch (\Exception $exception) {
+            Yii::error('Update winner error: ' . $exception->getMessage(), 'winner');
+
+            return [
+                'success' => false,
+                'message' => 'Server xatoligi: ' . $exception->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Ajax - Konkurs agentlari sonini olish
+     */
+    public function actionGetContestParticipantsCount()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+        try {
+            // Parametr yo'q - faqat agentlar
+            $participants = \common\models\User::getContestParticipants();
+
+            return [
+                'success' => true,
+                'count' => count($participants),
+                'type' => 'agents_only' // Fixed value
+            ];
+        } catch (Exception $e) {
+            Yii::error("Contest participants error: " . $e->getMessage(), 'contest');
+
+            return [
+                'success' => false,
+                'message' => 'Xatolik yuz berdi',
+                'count' => 0
+            ];
+        }
+    }
+
+    /**
+     * Ajax - G'oliblar ro'yxatini yuklash
+     */
+    public function actionGetWinnersList()
+    {
+        try {
+            $winners = ContestWinner::find()
+                ->with(['user', 'post'])
+                ->orderBy(['created_at' => SORT_DESC])
+                ->limit(20)
+                ->all();
+
+            return $this->renderPartial('_winners_list', [
+                'winners' => $winners
+            ]);
+
+        } catch (\Exception $e) {
+            return '<div class="alert alert-danger">Xatolik: ' . $e->getMessage() . '</div>';
+        }
+    }
+
+    // ========== KONKURS SPECIFIC ACTIONS ==========
+
+//    /**
+//     * Konkurs sahifasi - Posts model'lari + Winner form
+//     * URL: /post/konkurs
+//     */
+//    public function actionKonkurs()
+//    {
+//        // Konkurs kategoriyasini olish
+//        $model = PostCategories::findOne(['key' => 'konkurs']);
+//
+//        if (!$model) {
+//            throw new NotFoundHttpException('Konkurs kategoriyasi topilmadi');
+//        }
+//
+//        // Posts search model
+//        $searchModel = new PostsSearch();
+//
+//        // Faqat konkurs postlarini olish
+//        $queryParams = Yii::$app->request->queryParams;
+//        $queryParams['PostsSearch']['category_id'] = $model->id;
+//
+//        $dataProvider = $searchModel->search($queryParams);
+//
+//        // Winner form uchun model
+//        $winnerModel = new ContestWinner();
+//
+//        return $this->render('konkurs', [
+//            'searchModel' => $searchModel,
+//            'dataProvider' => $dataProvider,
+//            'model' => $model,
+//            'winnerModel' => $winnerModel,
+//        ]);
+//    }
+
+    /**
+     * G'olibni o'chirish
+     */
+    public function actionRemoveWinner($winnerId)
+    {
+        $winner = ContestWinner::findOne($winnerId);
+
+        if ($winner) {
+            // Faqat admin o'chira oladi
+            if (Yii::$app->user->can('admin') || Yii::$app->user->can('administrator')) {
+                if ($winner->delete()) {
+                    Yii::$app->session->setFlash('success', 'G\'olib o\'chirildi');
+                } else {
+                    Yii::$app->session->setFlash('error', 'O\'chirishda xatolik yuz berdi');
+                }
+            } else {
+                Yii::$app->session->setFlash('error', 'Ruxsat berilmagan');
+            }
+        } else {
+            Yii::$app->session->setFlash('error', 'G\'olib topilmadi');
+        }
+
+        return $this->redirect(Yii::$app->request->referrer ?: ['index']);
+    }
+
+    /**
+     * Ajax - Agent ma'lumotlarini olish (kelajakda kerak bo'lishi mumkin)
+     */
+    public function actionGetAgentInfo($userId)
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+        $user = User::findOne($userId);
+
+        if ($user) {
+            return [
+                'success' => true,
+                'data' => [
+                    'id' => $user->id,
+                    'username' => $user->username,
+                    'full_name' => $user->first_name . ' ' . $user->last_name,
+                ]
+            ];
+        }
+
+        return ['success' => false, 'message' => 'Agent topilmadi'];
+    }
+
+    /**
+     * Test action - oddiy test
+     */
+    public function actionTestAjax()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+        return [
+            'success' => true,
+            'message' => 'Test action ishlayapti!',
+            'timestamp' => date('Y-m-d H:i:s')
+        ];
+    }
+
+    public function actionSaveWinners()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+        if (!Yii::$app->request->isPost) {
+            return ['success' => false, 'message' => 'Faqat POST so\'rov qabul qilinadi'];
+        }
+
+        try {
+            // ✅ DEBUG - incoming data
+            $postId = Yii::$app->request->post('post_id');
+            $agentIds = Yii::$app->request->post('agent_ids', []);
+            $prizeText = Yii::$app->request->post('prize_text', '');
+
+            // ✅ DEBUG - log all data
+            Yii::info("SaveWinners DEBUG: post_id={$postId}, agent_ids=" . json_encode($agentIds) . ", prize_text={$prizeText}", 'debug');
+
+            // ✅ DEBUG - validate inputs
+            if (empty($postId)) {
+                return ['success' => false, 'message' => 'DEBUG: post_id bo\'sh', 'debug' => compact('postId', 'agentIds', 'prizeText')];
+            }
+
+            if (!is_array($agentIds) || empty($agentIds)) {
+                return ['success' => false, 'message' => 'DEBUG: agent_ids bo\'sh yoki array emas', 'debug' => compact('postId', 'agentIds', 'prizeText')];
+            }
+
+            // ✅ DEBUG - check post exists
+            $post = \backend\models\post\Posts::findOne($postId);
+            if (!$post) {
+                return ['success' => false, 'message' => 'DEBUG: Post topilmadi', 'debug' => compact('postId', 'agentIds', 'prizeText')];
+            }
+
+            // ✅ DEBUG - try save with detailed error
+            $success = \backend\models\post\ContestWinner::setMultipleWinners($postId, $agentIds, $prizeText);
+
+            if ($success) {
+                return [
+                    'success' => true,
+                    'message' => 'AGENT: Muvaffaqiyatli saqlandi!',
+                    'debug' => compact('postId', 'agentIds', 'prizeText')
+                ];
+            } else {
+                // ✅ DEBUG - detailed error from model
+                return [
+                    'success' => false,
+                    'message' => 'AGENT: saqlanishda hatolik mavjud polyalar bosh qolishi kerak emas',
+                    'debug' => compact('postId', 'agentIds', 'prizeText')
+                ];
+            }
+
+        } catch (\Exception $e) {
+            // ✅ DEBUG - catch any exception
+            Yii::error('SaveWinners Exception: ' . $e->getMessage() . ' | Trace: ' . $e->getTraceAsString(), 'debug');
+
+            return [
+                'success' => false,
+                'message' => 'DEBUG Exception: ' . $e->getMessage(),
+                'debug' => [
+                    'file' => $e->getFile(),
+                    'line' => $e->getLine()
+                ]
+            ];
+        }
+    }
+
+    /**
+     * ✅ NEW ACTION - Remove single winner with audit trail
+     * @param int $winnerId
+     * @return array
+     */
+    public function actionRemoveWinnerAjax()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+        if (!Yii::$app->request->isPost) {
+            return ['success' => false, 'message' => 'Faqat POST so\'rov qabul qilinadi'];
+        }
+
+        try {
+            $winnerId = Yii::$app->request->post('winner_id');
+            $reason = Yii::$app->request->post('reason', '');
+
+            if (empty($winnerId)) {
+                return ['success' => false, 'message' => 'Winner ID kiritilmagan'];
+            }
+
+            $winner = \backend\models\post\ContestWinner::findOne($winnerId);
+
+            if (!$winner) {
+                return ['success' => false, 'message' => 'G\'olib topilmadi'];
+            }
+
+            // ✅ Check permissions
+            if (!Yii::$app->user->can('administrator') && !Yii::$app->user->can('admin')) {
+                return ['success' => false, 'message' => 'Ruxsat berilmagan'];
+            }
+
+            $agentName = $winner->user ? $winner->user->getContestDisplayName() : 'N/A';
+            $contestTitle = $winner->post ? $winner->post->title : 'N/A';
+
+            // ✅ Delete with audit trail
+            if ($winner->safeDelete($reason ?: 'Admin tomonidan g\'olib maqomi olib tashlandi')) {
+                return [
+                    'success' => true,
+                    'message' => "{$agentName} \"{$contestTitle}\" konkursidan g\'olib maqomi olib tashlandi",
+                    'audit_logged' => true,
+                    'data' => [
+                        'winner_id' => $winnerId,
+                        'agent_name' => $agentName,
+                        'contest_title' => $contestTitle,
+                        'reason' => $reason
+                    ]
+                ];
+            } else {
+                return [
+                    'success' => false,
+                    'message' => 'G\'olibni o\'chirishda xatolik yuz berdi',
+                    'audit_logged' => false
+                ];
+            }
+
+        } catch (\Exception $e) {
+            Yii::error('Remove winner error: ' . $e->getMessage(), 'winners-error');
+            return [
+                'success' => false,
+                'message' => 'Server xatoligi: ' . $e->getMessage(),
+                'audit_logged' => false
+            ];
+        }
+    }
+
+    /**
+     * ✅ NEW ACTION - Get winner audit trail
+     * @param int $winnerId
+     * @return array
+     */
+    public function actionWinnerAuditTrail()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+        try {
+            $winnerId = Yii::$app->request->get('winner_id');
+            $postId = Yii::$app->request->get('post_id');
+            $userId = Yii::$app->request->get('user_id');
+
+            if (empty($winnerId) && (empty($postId) || empty($userId))) {
+                return ['success' => false, 'message' => 'Kerakli parametrlar kiritilmagan'];
+            }
+
+            $query = \backend\models\post\ContestWinnersAudit::find()
+                ->with(['actionBy', 'post', 'user'])
+                ->orderBy(['action_at' => SORT_ASC]);
+
+            if (!empty($winnerId)) {
+                $query->where(['winner_id' => $winnerId]);
+            } else {
+                $query->where(['post_id' => $postId, 'user_id' => $userId]);
+            }
+
+            $auditRecords = $query->all();
+
+            $timeline = [];
+            foreach ($auditRecords as $audit) {
+                $timeline[] = [
+                    'id' => $audit->id,
+                    'action' => $audit->getActionName(),
+                    'action_at' => date('Y-m-d H:i:s', $audit->action_at),
+                    'action_by' => $audit->actionBy ? $audit->actionBy->username : 'N/A',
+                    'reason' => $audit->action_reason,
+                    'changes' => $audit->getChangesSummary(),
+                    'ip_address' => $audit->ip_address,
+                    'color_class' => $audit->getActionColorClass(),
+                    'icon_class' => $audit->getActionIconClass(),
+                ];
+            }
+
+            return [
+                'success' => true,
+                'timeline' => $timeline,
+                'total_records' => count($timeline)
+            ];
+
+        } catch (\Exception $e) {
+            Yii::error('Winner audit trail error: ' . $e->getMessage(), 'audit-error');
+            return [
+                'success' => false,
+                'message' => 'Audit trail yuklanmadi: ' . $e->getMessage()
+            ];
+        }
+    }
 
 }

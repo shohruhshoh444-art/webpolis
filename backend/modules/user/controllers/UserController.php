@@ -50,33 +50,6 @@ class UserController extends Controller
      */
     public function actionIndex()
     {
-        // ⭐ ADMINISTRATOR UCHUN BLOK
-        if (Yii::$app->user->can('accessAdmin') && !Yii::$app->user->can('accessCurator')) {
-            throw new \yii\web\ForbiddenHttpException(
-                'Bu sahifa faqat kuratorlar va agentlar uchun mo\'ljallangan. ' .
-                'Administrator sifatida siz agentlarni "Kuratorlar" sahifasidan ko\'rishingiz mumkin.'
-            );
-        }
-
-        // ⭐ KURATOR REDIRECT - Kurator bu sahifaga kirmasligi yaxshi
-        if (Yii::$app->user->can('accessCurator') && !Yii::$app->user->can('accessAdmin')) {
-            // Kurator bo'lsa, flash message bilan my-agents sahifasiga redirect
-            Yii::$app->session->addFlash('info', 'Siz o\'z agentlaringizni "Mening Agentlarim" sahifasidan boshqarishingiz mumkin.');
-            return $this->redirect(['/user/curator/my-agents']);
-        }
-
-        // ⭐ AGAR HECH QANDAY RUXSAT BO'LMASA
-        if (!Yii::$app->user->can('accessAgent') && !Yii::$app->user->can('accessAgentsList')) {
-            throw new \yii\web\ForbiddenHttpException('Sizga bu sahifaga kirish ruxsati yo\'q.');
-        }
-
-        // ⭐ RUXSAT TEKSHIRISH
-        if (!Yii::$app->user->can('accessCurator') &&
-            !Yii::$app->user->can('accessAgent') &&
-            !Yii::$app->user->can('accessAgentsList')) {
-            throw new \yii\web\ForbiddenHttpException('Sizga bu sahifaga kirish ruxsati yo\'q.');
-        }
-
         $searchModel = new UserSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 

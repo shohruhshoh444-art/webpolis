@@ -1,6 +1,7 @@
 <?php
 namespace common\models;
 
+use backend\models\post\Posts;
 use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\handbook\models\InsAgent;
 use backend\modules\policy\models\PolicyOsgoDriver;
@@ -20,6 +21,7 @@ use yii\helpers\Url;
 use yii\web\Cookie;
 use yii\web\IdentityInterface;
 use yii\web\UnauthorizedHttpException;
+use common\models\AuthAssignment;
 
 /**
  * User model
@@ -76,6 +78,10 @@ class User extends ActiveRecord implements IdentityInterface
 
     const EXPIRE_TIME = 86400 * 360; //token expiration time, 7 days valid
     const SCENARIO_USER_UPDATE = 'user-update';   // Mavjud user yangilash
+
+    const USER_ROLE_CURATOR = 'curator';
+    const USER_ROLE_AGENT = 'agent';
+    const USER_ROLE_SUBAGENT = 'subagent';
 
     /**
      * @var mixed|string|null
@@ -144,6 +150,24 @@ class User extends ActiveRecord implements IdentityInterface
             return $user;
         }
     }
+    public static function getCuratorsAsArray(): array
+    {
+        return ArrayHelper::map(
+            self::find()
+                ->joinWith('authAssignments')
+                ->where(['auth_assignment.item_name' => self::USER_ROLE_CURATOR])
+                ->all(),
+            'id',
+            'first_name'
+        );
+    }
+
+
+    public function getAuthAssignments()
+    {
+        return $this->hasMany(AuthAssignment::class, ['user_id' => 'id']);
+    }
+
 
     /**
      * Finds user by username
@@ -425,7 +449,7 @@ class User extends ActiveRecord implements IdentityInterface
     public function assignAgentRole()
     {
         $auth = Yii::$app->authManager;
-        $role = $auth->getRole('agent');
+        $role = $auth->getRole(self::USER_ROLE_AGENT);
         $auth->assign($role, $this->id);
     }
     /**
@@ -434,7 +458,7 @@ class User extends ActiveRecord implements IdentityInterface
     public function assignSubAgentRole()
     {
         $auth = Yii::$app->authManager;
-        $role = $auth->getRole('subagent');
+        $role = $auth->getRole(self::USER_ROLE_SUBAGENT);
         $auth->assign($role, $this->id);
     }
 
@@ -461,10 +485,10 @@ class User extends ActiveRecord implements IdentityInterface
      * Agent/Subagent check - subagent kodini qoldiramiz (kelajakda kerak bo'lishi mumkin)
      * @throws \Exception
      */
-    public static function checkIsAgent(): bool
+    public static function checkIsAgent()
     {
         $role = self::getRoleName();
-        return in_array($role, ['agent', 'subagent']); // subagent qoldirildi
+        return in_array($role, [self::USER_ROLE_AGENT, self::USER_ROLE_SUBAGENT]); // subagent qoldirildi
     }
 
 
@@ -478,13 +502,13 @@ class User extends ActiveRecord implements IdentityInterface
             ->where(['user_id' => $user_id])
             ->scalar();
 
-        // Agar foydalanuvchi admin bo'lsa, faqat 'agent' roliga ega bo'lgan userlarni olish
+        // Agar foydalanuvchi admin bo'lsa, faqat self::self::USER_ROLE_AGENT roliga ega bo'lgan userlarni olish
         if (Yii::$app->user->can('admin')) {
-            // 1. Agentlarni olish (faqat 'agent' roliga ega userlar)
+            // 1. Agentlarni olish (faqat self::self::USER_ROLE_AGENT roliga ega userlar)
             $agentIds = (new Query())
                 ->select(['user_id'])
                 ->from('auth_assignment')
-                ->where(['item_name' => 'agent'])
+                ->where(['item_name' => self::USER_ROLE_AGENT])
                 ->column();
 
             // 2. Ushbu agentlarning subagentlarini olish
@@ -531,11 +555,11 @@ class User extends ActiveRecord implements IdentityInterface
     // Agentlarni olish funksiyasi
     public static function getAgentList($user_id = null, $filter = false)
     {
-        // 1. Agentlarni olish (faqat 'agent' roliga ega userlar)
+        // 1. Agentlarni olish (faqat self::self::USER_ROLE_AGENT roliga ega userlar)
         $agentIds = (new Query())
             ->select(['user_id'])
             ->from('auth_assignment')
-            ->where(['item_name' => 'agent'])
+            ->where(['item_name' => self::USER_ROLE_AGENT])
             ->column();
 
         // Faqat o‘zining subagentlarini qaytarish
@@ -763,7 +787,7 @@ class User extends ActiveRecord implements IdentityInterface
     {
         return User::find()
             ->joinWith(['authAssignments' => function($query) {
-                $query->where(['item_name' => 'agent']);
+                $query->where(['item_name' => self::USER_ROLE_AGENT]);
             }])
             ->where(['user_id' => $curatorId])
             ->all();
@@ -772,12 +796,90 @@ class User extends ActiveRecord implements IdentityInterface
     /**
      * Auth assignments relation qo'shish
      */
-    public function getAuthAssignments()
+
+
+    /**
+     * Konkurs ishtirokchilarini olish (faqat agentlar)
+     * @return array [user_id => display_name]
+     */
+    public static function getContestParticipants()
     {
-        return $this->hasMany(\yii\db\ActiveRecord::className(), ['user_id' => 'id'])
-            ->from('auth_assignment');
+        try {
+            // 1. Auth assignment dan agent user ID larni olish
+            $userIds = (new \yii\db\Query())
+                ->select('user_id')
+                ->from('auth_assignment')
+                ->where(['item_name' => 'agent'])
+                ->column();
+
+            if (empty($userIds)) {
+                return [];
+            }
+
+            // 2. User ID lar bo'yicha faol agentlarni olish
+            $users = self::find()
+                ->where(['status' => self::STATUS_ACTIVE])
+                ->andWhere(['IN', 'id', $userIds])
+                ->all();
+
+            $result = [];
+            foreach ($users as $user) {
+                $result[$user->id] = $user->getContestDisplayName();
+            }
+
+            return $result;
+
+        } catch (Exception $e) {
+            Yii::error("User::getContestParticipants xatolik: " . $e->getMessage(), 'contest-participants');
+            return [];
+        }
     }
 
 
+    /**
+     * Mavjud rollarni tekshirish
+     */
+    public static function getAvailableRoles()
+    {
+        try {
+            $roles = Yii::$app->db->createCommand(
+                "SELECT DISTINCT item_name FROM auth_assignment"
+            )->queryColumn();
 
+            return $roles;
+        } catch (Exception $e) {
+            // Agar jadval yo'q bo'lsa yoki xatolik bo'lsa
+            return ['administrator', 'moderator', 'translator']; // default
+        }
+    }
+
+    /**
+     * User rolini xavfsiz olish
+     */
+    public function getUserMainRole()
+    {
+        try {
+            $role = Yii::$app->db->createCommand("
+            SELECT item_name FROM auth_assignment WHERE user_id = :user_id LIMIT 1
+        ")->bindValue(':user_id', $this->id)->queryScalar();
+
+            return $role ?: 'user';
+
+        } catch (Exception $e) {
+            return 'user';
+        }
+    }
+
+    /**
+     * Contest display name - faqat agentlar uchun
+     */
+    public function getContestDisplayName()
+    {
+        $fullName = trim($this->first_name . ' ' . $this->last_name);
+        $displayName = !empty($fullName) ? $fullName : $this->username;
+
+        // Faqat "Agent" yozish - role check kerak emas
+        return $displayName . ' (Agent)';
+    }
+    
 }

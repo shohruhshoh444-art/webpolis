@@ -1,5 +1,6 @@
 <?php
 
+use backend\models\menu\Menus;
 use backend\models\parts\HtmlParts;
 use common\models\Settings;
 use frontend\widgets\SocialNetworksWidget;
@@ -10,6 +11,7 @@ use yii\helpers\Url;
 $phone = Settings::getValueByKey(Settings::KEY_MAIN_PHONE);
 $email = Settings::getValueByKey(Settings::KEY_MAIN_EMAIL);
 $location = HtmlParts::getItemByKey(HtmlParts::KEY_MAIN_LOCATION);
+$menu_front_header = Menus::findOne(['key' => 'front_header', 'status' => Menus::STATUS_ACTIVE]);
 
 ?>
 <!--================| FOOTER |================-->
@@ -29,22 +31,21 @@ $location = HtmlParts::getItemByKey(HtmlParts::KEY_MAIN_LOCATION);
                         <a href="/site/prices" style="color: var(--primary-red);font-size: 20px;"><?=Yii::t('frontend','Sug\'urta narxlari')?></a>
                     </div>
                     <div class="col-xl-2 col-md-3 col-sm-5 col-12 mb-5">
-                        <ul class="navbar-na d-block ms-auto me-auto my-lg-0">
-                            <li class="nav-item mx-md-3 d-flex align-items-center">
-                                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/kasko-logo.svg" alt="">
-                                <a class="colors position-relative fw-medium ms-2" aria-current="page"
-                                   href="#about"><?=Yii::t('frontend','KASKO')?></a>
-                            </li>
-                            <li class="nav-item mx-md-3 d-flex align-items-center">
-                                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/osago-logo.svg" alt="">
-                                <a class="colors position-relative fw-medium ms-2" href="#risks"><?=Yii::t('frontend','OSAGO')?></a>
-                            </li>
-                            <li class="nav-item mx-md-3 d-flex align-items-center">
-                                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/sayohat-logo.svg" alt="">
-                                <a class="colors position-relative fw-medium ms-2"
-                                   href="#conpanie-about"><?=Yii::t('frontend','Sayohat')?></a>
-                            </li>
-                        </ul>
+                        <?php if ((($menuItems = $menu_front_header->getMenuItemsActive()->all()) !== null)) { ?>
+                            <ul class="navbar-nav d-xl-flex align-items-start gap-3 ms-auto me-auto my-md-2 my-lg-0 navbar-nav-scroll">
+                                <?php foreach ($menuItems as $key_item => $item) : ?>
+                                    <?php if (empty($item->menuItemsActive)): ?>
+                                        <li class="nav-item mx-md-3 d-flex align-items-center">
+                                            <a class="colors position-relative fw-medium ps-1"
+                                               href="<?= $item->url ?>">
+                                                <img style="width: 50px; height: 40px" src="<?= Yii::getAlias('@web') ?><?= $item->svg ?>">
+                                                <?= $item->label ?>
+                                            </a>
+                                        </li>
+                                    <?php endif; ?>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php } ?>
                     </div>
                     <div class="col-xl-3 col-md-5 col-12 mb-5">
                         <a href="https://t.me/+Bb1AbILVmmM0Yzgy" target="_blank">

@@ -2,6 +2,7 @@
 
 namespace frontend\modules\agent\controllers;
 
+use backend\models\post\ContestWinner;
 use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyOrder;
 use backend\modules\user\models\UserProduct;
@@ -24,7 +25,7 @@ class DashboardController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['index',],
+                'only' => ['index','my-prizes'], // ← my-prizes qo'shildi
                 'rules' => [
                     [
 //                        'actions' => ['osgo'],
@@ -206,6 +207,229 @@ class DashboardController extends Controller
 //        return $productTitles[$productType] ?? ucfirst($productType);
 //    }
 
+    /**
+     * ✅ YANGI ACTION: Mening sovrinlarim
+     */
+    public function actionMyPrizes()
+    {
+        $userID = Yii::$app->user->id;
+
+        // Agent sovrinlarini olish
+//        $wins = ContestWinner::getAgentWins($userID);
+
+        // Agent sovrinlarini olish - WITH createdBy relationship
+        $wins = ContestWinner::find()
+            ->with(['post', 'post.category', 'createdBy'])  // ← createdBy qo'shildi
+            ->where(['user_id' => $userID])
+            ->orderBy(['created_at' => SORT_DESC])
+            ->all();
+
+        // ✅ YANGI: Barcha konkurslarni olish (public uchun)
+        $allContests = ContestWinner::getAllContests();
+
+        // Statistikalar
+        $stats = [
+            'total_wins' => count($wins),
+//            'first_win' => null,
+//            'last_win' => null,
+//            'active_contests' => 0,
+//            'total_contests' => count($allContests),  // ← Yangi stat
+//            'active_contests_count' => 0             // ← Yangi stat
+        ];
+
+//        if (!empty($wins)) {
+//            $stats['first_win'] = min(array_column($wins, 'created_at'));
+//            $stats['last_win'] = max(array_column($wins, 'created_at'));
+//
+//            // Aktiv konkurslar (masalan, oxirgi 30 kundagi)
+//            $thirtyDaysAgo = time() - (30 * 24 * 60 * 60);
+//            foreach ($wins as $win) {
+//                if ($win->created_at >= $thirtyDaysAgo) {
+//                    $stats['active_contests']++;
+//                }
+//            }
+//        }
+        // ✅ Active contests count
+//        foreach ($allContests as $contest) {
+//            if ($contest['status'] === 'active') {
+//                $stats['active_contests_count']++;
+//            }
+//        }
+        return $this->render('my-prizes', [
+            'wins' => $wins,
+            'stats' => $stats,
+        ]);
+    }
+
+    /**
+     * ✅ YANGI ACTION: Barcha konkurslar
+     */
+    public function actionContests()
+    {
+        try {
+            // Konkurs kategoriyasini olish
+            $contestCategory = \backend\models\post\PostCategories::findOne(['key' => 'konkurs']);
+
+            if (!$contestCategory) {
+                throw new \yii\web\NotFoundHttpException('Konkurs kategoriyasi topilmadi');
+            }
+
+            // ✅ PAGINATION UCHUN QUERY
+            $query = \backend\models\post\Posts::find()
+                ->with([
+                    'contestWinners' => function($query) {
+                        $query->with(['user', 'createdBy']);
+                    },
+                    'category'
+                ])
+                ->where([
+                    'category_id' => $contestCategory->id,
+                    'status' => \backend\models\post\Posts::STATUS_ACTIVE
+                ])
+                ->orderBy(['created_at' => SORT_DESC]);
+
+            // ✅ DATA PROVIDER YARATISH
+            $dataProvider = new \yii\data\ActiveDataProvider([
+                'query' => $query,
+                'pagination' => [
+                    'pageSize' => 2, // Har sahifada 12 ta konkurs
+                    'pageSizeParam' => false, // pageSize o'zgartirishni o'chirish
+                    'forcePageParam' => false, // page parametrini majburiy qilmaslik
+                ],
+                'sort' => [
+                    'defaultOrder' => ['created_at' => SORT_DESC],
+                    'attributes' => [
+                        'created_at',
+                        'title',
+                        'published_date',
+                        'end_date',
+                    ]
+                ],
+            ]);
+
+            // ✅ CONTESTS ARRAY YARATISH (Pagination bilan)
+            $allContests = [];
+            foreach ($dataProvider->getModels() as $contest) {
+                // ✅ To'g'ridan-to'g'ri database'dan image olish
+                $imageUrl = Yii::$app->db->createCommand(
+                    'SELECT image FROM posts WHERE id = :id'
+                )->bindValue(':id', $contest->id)->queryScalar();
+
+                $contestData = [
+                    'id' => $contest->id,
+                    'title' => $contest->title,
+                    'summary' => $contest->summary,
+                    'body' => $contest->body,
+                    'image' => $imageUrl ?: null,  // ← BU QATOR QO'SHILADI
+                    'created_at' => $contest->created_at,
+                    'published_date' => $contest->published_date,
+                    'end_date' => $contest->end_date,
+                    'winners' => [],
+                    'status' => 'active',
+                    'status_text' => 'Faol',
+                    'winners_count' => 0
+                ];
+
+                // Status logic
+                if ($contest->isContest()) {
+                    if ($contest->isContestComing()) {
+                        $contestData['status'] = 'coming';
+                        $contestData['status_text'] = 'Tez orada';
+                    } elseif ($contest->isContestActive()) {
+                        $contestData['status'] = 'active';
+                        $contestData['status_text'] = 'Faol';
+                    } elseif ($contest->isContestFinished()) {
+                        $contestData['status'] = 'finished';
+                        $contestData['status_text'] = 'Tugagan';
+                    }
+                }
+
+                // Winners processing
+                if (!empty($contest->contestWinners)) {
+                    foreach ($contest->contestWinners as $winner) {
+                        $winnerData = [
+                            'id' => $winner->user_id,
+                            'name' => $winner->user ? $winner->user->first_name . ' ' . $winner->user->last_name : 'N/A',
+                            'username' => $winner->user ? $winner->user->username : null,
+                            'prize_text' => $winner->prize_text,
+                            'created_at' => $winner->created_at,
+                            'created_by' => null
+                        ];
+
+                        // Created by info
+                        if ($winner->createdBy) {
+                            $createdByUser = $winner->createdBy;
+                            $firstName = strtolower($createdByUser->first_name ?? '');
+                            $username = strtolower($createdByUser->username ?? '');
+
+                            if ($firstName === 'administrator' || $username === 'administrator' || $username === 'admin') {
+                                $winnerData['created_by'] = 'Administrator';
+                            } else {
+                                $fullName = trim($createdByUser->first_name . ' ' . $createdByUser->last_name);
+                                $winnerData['created_by'] = $fullName ?: $createdByUser->username ?: 'Moderator';
+                            }
+                        }
+
+                        $contestData['winners'][] = $winnerData;
+                    }
+                    $contestData['winners_count'] = count($contestData['winners']);
+                }
+
+                $allContests[] = $contestData;
+            }
+
+            // ✅ STATISTICS (Jami uchun alohida query)
+            $contestStats = [
+                'total_contests' => \backend\models\post\Posts::find()
+                    ->where(['category_id' => $contestCategory->id, 'status' => \backend\models\post\Posts::STATUS_ACTIVE])
+                    ->count(),
+                'active_contests' => 0,
+                'finished_contests' => 0,
+                'coming_contests' => 0,
+                'total_winners' => 0
+            ];
+
+            // Stats calculation
+            foreach ($allContests as $contest) {
+                switch ($contest['status']) {
+                    case 'active':
+                        $contestStats['active_contests']++;
+                        break;
+                    case 'finished':
+                        $contestStats['finished_contests']++;
+                        break;
+                    case 'coming':
+                        $contestStats['coming_contests']++;
+                        break;
+                }
+                $contestStats['total_winners'] += $contest['winners_count'];
+            }
+
+            return $this->render('contests', [
+                'allContests' => $allContests,
+                'contestStats' => $contestStats,
+                'dataProvider' => $dataProvider, // ✅ DataProvider qo'shildi
+            ]);
+
+        } catch (\Exception $e) {
+            Yii::error("Contests action error: " . $e->getMessage());
+
+            return $this->render('contests', [
+                'allContests' => [],
+                'contestStats' => [
+                    'total_contests' => 0,
+                    'active_contests' => 0,
+                    'finished_contests' => 0,
+                    'coming_contests' => 0,
+                    'total_winners' => 0
+                ],
+                'dataProvider' => new \yii\data\ArrayDataProvider([
+                    'allModels' => [],
+                    'pagination' => ['pageSize' => 2],
+                ]),
+            ]);
+        }
+    }
     private function getProductTitle($productType, $productTitles)
     {
         // Insurance product title'dan olish
