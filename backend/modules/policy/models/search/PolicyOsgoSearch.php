@@ -63,7 +63,7 @@ class PolicyOsgoSearch extends PolicyOsgo
         $currentUserId = Yii::$app->user->id;
         $currentUserRole = User::getRoleName($currentUserId);
 
-        if ($currentUserRole === 'agent') {
+        if ($currentUserRole === 'curator') {
             $subAgentIds = User::find()
                 ->select('id')
                 ->where(['user_id' => $currentUserId])
@@ -74,7 +74,7 @@ class PolicyOsgoSearch extends PolicyOsgo
                 ['policy_osgo.created_by' => $currentUserId],
                 ['policy_osgo.created_by' => $subAgentIds]
             ]);
-        } elseif ($currentUserRole === 'subagent') {
+        } elseif ($currentUserRole === 'agent') {
             $query->andWhere(['policy_osgo.created_by' => $currentUserId]);
         }
         // add conditions that should always apply here
