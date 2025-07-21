@@ -462,7 +462,7 @@ $gridColumns = [
                             echo Html::a(Yii::t('views', 'Count'), ['count-policy'], ['class' => 'btn btn-warning']); ?>
 
                         <?php $controller_name = Yii::$app->controller->id; ?>
-                        <?php $report_name = 'Report_' . $controller_name . '_' . date('Y-m-d_-_H_i_s'); ?>
+                        <?php $report_name = 'Report_osago_' . '_' . $searchModel->dateRange; ?>
                         <div class="action-buttons">
 
                             <?php echo ExportMenu::widget([
@@ -470,7 +470,7 @@ $gridColumns = [
                                 'bsVersion' => '3.x',
                                 'asDropdown' => false,
                                 'columns' => $gridColumns,
-                                'filename' => 'report_agent',
+                                'filename' => $report_name,
                                 'exportConfig' => [
                                     ExportMenu::FORMAT_HTML => false,
                                     ExportMenu::FORMAT_TEXT => false,
