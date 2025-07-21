@@ -239,7 +239,7 @@ $gridColumns = [
             $id = $model->created_by;
             $userCards = UserCard::find()->where(['user_id' => $id])->all();
             if (!empty($userCards)) {
-                return "'" . $userCards[0]->card_number ?? null;
+                return $userCards[0]->card_number ?? null;
             }
             return null;
         },
@@ -259,7 +259,7 @@ $gridColumns = [
     //'source',
     [
         'attribute' => 'payment_type',
-        'label' => 'Payment Type',
+        'label' => Yii::t('policy',"To'lov turi"),
         'format' => 'raw',
         'filter' => PaymentTransaction::getPaymentTypeArray(),
         'value' => function (PolicyOsgo $model) {
@@ -273,7 +273,7 @@ $gridColumns = [
     ],
     [
         'attribute' => 'payment_status',
-        'label' => 'Payment Status',
+        'label' => Yii::t('policy',"To'lov holati"),
         'format' => 'raw',
         'filter' => PaymentTransaction::getPaymentStatusArray(),
         'value' => function (PolicyOsgo $model) {
