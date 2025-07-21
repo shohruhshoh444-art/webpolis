@@ -1,14 +1,9 @@
 <?php
 
-use backend\models\insurance\InsuranceProduct;
-use backend\models\page\SourceCounter;
 use backend\modules\admin\components\Helper;
 use backend\modules\handbook\models\HandbookFondRegion;
-use backend\modules\handbook\models\InsAgent;
 use backend\modules\policy\models\PolicyOsgo;
-use backend\modules\telegram\models\BotUser;
 use backend\modules\user\models\UserCard;
-use backend\modules\user\models\UserProduct;
 use common\library\payment\models\PaymentTransaction;
 use common\models\User;
 use kartik\daterange\DateRangePicker;
@@ -239,11 +234,12 @@ $gridColumns = [
     ],
     [
         'label' => Yii::t('policy', 'Agent kartasi'),
+        'format' => 'text',
         'value' => function (PolicyOsgo $model) {
             $id = $model->created_by;
             $userCards = UserCard::find()->where(['user_id' => $id])->all();
             if (!empty($userCards)) {
-                return (string)$userCards[0]->card_number ?? null;
+                return "'" . $userCards[0]->card_number ?? null;
             }
             return null;
         },
