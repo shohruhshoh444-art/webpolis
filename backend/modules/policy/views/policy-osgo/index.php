@@ -61,7 +61,7 @@ $gridColumns = [
         },
         'visible' => ($productType == PolicyOsgo::PRODUCT_TYPE_OSGO && (!empty($searchModel->created_by) || Yii::$app->user->can('accessCurator'))),
         'contentOptions' => ['style' => 'vertical-align: middle;'],
-        'filter' => User::getSubAgentList($searchModel->created_by),
+        'filter' => User::getSubAgentList(),
     ],
     [
         'attribute' => 'status',
