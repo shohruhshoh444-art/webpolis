@@ -566,20 +566,44 @@ class User extends ActiveRecord implements IdentityInterface
                 ->scalar();
         }
 
-        // 1. Agentlarni olish (faqat self::self::USER_ROLE_AGENT roliga ega userlar)
-        $agentIds = (new Query())
-            ->select(['user_id'])
-            ->from('auth_assignment')
-            ->where(['item_name' => self::USER_ROLE_AGENT])
-            ->column();
 
-        if ($role_name == User::USER_ROLE_CURATOR || $role_name == User::USER_ROLE_AGENT) {
+        if ($role_name == User::USER_ROLE_CURATOR) {
+
+            // 1. Kuratorlarni olish (faqat self::self::USER_ROLE_AGENT roliga ega userlar)
+            $agentIds = (new Query())
+                ->select(['user_id'])
+                ->from('auth_assignment')
+                ->where(['item_name' => self::USER_ROLE_CURATOR])
+                ->column();
+
+            // Faqat o‘zining subagentlarini qaytarish
+            $subAgents = User::find()
+                ->where(['id' => $agentIds])
+                ->andWhere(['user_id' => $user_id])
+                ->all();
+        } elseif ($role_name == User::USER_ROLE_AGENT) {
+
+            // 1. Agentlarni olish (faqat self::self::USER_ROLE_AGENT roliga ega userlar)
+            $agentIds = (new Query())
+                ->select(['user_id'])
+                ->from('auth_assignment')
+                ->where(['item_name' => self::USER_ROLE_AGENT])
+                ->column();
+
+
             // Faqat o‘zining subagentlarini qaytarish
             $subAgents = User::find()
                 ->where(['id' => $agentIds])
                 ->andWhere(['user_id' => $user_id])
                 ->all();
         } else {
+            // 1. Agentlarni olish (faqat self::self::USER_ROLE_AGENT roliga ega userlar)
+            $agentIds = (new Query())
+                ->select(['user_id'])
+                ->from('auth_assignment')
+                ->where(['item_name' => self::USER_ROLE_AGENT])
+                ->column();
+
             // Barcha sub/agentlarini qaytarish
             $subAgents = User::find()
                 ->where(['id' => $agentIds])

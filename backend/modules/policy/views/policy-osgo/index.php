@@ -37,7 +37,7 @@ $gridColumns = [
     ],
     [
         'attribute' => 'created_by',
-        'label' => Yii::t('model', 'Agent'),
+        'label' => Yii::t('model', 'Kurator'),
         'format' => 'raw',
         'value' => function (PolicyOsgo $data) {
             $full_str = !empty($data->created_by) ? $data->createdBy->getFullName() : $data->created_by;
@@ -47,9 +47,21 @@ $gridColumns = [
             PolicyOsgo::PRODUCT_TYPE_OSGO,
             PolicyOsgo::PRODUCT_TYPE_OSGOR,
             PolicyOsgo::PRODUCT_TYPE_OSGOP
-        ]) && Yii::$app->user->can('accessCurator'),
+        ]) && Yii::$app->user->can('accessAdmin'),
         'contentOptions' => ['style' => 'vertical-align: middle;'],
         'filter' => User::getAgentList(),
+    ],
+    [
+        'attribute' => 'sub_agent',
+        'label' => Yii::t('model', 'Agent'),
+        'format' => 'raw',
+        'value' => function (PolicyOsgo $data) {
+            $full_str = !empty($data->created_by) ? $data->createdBy->getFullName() : $data->created_by;
+            return $full_str;
+        },
+        'visible' => ($productType == PolicyOsgo::PRODUCT_TYPE_OSGO && !empty($searchModel->created_by) && Yii::$app->user->can('accessCurator')),
+        'contentOptions' => ['style' => 'vertical-align: middle;'],
+        'filter' => User::getSubAgentList($searchModel->created_by),
     ],
     [
         'attribute' => 'status',
@@ -75,18 +87,6 @@ $gridColumns = [
         'label' => Yii::t('model', 'Kod'),
 
         'visible' => (Yii::$app->user->can('accessAdministrator')),
-    ],
-    [
-        'attribute' => 'sub_agent',
-        'label' => Yii::t('model', 'Sub agent'),
-        'format' => 'raw',
-        'value' => function (PolicyOsgo $data) {
-            $full_str = !empty($data->created_by) ? $data->createdBy->getFullName() : $data->created_by;
-            return $full_str;
-        },
-        'visible' => ($productType == PolicyOsgo::PRODUCT_TYPE_OSGO && !empty($searchModel->created_by)),
-        'contentOptions' => ['style' => 'vertical-align: middle;'],
-        'filter' => User::getSubAgentList($searchModel->created_by),
     ],
     [
         'attribute' => 'policy_series',
