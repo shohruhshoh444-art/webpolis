@@ -37,7 +37,7 @@ $gridColumns = [
     ],
     [
         'attribute' => 'created_by',
-        'label' => Yii::t('model', 'Kurator'),
+        'label' => Yii::t('model', 'Agent'),
         'format' => 'raw',
         'value' => function (PolicyOsgo $data) {
             $full_str = !empty($data->created_by) ? $data->createdBy->getFullName() : $data->created_by;
