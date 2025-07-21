@@ -637,9 +637,23 @@ class User extends ActiveRecord implements IdentityInterface
     }
 
     // Subagentlarni olish funksiyasi
-    public static function getSubAgentList($user_id, $filter = false)
+    public static function getSubAgentList($user_id = null, $filter = false)
     {
         $item_list = [];
+
+        $role_name = null;
+        if (empty($user_id)) {
+            $user_id = Yii::$app->user->getId();
+            // Foydalanuvchi roli tekshiriladi
+            $role_name = (new Query())
+                ->select(['item_name'])
+                ->from('auth_assignment')
+                ->where(['user_id' => $user_id])
+                ->scalar();
+            if ($role_name != self::USER_ROLE_CURATOR) {
+                $user_id = null;
+            }
+        }
         if (!empty($user_id)) {
             // Faqat o‘zining subagentlarini qaytarish
             $subAgents = User::find()
@@ -720,15 +734,15 @@ class User extends ActiveRecord implements IdentityInterface
             $prefix = mb_substr($code, 0, 2);
             $code = mb_substr($code, 2);
         }
-        Yii::warning("\n\n\nINS AGENT counterSource\n\n\n");
-        Yii::warning("\n\n$prefix\n\n");
-        Yii::warning("\n\n$code\n\n");
+//        Yii::warning("\n\n\nINS AGENT counterSource\n\n\n");
+//        Yii::warning("\n\n$prefix\n\n");
+//        Yii::warning("\n\n$code\n\n");
         $code_ar = explode('p-', $code);
         if (!empty($code_ar[1]) && is_numeric(trim($code_ar[1]))) {
             $code = trim($code_ar[1]);
         }
-        Yii::warning("\n\n\nINS AGENT counterSource CODE\n\n\n");
-        Yii::warning("\n\n$code\n\n");
+//        Yii::warning("\n\n\nINS AGENT counterSource CODE\n\n\n");
+//        Yii::warning("\n\n$code\n\n");
         $column_name = 'referral_count';
         $url = '/policy/osgo/calculate';
         if (!empty($prefix)) {
@@ -760,8 +774,6 @@ class User extends ActiveRecord implements IdentityInterface
             ]);
             Yii::$app->response->cookies->add($cookie);
         }
-        Yii::warning("\n\n\nINS AGENT counterSource SID\n\n\n");
-        Yii::warning("\n\n$sid\n\n");
         if (!empty($lang)) {
             $langModel = Language::findOne(['language' => mb_strtolower($lang)]);
             $lang = !empty($langModel->language_id) ? $langModel->language_id : $lang;

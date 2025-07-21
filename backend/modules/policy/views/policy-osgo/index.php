@@ -59,7 +59,7 @@ $gridColumns = [
             $full_str = !empty($data->created_by) ? $data->createdBy->getFullName() : $data->created_by;
             return $full_str;
         },
-        'visible' => ($productType == PolicyOsgo::PRODUCT_TYPE_OSGO && !empty($searchModel->created_by) && Yii::$app->user->can('accessCurator')),
+        'visible' => ($productType == PolicyOsgo::PRODUCT_TYPE_OSGO && (!empty($searchModel->created_by) || Yii::$app->user->can('accessCurator'))),
         'contentOptions' => ['style' => 'vertical-align: middle;'],
         'filter' => User::getSubAgentList($searchModel->created_by),
     ],
