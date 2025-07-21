@@ -47,7 +47,7 @@ $gridColumns = [
             PolicyOsgo::PRODUCT_TYPE_OSGO,
             PolicyOsgo::PRODUCT_TYPE_OSGOR,
             PolicyOsgo::PRODUCT_TYPE_OSGOP
-        ]) && Yii::$app->user->can('accessAdmin'),
+        ]) && Yii::$app->user->can('accessCurator'),
         'contentOptions' => ['style' => 'vertical-align: middle;'],
         'filter' => User::getAgentList(),
     ],
