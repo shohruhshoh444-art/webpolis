@@ -556,7 +556,7 @@ class User extends ActiveRecord implements IdentityInterface
     public static function getAgentList($user_id = null, $filter = false)
     {
         $role_name = null;
-        if (!empty($user_id)) {
+        if (empty($user_id)) {
             $user_id = Yii::$app->user->getId();
             // Foydalanuvchi roli tekshiriladi
             $role_name = (new Query())
