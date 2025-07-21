@@ -38,7 +38,7 @@ $gridColumns = [
     [
         'attribute' => 'id',
         'format' => 'raw',
-        'visible' => (Yii::$app->user->can('administrator')),
+        'visible' => (Yii::$app->user->can('accessAdministrator')),
     ],
     [
         'attribute' => 'created_by',
@@ -64,22 +64,22 @@ $gridColumns = [
         },
         'format' => 'raw',
 
-        'visible' => (Yii::$app->user->can('administrator')),
+        'visible' => (Yii::$app->user->can('accessAdministrator')),
     ],
     [
         'label' => Yii::t('model', 'Oldingi polis'),
 
-        'visible' => (Yii::$app->user->can('administrator')),
+        'visible' => (Yii::$app->user->can('accessAdministrator')),
     ],
     [
         'label' => Yii::t('model', 'ID доп.договора'),
 
-        'visible' => (Yii::$app->user->can('administrator')),
+        'visible' => (Yii::$app->user->can('accessAdministrator')),
     ],
     [
         'label' => Yii::t('model', 'Kod'),
 
-        'visible' => (Yii::$app->user->can('administrator')),
+        'visible' => (Yii::$app->user->can('accessAdministrator')),
     ],
     [
         'attribute' => 'sub_agent',
@@ -243,10 +243,11 @@ $gridColumns = [
             $id = $model->created_by;
             $userCards = UserCard::find()->where(['user_id' => $id])->all();
             if (!empty($userCards)) {
-                return $userCards[0]->card_number ?? null;
+                return (string)$userCards[0]->card_number ?? null;
             }
             return null;
         },
+        'visible' => (Yii::$app->user->can('accessAdministrator') || Yii::$app->user->can('accessCurator')),
 
     ],
     //'tech_pass_series',
@@ -272,7 +273,7 @@ $gridColumns = [
             }
             return null;
         },
-        'visible' => (Yii::$app->user->can('accessAdmin')),
+        'visible' => (Yii::$app->user->can('accessAdministrator')),
     ],
     [
         'attribute' => 'payment_status',
@@ -321,7 +322,7 @@ $gridColumns = [
             'clientOptions' => ['class' => 'form-control'],
             'options' => ['class' => 'form-control'],
         ]),
-        'visible' => (Yii::$app->user->can('accessAdmin')),
+        'visible' => (Yii::$app->user->can('accessAdministrator')),
     ],
     //'updated_at',
 
@@ -500,7 +501,7 @@ $gridColumns = [
 
     <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
 
-    <?php if (Yii::$app->user->can('administrator')) {
+    <?php if (Yii::$app->user->can('accessAdministrator')) {
 
         echo Html::beginForm(
             Url::current(['visibleColumns' => null]),
