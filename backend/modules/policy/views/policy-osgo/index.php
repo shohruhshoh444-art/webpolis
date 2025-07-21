@@ -120,7 +120,6 @@ $gridColumns = [
 //                    return $full_str;
 //                },
     ],
-    'amount_uzs',
     //'amount_usd',
     //'region_id',
     //'period_id',
@@ -195,6 +194,7 @@ $gridColumns = [
             return null;
         },
     ],
+    'amount_uzs',
     [
         'attribute' => 'discount_id',
         'value' => function (PolicyOsgo $model) {
