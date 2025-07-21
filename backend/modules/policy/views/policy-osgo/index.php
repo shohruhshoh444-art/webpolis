@@ -1,14 +1,9 @@
 <?php
 
-use backend\models\insurance\InsuranceProduct;
-use backend\models\page\SourceCounter;
 use backend\modules\admin\components\Helper;
 use backend\modules\handbook\models\HandbookFondRegion;
-use backend\modules\handbook\models\InsAgent;
 use backend\modules\policy\models\PolicyOsgo;
-use backend\modules\telegram\models\BotUser;
 use backend\modules\user\models\UserCard;
-use backend\modules\user\models\UserProduct;
 use common\library\payment\models\PaymentTransaction;
 use common\models\User;
 use kartik\daterange\DateRangePicker;
@@ -38,7 +33,7 @@ $gridColumns = [
     [
         'attribute' => 'id',
         'format' => 'raw',
-        'visible' => (Yii::$app->user->can('administrator')),
+        'visible' => (Yii::$app->user->can('accessAdministrator')),
     ],
     [
         'attribute' => 'created_by',
@@ -64,22 +59,22 @@ $gridColumns = [
         },
         'format' => 'raw',
 
-        'visible' => (Yii::$app->user->can('administrator')),
+        'visible' => (Yii::$app->user->can('accessAdministrator')),
     ],
     [
         'label' => Yii::t('model', 'Oldingi polis'),
 
-        'visible' => (Yii::$app->user->can('administrator')),
+        'visible' => (Yii::$app->user->can('accessAdministrator')),
     ],
     [
         'label' => Yii::t('model', 'ID доп.договора'),
 
-        'visible' => (Yii::$app->user->can('administrator')),
+        'visible' => (Yii::$app->user->can('accessAdministrator')),
     ],
     [
         'label' => Yii::t('model', 'Kod'),
 
-        'visible' => (Yii::$app->user->can('administrator')),
+        'visible' => (Yii::$app->user->can('accessAdministrator')),
     ],
     [
         'attribute' => 'sub_agent',
@@ -239,14 +234,16 @@ $gridColumns = [
     ],
     [
         'label' => Yii::t('policy', 'Agent kartasi'),
+        'format' => 'text',
         'value' => function (PolicyOsgo $model) {
             $id = $model->created_by;
             $userCards = UserCard::find()->where(['user_id' => $id])->all();
             if (!empty($userCards)) {
-                return $userCards[0]->card_number ?? null;
+                return $userCards[0]->card_number . " " ?? null;
             }
             return null;
         },
+        'visible' => (Yii::$app->user->can('accessAdmin') || Yii::$app->user->can('accessCurator')),
 
     ],
     //'tech_pass_series',
@@ -262,7 +259,7 @@ $gridColumns = [
     //'source',
     [
         'attribute' => 'payment_type',
-        'label' => 'Payment Type',
+        'label' => Yii::t('policy',"To'lov turi"),
         'format' => 'raw',
         'filter' => PaymentTransaction::getPaymentTypeArray(),
         'value' => function (PolicyOsgo $model) {
@@ -272,11 +269,11 @@ $gridColumns = [
             }
             return null;
         },
-        'visible' => (Yii::$app->user->can('accessAdmin')),
+        'visible' => (Yii::$app->user->can('accessAdministrator')),
     ],
     [
         'attribute' => 'payment_status',
-        'label' => 'Payment Status',
+        'label' => Yii::t('policy',"To'lov holati"),
         'format' => 'raw',
         'filter' => PaymentTransaction::getPaymentStatusArray(),
         'value' => function (PolicyOsgo $model) {
@@ -321,7 +318,7 @@ $gridColumns = [
             'clientOptions' => ['class' => 'form-control'],
             'options' => ['class' => 'form-control'],
         ]),
-        'visible' => (Yii::$app->user->can('accessAdmin')),
+        'visible' => (Yii::$app->user->can('accessAdministrator')),
     ],
     //'updated_at',
 
@@ -461,7 +458,7 @@ $gridColumns = [
                             echo Html::a(Yii::t('views', 'Count'), ['count-policy'], ['class' => 'btn btn-warning']); ?>
 
                         <?php $controller_name = Yii::$app->controller->id; ?>
-                        <?php $report_name = 'Report_' . $controller_name . '_' . date('Y-m-d_-_H_i_s'); ?>
+                        <?php $report_name = 'Report_osago_' . '_' . $searchModel->dateRange; ?>
                         <div class="action-buttons">
 
                             <?php echo ExportMenu::widget([
@@ -469,7 +466,7 @@ $gridColumns = [
                                 'bsVersion' => '3.x',
                                 'asDropdown' => false,
                                 'columns' => $gridColumns,
-                                'filename' => 'report_agent',
+                                'filename' => $report_name,
                                 'exportConfig' => [
                                     ExportMenu::FORMAT_HTML => false,
                                     ExportMenu::FORMAT_TEXT => false,
@@ -500,7 +497,7 @@ $gridColumns = [
 
     <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
 
-    <?php if (Yii::$app->user->can('administrator')) {
+    <?php if (Yii::$app->user->can('accessAdministrator')) {
 
         echo Html::beginForm(
             Url::current(['visibleColumns' => null]),

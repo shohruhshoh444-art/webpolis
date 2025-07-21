@@ -485,12 +485,12 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     {
         return [
             'id' => Yii::t('policy', 'ID'),
-            'company_id' => Yii::t('policy', 'Company'),
+            'company_id' => Yii::t('policy', 'Kompaniya'),
             'start_date' => Yii::t('policy', 'Start Date'),
             'end_date' => Yii::t('policy', 'End Date'),
             'policy_series' => Yii::t('policy', 'Policy Series'),
             'policy_number' => Yii::t('policy', 'Policy Number'),
-            'amount_uzs' => Yii::t('policy', 'Amount Uzs'),
+            'amount_uzs' => Yii::t('policy', "Sug'urta mukofoti"),
             'amount_usd' => Yii::t('policy', 'Amount Usd'),
             '_use_territory_id' => Yii::t('policy', 'Регион регистрации транспортного средства'),
             'region_id' => Yii::t('policy', 'Region'),
@@ -544,9 +544,9 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'vehicle_engine_number' => Yii::t('policy', 'Vehicle Engine Number'),
             'source' => Yii::t('policy', 'Source'),
             'bot_user_id' => Yii::t('policy', 'Bot User ID'),
-            'ins_agent_id' => Yii::t('policy', 'Ins Agent ID'),
-            'ins_anketa_id' => Yii::t('policy', 'Ins Anketa ID'),
-            'ins_policy_id' => Yii::t('policy', 'Ins Policy ID'),
+            'ins_agent_id' => Yii::t('policy', 'Agent ID'),
+            'ins_anketa_id' => Yii::t('policy', 'Anketa ID'),
+            'ins_policy_id' => Yii::t('policy', 'Policy ID'),
             'ins_log' => Yii::t('policy', 'Ins Log'),
             'status' => Yii::t('policy', 'Status'),
             'offer' => Yii::t('policy', 'Я прочитал и принимаю'),
@@ -557,8 +557,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'org_annual_salary' => Yii::t('policy', 'Org annual salary'),
             'created_by' => Yii::t('policy', 'Created By'),
             'updated_by' => Yii::t('policy', 'Updated By'),
-            'created_at' => Yii::t('policy', 'Created At'),
-            'updated_at' => Yii::t('policy', 'Updated At'),
+            'created_at' => Yii::t('policy', 'Yaratilgan sana'),
+            'updated_at' => Yii::t('policy', "Tahrirlangan sana"),
             'vehicle_owner_type' => Yii::t('policy', 'Avtotransport vositasi tegishlilik darajasi'),
         ];
     }
