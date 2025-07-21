@@ -247,7 +247,7 @@ $gridColumns = [
             }
             return null;
         },
-        'visible' => (Yii::$app->user->can('accessAdministrator') || Yii::$app->user->can('accessCurator')),
+        'visible' => (Yii::$app->user->can('accessAdmin') || Yii::$app->user->can('accessCurator')),
 
     ],
     //'tech_pass_series',
