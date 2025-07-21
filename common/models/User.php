@@ -555,6 +555,17 @@ class User extends ActiveRecord implements IdentityInterface
     // Agentlarni olish funksiyasi
     public static function getAgentList($user_id = null, $filter = false)
     {
+        $role_name = null;
+        if (!empty($user_id)) {
+            $user_id = Yii::$app->user->getId();
+            // Foydalanuvchi roli tekshiriladi
+            $role_name = (new Query())
+                ->select(['item_name'])
+                ->from('auth_assignment')
+                ->where(['user_id' => $user_id])
+                ->scalar();
+        }
+
         // 1. Agentlarni olish (faqat self::self::USER_ROLE_AGENT roliga ega userlar)
         $agentIds = (new Query())
             ->select(['user_id'])
@@ -562,10 +573,18 @@ class User extends ActiveRecord implements IdentityInterface
             ->where(['item_name' => self::USER_ROLE_AGENT])
             ->column();
 
-        // Faqat o‘zining subagentlarini qaytarish
-        $subAgents = User::find()
-            ->where(['id' => $agentIds])
-            ->all();
+        if ($role_name == User::USER_ROLE_CURATOR || $role_name == User::USER_ROLE_AGENT) {
+            // Faqat o‘zining subagentlarini qaytarish
+            $subAgents = User::find()
+                ->where(['id' => $agentIds])
+                ->andWhere(['user_id' => $user_id])
+                ->all();
+        } else {
+            // Barcha sub/agentlarini qaytarish
+            $subAgents = User::find()
+                ->where(['id' => $agentIds])
+                ->all();
+        }
 
         $item_list = [];
         if (!empty($subAgents)) {
