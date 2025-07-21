@@ -406,7 +406,7 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
         margin-bottom: 8px;
         background: transparent;
         border: none;
-        width: 100%;
+        /*width: 100%;*/
     }
 
     .nav-item:hover {
