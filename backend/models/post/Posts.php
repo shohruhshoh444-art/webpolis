@@ -471,6 +471,9 @@ class Posts extends ActiveRecord
             'address' => [
                 PostCategories::KEY_BRANCHES,
                 ],
+            'regions' => [
+                PostCategories::KEY_BRANCHES,
+            ],
             'work_position' => [
                 PostCategories::KEY_HEAD,
                 ],
