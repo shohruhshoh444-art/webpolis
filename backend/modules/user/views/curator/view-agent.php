@@ -29,9 +29,11 @@ $isCurator = Yii::$app->user->can('accessCurator') && !$isAdmin;
 <div class="agent-view box box-info">
     <div class="box-body">
         <p class="btn-group">
-            <?php if ($isCurator): // ⭐ FAQAT kurator yangilay oladi ?>
+            <?php if ($isCurator): // ⭐ FAQAT kurator yangilay oladi 
+            ?>
                 <?= Html::a('<i class="fa fa-edit"></i> Yangilash', ['update-agent', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
             <?php endif; ?>
+            <?= Html::a('<i class="fa fa-building"></i> ' . Yii::t('backend', 'Manage Companies'), ['agent-companies', 'agent_id' => $model->id], ['class' => 'btn btn-info']) ?>
             <!-- ⭐ DELETE TUGMASI BUTUNLAY O'CHIRILDI! -->
             <?= Html::a('<i class="fa fa-arrow-left"></i> Orqaga', ['my-agents'], ['class' => 'btn btn-default']) ?>
         </p>
@@ -104,44 +106,44 @@ $isCurator = Yii::$app->user->can('accessCurator') && !$isAdmin;
                     <div class="table-responsive">
                         <table class="table table-bordered table-striped">
                             <thead class="bg-primary text-white">
-                            <tr>
-                                <th>Махсулот</th>
-                                <?php foreach ($companies as $company): ?>
-                                    <th class="text-center"><?= Html::encode($company->name) ?></th>
-                                <?php endforeach; ?>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            <?php foreach ($products as $product): ?>
                                 <tr>
-                                    <td>
-                                        <strong><?= Html::encode($product->title . ' - ' . $product->subtitle) ?></strong>
-                                    </td>
+                                    <th>Махсулот</th>
                                     <?php foreach ($companies as $company): ?>
-                                        <?php
-                                        $userProduct = null;
-                                        foreach ($userProducts as $up) {
-                                            if ($up->product_id == $product->id && $up->company_id == $company->id) {
-                                                $userProduct = $up;
-                                                break;
-                                            }
-                                        }
-                                        $percent = $userProduct ? $userProduct->agent_percent : '0';
-                                        ?>
-                                        <td class="text-center">
-                                            <?php if ($percent > 0): ?>
-                                                <span class="badge badge-success">
-                                                <?= $percent ?>% <!-- ⭐ YAHLIT FOIZ -->
-                                            </span>
-                                            <?php else: ?>
-                                                <span class="badge badge-secondary text-muted">
-                                                –
-                                            </span>
-                                            <?php endif; ?>
-                                        </td>
+                                        <th class="text-center"><?= Html::encode($company->name) ?></th>
                                     <?php endforeach; ?>
                                 </tr>
-                            <?php endforeach; ?>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($products as $product): ?>
+                                    <tr>
+                                        <td>
+                                            <strong><?= Html::encode($product->title . ' - ' . $product->subtitle) ?></strong>
+                                        </td>
+                                        <?php foreach ($companies as $company): ?>
+                                            <?php
+                                            $userProduct = null;
+                                            foreach ($userProducts as $up) {
+                                                if ($up->product_id == $product->id && $up->company_id == $company->id) {
+                                                    $userProduct = $up;
+                                                    break;
+                                                }
+                                            }
+                                            $percent = $userProduct ? $userProduct->agent_percent : '0';
+                                            ?>
+                                            <td class="text-center">
+                                                <?php if ($percent > 0): ?>
+                                                    <span class="badge badge-success">
+                                                        <?= $percent ?>% <!-- ⭐ YAHLIT FOIZ -->
+                                                    </span>
+                                                <?php else: ?>
+                                                    <span class="badge badge-secondary text-muted">
+                                                        –
+                                                    </span>
+                                                <?php endif; ?>
+                                            </td>
+                                        <?php endforeach; ?>
+                                    </tr>
+                                <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>
@@ -157,18 +159,18 @@ $isCurator = Yii::$app->user->can('accessCurator') && !$isAdmin;
                     <div class="table-responsive">
                         <table class="table table-bordered">
                             <thead>
-                            <tr>
-                                <th>Karta raqami</th>
-                                <th>Karta nomi</th>
-                            </tr>
+                                <tr>
+                                    <th>Karta raqami</th>
+                                    <th>Karta nomi</th>
+                                </tr>
                             </thead>
                             <tbody>
-                            <?php foreach ($userCards as $card): ?>
-                                <tr>
-                                    <td><?= Html::encode($card->getMaskedNumber()) ?></td>
-                                    <td><?= Html::encode($card->card_name ?: 'Nomsiz karta') ?></td>
-                                </tr>
-                            <?php endforeach; ?>
+                                <?php foreach ($userCards as $card): ?>
+                                    <tr>
+                                        <td><?= Html::encode($card->getMaskedNumber()) ?></td>
+                                        <td><?= Html::encode($card->card_name ?: 'Nomsiz karta') ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>

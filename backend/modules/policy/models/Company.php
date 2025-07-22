@@ -3,6 +3,7 @@
 namespace backend\modules\policy\models;
 
 use common\models\User;
+use common\models\UserCompany;
 use Yii;
 use yii\behaviors\TimestampBehavior;
 use yii\db\Query;
@@ -216,18 +217,23 @@ class Company extends \yii\db\ActiveRecord
 
     public static function getCompanyList($use_territory_id = PolicyOsgo::USE_TERRITORY_REGION_CITY, $driver_limit = PolicyOsgo::DRIVER_UNLIMITED)
     {
+        $query = Company::find()->where(['status' => Company::STATUS_ACTIVE]);
+
         if (User::checkIsAgent()) {
-            $company_ides = (new Query())
+            $user_id = Yii::$app->user->getId();
+
+            $restricted_companies = (new Query())
                 ->select(['company_id'])
-                ->from('{{%user_product}}')
-                ->where(['user_id' => Yii::$app->user->getId()])
-                ->andWhere(['product_id' => [1,8,9,10]])
-//                ->andWhere(['>=', 'agent_percent', 0])
+                ->from(UserCompany::tableName())
+                ->where(['user_id' => $user_id])
                 ->column();
-            $companies = Company::find()->where(['status' => Company::STATUS_ACTIVE])->andWhere(['id' => $company_ides])->orderBy(['weight' => SORT_ASC])->all();
-        } else {
-            $companies = Company::find()->where(['status' => Company::STATUS_ACTIVE])->orderBy(['weight' => SORT_ASC])->all();
+
+            if (!empty($restricted_companies)) {
+                $query->andWhere(['not in', 'id', $restricted_companies]);
+            }
         }
+
+        $companies = $query->orderBy(['weight' => SORT_ASC])->all();
 
         if (!empty($companies)) {
 
