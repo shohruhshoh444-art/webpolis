@@ -3,6 +3,7 @@
 namespace backend\modules\user\models;
 
 use backend\models\insurance\InsuranceProduct;
+use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\policy\models\Company;
 use common\models\User;
 use Yii;
@@ -19,6 +20,7 @@ use yii\helpers\ArrayHelper;
  * @property int|null $company_id
  * @property float|null $agent_percent
  * @property string|null $created_at
+ * @property int|null $region_id
  *
  * @property InsuranceProduct $product
  * @property Company $company
@@ -58,13 +60,15 @@ class UserProduct extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['user_id', 'product_id', 'company_id'], 'default', 'value' => null],
-            [['user_id', 'product_id', 'company_id'], 'integer'],
+            [['user_id', 'product_id', 'company_id', 'region_id'], 'default', 'value' => null],
+            [['user_id', 'product_id', 'company_id', 'region_id'], 'integer'],
             [['agent_percent'], 'number'],
             [['created_at'], 'safe'],
             [['company_id'], 'exist', 'skipOnError' => true, 'targetClass' => Company::className(), 'targetAttribute' => ['company_id' => 'id']],
             [['product_id'], 'exist', 'skipOnError' => true, 'targetClass' => InsuranceProduct::className(), 'targetAttribute' => ['product_id' => 'id']],
             [['user_id'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['user_id' => 'id']],
+            [['region_id'], 'exist', 'skipOnError' => true, 'targetClass' => HandbookFondRegion::className(), 'targetAttribute' => ['region_id' => 'id']],
+            [['region_id', 'user_id', 'product_id','company_id'], 'unique', 'message' => Yii::t('model', 'This product already exists for this user'), 'targetAttribute' => ['region_id', 'user_id', 'product_id', 'company_id']]
         ];
     }
 

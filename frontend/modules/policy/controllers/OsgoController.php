@@ -2,13 +2,7 @@
 
 namespace frontend\modules\policy\controllers;
 
-use backend\models\comment\Comments;
-use backend\models\parts\HtmlParts;
-use backend\models\post\PostCategories;
-use backend\models\sliders\Sliders;
 use backend\modules\policy\models\Company;
-use backend\modules\user\models\UserProduct;
-use common\models\User;
 use Yii;
 use backend\models\page\Pages;
 use backend\modules\handbook\models\HandbookFondRegion;
@@ -20,7 +14,6 @@ use common\base\Model;
 use common\library\payment\models\PaymentTransaction;
 use common\models\Settings;
 use Exception;
-use yii\db\Query;
 use yii\helpers\ArrayHelper;
 use yii\web\BadRequestHttpException;
 use yii\web\Controller;

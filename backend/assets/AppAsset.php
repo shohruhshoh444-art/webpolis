@@ -24,6 +24,7 @@ class AppAsset extends AssetBundle
         'themes/v1/assets/script/main.js',
     ];
     public $depends = [
+        'yii\web\YiiAsset',
         'backend\extensions\adminlte\assets\AdminLteAsset'
     ];
 
