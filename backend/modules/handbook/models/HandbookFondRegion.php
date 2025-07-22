@@ -176,4 +176,70 @@ class HandbookFondRegion extends \yii\db\ActiveRecord
         return $data;
     }
 
+    public static function _getItemsListByIdParam($id = null, $array = true)
+    {
+        $name_field = 'name_' . _lang();
+
+        if (!empty($id) && is_numeric($id) && empty($array)) {
+            $parent_model = self::findOne(['id' => $id]);
+            $paren_id = !empty($parent_model->id) ? $parent_model->id : null;
+
+            $data = self::find()
+                ->where(['status' => self::STATUS_ACTIVE])
+                ->andWhere(['parent_id' => $paren_id])
+                ->select(['id', "{$name_field} as name"])
+                ->asArray()
+                ->all();
+
+        } elseif (!empty($id) && is_numeric($id)) {
+            $parent_model = self::findOne(['id' => $id]);
+            $paren_id = !empty($parent_model->id) ? $parent_model->id : null;
+
+            $data = ArrayHelper::map(
+                self::find()
+                    ->where(['status' => self::STATUS_ACTIVE])
+                    ->andWhere(['parent_id' => $paren_id])
+                    ->select(['id', "{$name_field} as name"])
+                    ->asArray()
+                    ->all(),
+                'id',
+                'name'
+            );
+
+        } elseif (!empty($id) && $id == 'all') {
+            $null = new Expression('NULL');
+
+            $data = ArrayHelper::map(
+                self::find()
+                    ->where(['status' => self::STATUS_ACTIVE])
+                    ->andWhere(['is not', 'parent_id', $null])
+                    ->select(['id', "{$name_field} as name"])
+                    ->asArray()
+                    ->all(),
+                'id',
+                'name'
+            );
+
+        } else {
+            $null = new Expression('NULL');
+
+            $data = ArrayHelper::map(
+                self::find()
+                    ->where(['status' => self::STATUS_ACTIVE])
+                    ->andWhere(['is', 'parent_id', $null])
+                    ->select(['id', "{$name_field} as name"])
+                    ->asArray()
+                    ->all(),
+                'id',
+                'name'
+            );
+        }
+
+        return $data;
+    }
+
+
+
+
+
 }

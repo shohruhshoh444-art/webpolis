@@ -77,6 +77,7 @@ class Posts extends ActiveRecord
     public $_images;
     public $deleted_images;
     public $sorted_images;
+    public $regions;
 
     /**
      * @inheritdoc
@@ -147,6 +148,7 @@ class Posts extends ActiveRecord
             [['views'], 'default', 'value' => 0],
             [['status'], 'default', 'value' => self::STATUS_ACTIVE],
             [['category_id'], 'exist', 'skipOnError' => true, 'targetClass' => PostCategories::className(), 'targetAttribute' => ['category_id' => 'id']],
+            [['regions'], 'each', 'rule' => ['integer']],
 
             [['image'], 'required', 'when' => function($model) use ($visible_field_in_types){
                 return (in_array($model->category_key,$visible_field_in_types['image']));
@@ -855,5 +857,23 @@ class Posts extends ActiveRecord
     {
         return $this->hasOne(PostCategories::class, ['id' => 'category_id']);
     }
+
+    public function getPostRegions()
+    {
+        return $this->hasMany(PostRegions::class, ['post_id' => 'id']);
+    }
+    public function getRegionsList()
+    {
+        $name_field = 'name_' . _lang();
+
+        return \yii\helpers\ArrayHelper::getColumn(
+            $this->postRegions,
+            function ($item) use ($name_field) {
+                return $item->region->{$name_field} ?? null;
+            }
+        );
+    }
+
+
 
 }

@@ -67,6 +67,15 @@ $category_key = PostCategories::getKeyTypeArray($model->category->key);
                         ],
                         'title',
                         [
+                            'label' => 'Viloyatlar',
+                            'format' => 'html',
+                            'value' => function ($model) {
+                                $regions = $model->regionsList;
+                                return !empty($regions) ? implode(', ', $regions) : '-';
+                            }
+                        ],
+
+                        [
                             'attribute' => 'slug',
                             'format' => 'raw',
                             'visible' => (in_array($category_key, $visible_field_in_types['slug']) || Yii::$app->user->can('administrator')),
