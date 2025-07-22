@@ -108,7 +108,7 @@ class SiteController extends Controller
 
         $modelOsgo = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_SITE_STEP_CALC_FRONT]);
         $modelOsgo->_loadDefaultValues();
-        $companies = Company::find()->where(['status' => Company::STATUS_ACTIVE])->orderBy(['rate' => SORT_DESC])->all();
+        $companies = Company::getCompanyList();
         $result = null;
         $type = 'osgo';
         $session = Yii::$app->session;
