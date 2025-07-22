@@ -3,11 +3,13 @@
 namespace backend\modules\user\controllers;
 
 use backend\modules\handbook\models\HandbookFondRegion;
+use backend\modules\policy\models\Company;
 use backend\modules\policy\models\search\PolicyOrderSearch;
 use backend\modules\user\models\SignupForm;
 use backend\modules\user\models\CuratorSearch;
 use backend\modules\user\models\AgentSearch;
 use common\base\Model;
+use common\models\UserCompany;
 use Exception;
 use Yii;
 use common\models\User;
@@ -77,7 +79,7 @@ class CuratorController extends Controller
             $searchModel->curator_id = Yii::$app->user->getId();
         }
 
-//        $searchModel->curator_id = Yii::$app->user->getId(); // Faqat o'zi yaratgan agentlar
+        //        $searchModel->curator_id = Yii::$app->user->getId(); // Faqat o'zi yaratgan agentlar
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
         return $this->render('my-agents', [
@@ -159,11 +161,11 @@ class CuratorController extends Controller
     {
         try {
             if (empty($userProductsData)) {
-//                Yii::info("No UserProduct data to save for user $userId", 'user-products');
+                //                Yii::info("No UserProduct data to save for user $userId", 'user-products');
                 return true;
             }
 
-//            Yii::info("Saving UserProducts for user $userId: " . json_encode($userProductsData), 'user-products');
+            //            Yii::info("Saving UserProducts for user $userId: " . json_encode($userProductsData), 'user-products');
 
             foreach ($userProductsData as $productId => $productData) {
                 if (!is_array($productData)) continue;
@@ -182,7 +184,7 @@ class CuratorController extends Controller
                         $userProduct->agent_percent = $agentPercent;
 
                         if (!$userProduct->save()) {
-//                            Yii::error("Failed to save UserProduct: " . json_encode($userProduct->errors), 'user-products');
+                            //                            Yii::error("Failed to save UserProduct: " . json_encode($userProduct->errors), 'user-products');
                             throw new Exception("UserProduct save error: " . json_encode($userProduct->errors));
                         }
                     }
@@ -191,7 +193,7 @@ class CuratorController extends Controller
 
             return true;
         } catch (Exception $e) {
-//            Yii::error('UserProducts save error: ' . $e->getMessage(), 'user-products');
+            //            Yii::error('UserProducts save error: ' . $e->getMessage(), 'user-products');
             throw $e;
         }
     }
@@ -202,9 +204,9 @@ class CuratorController extends Controller
      */
     public function actionViewAgent($id)
     {
-//        if (!Yii::$app->user->can('accessCurator')) {
-//            throw new \yii\web\ForbiddenHttpException('Access denied');
-//        }
+        //        if (!Yii::$app->user->can('accessCurator')) {
+        //            throw new \yii\web\ForbiddenHttpException('Access denied');
+        //        }
         // Kurator yoki Admin ko'ra oladi
         if (!Yii::$app->user->can('accessCurator') && !Yii::$app->user->can('accessAdmin')) {
             throw new \yii\web\ForbiddenHttpException('Access denied');
@@ -291,9 +293,9 @@ class CuratorController extends Controller
                 $existingUserProducts[$up->product_id][$up->company_id] = $up->agent_percent;
             }
 
-//            Yii::info("Loaded existing UserProducts for user $id: " . json_encode($existingUserProducts), 'user-products');
+            //            Yii::info("Loaded existing UserProducts for user $id: " . json_encode($existingUserProducts), 'user-products');
         } catch (Exception $e) {
-//            Yii::error("Error loading existing UserProducts: " . $e->getMessage(), 'user-products');
+            //            Yii::error("Error loading existing UserProducts: " . $e->getMessage(), 'user-products');
             $existingUserProducts = [];
         }
 
@@ -438,7 +440,6 @@ class CuratorController extends Controller
             'model' => $model,
             'existingCards' => [],
         ]);
-
     }
 
     /**
@@ -557,6 +558,59 @@ class CuratorController extends Controller
         return $agent;
     }
 
+    public function actionAgentCompanies($agent_id)
+    {
+        $companies = Company::getCompanyList();
+        $agent = $this->findAgentModelForAdmin($agent_id);
+        //blacklist
+        $user_companies_map = UserCompany::find()
+            ->where(['user_id' => $agent_id])
+            ->indexBy('company_id')
+            ->all();
+
+
+        if (Yii::$app->request->isPost) {
+            $transaction = Yii::$app->db->beginTransaction();
+            try {
+                $selectedCompanies = Yii::$app->request->post('company_status', []);
+
+                UserCompany::deleteAll(['user_id' => $agent_id]);
+
+                $allCompanyIds = array_map(fn($c) => $c->id, $companies);
+                $blockedCompanies = array_diff($allCompanyIds, $selectedCompanies);
+
+                if (!empty($blockedCompanies)) {
+                    $rows = [];
+                    foreach ($blockedCompanies as $companyId) {
+                        $rows[] = [$agent_id, $companyId];
+                    }
+
+                    Yii::$app->db->createCommand()
+                        ->batchInsert(
+                            UserCompany::tableName(),
+                            ['user_id', 'company_id'],
+                            $rows
+                        )
+                        ->execute();
+                }
+
+                $transaction->commit();
+                Yii::$app->session->setFlash('success', Yii::t('backend', 'Companies updated successfully'));
+            } catch (\Throwable $e) {
+                $transaction->rollBack();
+                Yii::$app->session->setFlash('error', Yii::t('backend', 'Error updating companies: {error}', ['error' => $e->getMessage()]));
+            }
+
+            return $this->redirect(['agent-companies', 'agent_id' => $agent_id]);
+        }
+
+        return $this->render('agent-companies', [
+            'companies' => $companies,
+            'agent' => $agent,
+            'user_companies_map' => $user_companies_map,
+        ]);
+    }
+
     /**
      * District ma'lumotlarini olish (DepDrop uchun)
      */
@@ -597,5 +651,5 @@ class CuratorController extends Controller
 
         return ['output' => '', 'selected' => ''];
     }
-
 }
+
