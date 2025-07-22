@@ -32,6 +32,7 @@ $isCurator = Yii::$app->user->can('accessCurator') && !$isAdmin;
             <?php if ($isCurator): // ⭐ FAQAT kurator yangilay oladi ?>
                 <?= Html::a('<i class="fa fa-edit"></i> Yangilash', ['update-agent', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
             <?php endif; ?>
+            <?= Html::a('<i class="fa fa-building"></i> Manage Companies', ['agent-companies', 'agent_id' => $model->id], ['class' => 'btn btn-info']) ?>
             <!-- ⭐ DELETE TUGMASI BUTUNLAY O'CHIRILDI! -->
             <?= Html::a('<i class="fa fa-arrow-left"></i> Orqaga', ['my-agents'], ['class' => 'btn btn-default']) ?>
         </p>
