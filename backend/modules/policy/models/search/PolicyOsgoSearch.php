@@ -63,7 +63,7 @@ class PolicyOsgoSearch extends PolicyOsgo
         $currentUserId = Yii::$app->user->id;
         $currentUserRole = User::getRoleName($currentUserId);
 
-        if ($currentUserRole === 'curator') {
+        if ($currentUserRole === User::USER_ROLE_CURATOR) {
             $subAgentIds = User::find()
                 ->select('id')
                 ->where(['user_id' => $currentUserId])
@@ -74,7 +74,7 @@ class PolicyOsgoSearch extends PolicyOsgo
                 ['policy_osgo.created_by' => $currentUserId],
                 ['policy_osgo.created_by' => $subAgentIds]
             ]);
-        } elseif ($currentUserRole === 'agent') {
+        } elseif ($currentUserRole === User::USER_ROLE_AGENT) {
             $query->andWhere(['policy_osgo.created_by' => $currentUserId]);
         }
         // add conditions that should always apply here
@@ -115,7 +115,7 @@ class PolicyOsgoSearch extends PolicyOsgo
         // `created_by` filteri
         if ($this->created_by) {
             $user = User::findOne($this->created_by);
-            if ($user && User::getRoleName($user->id) === 'agent') {
+            if ($user && User::getRoleName($user->id) === User::USER_ROLE_CURATOR) {
                 // Agar tanlangan user agent bo‘lsa, sub_agent IDlarini topamiz
                 $subAgentIds = User::find()
                     ->select('id')

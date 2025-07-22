@@ -52,6 +52,18 @@ $gridColumns = [
         'filter' => User::getAgentList(),
     ],
     [
+        'attribute' => 'sub_agent',
+        'label' => Yii::t('model', 'Agent'),
+        'format' => 'raw',
+        'value' => function (PolicyOsgo $data) {
+            $full_str = !empty($data->created_by) ? $data->createdBy->getFullName() : $data->created_by;
+            return $full_str;
+        },
+        'visible' => ($productType == PolicyOsgo::PRODUCT_TYPE_OSGO && (!empty($searchModel->created_by) || Yii::$app->user->can('accessCurator'))),
+        'contentOptions' => ['style' => 'vertical-align: middle;'],
+        'filter' => User::getSubAgentList(),
+    ],
+    [
         'attribute' => 'status',
         'label' => Yii::t('model', 'Status'),
         'value' => function (PolicyOsgo $data) {
@@ -75,18 +87,6 @@ $gridColumns = [
         'label' => Yii::t('model', 'Kod'),
 
         'visible' => (Yii::$app->user->can('accessAdministrator')),
-    ],
-    [
-        'attribute' => 'sub_agent',
-        'label' => Yii::t('model', 'Sub agent'),
-        'format' => 'raw',
-        'value' => function (PolicyOsgo $data) {
-            $full_str = !empty($data->created_by) ? $data->createdBy->getFullName() : $data->created_by;
-            return $full_str;
-        },
-        'visible' => ($productType == PolicyOsgo::PRODUCT_TYPE_OSGO && !empty($searchModel->created_by)),
-        'contentOptions' => ['style' => 'vertical-align: middle;'],
-        'filter' => User::getSubAgentList($searchModel->created_by),
     ],
     [
         'attribute' => 'policy_series',
@@ -120,7 +120,6 @@ $gridColumns = [
 //                    return $full_str;
 //                },
     ],
-    'amount_uzs',
     //'amount_usd',
     //'region_id',
     //'period_id',
@@ -195,6 +194,7 @@ $gridColumns = [
             return null;
         },
     ],
+    'amount_uzs',
     [
         'attribute' => 'discount_id',
         'value' => function (PolicyOsgo $model) {

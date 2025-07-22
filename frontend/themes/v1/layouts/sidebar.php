@@ -92,7 +92,7 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
                     <div class="nav-section mb-2">
                         <a href="<?= $menu->url ?>" class="nav-item nav-link">
                             <div class="nav-icon">
-                                <i class="bx bx-link-external"></i>
+                                <i class="<?=$menu->class?>"></i>
                             </div>
                             <span class="nav-text"><?= $menu->label ?></span>
                         </a>
@@ -406,7 +406,7 @@ $menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere([
         margin-bottom: 8px;
         background: transparent;
         border: none;
-        width: 100%;
+        /*width: 100%;*/
     }
 
     .nav-item:hover {

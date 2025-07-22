@@ -5,12 +5,14 @@ namespace frontend\modules\agent\controllers;
 use backend\models\post\ContestWinner;
 use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyOrder;
+use backend\modules\user\models\UserFiles;
 use backend\modules\user\models\UserProduct;
 use backend\models\insurance\InsuranceProduct;
 use common\library\payment\models\PaymentTransaction;
 use common\models\User;
 use frontend\modules\agent\models\search\PolicyOrderSearch;
 use Yii;
+use yii\data\ActiveDataProvider;
 use yii\db\Query;
 use yii\filters\AccessControl;
 use yii\web\Controller;
@@ -191,6 +193,23 @@ class DashboardController extends Controller
             'productTitles' => $productTitles,          // YANGI
         ]);
     }
+    public function actionFile()
+    {
+        $userId = Yii::$app->user->id;
+
+        $dataProvider = new ActiveDataProvider([
+            'query' => UserFiles::find()->where(['user_id' => $userId]),
+            'pagination' => [
+                'pageSize' => 10,
+            ],
+        ]);
+
+        return $this->render('file', [
+            'dataProvider' => $dataProvider,
+        ]);
+    }
+
+
 
 
     /**
