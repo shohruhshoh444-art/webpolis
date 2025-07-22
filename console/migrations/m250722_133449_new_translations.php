@@ -42,7 +42,7 @@ class m250722_133449_new_translations extends Migration
 
         foreach ($messages as $source => $translations) {
             // Insert into source_message
-            $this->insert('{{%source_message}}', [
+            $this->insert('{{%language_source}}', [
                 'category' => 'backend',
                 'message'  => $source,
             ]);
@@ -50,7 +50,7 @@ class m250722_133449_new_translations extends Migration
 
             // Insert translations
             foreach ($translations as $lang => $translation) {
-                $this->insert('{{%message}}', [
+                $this->insert('{{%language_translate}}', [
                     'id' => $sourceId,
                     'language' => $lang,
                     'translation' => $translation,
@@ -73,13 +73,13 @@ class m250722_133449_new_translations extends Migration
 
         $ids = (new \yii\db\Query())
             ->select('id')
-            ->from('{{%source_message}}')
+            ->from('{{%language_source}}')
             ->where(['category' => 'backend', 'message' => $messages])
             ->column();
 
         if (!empty($ids)) {
-            $this->delete('{{%message}}', ['id' => $ids]);
-            $this->delete('{{%source_message}}', ['id' => $ids]);
+            $this->delete('{{%language_translate}}', ['id' => $ids]);
+            $this->delete('{{%language_source}}', ['id' => $ids]);
         }
     }
 }
