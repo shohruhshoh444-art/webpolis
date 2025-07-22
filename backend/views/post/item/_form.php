@@ -30,6 +30,9 @@ $visible_field_in_types = Posts::_getVisibilityFields();
     <div class="row">
         <div class="col-lg-5 col-md-6 col-sm-12">
                 <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?><br>
+            <?php if (in_array($model->category_key, $visible_field_in_types['summary']) || Yii::$app->user->can('administrator')):?>
+                <?= $form->field($model, 'summary')->textarea(['rows' => 3]) ?>
+            <?php endif; ?>
 
             <?php if (in_array($model->category_key, $visible_field_in_types['work_position']) || Yii::$app->user->can('administrator')):?>
                 <?php echo $form->field($model, 'work_position')->textInput(['maxlength' => true]) ?>
@@ -97,9 +100,6 @@ $visible_field_in_types = Posts::_getVisibilityFields();
 
     <div class="row">
         <div class="col-lg-10">
-            <?php if (in_array($model->category_key, $visible_field_in_types['summary']) || Yii::$app->user->can('administrator')):?>
-                <?= $form->field($model, 'summary')->textarea(['rows' => 3]) ?>
-            <?php endif; ?>
 
             <?php if (in_array($model->category_key, $visible_field_in_types['body']) || Yii::$app->user->can('administrator')):?>
                 <?= $form->field($model, 'body')->widget(CKEditor::className(), [

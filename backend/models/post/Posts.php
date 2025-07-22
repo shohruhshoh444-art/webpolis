@@ -437,7 +437,8 @@ class Posts extends ActiveRecord
                 PostCategories::KEY_GALLERY,
                 PostCategories::KEY_FAQ,
                 PostCategories::KEY_INFORMER,
-                ],
+                PostCategories::KEY_LICENSE,
+            ],
             'body' => [
                 PostCategories::KEY_PRESS_CENTER,
                 PostCategories::KEY_COMPANIES_SERVED,
