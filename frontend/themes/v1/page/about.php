@@ -65,7 +65,7 @@ $this->params['container_class'] = 'about-page';
                             <p class="mb-4 text-center" style="max-width: 500px;">
                                 <?= $item->summary; ?>
                             </p>
-                            <img class="object-fit-contain" width="600" height="500"
+                            <img class="object-fit-contain" width="500" height="400"
                                  src="<?= $item->image; ?>" alt="<?= $item->title; ?>">
                         </div>
                     <?php endforeach; ?>
