@@ -3,6 +3,7 @@
 /* @var $this \yii\web\View */
 
 use backend\models\post\Posts;
+use backend\modules\handbook\models\HandbookFondRegion;
 use common\widgets\LanguageSwitcherWidget;
 use yii\helpers\Url;
 use yii\helpers\Html;
@@ -10,19 +11,36 @@ use rmrevin\yii\fontawesome\FA;
 use common\components\languagepicker\widgets\LanguagePicker;
 
 $currentDate = date('Y-m-d');
+$user = Yii::$app->user->identity;
 
-$latestPost = Posts::find()
-    ->joinWith('postCategory')
-    ->where(['post_categories.key' => 'elon'])
-    ->andWhere(['posts.status' => 1])
-    ->andWhere(['<=', 'posts.published_date', $currentDate])
-    ->andWhere([
-        'OR',
-        ['IS', 'posts.end_date', null],
-        ['>', 'posts.end_date', $currentDate]
-    ])
-    ->orderBy(['posts.id' => SORT_DESC])
-    ->one();
+$regionId = null;
+
+if ($user && $user->district_id) {
+    $regionId = HandbookFondRegion::find()
+        ->select('parent_id')
+        ->where(['ins_id' => $user->district_id])
+        ->scalar();
+
+}
+$latestPost = null;
+
+if ($regionId) {
+    $latestPost = Posts::find()
+        ->joinWith(['postCategory', 'postRegions'])
+        ->where(['post_categories.key' => 'elon'])
+        ->andWhere(['posts.status' => 1])
+        ->andWhere(['<=', 'posts.published_date', $currentDate])
+        ->andWhere([
+            'OR',
+            ['IS', 'posts.end_date', null],
+            ['>', 'posts.end_date', $currentDate]
+        ])
+        ->andWhere(['post_regions.regions' => $regionId])
+        ->orderBy(['posts.id' => SORT_DESC])
+        ->one();
+}
+
+
 
 $marqueeText = $latestPost ? $latestPost->title : '';
 ?>

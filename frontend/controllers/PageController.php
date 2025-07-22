@@ -2,6 +2,7 @@
 
 namespace frontend\controllers;
 
+use backend\models\post\PostCategories;
 use backend\models\review\Contact;
 use Yii;
 use yii\web\Controller;
@@ -20,6 +21,7 @@ class PageController extends Controller
     {
         return $this->render('about', [
             'model' => $this->findPage('about'),
+            'licence' => PostCategories::getItemByKey(PostCategories::KEY_LICENSE),
             'logo' => Yii::$app->request->hostInfo . Settings::getLogoValue(),
         ]);
     }

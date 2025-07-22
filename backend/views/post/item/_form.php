@@ -2,7 +2,9 @@
 
 use backend\models\post\PostCategories;
 use backend\models\post\Posts;
+use backend\modules\handbook\models\HandbookFondRegion;
 use kartik\file\FileInput;
+use kartik\select2\Select2;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\web\JsExpression;
@@ -26,14 +28,33 @@ $visible_field_in_types = Posts::_getVisibilityFields();
     <?php $form = ActiveForm::begin(); ?>
 
     <div class="row">
-        <div class="col-lg-6 col-md-10">
+        <div class="col-lg-5 col-md-6 col-sm-12">
                 <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?><br>
+            <?php if (in_array($model->category_key, $visible_field_in_types['summary']) || Yii::$app->user->can('administrator')):?>
+                <?= $form->field($model, 'summary')->textarea(['rows' => 3]) ?>
+            <?php endif; ?>
 
             <?php if (in_array($model->category_key, $visible_field_in_types['work_position']) || Yii::$app->user->can('administrator')):?>
                 <?php echo $form->field($model, 'work_position')->textInput(['maxlength' => true]) ?>
             <?php endif; ?>
 
         </div>
+        <div class="col-lg-5 col-md-6 col-sm-12">
+            <?php if (in_array($model->category_key, $visible_field_in_types['regions']) || Yii::$app->user->can('administrator')): ?>
+                <?= $form->field($model, 'regions')->widget(Select2::class, [
+                    'data' => HandbookFondRegion::_getItemsListByIdParam(),
+                    'options' => [
+                        'placeholder' => 'Viloyatlarni tanlang',
+                        'multiple' => true
+                    ],
+                    'pluginOptions' => [
+                        'allowClear' => true,
+                        'closeOnSelect' => false
+                    ]
+                ]) ?>
+            <?php endif; ?>
+        </div>
+
         <div class="col-lg-6 col-md-10">
             <?php if (in_array($model->category_key, $visible_field_in_types['image']) || Yii::$app->user->can('administrator')):?>
 
@@ -79,9 +100,6 @@ $visible_field_in_types = Posts::_getVisibilityFields();
 
     <div class="row">
         <div class="col-lg-10">
-            <?php if (in_array($model->category_key, $visible_field_in_types['summary']) || Yii::$app->user->can('administrator')):?>
-                <?= $form->field($model, 'summary')->textarea(['rows' => 3]) ?>
-            <?php endif; ?>
 
             <?php if (in_array($model->category_key, $visible_field_in_types['body']) || Yii::$app->user->can('administrator')):?>
                 <?= $form->field($model, 'body')->widget(CKEditor::className(), [
@@ -181,13 +199,13 @@ $visible_field_in_types = Posts::_getVisibilityFields();
             <?php endif; ?>
         </div>
         <div class="clearfix"></div>
-        <div class="col-lg-4 col-md-6 col-sm-12">
-            <?php if (in_array($model->category_key, $visible_field_in_types['published_date']) || Yii::$app->user->can('accessAdmin')):?>
+        <div class="col-lg-5 col-md-6 col-sm-12">
+            <?php if (in_array($model->category_key, $visible_field_in_types['published_date']) || Yii::$app->user->can('administrator')):?>
                 <?php echo $form->field($model, 'published_date')->input('date') ?>
             <?php endif; ?>
         </div>
-        <div class="col-lg-4 col-md-6 col-sm-12">
-            <?php if (in_array($model->category_key, $visible_field_in_types['end_date']) || Yii::$app->user->can('accessAdmin')):?>
+        <div class="col-lg-5 col-md-6 col-sm-12">
+            <?php if (in_array($model->category_key, $visible_field_in_types['end_date']) || Yii::$app->user->can('administrator')):?>
                 <?php echo $form->field($model, 'end_date')->input('date') ?>
             <?php endif; ?>
         </div>

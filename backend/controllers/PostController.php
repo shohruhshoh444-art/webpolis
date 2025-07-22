@@ -2,6 +2,7 @@
 
 namespace backend\controllers;
 
+use backend\models\post\PostRegions;
 use backend\models\product\Products;
 use Yii;
 use yii\data\ActiveDataProvider;
@@ -252,6 +253,14 @@ class PostController extends Controller
                 $model->published_date = date('Y-m-d', strtotime($model->published_date));
             }
             if ($model->save()) {
+                if (!empty($model->regions) && is_array($model->regions)) {
+                    foreach ($model->regions as $regionId) {
+                        $postRegion = new PostRegions();
+                        $postRegion->post_id = $model->id;
+                        $postRegion->regions = $regionId;
+                        $postRegion->save(false);
+                    }
+                }
                 return $this->redirect(['view-item', 'id' => $model->id]);
             } else {
                 Yii::$app->session->addFlash('error', _generate_error($model->errors));
@@ -276,11 +285,21 @@ class PostController extends Controller
         $key_type = PostCategories::getKeyTypeArray($modelCategory->key);
         $model->category_key = $key_type;
 
+        $model->regions = PostRegions::find()->select('regions')->where(['post_id' => $model->id])->column();
         if ($model->load(Yii::$app->request->post())) {
             if (!empty($model->published_date)) {
                 $model->published_date = date('Y-m-d', strtotime($model->published_date));
             }
             if ($model->save()) {
+                PostRegions::deleteAll(['post_id' => $model->id]);
+                if (!empty($model->regions) && is_array($model->regions)) {
+                    foreach ($model->regions as $regionId) {
+                        $postRegion = new PostRegions();
+                        $postRegion->post_id = $model->id;
+                        $postRegion->regions = $regionId;
+                        $postRegion->save(false);
+                    }
+                }
                 return $this->redirect(['view-item', 'id' => $model->id]);
             } else {
                 Yii::$app->session->addFlash('error', _generate_error($model->errors));

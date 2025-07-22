@@ -1,9 +1,11 @@
 <?php
 
+use backend\models\post\PostCategories;
 use yii\helpers\Html;
 
 /* @var $this yii\web\View */
 /* @var $model \backend\models\page\Pages */
+/* @var $licence PostCategories */
 /* @var $logo string */
 
 $this->title = $model->name;
@@ -49,6 +51,27 @@ $this->params['container_class'] = 'about-page';
                 <?= $model->body ?>
             </div>
         </div>
+        <?php
+        $modelItems = $licence->getActivePosts()->orderBy(['weight' => SORT_ASC, 'title' => SORT_ASC])->limit(PostCategories::ACTIVE_CHILD_LIMIT)->all();
+        ?>
+        <?php if (!empty($modelItems)): ?>
+            <section style="background-color: #F3F6FF;" class="py-lg-5 py-4">
+                <div class="container" style="display: flex">
+                    <?php foreach ($modelItems as $item): ?>
+                        <div class="d-flex justify-content-center align-items-center flex-column">
+                            <h2 class="fw-bold mb-3 text-center" style="font-size: 2rem; font-weight: 700;">
+                                <?= $item->title; ?>
+                            </h2>
+                            <p class="mb-4 text-center" style="max-width: 500px;">
+                                <?= $item->summary; ?>
+                            </p>
+                            <img class="object-fit-contain" width="500" height="400"
+                                 src="<?= $item->image; ?>" alt="<?= $item->title; ?>">
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+        <?php endif; ?>
     </div>
 
 </div>
