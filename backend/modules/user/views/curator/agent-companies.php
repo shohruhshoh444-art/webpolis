@@ -8,7 +8,7 @@ use yii\widgets\ActiveForm;
 /* @var $companies backend\modules\policy\models\Company[] */
 /* @var $user_companies_map array */
 
-$this->title = Yii::t('backend', 'Manage Companies for Agent: {username} ', ['username' => $agent->username]);
+$this->title = Yii::t('backend', 'Manage Companies for Agent: {username}', ['username' => $agent->username]);
 $this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Agents'), 'url' => ['my-agents']];
 $this->params['breadcrumbs'][] = ['label' => $agent->username, 'url' => ['view-agent', 'id' => $agent->id]];
 $this->params['breadcrumbs'][] = Yii::t('backend', 'Manage Companies');
