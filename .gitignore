@@ -41,11 +41,13 @@ phpunit.phar
 /frontend/web/robots.txt
 /frontend/web/uploads
 /frontend/web/error_log
+/frontend/web/.htaccess
 
 /backend/web/index.php
 /backend/web/index-test.php
 /backend/web/robots.txt
 /backend/web/error_log
+/backend/web/.htaccess
 
 # log folders
 /logs

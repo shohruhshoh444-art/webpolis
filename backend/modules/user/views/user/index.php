@@ -84,7 +84,7 @@ $isAgent = Yii::$app->user->can('accessAgent') && !Yii::$app->user->can('accessC
             [
                 'class' => 'yii\grid\ActionColumn',
                 // ⭐ DELETE TUGMASI O'CHIRILDI! Faqat view, update qoldi
-                'template' => Helper::filterActionColumn(['view', 'update']) . ' {file}',
+                'template' => Helper::filterActionColumn(['view', 'update', 'file', 'update-products']) ,
                 'buttons' => [
                     'view' => function ($url, $model, $key) {
                         return Html::a('<i class="fa fa-eye"></i>', ['view', 'id' => $model->id], [
@@ -113,7 +113,13 @@ $isAgent = Yii::$app->user->can('accessAgent') && !Yii::$app->user->can('accessC
                             ['user/file', 'id' => $model->id],
                             ['title' => 'Fayl', 'data-pjax' => '0']
                         );
-
+                    },
+                    'update-products' => function ($url, $model, $key) {
+                        return Html::a(
+                            "%",
+                            ['user/update-products', 'id' => $model->id],
+                            ['title' => Yii::t('views', 'Update Products'), 'data-pjax' => '0']
+                        );
                     },
                 ],
             ],

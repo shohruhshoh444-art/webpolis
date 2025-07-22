@@ -87,7 +87,7 @@ class HandbookFondRegion extends \yii\db\ActiveRecord
 
     public function getShortName()
     {
-        $name_field = 'name_'._lang();
+        $name_field = 'name_' . _lang();
         return !empty($this->$name_field) ? $this->$name_field : $this->name_ru;
     }
 
@@ -148,32 +148,46 @@ class HandbookFondRegion extends \yii\db\ActiveRecord
      */
     public static function _getItemsList()
     {
-        return ArrayHelper::map(self::find()->where(['status' => self::STATUS_ACTIVE])->asArray()->all(), 'id' ,'name');
+        return ArrayHelper::map(self::find()->where(['status' => self::STATUS_ACTIVE])->asArray()->all(), 'id', 'name');
     }
+
+    public static function getTerritoryList()
+    {
+        $name = 'name_' . _lang(); // e.g. name_uz, name_en, etc.
+
+        return ArrayHelper::map(
+            self::find()
+                ->where(['status' => self::STATUS_ACTIVE])
+                ->select(['territory_id', "{$name} AS name"])
+                ->asArray()
+                ->all(),
+            'territory_id',
+            'name'
+        );
+    }
+
 
     /**
      * @return array
      */
-    public static function _getItemsListByInsParam($id=null, $array=true)
+    public static function _getItemsListByInsParam($id = null, $array = true)
     {
-        $name_field = 'name_'._lang();
+        $name_field = 'name_' . _lang();
         if (!empty($id) && is_numeric($id) && empty($array)) {
             $parent_model = HandbookFondRegion::findOne(['ins_id' => $id]);
             $paren_id = !empty($parent_model->id) ? $parent_model->id : null;
             $data = self::find()->where(['status' => self::STATUS_ACTIVE])->andWhere(['parent_id' => $paren_id])->select(['ins_id as id', "{$name_field} as name"])->asArray()->all();
-        }
-        elseif (!empty($id) && is_numeric($id)) {
+        } elseif (!empty($id) && is_numeric($id)) {
             $parent_model = HandbookFondRegion::findOne(['ins_id' => $id]);
             $paren_id = !empty($parent_model->id) ? $parent_model->id : null;
-            $data =  ArrayHelper::map(self::find()->where(['status' => self::STATUS_ACTIVE])->andWhere(['parent_id' => $paren_id])->select(['ins_id', "{$name_field} as name"])->asArray()->all(), 'ins_id' ,'name');
-        } elseif (!empty($id) && $id=='all') {
+            $data =  ArrayHelper::map(self::find()->where(['status' => self::STATUS_ACTIVE])->andWhere(['parent_id' => $paren_id])->select(['ins_id', "{$name_field} as name"])->asArray()->all(), 'ins_id', 'name');
+        } elseif (!empty($id) && $id == 'all') {
             $null = new Expression('NULL');
-            $data =  ArrayHelper::map(self::find()->where(['status' => self::STATUS_ACTIVE])->andWhere(['is not', 'parent_id', $null])->select(['ins_id', "{$name_field} as name"])->asArray()->all(), 'ins_id' ,'name');
+            $data =  ArrayHelper::map(self::find()->where(['status' => self::STATUS_ACTIVE])->andWhere(['is not', 'parent_id', $null])->select(['ins_id', "{$name_field} as name"])->asArray()->all(), 'ins_id', 'name');
         } else {
             $null = new Expression('NULL');
-            $data =  ArrayHelper::map(self::find()->where(['status' => self::STATUS_ACTIVE])->andWhere(['is', 'parent_id', $null])->select(['ins_id', "{$name_field} as name"])->asArray()->all(), 'ins_id' ,'name');
+            $data =  ArrayHelper::map(self::find()->where(['status' => self::STATUS_ACTIVE])->andWhere(['is', 'parent_id', $null])->select(['ins_id', "{$name_field} as name"])->asArray()->all(), 'ins_id', 'name');
         }
         return $data;
     }
-
 }

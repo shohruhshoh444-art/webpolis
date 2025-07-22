@@ -78,7 +78,8 @@ class m240527_025658_create_insurance_product_table extends Migration
 
         ];
 
-        $this->batchInsert('insurance_product',
+        $this->batchInsert(
+            'insurance_product',
             ['title', 'slug', 'is_online', 'subtitle', 'summary',  'icon', 'image', 'meta_title', 'calc_link', 'weight', 'status', 'created_at', 'updated_at'],
             $row_data
         );
@@ -91,12 +92,11 @@ class m240527_025658_create_insurance_product_table extends Migration
 
         ];
 
-        $this->batchInsert('insurance_product',
+        $this->batchInsert(
+            'insurance_product',
             ['title', 'subtitle', 'slug', 'is_online', 'summary', 'description', 'icon', 'image', 'meta_title', 'calc_link', 'weight', 'status', 'created_at', 'updated_at'],
             $row_data
         );
-
-
     }
 
     /**

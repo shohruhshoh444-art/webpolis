@@ -85,6 +85,7 @@ $isCurator = Yii::$app->user->can('accessCurator') && !$isAdmin;
                 'address',
                 'pass_series',
                 'pass_number',
+                'username',
                 [
                     'attribute' => 'status',
                     'format' => 'raw',
