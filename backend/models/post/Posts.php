@@ -472,7 +472,7 @@ class Posts extends ActiveRecord
                 PostCategories::KEY_BRANCHES,
                 ],
             'regions' => [
-                PostCategories::KEY_BRANCHES,
+                PostCategories::KEY_ANNOUNCEMENT,
             ],
             'work_position' => [
                 PostCategories::KEY_HEAD,

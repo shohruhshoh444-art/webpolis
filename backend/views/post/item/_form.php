@@ -37,7 +37,7 @@ $visible_field_in_types = Posts::_getVisibilityFields();
 
         </div>
         <div class="col-lg-5 col-md-6 col-sm-12">
-            <?php if (in_array($model->category_key, $visible_field_in_types['regions']) || Yii::$app->user->can('accessAdmin')): ?>
+            <?php if (in_array($model->category_key, $visible_field_in_types['regions']) || Yii::$app->user->can('administrator')): ?>
                 <?= $form->field($model, 'regions')->widget(Select2::class, [
                     'data' => HandbookFondRegion::_getItemsListByIdParam(),
                     'options' => [
@@ -200,12 +200,12 @@ $visible_field_in_types = Posts::_getVisibilityFields();
         </div>
         <div class="clearfix"></div>
         <div class="col-lg-5 col-md-6 col-sm-12">
-            <?php if (in_array($model->category_key, $visible_field_in_types['published_date']) || Yii::$app->user->can('accessAdmin')):?>
+            <?php if (in_array($model->category_key, $visible_field_in_types['published_date']) || Yii::$app->user->can('administrator')):?>
                 <?php echo $form->field($model, 'published_date')->input('date') ?>
             <?php endif; ?>
         </div>
         <div class="col-lg-5 col-md-6 col-sm-12">
-            <?php if (in_array($model->category_key, $visible_field_in_types['end_date']) || Yii::$app->user->can('accessAdmin')):?>
+            <?php if (in_array($model->category_key, $visible_field_in_types['end_date']) || Yii::$app->user->can('administrator')):?>
                 <?php echo $form->field($model, 'end_date')->input('date') ?>
             <?php endif; ?>
         </div>

@@ -59,6 +59,7 @@ class PostCategories extends ActiveRecord
     const KEY_EVENTS = 'events';
     const KEY_TENDERS = 'tenders';
     const KEY_GALLERY = 'gallery';
+    const KEY_ANNOUNCEMENT = 'elon';
 
     const KEY_HEAD = 'head';
     const KEY_HOW_SERVICE = 'how_services';
