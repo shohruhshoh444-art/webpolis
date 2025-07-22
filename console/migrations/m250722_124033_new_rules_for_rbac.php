@@ -38,6 +38,7 @@ class m250722_124033_new_rules_for_rbac extends Migration
 
         $this->batchInsert($authManager->itemChildTable, ['parent', 'child'], [
             ['accessAdmin', $this->update_agent_url],
+            ['accessCurator', $this->update_agent_url],
             // also give all the accesses of curator to admin
             ['accessAdmin', 'curator']
         ]);
