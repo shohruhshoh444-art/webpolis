@@ -5,6 +5,7 @@ namespace frontend\modules\agent\controllers;
 use backend\models\post\ContestWinner;
 use backend\models\post\PostCategories;
 use backend\models\post\Posts;
+use backend\models\rent\Rent;
 use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyOrder;
@@ -186,6 +187,37 @@ class DashboardController extends Controller
             'dataProvider' => $dataProvider,
         ]);
     }
+
+
+
+    public function actionRent()
+    {
+        $userId = Yii::$app->user->id;
+
+        $rents = Rent::find()
+            ->where(['to_user_id' => $userId])
+            ->all();
+
+        return $this->render('rent', [
+            'rents' => $rents,
+        ]);
+    }
+
+
+
+    /**
+     * 🔧 YANGI: Product title olish
+     */
+//    private function getProductTitle($productType, $productTitles)
+//    {
+//        // OSGO group'ni handle qilish
+//        if ($productType === 'osgo_all' || in_array($productType, ['osgo', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other'])) {
+//            return $productTitles['osgo'] ?? 'Avtotransport';
+//        }
+//
+//        // Boshqa productlar
+//        return $productTitles[$productType] ?? ucfirst($productType);
+//    }
 
     /**
      * ✅ YANGI ACTION: Mening sovrinlarim
