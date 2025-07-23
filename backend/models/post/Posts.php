@@ -61,6 +61,7 @@ use yii\imagine\Image;
  * @property PostFile[] $postFiles
  * @property PostCategories $category
  * @property ProductToPost[] $productToPosts
+ * @property ProductToPost[] $postRegions
  */
 class Posts extends ActiveRecord
 {
@@ -474,6 +475,7 @@ class Posts extends ActiveRecord
                 ],
             'regions' => [
                 PostCategories::KEY_ANNOUNCEMENT,
+                PostCategories::KEY_KONKURS, // ← BU QATOR QO'SHILADI
             ],
             'work_position' => [
                 PostCategories::KEY_HEAD,
@@ -518,6 +520,7 @@ class Posts extends ActiveRecord
             'files' => [
                 PostCategories::KEY_GALLERY,
                 PostCategories::KEY_FILES,
+                PostCategories::KEY_KONKURS,
                 ],
             'images' => [
                 PostCategories::KEY_GALLERY,
@@ -866,6 +869,7 @@ class Posts extends ActiveRecord
     {
         return $this->hasMany(PostRegions::class, ['post_id' => 'id']);
     }
+
     public function getRegionsList()
     {
         $name_field = 'name_' . _lang();

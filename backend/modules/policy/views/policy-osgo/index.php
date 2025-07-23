@@ -197,6 +197,7 @@ $gridColumns = [
     'amount_uzs',
     [
         'attribute' => 'discount_id',
+        'label' => Yii::t('policy', 'Imtiyoz'),
         'value' => function (PolicyOsgo $model) {
             if (!empty($model->discount_id)) {
                 $list = $model->_getDiscountList();
@@ -204,8 +205,6 @@ $gridColumns = [
             }
             return null;
         },
-
-        'label' => Yii::t('policy', 'Imtiyoz'),
     ],
     [
         'label' => Yii::t('policy', 'Agent %'),

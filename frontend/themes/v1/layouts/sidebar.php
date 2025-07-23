@@ -7,7 +7,7 @@ use yii\helpers\Html;
 use yii\helpers\Url;
 
 $menus = Menus::findOne(['key' => 'agent_menu']);
-$menusItems = $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere(['status' => MenuItems::STATUS_ACTIVE])->all();
+$menusItems = !empty($menus) ? $menus->getMenuItemsByCondition(['parent_id' => null])->andWhere(['status' => MenuItems::STATUS_ACTIVE])->all() : [];
 ?>
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 

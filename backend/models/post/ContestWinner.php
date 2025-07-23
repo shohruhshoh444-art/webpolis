@@ -20,7 +20,9 @@ use Yii;
  * @property int|null $updated_by
  * @property int|null $created_at
  * @property int|null $updated_at
+ * @property int|null $weight
  *
+ * @property PostFile $contestImageWin
  * @property Posts $post
  * @property User $user
  * @property User $createdBy
@@ -28,6 +30,10 @@ use Yii;
  */
 class ContestWinner extends ActiveRecord
 {
+    const STATUS_ACTIVE = 1;
+    const STATUS_INACTIVE = 0;
+    const STATUS_DELETED = -1;
+
     /**
      * Vaqtinchalik property - database field emas
      * @var string
@@ -65,10 +71,12 @@ class ContestWinner extends ActiveRecord
     public function rules()
     {
         return [
-            [['post_id', 'user_id','prize_text'], 'required'],
-            [['post_id', 'user_id', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
+            [['post_id', 'user_id','prize_text', 'weight'], 'required'],
+            [['post_id', 'user_id', 'weight', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
             [['prize_text'], 'string'],
             [['prize_text'], 'string', 'max' => 1000], // Max 1000 characters
+            [['weight'], 'integer', 'min' => 1], // Max 1 place
+            [['weight'], 'integer', 'max' => !empty($this->post->postFiles) ? count($this->post->postFiles) : 100], // Max count image files
             [['post_id'], 'exist', 'skipOnError' => true, 'targetClass' => Posts::class, 'targetAttribute' => ['post_id' => 'id']],
             [['user_id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['user_id' => 'id']],
             [['created_by'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['created_by' => 'id']],
@@ -76,6 +84,7 @@ class ContestWinner extends ActiveRecord
 
             // Unique constraint - bir postda bir agent faqat bir marta g'olib bo'lishi mumkin
             [['post_id', 'user_id'], 'unique', 'targetAttribute' => ['post_id', 'user_id'], 'message' => 'Bu agent allaqachon ushbu konkursda g\'olib!'],
+            [['post_id', 'weight'], 'unique', 'targetAttribute' => ['post_id', 'weight'], 'message' => 'Bu o\'rin allaqachon boshqa agentga berilgan.'],
 
             // ✅ Agent validation qo'shish
             [['user_id'], 'validateAgentRole'],
@@ -117,6 +126,7 @@ class ContestWinner extends ActiveRecord
             'updated_by' => 'O\'zgartirgan',
             'created_at' => 'Yaratilgan',
             'updated_at' => 'O\'zgartirilgan',
+            'weight' =>Yii::t('post',"Yutilgan o'rni")
         ];
     }
 
@@ -352,13 +362,6 @@ class ContestWinner extends ActiveRecord
             // ✅ DEBUG - log method start
             Yii::info("setMultipleWinners START: postId={$postId}, agentIds=" . json_encode($agentIds) . ", prizeText={$prizeText}", 'debug');
 
-            // ✅ Delete existing winners first
-            $existingWinners = self::findAll(['post_id' => $postId]);
-            if (!empty($existingWinners)) {
-                Yii::info("Deleting existing winners: " . count($existingWinners), 'debug');
-                self::deleteAll(['post_id' => $postId]);
-            }
-
             // ✅ Create new winners
             $savedCount = 0;
             foreach ($agentIds as $agentId) {
@@ -430,6 +433,15 @@ class ContestWinner extends ActiveRecord
     public function getUpdatedBy()
     {
         return $this->hasOne(User::class, ['id' => 'updated_by']);
+    }
+
+    /**
+     * Gets query for [[ContestImage]].
+     * @return \yii\db\ActiveQuery
+     */
+    public function getContestImageWin()
+    {
+        return $this->hasOne(PostFile::class, ['post_id' => 'post_id', 'position' => 'weight',]);
     }
 
     /**

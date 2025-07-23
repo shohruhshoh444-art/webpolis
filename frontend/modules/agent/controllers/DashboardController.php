@@ -3,6 +3,9 @@
 namespace frontend\modules\agent\controllers;
 
 use backend\models\post\ContestWinner;
+use backend\models\post\PostCategories;
+use backend\models\post\Posts;
+use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyOrder;
 use backend\modules\user\models\UserFiles;
@@ -286,26 +289,41 @@ class DashboardController extends Controller
     public function actionContests()
     {
         try {
+
+            $user = Yii::$app->user->identity;
+
+            $regionId = 0;
+
+            if ($user && $user->district_id) {
+                $regionId = HandbookFondRegion::find()
+                    ->select('parent_id')
+                    ->where(['ins_id' => $user->district_id])
+                    ->scalar();
+
+            }
+
             // Konkurs kategoriyasini olish
-            $contestCategory = \backend\models\post\PostCategories::findOne(['key' => 'konkurs']);
+            $contestCategory = PostCategories::findOne(['key' => PostCategories::KEY_KONKURS]);
 
             if (!$contestCategory) {
                 throw new \yii\web\NotFoundHttpException('Konkurs kategoriyasi topilmadi');
             }
 
             // ✅ PAGINATION UCHUN QUERY
-            $query = \backend\models\post\Posts::find()
-                ->with([
+            $query = Posts::find()
+                ->joinWith([
                     'contestWinners' => function($query) {
                         $query->with(['user', 'createdBy']);
                     },
-                    'category'
+                    'category',
+                    'postRegions'
                 ])
                 ->where([
                     'category_id' => $contestCategory->id,
-                    'status' => \backend\models\post\Posts::STATUS_ACTIVE
+                    'posts.status' => Posts::STATUS_ACTIVE
                 ])
-                ->orderBy(['created_at' => SORT_DESC]);
+                ->andWhere(['post_regions.regions' => $regionId])
+                ->orderBy(['posts.created_at' => SORT_DESC]);
 
             // ✅ DATA PROVIDER YARATISH
             $dataProvider = new \yii\data\ActiveDataProvider([
