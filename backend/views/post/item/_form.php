@@ -123,7 +123,7 @@ $visible_field_in_types = Posts::_getVisibilityFields();
         </div>
     </div>
 
-    <?php if ((in_array($modelCategory->key, $visible_field_in_types['files']) && $modelCategory->key == PostCategories::KEY_GALLERY) || Yii::$app->user->can('administrator')):?>
+    <?php if ((in_array($modelCategory->key, $visible_field_in_types['files']) ) || Yii::$app->user->can('administrator')):?>
         <div class="row">
             <div class="col-lg-8">
                 <div class="form-group kartik-file-input">

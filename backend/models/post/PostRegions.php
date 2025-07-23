@@ -4,6 +4,13 @@ namespace backend\models\post;
 
 use backend\modules\handbook\models\HandbookFondRegion;
 
+/**
+ *
+ * @var int $post_id
+ * @var int $regions
+ * @var mixed $post
+ * @var mixed $region
+ */
 class PostRegions extends \yii\db\ActiveRecord
 {
     /**
