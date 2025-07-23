@@ -28,7 +28,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         <?php foreach ($rents as $rent): ?>
                             <tr>
                                 <td><?= Html::encode($rent->item_name) ?></td>
-                                <td><span class="badge bg-success"><?= Html::encode($rent->item_price) ?> so'm</span></td>
+                                <td><span class="badge bg-success"><?= Html::encode($rent->item_price) ?><?= Yii::t('frontend', 'so\'m') ?></span></td>
                                 <td><?= Yii::$app->formatter->asDate($rent->given_date, 'php:d-m-Y') ?></td>
                                 <td><?= Yii::$app->formatter->asDate($rent->due_date, 'php:d-m-Y') ?></td>
                             </tr>
