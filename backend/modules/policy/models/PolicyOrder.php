@@ -223,8 +223,8 @@ class PolicyOrder extends \yii\db\ActiveRecord
                             ['region_id' => null],
                         ])
                         ->orderBy([
-                            'company_id' => SORT_DESC,
-                            'region_id' => SORT_DESC,
+                            'company_id' => SORT_ASC,
+                            'region_id' => SORT_ASC,
                         ])
                         ->one();
                     $userProductModelParent = UserProduct::find()
@@ -240,8 +240,8 @@ class PolicyOrder extends \yii\db\ActiveRecord
                             ['region_id' => null],
                         ])
                         ->orderBy([
-                            'company_id' => SORT_DESC,
-                            'region_id' => SORT_DESC,
+                            'company_id' => SORT_ASC,
+                            'region_id' => SORT_ASC,
                         ])
                         ->one();
                     if (!empty($userProductModel->agent_percent)) {
