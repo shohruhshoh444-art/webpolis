@@ -468,7 +468,8 @@ class Posts extends ActiveRecord
             'published_date' => [
                 PostCategories::KEY_FILES,
                 PostCategories::KEY_KONKURS, // ← BU QATOR QO'SHILADI
-                ],
+                PostCategories::KEY_ANNOUNCEMENT,
+            ],
             'address' => [
                 PostCategories::KEY_BRANCHES,
                 ],
@@ -538,6 +539,7 @@ class Posts extends ActiveRecord
             'end_date'=>[
                 PostCategories::KEY_FILES,
                 PostCategories::KEY_KONKURS, // ← BU QATOR QO'SHILADI
+                PostCategories::KEY_ANNOUNCEMENT,
             ],
         ];
     }
