@@ -178,7 +178,11 @@ class PolicyOrder extends \yii\db\ActiveRecord
         $modelClassName = $this->revision_model;
 
         if (!empty($modelId) && !empty($modelClassName)) {
-            $modelClassName = 'backend\modules\policy\models\\' . $modelClassName;
+            if ($modelClassName == 'Rent') {
+                $modelClassName = 'backend\models\rent\\' . $modelClassName;
+            } else {
+                $modelClassName = 'backend\modules\policy\models\\' . $modelClassName;
+            }
             $model = $modelClassName::findOne($modelId);
         }
         return $model;
@@ -206,7 +210,9 @@ class PolicyOrder extends \yii\db\ActiveRecord
                 /* @var $productModel InsuranceProduct */
                 /* @var $userProductModel UserProduct */
                 /* @var $userProductModelParent UserProduct */
-                $this->region_id = $this->policyModel->region_id;
+                if (!empty($this->policyModel)  && !empty($this->policyModel->region_id)) {
+                    $this->region_id = $this->policyModel->region_id;
+                }
                 $product_name = mb_strtolower($this->getProductName()); // TODO if product osgo check type also, may be osgor, osgop
                 $productModel = InsuranceProduct::find()->where(['slug' => $product_name])->one();
                 if (!empty($productModel)) {
