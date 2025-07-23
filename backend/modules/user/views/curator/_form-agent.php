@@ -16,21 +16,6 @@ use yii\helpers\Url;
 /* @var $existingCards array */
 /* @var $existingUserProducts array */
 
-// Agent uchun products va companies
-$products = InsuranceProduct::find()->where(['status' => InsuranceProduct::STATUS_ACTIVE])->orderBy(['weight' => SORT_ASC])->all();
-$companies = Company::find()->where(['status' => Company::STATUS_ACTIVE])->orderBy(['weight' => SORT_ASC])->all();
-
-// ⭐ EXISTING USER PRODUCTS MA'LUMOTLARINI OLISH
-$existingUserProducts = $existingUserProducts ?? [];
-
-$modelItems = null;
-if (!empty($products)) {
-    foreach ($products as $key => $product) {
-        $modelItems[$key] = new UserProduct(['product_id' => $product->id, 'agent_percent' => 0]);
-        $modelItems[$key]->loadDefaultValues();
-    }
-}
-
 ?>
 
 <div class="agent-form box box-body">
@@ -221,78 +206,6 @@ if (!empty($products)) {
         </div>
     </div>
 
-    <!-- ⭐ YANGI PRODUCT SECTION - EXISTING VALUES BILAN -->
-    <div class="user-product-form mt-3" style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px; padding: 15px;">
-        <h5 style="color: #495057; font-size: 16px; margin-bottom: 15px; border-bottom: 1px solid #dee2e6; padding-bottom: 8px;">
-            <i class="fa fa-percent"></i> Махсулот фоизлари
-            <?php if (!empty($existingUserProducts)): ?>
-                <span class="badge badge-success">Мавжуд маълумотлар</span>
-            <?php endif; ?>
-        </h5>
-
-        <?php if (!empty($products) && !empty($companies)): ?>
-            <?php foreach ($products as $productKey => $product): ?>
-                <div class="row mb-3" style="border: 1px solid #e9ecef; padding: 10px; border-radius: 4px; background: #fff;">
-                    <div class="col-md-4">
-                        <strong style="color: #495057; font-size: 14px;">
-                            <?= Html::encode($product->subtitle) ?>
-                        </strong>
-                    </div>
-
-                    <?php foreach ($companies as $companyKey => $company): ?>
-                        <div class="col-md-4">
-                            <!-- Hidden fields -->
-                            <?= Html::hiddenInput("UserProduct[{$product->id}][user_id]", '') ?>
-                            <?= Html::hiddenInput("UserProduct[{$product->id}][product_id]", $product->id) ?>
-
-                            <?php
-                            // EXISTING VALUE OLISH
-                            $existingValue = 0;
-                            if (isset($existingUserProducts[$product->id][$company->id])) {
-                                $existingValue = (int)$existingUserProducts[$product->id][$company->id];
-                            }
-                            ?>
-
-                            <div class="form-group mb-1">
-                                <label class="control-label" style="font-size: 12px; color: #6c757d;">
-                                    <?= Html::encode($company->name) ?>
-                                    <?php if ($existingValue > 0): ?>
-                                        <span class="badge badge-info"><?= $existingValue ?>%</span>
-                                    <?php endif; ?>
-                                </label>
-                                <?= Html::textInput(
-                                    "UserProduct[{$product->id}][{$company->id}][agent_percent]",
-                                    $existingValue, // EXISTING VALUE ISHLATISH
-                                    [
-                                        'class' => 'form-control form-control-sm',
-                                        'placeholder' => '0',
-                                        'type' => 'number',
-                                        'step' => '1',
-                                        'min' => '0',
-                                        'max' => '100',
-                                        'style' => 'font-weight: bold;'
-                                    ]
-                                ) ?>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-            <?php endforeach; ?>
-        <?php else: ?>
-            <div class="alert alert-warning">
-                <i class="fa fa-exclamation-triangle"></i>
-                Mahsulot yoki kompaniyalar topilmadi!
-            </div>
-        <?php endif; ?>
-
-        <small class="text-muted">
-            <i class="fa fa-info-circle"></i>
-            Фоизларни яхлит сонларда киритинг (масалан: 5, 10, 15)
-            <?php if (!empty($existingUserProducts)): ?>
-                <br><strong class="text-success">Мавжуд маълумотлар автоматик юкланди</strong>
-            <?php endif; ?>
-        </small>
-    </div>
 
     <div class="form-group">
         <?= Html::submitButton(Yii::t('model', 'Save'), ['class' => 'btn btn-danger']) ?>
