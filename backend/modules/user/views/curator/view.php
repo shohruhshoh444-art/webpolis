@@ -25,20 +25,13 @@ $this->params['breadcrumbs'][] = $this->title;
             // ⭐ DELETE TUGMASI O'CHIRILDI!
             ?>
         </p>
-        <!-- ⭐ ESLATMA QO'SHILDI -->
-        <div class="alert alert-warning">
-            <strong><i class="fa fa-exclamation-triangle"></i> Eslatma:</strong>
-            Kuratorlarni o'chirish taqiqlangan. Xavfsizlik sabablariga ko'ra faqat yangilash mumkin.
-        </div>
 
-        <div class="alert alert-info">
-            <strong><i class="fa fa-users"></i> Agentlar soni: <?= $agentsCount ?></strong>
+        <div class="alert alert-info mt-2">
+            <strong><i class="fa fa-users"></i> <?= Yii::t('backend', 'Agentlar soni:')?>  <?= $agentsCount ?></strong>
             <?php if ($agentsCount > 0): ?>
-                <br>
-                <small class="text-muted">
-                    Ushbu kuratorga tegishli agentlar mavjud.
-                    <?= Html::a('Agentlarni ko\'rish', ['view-curator-agents', 'id' => $model->id], ['class' => 'btn btn-sm btn-outline-primary']) ?>
-                </small>
+            <hr>
+                    <?= Yii::t('backend', 'Ushbu kuratorga tegishli agentlar mavjud:')?>
+                    <?= Html::a('Agentlarni ko\'rish', ['view-curator-agents', 'id' => $model->id], ['class' => 'btn btn-primary text-decoration-none']) ?>
             <?php endif; ?>
         </div>
 

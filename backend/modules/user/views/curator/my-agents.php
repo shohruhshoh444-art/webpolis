@@ -24,14 +24,6 @@ $isCurator = Yii::$app->user->can('accessCurator') && !$isAdmin;
         ?>
             <?= Html::a('<i class="fa fa-plus"></i> Agent qo\'shish', ['create-agent'], ['class' => 'btn btn-success']) ?>
         <?php endif; ?>
-
-        <?php if ($isAdmin): // ⭐ Admin uchun ma'lumot  
-        ?>
-    <div class="alert alert-info">
-        <i class="fa fa-info-circle"></i>
-        Siz barcha agentlarni ko'rayapsiz. Agent yaratish va o'zgartirish faqat kuratorlar uchun.
-    </div>
-<?php endif; ?>
 </p>
 
 <?php Pjax::begin(); ?>
@@ -117,13 +109,3 @@ $isCurator = Yii::$app->user->can('accessCurator') && !$isAdmin;
 <?php Pjax::end(); ?>
 
 </div>
-<?php if ($isAdmin): ?>
-    <div class="alert alert-warning mt-3">
-        <strong><i class="fa fa-exclamation-triangle"></i> Eslatma:</strong>
-        <ul class="mb-0">
-            <li>Agent yaratish va o'zgartirish faqat kuratorlar tomonidan amalga oshiriladi</li>
-            <li>Agentlarni o'chirish butunlay taqiqlangan</li>
-            <li>Siz faqat ko'rish huquqiga egasiz</li>
-        </ul>
-    </div>
-<?php endif; ?>
