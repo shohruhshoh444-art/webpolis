@@ -35,7 +35,7 @@ class m250724_104017_add_menu_items extends Migration
     {
         // Qo'shilgan menu itemlarni o'chirish
         $this->delete(MenuItems::tableName(), [
-            'url' => ['/my-prizes', '/contests'],
+            'url' => ['/agent/dashboard/my-prizes', '/agent/dashboard/contests'],
             'menu_id' => 4
         ]);
 
