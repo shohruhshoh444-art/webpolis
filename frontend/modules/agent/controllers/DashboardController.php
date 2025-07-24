@@ -349,10 +349,15 @@ class DashboardController extends Controller
                 $allContests[] = $contestData;
             }
 
-            // ✅ STATISTICS (Jami uchun alohida query)
+            // ✅ STATISTICS (Jami uchun alohida query regiyon uchun ajratildi join orqali)
             $contestStats = [
-                'total_contests' => \backend\models\post\Posts::find()
-                    ->where(['category_id' => $contestCategory->id, 'status' => \backend\models\post\Posts::STATUS_ACTIVE])
+                'total_contests' => Posts::find()
+                    ->joinWith('postRegions')
+                    ->where([
+                        'category_id' => $contestCategory->id,
+                        'posts.status' => Posts::STATUS_ACTIVE
+                    ])
+                    ->andWhere(['post_regions.regions' => $regionId])
                     ->count(),
                 'active_contests' => 0,
                 'finished_contests' => 0,
