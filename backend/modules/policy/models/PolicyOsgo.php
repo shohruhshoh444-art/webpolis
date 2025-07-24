@@ -349,6 +349,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         return [
             [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'driver_limit_id',], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC_FRONT, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['vehicle_type_id', '_use_territory_id', 'region_id', 'period_id', 'driver_limit_id', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC, 'message' => Yii::t('validation', 'Необходимо заполнить')],
+            [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number','tech_pass_issue_date','vehicle_marka_id','vehicle_model_name','vehicle_issue_year' ,'driver_limit_id', 'vehicle_body_number','vehicle_engine_number','vehicle_type_id', 'region_id', 'owner_fy','owner_birthday','owner_first_name','owner_last_name','owner_middle_name','owner_region','owner_district','app_phone', 'company_id','amount_uzs','start_date'], 'required', 'on' => self::SCENARIO_SITE_API, 'message' => Yii::t('validation','Необходимо заполнить')],
             [['start_date', 'end_date', 'created_by'], 'safe', 'on' => self::SCENARIO_SITE_STEP_FORM],
             [['owner_inn', 'owner_orgname', 'owner_address', 'owner_region', 'owner_district', 'owner_oked', 'org_okonx', 'org_annual_salary', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOR_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['app_phone',], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
@@ -363,6 +364,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 'tooSmall' => Yii::t('validation', 'Дата начала страхования не соответствует требованиям'),
                 'max' => $end_Date,
                 'tooBig' => Yii::t('validation', 'Дата начала страхования не соответствует требованиям'),
+            ],
+            [
+                ['start_date', ], 'date', 'format' => 'dd.MM.yyyy',
+                'min' => $begin_Date, 'tooSmall' => Yii::t('validation', 'Дата начала страхования не соответствует требованиям'),
+                'on' => self::SCENARIO_SITE_API
             ],
             [
                 ['app_birthday', 'app_pass_sery', 'app_pass_num', 'app_last_name', 'app_first_name', 'app_middle_name', 'app_region', 'app_district',],
@@ -388,6 +394,20 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                         return ($('#owner_fy').val() == 0);
                     }"
             ],
+            [['app_birthday', 'app_pass_sery', 'app_pass_num', 'app_last_name','app_pinfl', 'app_first_name', 'app_middle_name',], 'required', 'message' => Yii::t('validation','Необходимо заполнить'),
+                'on' => self::SCENARIO_SITE_API, 'when' => function ($model) {
+                return !$model->owner_is_applicant;
+            }, 'whenClient' => "function (attribute, value) {
+                        return !($('#policyosgo-owner_is_applicant').is(':checked'));
+                    }"
+            ],
+            [['owner_pinfl', 'owner_pass_sery', 'owner_pass_num', ], 'required', 'message' => Yii::t('validation','Необходимо заполнить'),
+                'on' => self::SCENARIO_SITE_API, 'when' => function ($model) {
+                return !$model->owner_fy;
+            }, 'whenClient' => "function (attribute, value) {
+                        return ($('#owner_fy').val() == 0);
+                    }"
+            ],
             [['product_type',], 'default', 'value' => self::DEFAULT_PRODUCT_TYPE],
             [
                 ['app_phone'],
@@ -395,6 +415,9 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 'pattern' => '/^\+998 \((\d{2})\) (\d{3})-(\d{2})-(\d{2})$/',
                 'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_STEP_OSGOR_FORM],
                 'message' => Yii::t('validation', 'Неверный формат телефона')
+            ],
+            [['app_phone'], 'match', 'pattern' => '/^(998)[0-9]{9}$/',
+                'on' => self::SCENARIO_SITE_API, 'message' => Yii::t('validation','Неверный формат телефона')
             ],
             [['owner_is_pensioner',], 'default', 'value' => self::DEFAULT_OWNER_IS_PENSIONER],
             [['status',], 'default', 'value' => self::STATUS_NEW],
