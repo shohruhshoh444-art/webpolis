@@ -202,4 +202,35 @@ class ClickController extends \yii\web\Controller
         return $this->goBack();
     }
 
+    /**
+     * @param $h
+     * @return string
+     */
+    public static function generatePayLink($h): string
+    {
+        $paylink = null;
+        $id_model = _model_decrypt($h);
+        if (!empty($id_model['id']) && !empty($id_model['formName'])) {
+            $modelClassName = 'backend\modules\policy\models\\'.$id_model['formName'];
+            $model = $modelClassName::findOne($id_model['id']);
+            /* @var $model PolicyOsgo */
+            if (!empty($model->policyOrder)) {
+                $click = new Click();
+                $content = [
+                    'order_id' =>  $model->ins_anketa_id,
+                    'total' => $model->policyOrder->totalAmountPolicy,
+                ];
+                $click->performTransaction($content);
+                $paylink = $click->generatePayLink([
+                    'h' => $h,
+                    'osgo' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? 'osgo' : null,
+                    'merchant_id' => !empty($model->company->companyPaymentClick->merchant_id) ? $model->company->companyPaymentClick->merchant_id : null,
+                    'user_id' => !empty($model->company->companyPaymentClick->merchant_user_id) ? $model->company->companyPaymentClick->merchant_user_id : null,
+                    'service_id' => !empty($model->company->companyPaymentClick->service_id) ? $model->company->companyPaymentClick->service_id : null,
+                ]);
+            }
+        }
+        return $paylink;
+    }
+
 }

@@ -292,6 +292,14 @@ if (!function_exists('_langFull')) {
     }
 }
 
+if (!function_exists('fullLangList'))
+{
+    function fullLangList(): array
+    {
+        return ['uz-UZ','ru-RU',];
+    }
+}
+
 if (!function_exists('_date_current')) {
 
     /**
@@ -1335,4 +1343,63 @@ if (!function_exists('_region_list')) {
         return $_region_list;
     }
 
+}
+
+
+
+if (!function_exists('debuggerTelegram'))
+{
+    function debuggerTelegram($debugTitle,$params,$errors)
+    {
+        $text = "\n\n";
+        $text .= "$debugTitle\n\n";
+        $text .= "Params:\n";
+        $text .= "```\n".jsonPrettyPrint($params)."\n```\n";
+        $text .= "Response:\n";
+        $text .= "```\n".jsonPrettyPrint($errors)."\n```\n";
+        sendTelegramData('sendMessage', [
+            'chat_id' => CHAT_ID_ME,
+            'text' => $text,
+            'parse_mode' => 'Markdown'
+        ]);
+    }
+}
+
+if (!function_exists('jsonPrettyPrint')){
+    function jsonPrettyPrint($data = [])
+    {
+        return json_encode($data,JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    }
+}
+
+
+if(!function_exists('getFirstErrorMessage'))
+{
+    function getFirstErrorMessage(array $errors)
+    {
+        $message = '';
+        if (empty($errors))
+            return '';
+        foreach ($errors as $error)
+        {
+            if (!empty($error[0]))
+            {
+                $message = $error[0];
+                break;
+            }
+        }
+        return $message;
+    }
+}
+
+if (!function_exists('stringShorter')){
+    function stringShorter($text,$length = 40)
+    {
+        if (!is_string($text))
+            return $text;
+        if (mb_strlen($text) > $length){
+            return mb_substr($text,0,40).'...';
+        }
+        return $text;
+    }
 }

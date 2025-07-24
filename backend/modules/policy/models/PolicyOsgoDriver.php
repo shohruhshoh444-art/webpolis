@@ -49,6 +49,8 @@ class PolicyOsgoDriver extends \yii\db\ActiveRecord
     const SCENARIO_SITE_STEP_CALC = 'site_step_calc';
     const SCENARIO_SITE_STEP_FORM = 'site_step_form';
 
+    const SCENARIO_API = 'scenario_api';
+
     const DEFAULT_RESIDENT = 1;
 
     const MAX_DRIVERS_LIMIT = 5;
@@ -90,6 +92,7 @@ class PolicyOsgoDriver extends \yii\db\ActiveRecord
     {
         $resident_id_uz = self::RESIDENT_UZB;
         return [
+            [['birthday','pass_sery','pass_num','pinfl','last_name','first_name','middle_name','license_series','license_number','license_issue_date','relationship_id','resident_id'],'required','on'=>self::SCENARIO_API],
             [['policy_osgo_id', 'relationship_id', 'resident_id', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
             [['birthday', 'pass_issue_date', 'license_issue_date', 'driver_limit', 'resident_id'], 'safe'],
             [['birthday', 'pass_sery', 'pass_num', /*'first_name', 'last_name', 'middle_name', 'pinfl',*/ 'license_series', 'license_number', 'license_issue_date'], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'message' => Yii::t('policy','Необходимо заполнить')],
@@ -298,5 +301,24 @@ class PolicyOsgoDriver extends \yii\db\ActiveRecord
         }
         return parent::beforeSave($insert);
     }
+
+    public static function loadValuesApi($driver): array
+    {
+        return  [
+            'birthday' => !empty($driver['birthday']) ? date('Y-m-d',strtotime($driver['birthday'])) : null,
+            'pass_sery' => $driver['pass_sery'],
+            'pass_num' => $driver['pass_num'],
+            'pinfl' => $driver['pinfl'],
+            'last_name' => $driver['last_name'],
+            'first_name' => $driver['first_name'],
+            'middle_name' => $driver['middle_name'],
+            'license_series' => $driver['license_series'],
+            'license_number' => $driver['license_number'],
+            'license_issue_date' => !empty($driver['license_issue_date']) ? date('Y-m-d',strtotime($driver['license_issue_date'])) : null,
+            'relationship_id' => $driver['relationship_id'],
+            'resident_id' => self::RESIDENT_UZB,
+        ];
+    }
+
 
 }

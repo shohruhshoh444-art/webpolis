@@ -128,4 +128,40 @@ class PaymeController extends \yii\web\Controller
         Yii::$app->session->addFlash('error', Yii::t('payment','Order not found'));
         return $this->goBack();
     }
+
+
+
+    /**
+     * @param $h
+     * @return string
+     */
+    public static function generatePayLink($h): string
+    {
+        $paylink = null;
+        $id_model = _model_decrypt($h);
+        if (!empty($id_model['id']) && !empty($id_model['formName'])) {
+            $modelClassName = 'backend\modules\policy\models\\'.$id_model['formName'];
+            /* @var $modelClassName PolicyOsgo */
+            $model = $modelClassName::findOne($id_model['id']);
+            /* @var $model PolicyOsgo */
+            if (!empty($model->policyOrder)) {
+                $params = [
+                    'order_id' => $model->ins_anketa_id,
+                    'product_name' => $model->policyOrder->productName,
+                    'amount' => $model->policyOrder->totalAmountPolicy*100,
+                    'merchant_id' => !empty($model->company->companyPaymentPayme->merchant_id) ? $model->company->companyPaymentPayme->merchant_id : null,
+                    'h' => $h,
+                    'osgo' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? 'osgo' : null,
+                ];
+                $paymentModel = new PaycomSubscribeForm(['scenario' => PaycomSubscribeForm::SCENARIO_CARD_INFO, 'step' => PaycomSubscribeForm::STEP_CARD_INFO]);
+                if (($paylink = $paymentModel->generatePayLink($params))) {
+                    $model->policyOrder->payment_status = PaymentTransaction::STATUS_PAYMENT_WAIT;
+                    if (!$model->policyOrder->save()) {
+                        _send_error('Policy Order not saved in payme pay',json_encode($model->policyOrder->errors,JSON_UNESCAPED_UNICODE));
+                    }
+                }
+            }
+        }
+        return $paylink;
+    }
 }
