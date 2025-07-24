@@ -84,7 +84,7 @@ class OsgoController extends ActiveController
      * @throws Exception
      * @throws BadRequestHttpException
      */
-    public function actionCreate()
+    public function actionCreate(): array
     {
         $model = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_SITE_API, 'source' => HandBookIns::SOURCE_API]);
         $params = json_decode(\Yii::$app->request->getRawBody(),true);

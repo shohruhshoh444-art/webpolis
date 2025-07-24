@@ -4532,7 +4532,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      * @throws Exception
      * @throws BadRequestHttpException
      */
-    public function _saveForApi(array $drivers): array
+    public function _saveForApi(array $drivers = []): array
     {
         $flag = false;
         $transaction = Yii::$app->db->beginTransaction();
@@ -4577,6 +4577,14 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     break;
                 }
             }
+        } elseif (empty($drivers) && ($this->driver_limit_id == self::DRIVER_LIMITED)) {
+            debuggerTelegram("Webpolis: v2 osago create save section drivers is empty for limited policy",$this->attributes,$this->errors);
+            $transaction->rollBack();
+            return [
+                'success' => false,
+                'error_message' => Yii::t('policy', "Drivers must be required for limited policy"),
+                'error_code' => 'osgo',
+            ];
         }
         if($flag)
         {
