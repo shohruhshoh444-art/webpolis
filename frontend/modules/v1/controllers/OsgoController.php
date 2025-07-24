@@ -97,7 +97,7 @@ class OsgoController extends ActiveController
         }
         $isLoad = $model->load($data,'');
         $model->setRegion();
-        $saved = $model->_saveForApi($data['drivers']);
+        $saved = $model->_saveForApi($data['drivers'] ?? []);
         $isSaved = $saved['success'];
         $err_mess = $saved['error_message'] ?? [];
 

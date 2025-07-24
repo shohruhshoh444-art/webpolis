@@ -4532,7 +4532,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      * @throws Exception
      * @throws BadRequestHttpException
      */
-    public function _saveForApi(array $drivers = []): array
+    public function _saveForApi(?array $drivers = []): array
     {
         $flag = false;
         $transaction = Yii::$app->db->beginTransaction();
