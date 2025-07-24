@@ -21,10 +21,6 @@ $this->params['breadcrumbs'][] = $this->title;
         <?php if (Helper::checkRoute('create'))
             echo Html::a(Yii::t('views', 'Kurator qo`shish'), ['create'], ['class' => 'btn btn-danger']); ?>
     </p>
-    <div class="alert alert-warning">
-        <strong><i class="fa fa-exclamation-triangle"></i> Eslatma:</strong>
-        Kuratorlarni o'chirish taqiqlangan. Faqat ko'rish va yangilash mumkin.
-    </div>
     <?php Pjax::begin(); ?>
 
     <?= GridView::widget([
