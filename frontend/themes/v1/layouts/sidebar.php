@@ -99,34 +99,6 @@ $menusItems = !empty($menus) ? $menus->getMenuItemsByCondition(['parent_id' => n
                     </div>
                 <?php endif; ?>
             <?php endforeach ?>
-            <!-- ✅ YANGI: Mening sovrinlarim - CONDITIONAL -->
-            <!--            --><?php //if (ContestWinner::hasWinnerHistory(Yii::$app->user->id)): ?>
-            <div class="nav-section mb-4">
-                <a href="<?= Url::to(['my-prizes']) ?>" class="nav-item nav-link">
-                    <div class="nav-icon">
-                        <i class="bx bx-trophy"></i>
-                    </div>
-                    <span class="nav-text"><?= Yii::t('frontend', 'Mening sovrinlarim') ?></span>
-                    <div class="nav-badge">
-                        <?php
-                        $winCount = ContestWinner::find()->where(['user_id' => Yii::$app->user->id])->count();
-                        if ($winCount > 0):
-                            ?>
-                            <span class="badge rounded-pill ms-2 "><?= $winCount ?></span>
-                        <?php endif; ?>
-                    </div>
-                </a>
-            </div>
-            <!--            --><?php //endif; ?>
-            <!-- ✅ YANGI: Konkurslar - HAMMA UCHUN -->
-            <div class="nav-section mb-3">
-                <a href="<?= Url::to(['contests']) ?>" class="nav-item nav-link">
-                    <div class="nav-icon">
-                        <i class="bx bx-award"></i>
-                    </div>
-                    <span class="nav-text"><?= Yii::t('frontend', 'Konkurslar') ?></span>
-                </a>
-            </div>
         </nav>
     </div>
 </div>
