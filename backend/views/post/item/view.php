@@ -254,10 +254,8 @@ $category_key = PostCategories::getKeyTypeArray($model->category->key);
                             'label' => Yii::t('model','Yutuq'),
                             'format' => 'raw',
                             'value' => function (ContestWinner $data) {
-                                /** @var $prizeModel PostFile */
-                                $prizeModel = PostFile::findOne(['post_id' => $data->post_id, 'position' => ($data->weight-1)]);
-                                if (!empty($prizeModel->path)) {
-                                    return Html::img($prizeModel->path, ['alt' => 'prize', 'width' => 300]);
+                                if (!empty($data->contestImageWin->path)) {
+                                    return Html::img($data->contestImageWin->path, ['alt' => 'prize', 'width' => 300]);
                                 }
                                 return Yii::t('views', "Yutuq rasmi topilmadi");
                             },

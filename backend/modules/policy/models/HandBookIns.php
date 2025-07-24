@@ -70,6 +70,10 @@ class HandBookIns extends Model
     public $params = null;
     public $headers = null;
 
+    const SOURCE_DEFAULT = 'webpolis';
+    const SOURCE_SITE = 'site';
+    const SOURCE_API = 'api';
+
     // TRAVEL METHODS
     const METHOD_GET_POLICY_INFO = 'check/polis';
     const METHOD_GET_COUNTRIES = 'online/ins/site/countries';
