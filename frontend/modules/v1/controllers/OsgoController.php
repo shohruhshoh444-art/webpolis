@@ -1,0 +1,415 @@
+<?php
+
+namespace frontend\modules\v1\controllers;
+
+use backend\modules\policy\models\CheckPolicy;
+use backend\modules\policy\models\HandBookIns;
+use backend\modules\policy\models\PolicyOsgo;
+use backend\modules\policy\models\PolicyOsgoDriver;
+use backend\modules\policy\models\PolicyTravel;
+use backend\modules\policy\models\Provider;
+use frontend\modules\payment\controllers\ClickController;
+use frontend\modules\payment\controllers\PaymeController;
+use frontend\modules\policy\controllers\CheckController;
+use Yii;
+use yii\base\InvalidConfigException;
+use yii\db\Exception;
+use yii\filters\auth\HttpBearerAuth;
+use yii\filters\Cors;
+use yii\rest\ActiveController;
+use yii\web\BadRequestHttpException;
+use yii\web\Response;
+
+class OsgoController extends ActiveController
+{
+    const TYPE_KASKO = 203;
+    const TYPE_OSGO = 201;
+    const TYPE_LITRO = 204;
+    const TYPE_TRAVEL = 202;
+
+    public $modelClass = 'backend\modules\policy\models\PolicyOsgo';
+
+    /**
+     * @throws InvalidConfigException
+     */
+    public function init()
+    {
+        parent::init();
+        \Yii::$app->user->enableSession = false;
+    }
+
+    public function actions()
+    {
+        $action = parent::actions();
+        unset($action['index']);
+        unset($action['create']);
+        unset($action['view']);
+        unset($action['update']);
+        unset($action['delete']);
+    }
+
+    public function behaviors(): array
+    {
+        $behaviors = parent::behaviors();
+
+        $behaviors['contentNegotiator']['formats']['text/html'] = Response::FORMAT_JSON;
+        $behaviors['contentNegotiator']['languages'] = fullLangList();
+        $behaviors['corsFilter'] = [
+            'class' => Cors::class,
+            'cors' => [
+                'Origin' => ['*'],
+                'Access-Control-Request-Method' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'],
+                'Access-Control-Request-Headers' => ['*'],
+                'Access-Control-Allow-Credentials' => true,
+            ],
+        ];
+
+        $behaviors['authenticator'] = [
+            'class' => HttpBearerAuth::class
+        ];
+
+        return $behaviors;
+    }
+
+    protected function verbs(): array
+    {
+        return [
+            'create' => ['POST'],
+            'check-payment' => ['POST'],
+        ];
+    }
+
+
+    /**
+     * @throws Exception
+     * @throws BadRequestHttpException
+     */
+    public function actionCreate(): array
+    {
+        $model = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_SITE_API, 'source' => HandBookIns::SOURCE_API]);
+        $params = json_decode(\Yii::$app->request->getRawBody(),true);
+        debuggerTelegram("Webpolis v1 test osago create save section",$params,[]);
+        $data = PolicyOsgo::loadValuesFromApi($params);
+        debuggerTelegram("Webpolis v1 test osago create save section",$params,$data);
+        if (!empty($data['error_message']))
+        {
+            return _response_out(is_array($data['error_message']) ? getFirstErrorMessage($data['error_message']) : $data['error_message'],$data['error_message'],false,422);
+        }
+        $isLoad = $model->load($data,'');
+        $model->setRegion();
+        $saved = $model->_saveForApi($data['drivers'] ?? []);
+        $isSaved = $saved['success'];
+        $err_mess = $saved['error_message'] ?? [];
+
+        if (LOG_DEBUG_SITE) {
+            set_history($params, $saved,'Webpolis_api_v1_osgo_actionCreate_req');
+        }
+        if ($isLoad && $isSaved)
+        {
+            $response = [
+                'order_id' => intval($model->ins_anketa_id),
+                'payment_summa' => $model->policyOrder->totalAmountPolicy,
+                'payme_generate_link' => PaymeController::generatePayLink(_model_encrypt($model)),
+                'click_generate_link' => ClickController::generatePayLink(_model_encrypt($model))
+            ];
+            if (LOG_DEBUG_SITE) {
+                set_history($params, $response,'Webpolis _api_v1_osgo_actionCreate_res');
+            }
+            $model->refresh();
+            return _response_out(Yii::t('policy','Anketa'),$response);
+        }else{
+            return _response_out(is_array($err_mess) ? getFirstErrorMessage($err_mess) : $err_mess,$err_mess,false,422);
+        }
+    }
+
+    /**
+     *
+     *
+     * Check Policy Payment Status according to ins_anketa_id
+     * @return array
+     *
+     */
+    public function actionCheckPayment(): array
+    {
+        /** @var $policy PolicyOsgo */
+        $userID = \Yii::$app->user->id; // current user id
+        $params = json_decode(\Yii::$app->request->getRawBody(),true); // anketa_id, policy_type
+        $anketaID = $params['anketa_id'];
+        $policyType = !empty($params['policy_type']) ? $params['policy_type'] : null;
+        switch ($policyType){
+            case self::TYPE_OSGO:
+                $osgo = PolicyOsgo::find()->andWhere(['ins_anketa_id'=>$params['anketa_id']])->limit(1)->one();
+                $h = _model_encrypt($osgo);
+                $order = $osgo['policyOrder'];
+                $res_tm = CheckPolicy::_checkPayment($h);
+                $response['POLICY_SERY'] = $res_tm['POLICY_SERY'];
+                $response['POLICY_NUMBER'] = $res_tm['POLICY_NUMBER'];
+                $response['URL'] = $res_tm['UUID'];
+                // TODO
+                $response['URL2'] = 'test';
+                $response['STATUS_PAYMENT'] = (string)$res_tm['STATUS_PAYMENT'];
+                if (!empty($order))
+                {
+                    return _response_out('POLICY OSGO PAYMENT INFORMATION',$response);
+                }else{
+                    return _response_out('OSGO ANKETA ID DOES NOT MATCH',[],false,422);
+                }
+            case self::TYPE_TRAVEL:
+                $travel = PolicyTravel::find()->andWhere(['ins_anketa_id'=>$anketaID])->limit(1)->one();
+                $h = _model_encrypt($travel);
+                $res_tm = CheckPolicy::_checkPayment($h);
+                $response['POLICY_SERY'] = $res_tm['POLICY_SERY'];
+                $response['POLICY_NUMBER'] = $res_tm['POLICY_NUMBER'];
+                $response['URL'] = !empty($travel) && !empty($travel->getDownloadUrl()) ? $travel->getDownloadUrl() : '';
+                $response['URL2'] = 'test';
+                $response['STATUS_PAYMENT'] = (string)$res_tm['STATUS_PAYMENT'];
+                if (!empty($h))
+                {
+                    return _response_out('POLICY TRAVEL PAYMENT INFORMATION',$response);
+                }else{
+                    return _response_out('TRAVEL ANKETA ID DOES NOT MATCH',[],false,422);
+                }
+            default:
+                $osgo = PolicyOsgo::find()->andWhere(['ins_anketa_id'=>$params['anketa_id']])->limit(1)->one();
+                $h = _model_encrypt($osgo);
+                $order = $osgo['policyOrder'];
+                $res_tm = CheckPolicy::_checkPayment($h);
+                $response['POLICY_SERY'] = $res_tm['POLICY_SERY'];
+                $response['POLICY_NUMBER'] = $res_tm['POLICY_NUMBER'];
+                $response['URL'] = $res_tm['UUID'];
+                // TODO
+                $response['URL2'] = 'test';
+                $response['STATUS_PAYMENT'] = (string)$res_tm['STATUS_PAYMENT'];
+                if (!empty($order))
+                {
+                    return _response_out('POLICY OSGO PAYMENT INFORMATION',$response);
+                }else{
+                    return _response_out('OSGO ANKETA ID DOES NOT MATCH',[],false,422);
+                }
+        }
+    }
+
+    public function actionDriverLimit(): array
+    {
+        $response = [];
+        $model = new PolicyOsgo();
+        $data = $model->_getDriverLimitList();
+        foreach ($data ?: [] as $key => $name)
+        {
+            $response[] = [
+                'ID' => $key,
+                'NAME' => $name
+            ];
+        }
+        if (!empty($response))
+        {
+            return _response_out('Policy Osgo Driver Limit',$response);
+        }else{
+            return _response_out(Yii::t('policy','Internal server error'),[],false,500);
+        }
+    }
+
+    public function actionResidence(): array
+    {
+        $response = [];
+        foreach (PolicyOsgoDriver::_getResidentList() ?: [] as $key => $name)
+        {
+            $response[] = [
+                'ID' => $key,
+                'NAME' => $name
+            ];
+        }
+        if (!empty($response))
+        {
+            return _response_out('Policy Osgo Residence',$response);
+        }else{
+            return _response_out(Yii::t('policy','Internal server error'),[],false,500);
+        }
+    }
+
+    public function actionRelations(): array
+    {
+        $response = [];
+        foreach (PolicyOsgoDriver::_getRelationList() ?: [] as $key => $name)
+        {
+            $response[] = [
+                'ID' => $key,
+                'NAME' => $name
+            ];
+        }
+        if (!empty($response))
+        {
+            return _response_out('Policy Osgo Relations',$response);
+        }else{
+            return _response_out(Yii::t('policy','Internal server error'),[],false,500);
+        }
+    }
+
+    /**
+     *
+     * Get driver summary from api
+     * @return array
+     */
+    public function actionDriverSummary(): array
+    {
+        $params = json_decode(\Yii::$app->request->getRawBody(),true);
+        $_params = [
+            'pinfl' => $params['pinfl'],
+            'pass_series' => $params['passportSeries'],
+            'pass_number' => $params['passportNumber'],
+        ];
+        $data = Provider::_getDriverSummaryDataKSV2($_params);
+        if (empty($data['ERROR_MESSAGE']) && !($data['ERROR'] > 0) && !empty($data['LAST_NAME_LATIN']) && !empty($data['FIRST_NAME_LATIN']) && !empty($data['MIDDLE_NAME_LATIN']))
+        {
+            foreach ($data as &$value) {
+                $value = (string) $value;
+            }
+            return _response_out('Driver Summary',$data);
+        }
+        return _response_out(Yii::t('policy','Something went wrong'),[],false,403);
+    }
+
+    /**
+     *
+     * Get passport pinfl from api
+     * @return array
+     */
+    public function actionPassportPinfl(): array
+    {
+        $params = json_decode(\Yii::$app->request->getRawBody(),true);
+        $_params = [
+            'pinfl' => $params['pinfl'],
+            'pass_series' => $params['passportSeries'],
+            'pass_number' => $params['passportNumber'],
+        ];
+        $data = Provider::_getPassPersonalIDData($_params);
+        if (empty($data['ERROR_MESSAGE']) && !($data['ERROR'] > 0) && !empty($data['LAST_NAME_LATIN']) && !empty($data['FIRST_NAME_LATIN']) && !empty($data['MIDDLE_NAME_LATIN']))
+        {
+            foreach ($data as &$value) {
+                $value = (string) $value;
+            }
+            return _response_out(Yii::t('policy','Passport pinfl'),$data);
+        }
+        return _response_out(Yii::t('policy','Something went wrong'),[],false,403);
+    }
+
+
+    /**
+     * Osgo Calculator
+     * @return array
+     */
+    public function actionCalculate(): array
+    {
+        $params = json_decode(\Yii::$app->request->getRawBody(),true);
+        $handBookService = new HandBookIns();
+        $handBookService->setBaseUrl(EBASE_URL_INS);
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+        $handBookService->setMethod(HandBookIns::METHOD_OSGO_POST_CALC_PREM);
+
+        $handBookService->setParams($params);
+
+        $data = $handBookService->sendRequestIns();
+        if(!empty($data['prem']))
+        {
+            return _response_out('Osgo Calculate',$data);
+        }
+        return _response_out(Yii::t('policy','Something went wrong'),[],false,500);
+    }
+
+    public function actionPassportBirthDate()
+    {
+        $params = json_decode(\Yii::$app->request->getRawBody(),true);
+        $_params = [
+            'birthday' => $params['birthDate'],
+            'pass_series' => $params['passportSeries'],
+            'pass_number' => $params['passportNumber'],
+        ];
+        $data = Provider::_getPassBirthdayData($_params);
+        if(empty($data['ERROR_MESSAGE']) && $data['ERROR'] == 0 && $data['LAST_NAME'] && $data['FIRST_NAME'] && $data['MIDDLE_NAME'] && $data['PINFL'])
+        {
+            foreach ($data as &$value) {
+                $value = (string) $value;
+            }
+            return _response_out('BIRTHDAY INFORMATION',$data);
+        }
+        return _response_out(Yii::t('policy','Something went wrong'),[],false,500);
+    }
+
+    /**
+     * @throws BadRequestHttpException
+     */
+    public function actionVehicle()
+    {
+        $params = json_decode(\Yii::$app->request->getRawBody(),true);
+        $_params = [
+            'tech_pass_series' => $params['techPassportSeria'],
+            'tech_pass_number' => $params['techPassportNumber'],
+            'vehicle_gov_number' => $params['govNumber'],
+        ];
+        $data = Provider::_getTechPassData($_params);
+        if(empty($data['ERROR_MESSAGE']) && $data['ERROR'] == 0 && $data['MODEL_NAME'])
+        {
+            foreach ($data as &$value) {
+                $value = (string) $value;
+            }
+            return _response_out('BIRTHDAY INFORMATION',$data);
+        }
+        return _response_out(Yii::t('policy','Something went wrong'),[],false,500);
+    }
+
+    public function actionDriverSummary2(): array
+    {
+        $response = [];
+        $params = json_decode(\Yii::$app->request->getRawBody(),true);
+        $_params = [
+            'birthday' => $params['birthDate'],
+            'pass_series' => $params['passportSeries'],
+            'pass_number' => $params['passportNumber'],
+        ];
+        $data = Provider::_getPassBirthdayData($_params);
+        if(empty($data['ERROR_MESSAGE']) && $data['ERROR'] == 0 && $data['LAST_NAME'] && $data['FIRST_NAME'] && $data['MIDDLE_NAME'] && $data['PINFL'])
+        {
+            $response = [
+                'ERROR_MESSAGE' => '',
+                'ERROR' => '0',
+                'LAST_NAME_LATIN' => !empty($data['LAST_NAME']) ? $data['LAST_NAME'] : '',
+                'FIRST_NAME_LATIN' => !empty($data['FIRST_NAME']) ? $data['FIRST_NAME'] : '',
+                'MIDDLE_NAME_LATIN' => !empty($data['MIDDLE_NAME']) ? $data['MIDDLE_NAME'] : '',
+                'BIRTH_DATE' => !empty($params['birthDate']) ? $params['birthDate'] : '',
+                'PINFL' => !empty($data['PINFL']) ? (string)$data['PINFL'] : '',
+            ];
+            $_params2 = [
+                'pinfl' => $data['PINFL'],
+                'pass_series' => $params['passportSeries'],
+                'pass_number' => $params['passportNumber'],
+            ];
+
+            $data2 = Provider::_getPassPersonalIDData($_params2);
+            if (empty($data2['ERROR_MESSAGE']) && !($data2['ERROR'] > 0) && !empty($data2['LAST_NAME_LATIN']) && !empty($data2['FIRST_NAME_LATIN']) && !empty($data2['MIDDLE_NAME_LATIN']))
+            {
+                $response = array_merge($response,[
+                    'OBLAST' => !empty($data2['OBLAST']) ? (string)$data2['OBLAST'] : '',
+                    'RAYON' => !empty($data2['RAYON']) ? (string)$data2['RAYON'] : '',
+                    'ISPENSIONER' => !empty($data2['ISPENSIONER']) ? (string)$data2['ISPENSIONER'] : '',
+                    'ADDRESS' => !empty($data2['ADDRESS']) ? $data2['ADDRESS'] : '',
+                ]);
+                $data3 = Provider::_getDriverLicenseData($_params2);
+                if (empty($data3['ERROR_MESSAGE']) && !($data3['ERROR'] > 0) && !empty($data3['LICENSE_SERIA']) && !empty($data3['LICENSE_NUMBER']) && !empty($data3['ISSUE_DATE']))
+                {
+                    $response = array_merge($response,[
+                        'LICENSE_SERIA' => $data3['LICENSE_SERIA'],
+                        'LICENSE_NUMBER' => (string)$data3['LICENSE_NUMBER'],
+                        'ISSUE_DATE' => $data3['ISSUE_DATE'],
+                        'error' => false
+                    ]);
+                }else{
+                    $response = array_merge($response,[
+                        'DRIVER_LICENCE' => ''
+                    ]);
+                }
+                return _response_out('Diver Summary 2',$response);
+            }
+        }
+        return _response_out(Yii::t('policy','Something went wrong'),[],false,503);
+    }
+}

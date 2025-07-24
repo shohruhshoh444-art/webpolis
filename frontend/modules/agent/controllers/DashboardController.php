@@ -5,6 +5,7 @@ namespace frontend\modules\agent\controllers;
 use backend\models\post\ContestWinner;
 use backend\models\post\PostCategories;
 use backend\models\post\Posts;
+use backend\models\rent\Rent;
 use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyOrder;
@@ -120,24 +121,6 @@ class DashboardController extends Controller
             $data['pie_labels'][$key] = PolicyOrder::getProductsListAsArray($type,$productTitles);
         }
 
-        // ✅ Agent earnings query - FAQAT O'ZI UCHUN
-//        $query2 = (new Query())
-//            ->select([
-//                "CASE
-//            WHEN po.type IN ('osgo', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other')
-//            THEN 'osgo_all'
-//            ELSE po.type
-//        END AS type_group",
-//                'COUNT(po.id) AS policy_count',
-//                'SUM(po.total_amount) AS total_sold',
-//                "SUM(
-//            CASE
-//                WHEN po.user_id IS NULL OR po.agent_percent = 0
-//                THEN 0
-//                ELSE (po.total_amount * (po.agent_percent/100))
-//            END
-//        ) AS total_agent_earning"
-//            ])
         $query2 = (new Query())
             ->select([
                 "po.type AS type_group",
@@ -160,13 +143,6 @@ class DashboardController extends Controller
                 strtotime($endDate . ' 23:59:59')
             ])
             ->groupBy(['po.type']);
-//            ->groupBy([
-//                "CASE
-//            WHEN po.type IN ('osgo', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other')
-//            THEN 'osgo_all'
-//            ELSE po.type
-//        END"
-//            ]);
 
         $data_agent = $query2->all();
 
@@ -214,6 +190,20 @@ class DashboardController extends Controller
 
 
 
+    public function actionRent()
+    {
+        $userId = Yii::$app->user->id;
+
+        $rents = Rent::find()
+            ->where(['to_user_id' => $userId])
+            ->all();
+
+        return $this->render('rent', [
+            'rents' => $rents,
+        ]);
+    }
+
+
 
     /**
      * 🔧 YANGI: Product title olish
@@ -237,7 +227,6 @@ class DashboardController extends Controller
         $userID = Yii::$app->user->id;
 
         // Agent sovrinlarini olish
-//        $wins = ContestWinner::getAgentWins($userID);
 
         // Agent sovrinlarini olish - WITH createdBy relationship
         $wins = ContestWinner::find()
@@ -252,31 +241,8 @@ class DashboardController extends Controller
         // Statistikalar
         $stats = [
             'total_wins' => count($wins),
-//            'first_win' => null,
-//            'last_win' => null,
-//            'active_contests' => 0,
-//            'total_contests' => count($allContests),  // ← Yangi stat
-//            'active_contests_count' => 0             // ← Yangi stat
         ];
 
-//        if (!empty($wins)) {
-//            $stats['first_win'] = min(array_column($wins, 'created_at'));
-//            $stats['last_win'] = max(array_column($wins, 'created_at'));
-//
-//            // Aktiv konkurslar (masalan, oxirgi 30 kundagi)
-//            $thirtyDaysAgo = time() - (30 * 24 * 60 * 60);
-//            foreach ($wins as $win) {
-//                if ($win->created_at >= $thirtyDaysAgo) {
-//                    $stats['active_contests']++;
-//                }
-//            }
-//        }
-        // ✅ Active contests count
-//        foreach ($allContests as $contest) {
-//            if ($contest['status'] === 'active') {
-//                $stats['active_contests_count']++;
-//            }
-//        }
         return $this->render('my-prizes', [
             'wins' => $wins,
             'stats' => $stats,
@@ -329,7 +295,7 @@ class DashboardController extends Controller
             $dataProvider = new \yii\data\ActiveDataProvider([
                 'query' => $query,
                 'pagination' => [
-                    'pageSize' => 2, // Har sahifada 12 ta konkurs
+                    'pageSize' => 12, // Har sahifada 12 ta konkurs
                     'pageSizeParam' => false, // pageSize o'zgartirishni o'chirish
                     'forcePageParam' => false, // page parametrini majburiy qilmaslik
                 ],
@@ -415,10 +381,15 @@ class DashboardController extends Controller
                 $allContests[] = $contestData;
             }
 
-            // ✅ STATISTICS (Jami uchun alohida query)
+            // ✅ STATISTICS (Jami uchun alohida query regiyon uchun ajratildi join orqali)
             $contestStats = [
-                'total_contests' => \backend\models\post\Posts::find()
-                    ->where(['category_id' => $contestCategory->id, 'status' => \backend\models\post\Posts::STATUS_ACTIVE])
+                'total_contests' => Posts::find()
+                    ->joinWith('postRegions')
+                    ->where([
+                        'category_id' => $contestCategory->id,
+                        'posts.status' => Posts::STATUS_ACTIVE
+                    ])
+                    ->andWhere(['post_regions.regions' => $regionId])
                     ->count(),
                 'active_contests' => 0,
                 'finished_contests' => 0,
@@ -462,7 +433,7 @@ class DashboardController extends Controller
                 ],
                 'dataProvider' => new \yii\data\ArrayDataProvider([
                     'allModels' => [],
-                    'pagination' => ['pageSize' => 2],
+                    'pagination' => ['pageSize' => 12],
                 ]),
             ]);
         }
@@ -579,47 +550,5 @@ class DashboardController extends Controller
         }
 
         return $data;
-    }
-
-    /**
-     * Debug agent commission ma'lumotlari
-     * URL: /agent/dashboard/debug
-     */
-    public function actionDebug()
-    {
-        $userID = Yii::$app->user->id;
-
-        echo "<style>
-        body { font-family: Arial; margin: 20px; }
-        table { border-collapse: collapse; width: 100%; margin: 10px 0; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background-color: #f2f2f2; }
-        .good { color: green; font-weight: bold; }
-        .bad { color: red; font-weight: bold; }
-        .section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
-    </style>";
-
-        // Debug'ga qo'shing
-        echo "<h3>OSGO Type'lar bo'yicha Agent %:</h3>";
-        $osgoData = PolicyOrder::find()
-            ->where(['user_id' => $userID])
-            ->andWhere(['IN', 'type', ['osgo', 'osgo_limit']])
-            ->all();
-
-        echo "<table border='1'>";
-        echo "<tr><th>Type</th><th>Company</th><th>Total</th><th>Agent%</th></tr>";
-        foreach ($osgoData as $order) {
-            echo "<tr>";
-            echo "<td>{$order->type}</td>";
-            echo "<td>{$order->company_id}</td>";
-            echo "<td>" . number_format($order->total_amount) . "</td>";
-            echo "<td>{$order->agent_percent}%</td>";
-            echo "</tr>";
-        }
-        echo "</table>";
-        echo "<p><a href='/agent/dashboard'>⬅️ Dashboard'ga qaytish</a></p>";
-
-
-        exit;
     }
 }

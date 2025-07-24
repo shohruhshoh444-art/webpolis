@@ -38,19 +38,9 @@ $isCurator = Yii::$app->user->can('accessCurator') && !$isAdmin;
             <?= Html::a('<i class="fa fa-arrow-left"></i> Orqaga', ['my-agents'], ['class' => 'btn btn-default']) ?>
         </p>
         <!-- ⭐ ROLE-BASED WARNING MESSAGES -->
-        <?php if ($isAdmin): ?>
-            <div class="alert alert-info">
-                <strong><i class="fa fa-info-circle"></i> Administrator rejimi</strong><br>
-                Siz ushbu agentni faqat ko'ra olasiz. Yangilash va o'chirish faqat kurator tomonidan amalga oshiriladi.
-            </div>
-        <?php elseif ($isCurator): ?>
-            <div class="alert alert-warning">
-                <strong><i class="fa fa-exclamation-triangle"></i> Eslatma</strong><br>
-                Agentlarni o'chirish xavfsizlik sabablariga ko'ra taqiqlangan. Faqat ma'lumotlarni yangilash mumkin.
-            </div>
-        <?php endif; ?>
-        <div class="alert alert-success">
-            <strong><i class="fa fa-user"></i> Agent ma'lumotlari</strong>
+
+        <div class="alert alert-success mt-3">
+            <strong><i class="fa fa-user"></i> <?= Yii::t('backend', 'Agent ma\'lumotlari') ?></strong>
             <?php if ($model->user_id): ?>
                 <?php $curator = User::findOne($model->user_id); ?>
                 <?php if ($curator): ?>

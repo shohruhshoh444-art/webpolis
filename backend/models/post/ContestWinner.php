@@ -229,40 +229,6 @@ class ContestWinner extends ActiveRecord
     }
 
     /**
-     * ✅ ENHANCED Bulk delete with audit trail
-     * @param int $postId
-     * @param string|null $reason
-     * @return bool
-     */
-    public static function deleteAllWinners($postId, $reason = null)
-    {
-        $transaction = Yii::$app->db->beginTransaction();
-
-        try {
-            // ✅ Get all winners first for audit
-            $winners = self::findAll(['post_id' => $postId]);
-
-            if (!empty($winners)) {
-                // ✅ Log bulk delete
-                ContestWinnersAudit::logBulkDelete($postId, $winners, $reason);
-
-                // ✅ Delete all winners
-                $deletedCount = self::deleteAll(['post_id' => $postId]);
-
-                Yii::info("Bulk delete completed: {$deletedCount} winners deleted from post {$postId}", 'audit');
-            }
-
-            $transaction->commit();
-            return true;
-
-        } catch (\Exception $e) {
-            $transaction->rollBack();
-            Yii::error('Bulk delete failed: ' . $e->getMessage(), 'audit-error');
-            return false;
-        }
-    }
-
-    /**
      * ✅ ENHANCED Set winner with audit trail
      * @param int $postId
      * @param int $userId
@@ -305,54 +271,6 @@ class ContestWinner extends ActiveRecord
             return false;
         }
     }
-
-//    /**
-//     * ✅ ENHANCED Multiple winners with audit trail
-//     * @param int $postId
-//     * @param array $agentIds
-//     * @param string $prizeText
-//     * @param string|null $reason
-//     * @return bool
-//     */
-//    public static function setMultipleWinners($postId, $agentIds, $prizeText = '', $reason = null)
-//    {
-//        $transaction = Yii::$app->db->beginTransaction();
-//
-//        try {
-//            // ✅ Delete existing winners first
-//            $existingWinners = self::findAll(['post_id' => $postId]);
-//            if (!empty($existingWinners)) {
-//                ContestWinnersAudit::logBulkDelete($postId, $existingWinners, $reason ?: 'Yangi g\'oliblar belgilash uchun');
-//                self::deleteAll(['post_id' => $postId]);
-//            }
-//
-//            // ✅ Create new winners
-//            $savedCount = 0;
-//            foreach ($agentIds as $agentId) {
-//                $winner = new self();
-//                $winner->post_id = $postId;
-//                $winner->user_id = $agentId;
-//                $winner->prize_text = $prizeText;
-//
-//                if ($winner->save()) {
-//                    $savedCount++;
-//
-//                    // ✅ Custom audit reason
-//                    if ($reason) {
-//                        ContestWinnersAudit::logCreate($winner, $reason);
-//                    }
-//                }
-//            }
-//
-//            $transaction->commit();
-//            return $savedCount === count($agentIds);
-//
-//        } catch (\Exception $e) {
-//            $transaction->rollBack();
-//            Yii::error('Multiple winners failed: ' . $e->getMessage(), 'audit-error');
-//            return false;
-//        }
-//    }
 
     public static function setMultipleWinners($postId, $agentIds, $prizeText = '', $reason = null)
     {

@@ -14,6 +14,7 @@ class AgentAsset extends AssetBundle
     public $baseUrl = '@web/themes/v1/agent';
     public $css = [
         'css/sidebars.css',
+        'css/dashboard.css',
     ];
     public $js = [
         'js/sidebars.js',

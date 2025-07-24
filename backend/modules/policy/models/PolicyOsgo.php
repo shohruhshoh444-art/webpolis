@@ -17,6 +17,7 @@ use DateTime;
 use Yii;
 use yii\behaviors\TimestampBehavior;
 use yii\data\ActiveDataProvider;
+use yii\db\Exception;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Url;
 use yii\web\BadRequestHttpException;
@@ -159,6 +160,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     const SCENARIO_SITE_STEP_OSGOR_FORM = 'site_step_osgor_form';
     const SCENARIO_SITE_STEP_CALC = 'site_step_calc';
     const SCENARIO_SITE_STEP_FORM = 'site_step_form';
+
+    const SCENARIO_SITE_API = 'api';
 
     const DOCUMENT_ADD_FOR_LIMIT = true;
 
@@ -346,6 +349,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         return [
             [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'driver_limit_id',], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC_FRONT, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['vehicle_type_id', '_use_territory_id', 'region_id', 'period_id', 'driver_limit_id', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC, 'message' => Yii::t('validation', 'Необходимо заполнить')],
+            [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number','tech_pass_issue_date','vehicle_marka_id','vehicle_model_name','vehicle_issue_year' ,'driver_limit_id', 'vehicle_body_number','vehicle_engine_number','vehicle_type_id', 'region_id', 'owner_fy','owner_birthday','owner_first_name','owner_last_name','owner_middle_name','owner_region','owner_district','app_phone', 'company_id','amount_uzs','start_date'], 'required', 'on' => self::SCENARIO_SITE_API, 'message' => Yii::t('validation','Необходимо заполнить')],
             [['start_date', 'end_date', 'created_by'], 'safe', 'on' => self::SCENARIO_SITE_STEP_FORM],
             [['owner_inn', 'owner_orgname', 'owner_address', 'owner_region', 'owner_district', 'owner_oked', 'org_okonx', 'org_annual_salary', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOR_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['app_phone',], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
@@ -360,6 +364,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 'tooSmall' => Yii::t('validation', 'Дата начала страхования не соответствует требованиям'),
                 'max' => $end_Date,
                 'tooBig' => Yii::t('validation', 'Дата начала страхования не соответствует требованиям'),
+            ],
+            [
+                ['start_date', ], 'date', 'format' => 'dd.MM.yyyy',
+                'min' => $begin_Date, 'tooSmall' => Yii::t('validation', 'Дата начала страхования не соответствует требованиям'),
+                'on' => self::SCENARIO_SITE_API
             ],
             [
                 ['app_birthday', 'app_pass_sery', 'app_pass_num', 'app_last_name', 'app_first_name', 'app_middle_name', 'app_region', 'app_district',],
@@ -385,6 +394,20 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                         return ($('#owner_fy').val() == 0);
                     }"
             ],
+            [['app_birthday', 'app_pass_sery', 'app_pass_num', 'app_last_name','app_pinfl', 'app_first_name', 'app_middle_name',], 'required', 'message' => Yii::t('validation','Необходимо заполнить'),
+                'on' => self::SCENARIO_SITE_API, 'when' => function ($model) {
+                return !$model->owner_is_applicant;
+            }, 'whenClient' => "function (attribute, value) {
+                        return !($('#policyosgo-owner_is_applicant').is(':checked'));
+                    }"
+            ],
+            [['owner_pinfl', 'owner_pass_sery', 'owner_pass_num', ], 'required', 'message' => Yii::t('validation','Необходимо заполнить'),
+                'on' => self::SCENARIO_SITE_API, 'when' => function ($model) {
+                return !$model->owner_fy;
+            }, 'whenClient' => "function (attribute, value) {
+                        return ($('#owner_fy').val() == 0);
+                    }"
+            ],
             [['product_type',], 'default', 'value' => self::DEFAULT_PRODUCT_TYPE],
             [
                 ['app_phone'],
@@ -392,6 +415,9 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 'pattern' => '/^\+998 \((\d{2})\) (\d{3})-(\d{2})-(\d{2})$/',
                 'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_STEP_OSGOR_FORM],
                 'message' => Yii::t('validation', 'Неверный формат телефона')
+            ],
+            [['app_phone'], 'match', 'pattern' => '/^(998)[0-9]{9}$/',
+                'on' => self::SCENARIO_SITE_API, 'message' => Yii::t('validation','Неверный формат телефона')
             ],
             [['owner_is_pensioner',], 'default', 'value' => self::DEFAULT_OWNER_IS_PENSIONER],
             [['status',], 'default', 'value' => self::STATUS_NEW],
@@ -4284,4 +4310,335 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
         return $countrer;
     }
+
+
+    /**
+     * @param $params
+     * @return array
+     * @throws BadRequestHttpException
+     */
+    public static function loadValuesFromApi($params)
+    {
+        $session = Yii::$app->session;
+        if (!$session->isActive) $session->open();
+
+        $data = [];
+
+        $data['company_id'] = Company::COMPANY_KS;
+        $data['owner_is_applicant'] = self::DEFAULT_OWNER_IS_APPLICANT;
+        $data['driver_limit_id'] = $params['driver_limit'] ?? null;
+        $data['app_phone'] = $params['owner_phone'] ?? null;
+        $data['period_id'] = PolicyOsgo::PERIOD_12_MONTH;
+        $data['start_date'] = date('d.m.Y');
+        $data['opl_type'] = $params['opl_type'] ?? null;
+        $data['discount_id'] = self::DISCOUNT_TYPE_NO;
+
+        if (!empty($params['texpsery']) && !empty($params['texpnumber']) && !empty($params['renumber'])) {
+
+            $items = [
+                'tech_pass_series' => mb_strtoupper($params['texpsery']),
+                'tech_pass_number' => mb_strtoupper($params['texpnumber']),
+                'vehicle_gov_number' => mb_strtoupper($params['renumber']),
+            ];
+
+            $out = Provider::_getTechPassData($items, null, self::MODEL_CAR_VALIDATE);
+            if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
+
+                $session_osgo_vehicle = [
+                    'region_id' => !empty($out['USE_TERRITORY']) ? $out['USE_TERRITORY'] : null,
+                    'owner_orgname' => !empty($out['ORGNAME']) ? $out['ORGNAME'] : null,
+                    'owner_first_name' => !empty($out['FIRST_NAME']) ? $out['FIRST_NAME'] : null,
+                    'owner_last_name' => !empty($out['LAST_NAME']) ? $out['LAST_NAME'] : null,
+                    'owner_middle_name' => !empty($out['MIDDLE_NAME']) ? $out['MIDDLE_NAME'] : null,
+                    'owner_pass_issued_by' => !empty($out['PASSPORT_ISSUED_BY']) ? $out['PASSPORT_ISSUED_BY'] : null,
+                    'owner_pass_issue_date' => !empty($out['PASSPORT_ISSUED_DATE']) ? date('Y-m-d',strtotime($out['PASSPORT_ISSUED_DATE'])) : null,
+                    'owner_pinfl' => !empty($out['PINFL']) ? $out['PINFL'] : null,
+                    'owner_inn' => !empty($out['INN']) ? $out['INN'] : null,
+                    'owner_fy' => !is_null($out['FY']) ? $out['FY'] : null,
+                    'owner_is_pensioner' => !empty($out['ISPENSIONER']) ? $out['ISPENSIONER'] : PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
+                    'tech_pass_issue_date' => !empty($out['TECH_PASSPORT_ISSUE_DATE']) ? date('Y-m-d',strtotime($out['TECH_PASSPORT_ISSUE_DATE'])) : null,
+                    'vehicle_gov_number' => !empty($items['vehicle_gov_number']) ? $items['vehicle_gov_number'] : null,
+                    'tech_pass_series' => !empty($items['tech_pass_series']) ? $items['tech_pass_series'] : null,
+                    'tech_pass_number' => !empty($items['tech_pass_number']) ? $items['tech_pass_number'] : null,
+                    'vehicle_model_name' => !empty($out['MODEL_NAME']) ? $out['MODEL_NAME'] : null,
+                    'vehicle_marka_id' => !empty($out['MARKA_ID']) ? $out['MARKA_ID'] : null,
+                    'vehicle_model_id' => !empty($out['MODEL_ID']) ? $out['MODEL_ID'] : null,
+                    'vehicle_type_id' => !empty($out['VEHICLE_TYPE_ID']) ? $out['VEHICLE_TYPE_ID'] : null,
+                    'vehicle_issue_year' => !empty($out['ISSUE_YEAR']) ? $out['ISSUE_YEAR'] : null,
+                    'vehicle_body_number' => !empty($out['BODY_NUMBER']) ? $out['BODY_NUMBER'] : null,
+                    'vehicle_engine_number' => !empty($out['ENGINE_NUMBER']) ? $out['ENGINE_NUMBER'] : null,
+                ];
+                if (!empty($data['BIRTHDAY'])) {
+                    $session_osgo_vehicle['owner_birthday'] = $data['BIRTHDAY'];
+                } elseif(!empty($data['PINFL'])) {
+                    $session_osgo_vehicle['owner_birthday'] = _getBirthdayFromPinfl($data['PINFL']);
+                }
+                if (!empty($data['PASSPORT_SERIES'])) {
+                    $session_osgo_vehicle['owner_pass_sery'] = $data['PASSPORT_SERIES'];
+                }
+                if (!empty($data['PASSPORT_NUMBER'])) {
+                    $session_osgo_vehicle['owner_pass_num'] = $data['PASSPORT_NUMBER'];
+                }
+                if (!empty($data['USE_TERRITORY'])) {
+                    $session_osgo_vehicle['owner_region'] = $data['USE_TERRITORY'];
+                }
+                if (!empty($data['DISTRICT_ID'])) {
+                    $session_osgo_vehicle['owner_district'] = $data['DISTRICT_ID'];
+                }
+                $data = array_merge($data, $session_osgo_vehicle);
+            } else {
+                $message = !empty($out['ERROR_MESSAGE']) ? stringShorter($out['ERROR_MESSAGE']) : Yii::t('frontend', 'Проверьте еще раз');
+                if ($out['ERROR'] == 404) {
+                    $data['error'] = $out['ERROR'];
+                    $data['error_message'] = $message;
+                }
+            }
+        }
+
+        if (!empty($params['owner_birthdate']) && !empty($params['owner_pasp_sery']) && !empty($params['owner_pasp_num'])) {
+
+            $items = [
+                'birthday' => $params['owner_birthdate'],
+                'pass_series' => mb_strtoupper($params['owner_pasp_sery']),
+                'pass_number' => mb_strtoupper($params['owner_pasp_num']),
+                'driver_id' => null,
+            ];
+            $out = Provider::_getPassBirthdayData($items);
+
+            if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
+
+                if (isset($out['ISPENSIONER'])) {
+                    $data['owner_is_pensioner'] = $out['ISPENSIONER'];
+                }
+                if (!empty($out['BIRTH_DATE'])) {
+                    $data['owner_birthday'] = $out['BIRTH_DATE'];
+                } elseif(!empty($out['PINFL'])) {
+                    $data['owner_birthday'] = _getBirthdayFromPinfl($out['PINFL']);
+                }
+                if (!empty($out['FIRST_NAME_LATIN'])) {
+                    $data['owner_first_name'] = $out['FIRST_NAME_LATIN'];
+                }
+                if (!empty($out['LAST_NAME_LATIN'])) {
+                    $data['owner_last_name'] = $out['LAST_NAME_LATIN'];
+                }
+                if (!empty($out['MIDDLE_NAME_LATIN'])) {
+                    $data['owner_middle_name'] = $out['MIDDLE_NAME_LATIN'];
+                }
+                if (!empty($out['PASSPORT_SERIES'])) {
+                    $data['owner_pass_sery'] = $out['PASSPORT_SERIES'];
+                } else {
+                    $data['owner_pass_sery'] = mb_strtoupper($params['owner_pasp_sery']);
+                }
+                if (!empty($out['PASSPORT_NUMBER'])) {
+                    $data['owner_pass_num'] = $out['PASSPORT_NUMBER'];
+                } else {
+                    $data['owner_pass_num'] = mb_strtoupper($params['owner_pasp_num']);
+                }
+                if (!empty($out['PASSPORT_ISSUED_BY'])) {
+                    $data['owner_pass_issued_by'] = $out['PASSPORT_ISSUED_BY'];
+                }
+                if (!empty($out['PASSPORT_ISSUE_DATE'])) {
+                    $data['owner_pass_issue_date'] = $out['PASSPORT_ISSUE_DATE'];
+                }
+                if (!empty($out['OBLAST'])) {
+                    $data['owner_region'] = $out['OBLAST'];
+                }
+                if (!empty($out['RAYON'])) {
+                    $data['owner_district'] = $out['RAYON'];
+                }
+            } elseif (!empty($out['ERROR'])) {
+                $message = !empty($out['ERROR_MESSAGE']) ? stringShorter($out['ERROR_MESSAGE']) : Yii::t('frontend', 'Проверьте еще раз');
+                $data['error'] = $out['ERROR'];
+                $data['error_message'] = $message;
+            }
+        }
+
+        if (!empty($params['drivers'])) {
+            foreach ($params['drivers'] as $driver_id => $driver) {
+                if (!empty($driver['datebirth']) && !empty($driver['paspsery']) && !empty($driver['paspnumber'])) {
+                    $items = [
+                        'birthday' => $driver['datebirth'],
+                        'pass_series' => mb_strtoupper($driver['paspsery']),
+                        'pass_number' => mb_strtoupper($driver['paspnumber']),
+                        'driver_id' => $driver_id,
+                    ];
+//                    debuggerTelegram("Webpolis: v1 test osago birthday",$items,[]);
+                    $out = Provider::_getPassBirthdayData($items);
+
+                    if (!empty($out) && is_array($out) && empty($out['ERROR']) && !is_null($items['driver_id'])) {
+                        $data['drivers'][$items['driver_id']] = [
+                            'first_name' => !empty($out['FIRST_NAME']) ? $out['FIRST_NAME'] : null,
+                            'last_name' => !empty($out['LAST_NAME']) ? $out['LAST_NAME'] : null,
+                            'middle_name' => !empty($out['MIDDLE_NAME']) ? $out['MIDDLE_NAME'] : null,
+                            'birthday' => !empty($items['birthday']) ? date('Y-m-d', strtotime($items['birthday'])) : null,
+                            'pass_sery' => !empty($items['pass_series']) ? $items['pass_series'] : null,
+                            'pass_num' => !empty($items['pass_number']) ? $items['pass_number'] : null,
+                            'relationship_id' => !empty($driver['relative']) ? $driver['relative'] : null,
+                        ];
+                        if (!empty($out['PINFL'])) {
+                            $data['drivers'][$items['driver_id']]['pinfl'] = $out['PINFL'];
+                        }
+                        if (!empty($out['LICENSE_SERIA'])) {
+                            $data['drivers'][$items['driver_id']]['license_series'] = $out['LICENSE_SERIA'];
+                        }
+                        if (!empty($out['LICENSE_NUMBER'])) {
+                            $data['drivers'][$items['driver_id']]['license_number'] = $out['LICENSE_NUMBER'];
+                        }
+                        if (!empty($out['ISSUE_DATE'])) {
+                            $data['drivers'][$items['driver_id']]['license_issue_date'] = date('Y-m-d', strtotime($out['ISSUE_DATE']));
+                        }
+                    } elseif (!empty($out['ERROR'])) {
+                        $message = !empty($out['ERROR_MESSAGE']) ? stringShorter($out['ERROR_MESSAGE']) : Yii::t('frontend', 'Проверьте еще раз');
+                        $data['error'] = $out['ERROR'];
+                        $data['error_message'] = $message;
+                    }
+                }
+            }
+        }
+        return $data;
+    }
+
+    public static function loadValuesApi($params)
+    {
+        return [
+            'company_id' => Company::COMPANY_KS,
+            'tech_pass_series' => $params['texpsery'] ?? null,
+            'tech_pass_number' => $params['texpnumber'] ?? null,
+            'vehicle_gov_number' => $params['renumber'] ?? null,
+            'policy_series' => $params['policy_seria'] ?? null,
+            'policy_number' => $params['policy_number'] ?? null,
+            'vehicle_marka_id' => $params['marka'] ?? null,
+            'vehicle_model_id' => $params['model'] ?? null,
+            'vehicle_model_name' => $params['vmodel'] ?? null,
+            'vehicle_type_id' => $params['type'] ?? null,
+            'tech_pass_issue_date' => !empty($params['texpdate']) ? date('Y-m-d',strtotime($params['texpdate'])) : null,
+            'vehicle_issue_year' => $params['year'] ?? null,
+            'vehicle_body_number' => $params['kuzov'] ?? null,
+            'vehicle_engine_number' => $params['dvigatel'] ?? null,
+            'region_id' => $params['use_territory'] ?? null,
+            'owner_fy' => $params['owner_fy'] ?? null,
+            'owner_pinfl' => $params['owner_pinfl'] ?? null,
+            'owner_birthday' => !empty($params['owner_birthdate']) ? date('Y-m-d',strtotime($params['owner_birthdate'])) : null,
+            'owner_pass_sery' => !empty($params['owner_pasp_sery']) ? mb_strtoupper($params['owner_pasp_sery']) : null,
+            'owner_pass_num' => $params['owner_pasp_num'] ?? null,
+            'owner_last_name' => !empty($params['owner_surname']) ? mb_strtoupper($params['owner_surname']) : null,
+            'owner_first_name' => !empty($params['owner_name']) ? mb_strtoupper($params['owner_name']) : null,
+            'owner_middle_name' => !empty($params['owner_patronym']) ? mb_strtoupper($params['owner_patronym']) : null,
+            'owner_region' => $params['owner_oblast'] ?? null,
+            'owner_is_driver' => $params['owner_isdriver'] ?? null,
+            'owner_district' => $params['owner_rayon'] ?? null,
+            'owner_is_pensioner' => $params['has_benefit'] ?? self::DISCOUNT_TYPE_NO,
+            'owner_inn' => $params['owner_inn'] ?? null,
+            'owner_orgname' => !empty($params['owner_orgname']) ? mb_strtoupper($params['owner_orgname']) : null,
+            'owner_is_applicant' => !empty($params['applicant_isowner']) ? 1 : 0,
+            'app_pinfl' => $params['appl_pinfl'] ?? null,
+            'app_birthday' => !empty($params['appl_birthdate']) ? date('Y-m-d',strtotime($params['appl_birthdate'])) : null,
+            'app_pass_sery' => !empty($params['appl_pasp_sery']) ? mb_strtoupper($params['appl_pasp_sery']) : null,
+            'app_pass_num' => $params['appl_pasp_num'] ?? null,
+            'app_last_name' =>!empty($params['appl_surname']) ? mb_strtoupper($params['appl_surname']) : null,
+            'app_first_name' => !empty($params['appl_name']) ? mb_strtoupper($params['appl_name']) : null,
+            'app_middle_name' => !empty($params['appl_patronym']) ? mb_strtoupper($params['appl_patronym']) : null,
+            'app_region' => $params['appl_oblast'] ?? null,
+            'app_district' => $params['appl_rayon'] ?? null,
+            'driver_limit_id' => $params['driver_limit'] ?? null,
+            'app_phone' => $params['owner_phone'] ?? null,
+            'period_id' => PolicyOsgo::PERIOD_12_MONTH,
+            'start_date' => !empty($params['contract_begin']) ? date('d.m.Y',strtotime($params['contract_begin'])) : null,
+            'opl_type' => $params['opl_type'] ?? null,
+            'discount_id' => self::DISCOUNT_TYPE_NO,
+        ];
+    }
+
+
+
+    /**
+     * @throws Exception
+     * @throws BadRequestHttpException
+     */
+    public function _saveForApi(?array $drivers = []): array
+    {
+        $flag = false;
+        $transaction = Yii::$app->db->beginTransaction();
+        $err_mess = [];
+        $this->calculatePremPrice();
+        $this->setEndDate();
+        if(!$this->validate()){
+            debuggerTelegram("Webpolis: v2 osago create validate section",$this->attributes,$this->errors);
+            return [
+                'success' => false,
+                'error_message' => $this->errors,
+                'error_code' => 'osgo',
+            ];
+        }
+        $this->start_date = !empty($this->start_date) ? date('Y-m-d',strtotime($this->start_date)) : null;
+        if(!$this->save(false))
+        {
+            debuggerTelegram("Webpolis: v2 osago create save section",$this->attributes,$this->errors);
+            $transaction->rollBack();
+            return [
+                'success' => false,
+                'error_message' => $this->errors,
+                'error_code' => 'osgo',
+            ];
+        }else{
+            $flag = true;
+        }
+        if (!empty($drivers))
+        {
+            foreach ($drivers as $driver)
+            {
+                $data = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_API]);
+                $params = PolicyOsgoDriver::loadValuesApi($driver);
+                $data->policy_osgo_id = $this->id;
+                if ($data->load($params,'') && $data->save())
+                {
+                    $flag = true;
+                }else{
+                    debuggerTelegram("Webpolis: v2 osago create driver save section",$driver,$data->errors);
+                    $flag = false;
+                    $err_mess = $data->errors;
+                    break;
+                }
+            }
+        } elseif (empty($drivers) && ($this->driver_limit_id == self::DRIVER_LIMITED)) {
+            debuggerTelegram("Webpolis: v2 osago create save section drivers is empty for limited policy",$this->attributes,$this->errors);
+            $transaction->rollBack();
+            return [
+                'success' => false,
+                'error_message' => Yii::t('policy', "Drivers must be required for limited policy"),
+                'error_code' => 'osgo',
+            ];
+        }
+        if($flag)
+        {
+            $this->refresh();
+            if ($this->_isEnabledOsgoLimited()) {
+                $this->generateAccidentForm();
+                $this->refresh();
+            }
+            if ($this->saveInsAnketa())
+            {
+                $transaction->commit();
+                return [
+                    'success' => true,
+                ];
+            }else{
+                $transaction->rollBack();
+                return [
+                    'success' => false,
+                    'error_message' => 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг',
+                    'error_code' => 'handbook',
+                ];
+            }
+        }else{
+            $transaction->rollBack();
+            return [
+                'success' => false,
+                'error_message' => $err_mess,
+                'error_code' => 'drivers',
+            ];
+        }
+    }
+
+
 }
