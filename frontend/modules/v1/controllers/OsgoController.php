@@ -88,8 +88,9 @@ class OsgoController extends ActiveController
     {
         $model = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_SITE_API, 'source' => HandBookIns::SOURCE_API]);
         $params = json_decode(\Yii::$app->request->getRawBody(),true);
-        debuggerTelegram("InsArt v1 test osago create save section",$params,[]);
+        debuggerTelegram("Webpolis v1 test osago create save section",$params,[]);
         $data = PolicyOsgo::loadValuesFromApi($params);
+        debuggerTelegram("Webpolis v1 test osago create save section",$params,$data);
         if (!empty($data['error_message']))
         {
             return _response_out(is_array($data['error_message']) ? getFirstErrorMessage($data['error_message']) : $data['error_message'],$data['error_message'],false,422);
@@ -101,7 +102,7 @@ class OsgoController extends ActiveController
         $err_mess = $saved['error_message'] ?? [];
 
         if (LOG_DEBUG_SITE) {
-            set_history($params, $saved,'InsArt_api_v1_osgo_actionCreate_req');
+            set_history($params, $saved,'Webpolis_api_v1_osgo_actionCreate_req');
         }
         if ($isLoad && $isSaved)
         {
@@ -112,7 +113,7 @@ class OsgoController extends ActiveController
                 'click_generate_link' => ClickController::generatePayLink(_model_encrypt($model))
             ];
             if (LOG_DEBUG_SITE) {
-                set_history($params, $response,'InsArt _api_v1_osgo_actionCreate_res');
+                set_history($params, $response,'Webpolis _api_v1_osgo_actionCreate_res');
             }
             $model->refresh();
             return _response_out(Yii::t('policy','Anketa'),$response);
