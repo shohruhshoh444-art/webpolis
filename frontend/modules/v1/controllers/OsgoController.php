@@ -84,7 +84,7 @@ class OsgoController extends ActiveController
      * @throws Exception
      * @throws BadRequestHttpException
      */
-    public function actionCreate(): array
+    public function actionCreate()
     {
         $model = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_SITE_API, 'source' => HandBookIns::SOURCE_API]);
         $params = json_decode(\Yii::$app->request->getRawBody(),true);
@@ -115,7 +115,7 @@ class OsgoController extends ActiveController
                 set_history($params, $response,'InsArt _api_v1_osgo_actionCreate_res');
             }
             $model->refresh();
-            return _response_out(Yii::t('policy','Create Anketa'),$response);
+            return _response_out(Yii::t('policy','Anketa'),$response);
         }else{
             return _response_out(is_array($err_mess) ? getFirstErrorMessage($err_mess) : $err_mess,$err_mess,false,422);
         }

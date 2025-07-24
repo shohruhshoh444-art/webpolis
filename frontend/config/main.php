@@ -135,6 +135,7 @@ return [
                 '<module:policy>/<controller:\w+>/<action:[\w\-]+>' => '<module>/<controller>/<action>',
                 '<module:agent>/<controller:\w+>/<action:[\w\-]+>' => '<module>/<controller>/<action>',
                 '<module:payment>/<controller:\w+>/<action:\w+>' => '<module>/<controller>/<action>',
+                '<module:v1>/<controller:\w+>/<action:\w+>' => '<module>/<controller>/<action>',
                 '<controller:\w+>/<action:\w+>/<slug:\w+>' => '<controller>/<action>',
                 '<controller:\w+>/<action:\w+>/<id:\d+>' => '<controller>/<action>',
                 '<controller:\w+>/<action:\w+>' => '<controller>/<action>',
