@@ -25,8 +25,8 @@ if (!empty($product_list_online)) {
         if ($item->is_online == InsuranceProduct::IS_ONLINE) {
             $activeOnlineProducts[] = $item;
 
-            // OSAGO productni topish (faqat online va osgo_vts uchun tab content)
-            if ($item->slug === 'osgo_vts' && $item->is_online == InsuranceProduct::IS_ONLINE) {
+            // OSAGO productni topish (faqat online va osgo uchun tab content)
+            if ($item->slug === 'osgo' && $item->is_online == InsuranceProduct::IS_ONLINE) {
                 $osgoProduct = $item;
             }
         }
@@ -56,7 +56,7 @@ if (!empty($product_list_online)) {
             <div class="kalkulator-button mb-4">
                 <?php foreach ($activeOnlineProducts as $key => $item): ?>
                     <?php
-                    $isOsago = ($item->slug === 'osgo_vts');
+                    $isOsago = ($item->slug === 'osgo');
                     $hasCalcLink = !empty($item->calc_link) && $item->calc_link !== '#';
                     $isActive = $isOsago; // OSAGO har doim active
 
@@ -82,10 +82,10 @@ if (!empty($product_list_online)) {
                         <button id="btn-osago"
                                 class="bg-transparent btn-option fw-medium mb-3 <?= $isActive ? 'active' : '' ?>"
                                 data-bs-toggle="tab"
-                                data-bs-target="#osgo_vts-tab-pane"
+                                data-bs-target="#osgo-tab-pane"
                                 type="button"
                                 role="tab"
-                                aria-controls="osgo_vts-tab-pane"
+                                aria-controls="osgo-tab-pane"
                                 aria-selected="<?= $isActive ? 'true' : 'false' ?>">
                             <?= $navTitle ?>
                         </button>
@@ -114,9 +114,9 @@ if (!empty($product_list_online)) {
             <div class="tab-content mt-4" id="insuranceProductTabsContent">
                 <?php if ($osgoProduct): ?>
                     <div class="tab-pane fade show active"
-                         id="osgo_vts-tab-pane"
+                         id="osgo-tab-pane"
                          role="tabpanel"
-                         aria-labelledby="osgo_vts-tab">
+                         aria-labelledby="osgo-tab">
                         <!-- OSAGO Form Content -->
                         <?= $this->render('@frontend/modules/policy/views/osgo/_form_osgo', [
                             'model' => $model,
