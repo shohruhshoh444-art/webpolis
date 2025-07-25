@@ -163,7 +163,9 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
     const SCENARIO_SITE_API = 'api';
 
-    const DOCUMENT_ADD_FOR_LIMIT = true;
+    const DOCUMENT_ADD_FOR_LIMIT = false;
+
+    const RENEW_IS_ENABLED = false;
 
     const ENABLE_CALCULATE_INS = true;
     const CALC_TYPE_SECOND = true;

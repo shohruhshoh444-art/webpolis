@@ -147,24 +147,7 @@ class OsgoController extends Controller
 
                 $session['model_osgo_calc'] = $session_osgo_calc;
 
-                if (!empty($companies)) {
-
-                    foreach ($companies as $key_c => $company) {
-                        $osgo_config = ($company->osgo_config);
-                        $tmp_use_t = false;
-                        foreach ($osgo_config as $use_t_id => $config) {
-                            if ($use_territory_id == $use_t_id) {
-                                $tmp_use_t = true;
-                                if (($modelOsgo->driver_limit_id == PolicyOsgo::DRIVER_LIMITED && (isset($config['osgo_limit']) && $config['osgo_limit'] === false)) || ($modelOsgo->driver_limit_id == PolicyOsgo::DRIVER_UNLIMITED && (isset($config['osgo']) && $config['osgo'] === false))) {
-                                    unset($companies[$key_c]);
-                                }
-                            }
-                        }
-                        if (!$tmp_use_t) {
-                            unset($companies[$key_c]);
-                        }
-                    }
-                }
+                $companies = Company::getCompanyList($use_territory_id, $modelOsgo->driver_limit_id);
 
             } else {
                 $result = null;
