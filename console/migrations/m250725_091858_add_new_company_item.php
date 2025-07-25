@@ -18,7 +18,7 @@ class m250725_091858_add_new_company_item extends Migration
         $this->batchInsert(Company::tableName(),
             ['name', 'logo', 'base_url_api', 'base_url', 'login', 'password', 'token', 'login_from', 'password_from', 'token_from', 'rate', 'osgo_limit', 'status', 'created_at', 'updated_at'],
             [
-                ['Kafolat', '/themes/v1/images/oson/partners/kafolat.svg', 'https://online.kafolat.uz/', 'https://kafolat.uz/', 'WEBPOLIS', 'teCiAc3hjhwt', '', '', '', '', 27, 0, 0, _date_current(), _date_current()],
+                ['Kafolat', '/themes/v1/images/oson/partners/kafolat.svg', 'https://online.kafolat.uz/', 'https://kafolat.uz/', 'WEBPOLIS', 'teCiAc3hjhwt', '', '', '', '', 27, 0, 1, _date_current(), _date_current()],
             ]
         );
 
