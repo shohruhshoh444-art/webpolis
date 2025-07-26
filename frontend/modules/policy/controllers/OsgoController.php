@@ -14,6 +14,7 @@ use common\base\Model;
 use common\library\payment\models\PaymentTransaction;
 use common\models\Settings;
 use Exception;
+use yii\filters\AccessControl;
 use yii\helpers\ArrayHelper;
 use yii\web\BadRequestHttpException;
 use yii\web\Controller;
@@ -45,17 +46,17 @@ class OsgoController extends Controller
     public function behaviors()
     {
         return [
-            //            'access' => [
-//                'class' => AccessControl::className(),
-//                'only' => ['form', 'approve', 'confirm', ],
-//                'rules' => [
-//                    [
-//                        'actions' => ['form', 'approve', 'confirm', ],
-//                        'allow' => true,
-//                        'roles' => ['@'],
-//                    ],
-//                ],
-//            ],
+            'access' => [
+                'class' => AccessControl::className(),
+                'only' => ['form', 'approve', 'confirm', ],
+                'rules' => [
+                    [
+                        'actions' => ['calculate', 'form', 'approve', 'confirm', ],
+                        'allow' => true,
+                        'roles' => ['@'],
+                    ],
+                ],
+            ],
             'verbs' => [
                 'class' => VerbFilter::className(),
                 'actions' => [
