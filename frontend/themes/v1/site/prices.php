@@ -3,15 +3,18 @@
 <head>
     <style>
         .custom-gradient {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            /*background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);*/
+            background: var(--primary-red);
         }
         .price-viloyat {
-            background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);
-            color: #2d3436;
+            /*background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);*/
+            background: var(--primary-red);
+            color: #fff;
         }
         .price-toshkent {
-            background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
-            color: white;
+            /*background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);*/
+            background: var(--primary-red);
+            color: #fff;
         }
         @keyframes float {
             0%, 100% { transform: translateY(0px); }
