@@ -28,7 +28,7 @@ $this->registerJs($js);
                 'widgetContainer' => 'dynamicform_wrapper',
                 'widgetBody' => '.container-items',
                 'widgetItem' => '.item',
-                'min' => 0,
+                'min' => 1,
                 'insertButton' => '.add-item',
                 'deleteButton' => '.remove-item',
                 'model' => $modelsUserProduct[0],
