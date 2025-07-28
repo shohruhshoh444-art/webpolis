@@ -28,7 +28,7 @@ $this->registerJs($js);
                 'widgetContainer' => 'dynamicform_wrapper',
                 'widgetBody' => '.container-items',
                 'widgetItem' => '.item',
-                'min' => 0,
+                'min' => 1,
                 'insertButton' => '.add-item',
                 'deleteButton' => '.remove-item',
                 'model' => $modelsUserProduct[0],
@@ -51,7 +51,6 @@ $this->registerJs($js);
                             </div>
                             <div class="card-body">
                                 <?php
-                                // necessary for update action.
                                 if (!$modelUserProduct->isNewRecord) {
                                     echo Html::activeHiddenInput($modelUserProduct, "[{$i}]id");
                                 }
@@ -76,7 +75,7 @@ $this->registerJs($js);
                                     <div class="col-md-6 col-lg-3">
                                         <div class="form-group">
                                             <label class="form-label fw-semibold">
-                                                Company
+                                                <?= Yii::t('backend', 'Company') ?>
                                             </label>
                                             <?= $form->field($modelUserProduct, "[{$i}]company_id", [
                                                 'template' => '{input}{error}',
@@ -91,7 +90,8 @@ $this->registerJs($js);
                                     <div class="col-md-6 col-lg-3">
                                         <div class="form-group">
                                             <label class="form-label fw-semibold">
-                                                Region
+                                                <?= Yii::t('backend', 'Region') ?>
+
                                             </label>
                                             <?= $form->field($modelUserProduct, "[{$i}]region_id", [
                                                 'template' => '{input}{error}',
@@ -106,7 +106,7 @@ $this->registerJs($js);
                                     <div class="col-md-6 col-lg-3">
                                         <div class="form-group">
                                             <label class="form-label fw-semibold">
-                                                Agent Percentage
+                                                <?= Yii::t('backend', 'Agent Percentage') ?>
                                             </label>
                                             <?= $form->field($modelUserProduct, "[{$i}]agent_percent", [
                                                 'template' => '{input}{error}',
