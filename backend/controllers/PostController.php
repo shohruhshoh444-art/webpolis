@@ -4,6 +4,7 @@ namespace backend\controllers;
 
 use backend\models\post\ContestWinnerSearch;
 use backend\models\post\PostRegions;
+use common\actions\AgentListAction;
 use common\actions\UserListAction;
 use Yii;
 use yii\data\ActiveDataProvider;
@@ -51,6 +52,7 @@ class PostController extends Controller
     {
         return [
             'users-list' => UserListAction::class,
+            'agents-list' => AgentListAction::class,
         ];
     }
 

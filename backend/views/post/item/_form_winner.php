@@ -34,9 +34,9 @@ use mihaildev\elfinder\InputFile;
             <!-- ✅ AGENTS SELECT - ActiveForm Field -->
             <?php $label = $model->getAttributeLabel('user_id'); ?>
             <?php $prompt = Yii::t('views', "{label}ni tanlang",['label' => $label]).' ...'; ?>
-            <?php $url = \yii\helpers\Url::to(['/post/users-list']);?>
+            <?php $url = \yii\helpers\Url::to(['/post/agents-list']);?>
             <?= $form->field($model, 'user_id')->widget(Select2::classname(), [
-                'data' => $data = $model->user_id ? [$model->user_id => $model->createdBy->username] : [],
+                'data' => $data = $model->user_id && $model->user ? [$model->user_id => $model->user->username] : [],
                 'options' => ['placeholder' => $prompt],
                 'pluginOptions' => [
                     'allowClear' => true,

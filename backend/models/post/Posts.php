@@ -570,24 +570,76 @@ class Posts extends ActiveRecord
     /**
      * @inheritdoc
      */
+//    public function afterSave($insert, $changedAttributes)
+//    {
+//        parent::afterSave($insert, $changedAttributes);
+//
+//        if (!empty($uploadedImages = json_decode($this->uploaded_images))) {
+//            if (empty($position = PostFile::find()->where(['post_id' => $this->id])->max('position'))) $position = 0;
+//            foreach ($uploadedImages as $file) {
+//                $image = new PostFile();
+//                $image->post_id = $this->id;
+//                $image->generate_name = $file->generate_name;
+//                $image->name = $file->name;
+//                $image->path = $file->path;
+//                $image->position = $position;
+//                $image->save();
+//                $position++;
+//            }
+//        }
+//
+//        if (!empty($deletedImages = json_decode($this->deleted_images))) {
+//            foreach ($deletedImages as $generate_name) {
+//                if (!empty($image = PostFile::findOne(['generate_name' => $generate_name]))) {
+//                    $basePath = str_replace("backend", "", Yii::$app->basePath);
+//                    if ($image->delete()) unlink($basePath . $image->path);
+//                }
+//            }
+//        }
+//
+//        if (!empty($sortedImages = json_decode($this->sorted_images))) {
+//            $position = 0;
+//            foreach ($sortedImages as $item) {
+//                if (!empty($image = PostFile::findOne(['generate_name' => $item->key]))) {
+//                    $image->position = $position;
+//                    $image->save();
+//                    $position++;
+//                }
+//            }
+//        }
+//    }
+
     public function afterSave($insert, $changedAttributes)
     {
         parent::afterSave($insert, $changedAttributes);
 
+        // ✅ TO'G'RILANGAN - Upload qilingan rasmlar
         if (!empty($uploadedImages = json_decode($this->uploaded_images))) {
-            if (empty($position = PostFile::find()->where(['post_id' => $this->id])->max('position'))) $position = 0;
+            // ✅ Ohirgi position'ni topish
+            $lastPosition = PostFile::find()->where(['post_id' => $this->id])->max('position');
+            if (empty($lastPosition)) $lastPosition = 0;
+
+            // ✅ Har bir yangi rasm uchun ketma-ket position
+            $currentPosition = $lastPosition + 1; // ← Keyingi position dan boshlash
+
             foreach ($uploadedImages as $file) {
                 $image = new PostFile();
                 $image->post_id = $this->id;
                 $image->generate_name = $file->generate_name;
                 $image->name = $file->name;
                 $image->path = $file->path;
-                $image->position = $position;
-                $image->save();
-                $position++;
+                $image->position = $currentPosition; // ✅ TO'G'RI position
+
+                if ($image->save()) {
+                    $currentPosition++; // ✅ Keyingi rasm uchun increment
+                } else {
+                    // Debug log
+                    Yii::error('PostFile save error: ' . json_encode($image->errors), 'upload');
+                }
             }
         }
 
+        // ✅ O'chirilgan rasmlar (o'zgarmaydi)
         if (!empty($deletedImages = json_decode($this->deleted_images))) {
             foreach ($deletedImages as $generate_name) {
                 if (!empty($image = PostFile::findOne(['generate_name' => $generate_name]))) {
@@ -597,6 +649,7 @@ class Posts extends ActiveRecord
             }
         }
 
+        // ✅ Saralangan rasmlar (o'zgarmaydi)
         if (!empty($sortedImages = json_decode($this->sorted_images))) {
             $position = 0;
             foreach ($sortedImages as $item) {
