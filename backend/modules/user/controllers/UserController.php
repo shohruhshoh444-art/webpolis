@@ -360,8 +360,8 @@ class UserController extends Controller
     public function actionUpdateProducts($id)
     {
         $user = $this->findModel($id);
-        $products = InsuranceProduct::find()->all();
-        $companies = Company::find()->all();
+        $products = InsuranceProduct::find()->where(['status' => 1])->all();
+        $companies = Company::find()->where(['status' => 1])->all();
         $regions = HandbookFondRegion::getTerritoryList();
 
         $userProducts = \yii\helpers\ArrayHelper::index($user->userProducts, 'id');
