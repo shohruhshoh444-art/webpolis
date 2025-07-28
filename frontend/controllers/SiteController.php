@@ -171,9 +171,7 @@ class SiteController extends Controller
 
                 $session['model_osgo_calc'] = $session_osgo_calc;
 
-                if ($modelOsgo->driver_limit_id == PolicyOsgo::DRIVER_LIMITED) {
-                    $companies = Company::find()->where(['status' => Company::STATUS_ACTIVE, 'osgo_limit' => 1])->orderBy(['rate' => SORT_DESC])->all();
-                }
+                $companies = Company::getCompanyList($use_territory_id, $modelOsgo->driver_limit_id);
 
             } else {
                 $result = null;
