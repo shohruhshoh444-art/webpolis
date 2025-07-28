@@ -84,13 +84,13 @@ class PolicyOrder extends \yii\db\ActiveRecord
                 'class' => TimestampBehavior::className(),
             ],
             //            [
-//                'class' => TimestampBehavior::className(),
-//                'attributes' => [
-//                    ActiveRecord::EVENT_BEFORE_INSERT => ['created_date'],
-//                    ActiveRecord::EVENT_BEFORE_UPDATE => false,
-//                ],
-//                'value' => _date_current(),
-//            ],
+            //                'class' => TimestampBehavior::className(),
+            //                'attributes' => [
+            //                    ActiveRecord::EVENT_BEFORE_INSERT => ['created_date'],
+            //                    ActiveRecord::EVENT_BEFORE_UPDATE => false,
+            //                ],
+            //                'value' => _date_current(),
+            //            ],
         ];
     }
 
@@ -191,13 +191,13 @@ class PolicyOrder extends \yii\db\ActiveRecord
     public function beforeSave($insert)
     {
         //        $user_id = $this->user_id;
-//        Yii::warning("\n\n POLICY ORDER beforeSave user_id");
-//        Yii::warning("\n\n$user_id\n\n");
+        //        Yii::warning("\n\n POLICY ORDER beforeSave user_id");
+        //        Yii::warning("\n\n$user_id\n\n");
         if ($this->isNewRecord || $this->isAttributeChanged('user_id') || $this->isAttributeChanged('parent_user_id')) {
             if ((Yii::$app->id != 'app-console')) {
                 $user_id = $this->user_id;
                 //                Yii::warning("\n\n POLICY ORDER beforeSave user_id if");
-//                Yii::warning("\n\n$user_id\n\n");
+                //                Yii::warning("\n\n$user_id\n\n");
                 $this->user_id = (Yii::$app->user->getId() && empty($this->user_id)) ? Yii::$app->user->getId() : $this->user_id;
                 $this->session_id = Yii::$app->session->getId();
             }
@@ -227,8 +227,13 @@ class PolicyOrder extends \yii\db\ActiveRecord
                             'region_id' => SORT_ASC,
                         ])
                         ->one();
+                    if (!empty($userProductModel->agent_percent)) {
+                        $this->agent_percent = $userProductModel->agent_percent;
+                    }
+
+                    $admin_user_id = 2;
                     $userProductModelParent = UserProduct::find()
-                        ->where(['user_id' => $this->parent_user_id, 'product_id' => $productModel->id])
+                        ->where(['user_id' => $admin_user_id, 'product_id' => $productModel->id])
                         ->andWhere([
                             'or',
                             ['company_id' => $this->company_id],
@@ -244,17 +249,9 @@ class PolicyOrder extends \yii\db\ActiveRecord
                             'region_id' => SORT_ASC,
                         ])
                         ->one();
-                    if (!empty($userProductModel->agent_percent)) {
-                        $this->agent_percent = $userProductModel->agent_percent;
-                    }
+
                     if (!empty($userProductModelParent->agent_percent)) {
                         $this->agent_percent_parent = $userProductModelParent->agent_percent;
-                    } else {
-                        $admin_user_id = 2;
-                        $userProductModelParent = UserProduct::find()->where(['region_id' => $this->policyModel->region_id, 'user_id' => $admin_user_id, 'company_id' => $this->company_id, 'product_id' => $productModel->id])->one();
-                        if (!empty($userProductModelParent->agent_percent)) {
-                            $this->agent_percent_parent = $userProductModelParent->agent_percent;
-                        }
                     }
                 }
             }
@@ -489,9 +486,9 @@ class PolicyOrder extends \yii\db\ActiveRecord
         $array = [
             self::PRODUCT_TYPE_OSGOR => Yii::t('menu_items', 'OSGOR'),
             self::PRODUCT_TYPE_OSGOP => Yii::t('menu_items', 'OSGOP'),
-                //            self::PRODUCT_TYPE_ACCIDENT => Yii::t('menu_items','Accident'),
-//            self::PRODUCT_TYPE_DOCUMENT => Yii::t('menu_items','Document'),
-//            self::PRODUCT_TYPE_SPORT => Yii::t('menu_items','SPORT'),
+            //            self::PRODUCT_TYPE_ACCIDENT => Yii::t('menu_items','Accident'),
+            //            self::PRODUCT_TYPE_DOCUMENT => Yii::t('menu_items','Document'),
+            //            self::PRODUCT_TYPE_SPORT => Yii::t('menu_items','SPORT'),
             self::PRODUCT_TYPE_TRAVEL => Yii::t('menu_items', 'SAYOHAT'),
         ];
         return $type === null ? $array : $array[$type];
