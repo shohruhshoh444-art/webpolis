@@ -39,8 +39,8 @@ $visible_field_in_types = Posts::_getVisibilityFields();
             <?php endif; ?>
 
         </div>
-        <div class="col-lg-5 col-md-6 col-sm-12">
             <?php if (in_array($model->category_key, $visible_field_in_types['regions']) || Yii::$app->user->can('administrator')): ?>
+                <div class="col-lg-5 col-md-6 col-sm-12">
                 <?= $form->field($model, 'regions')->widget(Select2::class, [
                     'data' => HandbookFondRegion::_getItemsListByIdParam(),
                     'options' => [
@@ -52,11 +52,11 @@ $visible_field_in_types = Posts::_getVisibilityFields();
                         'closeOnSelect' => false
                     ]
                 ]) ?>
+              </div>
             <?php endif; ?>
-        </div>
 
-        <div class="col-lg-6 col-md-10">
             <?php if (in_array($model->category_key, $visible_field_in_types['image']) || Yii::$app->user->can('administrator')):?>
+                <div class="col-lg-6 col-md-10">
 
                 <?= $form->field($model, 'image')->widget(InputFile::className(), [
                     'controller' => 'elfinder',
@@ -67,8 +67,8 @@ $visible_field_in_types = Posts::_getVisibilityFields();
                     'buttonOptions' => ['class' => 'btn btn-warning'],
                     'buttonName' => '<i class="fas fa-camera"></i>',
                 ]) ?>
+                 </div>
             <?php endif; ?>
-        </div>
         <div class="col-lg-6 col-md-10">
             <?php if (in_array($model->category_key, $visible_field_in_types['video_url']) || Yii::$app->user->can('administrator')):?>
 
