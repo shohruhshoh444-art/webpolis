@@ -95,7 +95,7 @@ class PostCategories extends ActiveRecord
 
     // KEY constantlar qatoriga qo'shing
     const KEY_KONKURS = 'konkurs';
-    const KEY_VIDEO_FOR_AGENT = 'video_for_agent';
+    const KEY_VIDEO_FOR_AGENT = 'add_video';
 
 
     const ACTIVE_CHILD_LIMIT = 4;
