@@ -131,6 +131,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 return '';
                             },
                             'options' => ['width' => '200'],
+                            'visible' => ($model->key === 'konkurs'), // ← Bu qator qo'shildi
                         ],
 
                         [
