@@ -470,6 +470,7 @@ class Posts extends ActiveRecord
                 PostCategories::KEY_FILES,
                 PostCategories::KEY_KONKURS, // ← BU QATOR QO'SHILADI
                 PostCategories::KEY_ANNOUNCEMENT,
+                PostCategories::KEY_VIDEO_FOR_AGENT,
             ],
             'address' => [
                 PostCategories::KEY_BRANCHES,
@@ -543,6 +544,7 @@ class Posts extends ActiveRecord
                 PostCategories::KEY_FILES,
                 PostCategories::KEY_KONKURS, // ← BU QATOR QO'SHILADI
                 PostCategories::KEY_ANNOUNCEMENT,
+                PostCategories::KEY_VIDEO_FOR_AGENT,
             ],
         ];
     }

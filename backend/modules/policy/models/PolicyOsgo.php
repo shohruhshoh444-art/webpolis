@@ -213,6 +213,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
     const PERIOD_6_MONTH = 1; // Период страхования - 6 месяцев
     const PERIOD_12_MONTH = 2; // Период страхования - 1 год
+    const PERIOD_20_DAY = 3; // Период страхования - 20 Дни
 
     const PERIOD_6_MONTH_NEO = 2; // Период страхования - 6 месяцев
     const PERIOD_12_MONTH_NEO = 1; // Период страхования - 1 год
@@ -260,6 +261,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     const VEHICLE_TYPE_OSGOP_OTHERS = 9; // Другие транспортные средства
 
     const MODEL_CAR_VALIDATE = 'model_car_validate';
+
+    const EXCEL_BATCH_SIZE = 1000;
 
     public $okonx_list = [];
 
