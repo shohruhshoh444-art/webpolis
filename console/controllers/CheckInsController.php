@@ -82,7 +82,8 @@ class CheckInsController extends Controller
         }
 
 
-        $message = "CRON job worked\n{$counter} items updated\n";
+        $appName = Yii::$app->name;
+        $message = "{$appName}\nCRON job worked\n{$counter} items updated\n";
 
         if ($counter) {
             sendTelegramData('sendMessage', [
@@ -139,7 +140,8 @@ class CheckInsController extends Controller
             }
         }
 
-        $message = "CRON job worked\n{$counter} policy ened\n For dates: {$before} - {$after}";
+        $appName = Yii::$app->name;
+        $message = "{$appName}\nCRON job worked\n{$counter} policy ened\n For dates: {$before} - {$after}";
 
         if ($counter) {
             sendTelegramData('sendMessage', [
@@ -175,7 +177,8 @@ class CheckInsController extends Controller
             }
         }
 
-        $message = "CRON job worked\n{$counter} items updated\n";
+        $appName = Yii::$app->name;
+        $message = "{$appName}\nCRON job worked\n{$counter} items updated\n";
 
         if ($counter) {
             sendTelegramData('sendMessage', [
@@ -191,9 +194,10 @@ class CheckInsController extends Controller
 
     public function actionHandbookUpdater(): int
     {
+        $appName = Yii::$app->name;
         $company = Company::findOne(Company::COMPANY_KS);
         $date=date('d.m.Y H:i:s');
-        $message_full = "CRON job worked at <b>{$date}</b>\n";
+        $message_full = "{$appName}\nCRON job worked at <b>{$date}</b>\n";
         $message = null;
 
         $handBookService = new HandBookIns();
@@ -500,8 +504,9 @@ class CheckInsController extends Controller
     public function actionHandbookUpdaterSport()
     {
 
+        $appName = Yii::$app->name;
         $date=date('d.m.Y H:i:s');
-        $message_full = "CRON job worked at <b>{$date}</b>\n";
+        $message_full = "{$appName}\nCRON job worked at <b>{$date}</b>\n";
         $message = null;
 
         $handBookService = new HandBookIns();
@@ -647,8 +652,9 @@ class CheckInsController extends Controller
     public function actionHandbookUpdaterOkedList()
     {
 
+        $appName = Yii::$app->name;
         $date=date('d.m.Y H:i:s');
-        $message_full = "CRON job worked at <b>{$date}</b>\n";
+        $message_full = "{$appName}\nCRON job worked at <b>{$date}</b>\n";
         $message = null;
 
         $handBookService = new HandBookIns();
