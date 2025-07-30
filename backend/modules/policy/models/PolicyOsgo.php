@@ -2481,7 +2481,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'engineNumber' => $this->vehicle_engine_number,
             'bodyNumber' => $this->vehicle_body_number,
             'typeId' => $this->vehicle_type_id,
-            'issueYear' => $this->vehicle_issue_year,
+            'issueYear' => $this->vehicle_issue_year ?? 0,
             'regionId' => $this->owner_region,
         ];
 
