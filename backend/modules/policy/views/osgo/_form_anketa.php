@@ -54,6 +54,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                 }
                                 echo Html::activeHiddenInput($model, "driver_limit_id");
                                 echo Html::activeHiddenInput($model, "company_id");
+                                echo Html::activeHiddenInput($model, "region_id");
                                 ?>
                             </div>
                         </div>
@@ -185,6 +186,22 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                             </div>
                                         </div>
                                     </div>
+                                    <?php if (count($model->_getPeriodListByCompany($model->company_id))>1):?>
+                                        <div class="col-md-12 col-12">
+                                            <div class="row">
+                                                <div class="col-12 mt-2">
+                                                    <?php $label = $model->getAttributeLabel('period_id');?>
+                                                    <?= $form->field($model, 'period_id')->radioList($model->_getPeriodListByCompany($model->company_id), [
+                                                        'class' => 'field__input form-control  get-calc-ajax',
+                                                        'item' => function ($index, $label, $name, $checked, $value) {
+                                                            $checked = $checked ? 'checked' : '';
+                                                            return "<label class='checkbox ms-1'><input type='radio' {$checked} name='{$name}' value='{$value}'><i class='ml-05'></i>{$label}</label>";
+                                                        }
+                                                    ]) ?>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <?php endif;?>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-12 col-12 owner-is-app rounded-bottom-4 bg-white py-3 px-3 mb-3 <?= ($model->owner_fy == PolicyOsgo::LEGAL_TYPE_YUR) ? 'd-none' : '' ?>">

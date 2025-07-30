@@ -138,6 +138,10 @@ $(function () {
                 success: function (response) {
                     // console.log(response);
                     let amount_uzs = response.prem;
+                    let end_date = response.end_date;
+                    let period_name = response.period_name;
+                    $('#policyosgo-end_date').val(end_date);
+                    $('#period_name').html(period_name);
                     $('#policy_price').html(amount_uzs.toLocaleString('fr'));
                     $('.policy_price-block').removeClass('d-none');
                     overlay_right.hide();

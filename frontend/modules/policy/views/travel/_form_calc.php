@@ -101,7 +101,7 @@ HTML;
                                             'class' => 'form-control flex-column on-change id-custom gy-1',
                                             'item' => function ($index, $label, $name, $checked, $value) use ($info_svg) {
                                                 $checked = $checked ? 'checked' : '';
-                                                return "<div class='pretty p-default p-round p-smooth'><input class='mr-1 primary-accent-color' type='radio' {$checked} name='{$name}' value='{$value}'><i class='ml-05'></i><div class='state p-warning-o'><label class='checkbox checkbox-custom mr-4 mb-1 position-relative'><span>{$label} </span> <span role='button' data-toggle='modal' data-target='#modalProgramInfo' class='show-modal-program ml-1 d-none' data-title='{$label}' data-key='{$value}'> {$info_svg} </span></label></div></div>";
+                                                return "<div class='pretty p-default p-round p-smooth'><input class='mr-1 primary-accent-color' type='radio' {$checked} name='{$name}' value='{$value}'><i class='ml-05'></i><div class='state p-warning-o'><label class='checkbox checkbox-custom mr-4 mb-1 position-relative'><span>{$label} </span> <span role='button' data-toggle='modal' data-target='#modalProgramInfo' class='show-modal-program ms-1 d-none' data-title='{$label}' data-key='{$value}'> {$info_svg} </span></label></div></div>";
                                             }
                                         ])->label($label, ['class' => 'fw-bold']) ?>
                                         <?php if (!empty($model->programs_info)) : ?>

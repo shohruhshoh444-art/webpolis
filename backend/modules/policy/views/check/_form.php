@@ -22,7 +22,7 @@ use yii\widgets\ActiveForm;
             ])->label(false) ?>
         </div>
 
-        <div class="field modal__field ml-1">
+        <div class="field modal__field ms-1">
             <?php $label = $model->getAttributeLabel('policy_number');?>
             <?= $form->field($model, 'policy_number',['options' => ['class' => 'field__row form-group']])
                 ->textInput(['maxlength' => true, 'class' => 'field__input',
@@ -32,13 +32,13 @@ use yii\widgets\ActiveForm;
         </div>
 
         <div class="form-group">
-            <?= Html::submitButton(Yii::t(['slug','Check']), ['class' => 'btn btn-success ml-1']) ?>
+            <?= Html::submitButton(Yii::t(['slug','Check']), ['class' => 'btn btn-success ms-1']) ?>
         </div>
 
     </div>
     <div class="flex-row">
 
-        <div class="field modal__field ml-1">
+        <div class="field modal__field ms-1">
             <?php $label = $model->getAttributeLabel('reCaptcha');?>
 
             <?= $form->field($model, 'reCaptcha')->widget(

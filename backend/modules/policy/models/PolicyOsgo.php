@@ -213,10 +213,19 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
     const PERIOD_6_MONTH = 1; // Период страхования - 6 месяцев
     const PERIOD_12_MONTH = 2; // Период страхования - 1 год
-    const PERIOD_20_DAY = 3; // Период страхования - 20 Дни
+    const PERIOD_2_MONTH = 3; // Период страхования - 2 месяца
+    const PERIOD_20_DAY = 4; // Период страхования - 20 день
+
+    const PERIOD_6_MONTH_NAPP = 1; // Период страхования - 6 месяцев
+    const PERIOD_12_MONTH_NAPP = 7; // Период страхования - 1 год
+    const PERIOD_20_DAY_NAPP = 8; // Период страхования - 20 день
+    const PERIOD_2_MONTH_NAPP = 3; // Период страхования - 2 месяца
 
     const PERIOD_6_MONTH_NEO = 2; // Период страхования - 6 месяцев
     const PERIOD_12_MONTH_NEO = 1; // Период страхования - 1 год
+
+    const PERIOD_6_MONTH_ALSKOM = 6; // Период страхования - 6 месяцев
+    const PERIOD_12_MONTH_ALSKOM = 12; // Период страхования - 1 год
 
     const START_DAY_MIN = 0;
     const START_DAY_MAX = 60;
@@ -830,8 +839,12 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         } else {
             if ($this->period_id == self::PERIOD_12_MONTH) {
                 $this->end_date = date('Y-m-d', strtotime("+1 year", strtotime($this->start_date)));
-            } else {
+            } elseif ($this->period_id == self::PERIOD_6_MONTH) {
                 $this->end_date = date('Y-m-d', strtotime("+6 months", strtotime($this->start_date)));
+            } elseif ($this->period_id == self::PERIOD_20_DAY) {
+                $this->end_date = date('Y-m-d', strtotime("+20 days", strtotime($this->start_date)));
+            } else {
+                $this->end_date = date('Y-m-d', strtotime("+1 year", strtotime($this->start_date)));
             }
             $this->end_date = date('Y-m-d', strtotime("-1 day", strtotime($this->end_date)));
         }
@@ -976,6 +989,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 //            _send_error($title, $title);
                 //            throw new BadRequestHttpException($title);
             }
+            $this->setEndDate();
+            $response['end_date'] = date('d.m.Y', strtotime($this->end_date));
         } else {
             $vehicle_type_coeff = is_numeric($this->_getVehicleTypesCoeffList($this->vehicle_type_id)) ? $this->_getVehicleTypesCoeffList($this->vehicle_type_id) : 1;
             $use_territory_coeff = is_numeric($this->_getUseTerritoryCoeffList($this->region_id)) ? $this->_getUseTerritoryCoeffList($this->region_id) : 1;
@@ -1004,7 +1019,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             $this->_ins_plus_amount = self::INSURANCE_PLUS_SUM;
             $this->_ins_docs_amount = self::INSURANCE_DOCS_SUM;
             $response['prem'] = $prem;
+            $this->setEndDate();
+            $response['end_date'] = date('d.m.Y', strtotime($this->end_date));
         }
+        $response['period_name'] = $this->_getPeriodList($this->period_id);
 
         return $response;
     }
@@ -1231,6 +1249,35 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $arr = [
             self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
             self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
+            self::PERIOD_20_DAY => Yii::t('policy', '20 дней'),
+        ];
+
+        if (!empty($item)) {
+            return !empty($arr[$item]) ? $arr[$item] : $item;
+        }
+        return $arr;
+    }
+
+    /**
+     * @param $item
+     * @return array|mixed
+     */
+    public function _getPeriodListByCompany($item = null)
+    {
+        $arr = [
+            Company::COMPANY_MY => [
+                self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
+//                self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
+//                self::PERIOD_20_DAY => Yii::t('policy', '20 дней'),
+            ],
+            Company::COMPANY_ALSKOM => [
+                self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
+//                self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
+            ],
+            Company::COMPANY_KAFOLAT => [
+                self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
+//                self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
+            ],
         ];
 
         if (!empty($item)) {
@@ -1248,6 +1295,41 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $arr = [
             self::PERIOD_12_MONTH => self::PERIOD_12_MONTH_NEO,
             self::PERIOD_6_MONTH => self::PERIOD_6_MONTH_NEO,
+        ];
+
+        if (!is_null($this->period_id)) {
+            return !empty($arr[$this->period_id]) ? $arr[$this->period_id] : $this->period_id;
+        }
+        return $arr;
+    }
+
+    /**
+     * @param $item
+     * @return array|mixed
+     */
+    public function getPeriodAlskom($item = null)
+    {
+        $arr = [
+            self::PERIOD_12_MONTH => self::PERIOD_12_MONTH_ALSKOM,
+            self::PERIOD_6_MONTH => self::PERIOD_6_MONTH_ALSKOM,
+        ];
+
+        if (!is_null($this->period_id)) {
+            return !empty($arr[$this->period_id]) ? $arr[$this->period_id] : $this->period_id;
+        }
+        return $arr;
+    }
+
+    /**
+     * @param $item
+     * @return array|mixed
+     */
+    public function getPeriodNapp($item = null)
+    {
+        $arr = [
+            self::PERIOD_12_MONTH => self::PERIOD_12_MONTH_NAPP,
+            self::PERIOD_6_MONTH => self::PERIOD_6_MONTH_NAPP,
+            self::PERIOD_20_DAY => self::PERIOD_20_DAY_NAPP,
         ];
 
         if (!is_null($this->period_id)) {
@@ -2187,7 +2269,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'useTerritoryId' => $this->_getUseTerritoryId(),
             'commission' => '10000',
             'insurancePremiumPaidToInsurer' => $this->amount_uzs,
-            'seasonalInsuranceId' => '1',
+            'seasonalInsuranceId' => $this->getPeriodNapp(),
             'foreignVehicleId' => '1',
         ];
         $data['cost'] = $cost;
@@ -2436,7 +2518,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'useTerritoryId' => $this->_getUseTerritoryId(),
             'commission' => '10000',
             'insurancePremiumPaidToInsurer' => $this->amount_uzs,
-            'seasonalInsuranceId' => '1',
+            'seasonalInsuranceId' => $this->getPeriodNapp(),
             'foreignVehicleId' => '1',
         ];
         $data['cost'] = $cost;

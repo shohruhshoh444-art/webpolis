@@ -37,7 +37,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                         'class' => 'field__input form-control  get-calc-ajax',
                         'item' => function ($index, $label, $name, $checked, $value) {
                             $checked = $checked ? 'checked' : '';
-                            return "<label class='checkbox ml-1'><input type='radio' {$checked} name='{$name}' value='{$value}'><i class='ml-05'></i>{$label}</label>";
+                            return "<label class='checkbox ms-1'><input type='radio' {$checked} name='{$name}' value='{$value}'><i class='ml-05'></i>{$label}</label>";
                         }
                     ]) ?>
                 </div>
@@ -48,7 +48,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                         'class' => 'field__input form-control  get-calc-ajax',
                         'item' => function ($index, $label, $name, $checked, $value) {
                             $checked = $checked ? 'checked' : '';
-                            return "<label class='checkbox ml-1'><input type='radio' {$checked} name='{$name}' value='{$value}'><i class='ml-05'></i>{$label}</label>";
+                            return "<label class='checkbox ms-1'><input type='radio' {$checked} name='{$name}' value='{$value}'><i class='ml-05'></i>{$label}</label>";
                         }
                     ]) ?>
                 </div>
@@ -60,7 +60,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                             'class' => 'field__input form-control  get-calc-ajax',
                             'item' => function ($index, $label, $name, $checked, $value) {
                                 $checked = $checked ? 'checked' : '';
-                                return "<label class='checkbox ml-1'><input type='radio' {$checked} name='{$name}' value='{$value}'><i class='ml-05'></i>{$label}</label>";
+                                return "<label class='checkbox ms-1'><input type='radio' {$checked} name='{$name}' value='{$value}'><i class='ml-05'></i>{$label}</label>";
                             }
                         ]) ?>
                     </div>
@@ -72,7 +72,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                         'class' => 'field__input form-control  get-calc-ajax',
                         'item' => function ($index, $label, $name, $checked, $value) {
                             $checked = $checked ? 'checked' : '';
-                            return "<label class='checkbox ml-1'><input type='radio' {$checked} name='{$name}' value='{$value}'><i class='ml-05'></i>{$label}</label>";
+                            return "<label class='checkbox ms-1'><input type='radio' {$checked} name='{$name}' value='{$value}'><i class='ml-05'></i>{$label}</label>";
                         }
                     ]) ?>
                 </div>
