@@ -98,7 +98,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
                                 $buttons[] = Html::a(
                                     '<i class="fas fa-eye me-1"></i>' . Yii::t('backend', 'Ko\'rish'),
-                                    Yii::getAlias('@web/' . ltrim($file->file_path, '/')),
+                                   Yii::getAlias('/' . ltrim($file->file_path, '/')),
                                     [
                                         'class' => 'btn btn-outline-primary btn-sm me-1',
                                         'target' => '_blank',
