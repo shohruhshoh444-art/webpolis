@@ -116,6 +116,41 @@ class UserController extends Controller
 
     }
 
+    public function actionFileView($id)
+    {
+        $model = User::findOne($id);
+        if (!$model) {
+            throw new NotFoundHttpException("Foydalanuvchi topilmadi.");
+        }
+
+        $files = $model->userFiles;
+
+        return $this->render('file-view', [
+            'model' => $model,
+            'files' => $files,
+        ]);
+    }
+
+    public function actionDeleteFile($id)
+    {
+        $file = UserFiles::findOne($id);
+        if (!$file) {
+            throw new NotFoundHttpException("Fayl topilmadi.");
+        }
+
+        $userId = $file->user_id;
+
+        $filePath = Yii::getAlias('@webroot/' . ltrim($file->file_path, '/'));
+        if (file_exists($filePath)) {
+            unlink($filePath);
+        }
+
+        $file->delete();
+
+        return $this->redirect(['user/file-view', 'id' => $userId]);
+    }
+
+
     /**
      * Creates a new User model.
      * If creation is successful, the browser will be redirected to the 'view' page.

@@ -110,7 +110,7 @@ $isAgent = Yii::$app->user->can('accessAgent') && !Yii::$app->user->can('accessC
                     'file' => function ($url, $model, $key) {
                         return Html::a(
                             "<i class='bx bxs-file'></i>",
-                            ['user/file', 'id' => $model->id],
+                            ['user/file-view', 'id' => $model->id],
                             ['title' => 'Fayl', 'data-pjax' => '0']
                         );
                     },
