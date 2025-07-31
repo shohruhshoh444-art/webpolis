@@ -60,7 +60,7 @@ return [
     'components' => [
         'request' => [
             'csrfParam' => '_csrf-backend',
-//            'baseUrl' => '/mypanel',
+            'baseUrl' => '/mypanel',
         ],
         'user' => [
             'identityClass' => 'common\models\User',
