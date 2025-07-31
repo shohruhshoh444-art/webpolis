@@ -227,6 +227,9 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     const PERIOD_6_MONTH_ALSKOM = 6; // Период страхования - 6 месяцев
     const PERIOD_12_MONTH_ALSKOM = 12; // Период страхования - 1 год
 
+    const TERM_CONCLUSION_ID_12_MONTH_NAPP = 1; // Период страхования - 1 год
+    const TERM_CONCLUSION_ID_SEASON_NAPP = 2; // Период страхования - Сезонного использования
+
     const START_DAY_MIN = 0;
     const START_DAY_MAX = 60;
 
@@ -1267,16 +1270,16 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $arr = [
             Company::COMPANY_MY => [
                 self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
-//                self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
-//                self::PERIOD_20_DAY => Yii::t('policy', '20 дней'),
+                self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
+                self::PERIOD_20_DAY => Yii::t('policy', '20 дней'),
             ],
             Company::COMPANY_ALSKOM => [
                 self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
-//                self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
+                self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
             ],
             Company::COMPANY_KAFOLAT => [
                 self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
-//                self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
+                self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
             ],
         ];
 
@@ -1330,6 +1333,24 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             self::PERIOD_12_MONTH => self::PERIOD_12_MONTH_NAPP,
             self::PERIOD_6_MONTH => self::PERIOD_6_MONTH_NAPP,
             self::PERIOD_20_DAY => self::PERIOD_20_DAY_NAPP,
+        ];
+
+        if (!is_null($this->period_id)) {
+            return !empty($arr[$this->period_id]) ? $arr[$this->period_id] : $this->period_id;
+        }
+        return $arr;
+    }
+
+    /**
+     * @param $item
+     * @return array|mixed
+     */
+    public function getTermConclusionIdPeriodNapp($item = null)
+    {
+        $arr = [
+            self::PERIOD_12_MONTH => self::TERM_CONCLUSION_ID_12_MONTH_NAPP,
+            self::PERIOD_6_MONTH => self::TERM_CONCLUSION_ID_SEASON_NAPP,
+            self::PERIOD_20_DAY => self::TERM_CONCLUSION_ID_SEASON_NAPP,
         ];
 
         if (!is_null($this->period_id)) {
@@ -2265,10 +2286,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'discountSum' => ($this->owner_is_pensioner == self::DISCOUNT_TYPE_PENSIONER) ? ($this->amount_uzs / 2) : 0,
             'insurancePremium' => $this->amount_uzs,
             'sumInsured' => PolicyOsgo::INSURANCE_SUM,
-            'contractTermConclusionId' => '1',
             'useTerritoryId' => $this->_getUseTerritoryId(),
             'commission' => '10000',
             'insurancePremiumPaidToInsurer' => $this->amount_uzs,
+            'contractTermConclusionId' => $this->getTermConclusionIdPeriodNapp(),
             'seasonalInsuranceId' => $this->getPeriodNapp(),
             'foreignVehicleId' => '1',
         ];
@@ -2514,10 +2535,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'discountSum' => ($this->owner_is_pensioner == self::DISCOUNT_TYPE_PENSIONER) ? ($this->amount_uzs / 2) : 0,
             'insurancePremium' => $this->amount_uzs,
             'sumInsured' => PolicyOsgo::INSURANCE_SUM,
-            'contractTermConclusionId' => '1',
             'useTerritoryId' => $this->_getUseTerritoryId(),
             'commission' => '10000',
             'insurancePremiumPaidToInsurer' => $this->amount_uzs,
+            'contractTermConclusionId' => $this->getTermConclusionIdPeriodNapp(),
             'seasonalInsuranceId' => $this->getPeriodNapp(),
             'foreignVehicleId' => '1',
         ];
@@ -2758,7 +2779,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $details = [
             'driverNumberRestricted' => ($this->driver_limit_id) ? true : false,
             'startDate' => $this->start_date,
-            'period' => self::PERIOD_12,
+            'period' => $this->getPeriodAlskom(),
         ];
         $data['details'] = $details;
 
