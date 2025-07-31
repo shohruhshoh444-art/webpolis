@@ -53,15 +53,15 @@ $gridColumns = [
     ],
     [
         'attribute' => 'sub_agent',
-        'label' => Yii::t('model', 'Agent'),
+        'label' => Yii::t('model', 'Login'),
         'format' => 'raw',
         'value' => function (PolicyOsgo $data) {
-            $full_str = !empty($data->created_by) ? $data->createdBy->getFullName() : $data->created_by;
+            $full_str = !empty($data->created_by) ? $data->createdBy->username : $data->created_by;
             return $full_str;
         },
         'visible' => ($productType == PolicyOsgo::PRODUCT_TYPE_OSGO && (!empty($searchModel->created_by) || Yii::$app->user->can('accessCurator'))),
         'contentOptions' => ['style' => 'vertical-align: middle;'],
-        'filter' => User::getSubAgentList(),
+//        'filter' => User::getSubAgentList(),
     ],
     [
         'attribute' => 'status',
