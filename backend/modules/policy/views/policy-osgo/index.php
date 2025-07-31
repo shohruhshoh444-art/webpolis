@@ -482,7 +482,7 @@ $gridColumns = [
                                         ],
                                         'alertMsg' => 'The export file will be generated for download.',
                                         'showConfirmAlert' => false,
-                                        'batchSize' => PolicyOsgo::EXCEL_BATCH_SIZE, // Har n ta yozuvda alohida yuklab olish
+//                                        'batchSize' => PolicyOsgo::EXCEL_BATCH_SIZE, // Har n ta yozuvda alohida yuklab olish
                                     ]
                                 ],
                             ]); ?>
