@@ -346,7 +346,7 @@ function addRowWithFile(name, path) {
 
     let tpl = $('#file-fields-wrapper .file-fields-item:first').clone();
     tpl.find('input[name*="file_name"]').val(name);
-    tpl.find('input[name*="file_path"]').val(path);
+    tpl.find('input[name*="file_path"]').val();
 
     // fix names & ids
     tpl.find('input').each(function () {
@@ -367,7 +367,7 @@ $('input[name="UserFiles[file_path]"]').on('change', function () {
     if (!files) return;
 
     files.split(',').forEach((path, idx) => {
-        addRowWithFile(basename(path), path);
+        addRowWithFile(basename(path), path.trim());
     });
 
     $('#file-fields-wrapper .file-fields-item:first').remove();
