@@ -59,7 +59,7 @@ $baseDownloadUrl = Yii::getAlias('@web');
                                     <?= Html::a(
                                         Yii::t('frontend', 'Скачать'),
                                         $downloadUrl,
-                                        ['class' => 'btn btn-danger btn-sm']
+                                        ['class' => 'btn btn-danger btn-sm','download' => true]
                                     ) ?>
                                 </div>
                             </div>
