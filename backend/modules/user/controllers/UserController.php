@@ -68,9 +68,11 @@ class UserController extends Controller
     public function actionView($id)
     {
         // ⭐ AGENT TAQIQLASH
-        if (Yii::$app->user->can('agent') &&
+        if (
+            Yii::$app->user->can('agent') &&
             !Yii::$app->user->can('accessAdmin') &&
-            !Yii::$app->user->can('accessCurator')) {
+            !Yii::$app->user->can('accessCurator')
+        ) {
 
             throw new \yii\web\ForbiddenHttpException(
                 'Agent uchun boshqa user\'larni ko\'rish taqiqlangan!'
@@ -107,13 +109,12 @@ class UserController extends Controller
                 }
             }
 
-            return $this->redirect(['index']);
+            return $this->redirect(['file-view', 'id' => $id]);
         }
 
         return $this->render('file', [
             'model' => $model,
         ]);
-
     }
 
     public function actionFileView($id)
@@ -283,8 +284,6 @@ class UserController extends Controller
                 ];
                 $existingCards[] = $cardData;
             }
-
-
         } catch (Exception $e) {
             $existingCards = [];
         }
@@ -407,8 +406,7 @@ class UserController extends Controller
             $modelsToSave = [];
             $keptIds = [];
 
-            if(is_array($postData) || is_object($postData))
-            {
+            if (is_array($postData) || is_object($postData)) {
                 foreach ($postData as $item) {
                     $modelId = $item['id'] ?? null;
                     if ($modelId && isset($userProducts[$modelId])) {
@@ -444,7 +442,6 @@ class UserController extends Controller
                     $transaction->commit();
                     Yii::$app->session->addFlash('success', 'User products updated successfully!');
                     return $this->redirect(['update-products', 'id' => $user->id]);
-
                 } catch (\Exception $e) {
                     $transaction->rollBack();
                     Yii::$app->session->addFlash('error', $e->getMessage());
@@ -506,9 +503,11 @@ class UserController extends Controller
     public function actionDelete($id)
     {
         // ⭐ AGENT TAQIQLASH
-        if (Yii::$app->user->can('agent') &&
+        if (
+            Yii::$app->user->can('agent') &&
             !Yii::$app->user->can('accessAdmin') &&
-            !Yii::$app->user->can('accessCurator')) {
+            !Yii::$app->user->can('accessCurator')
+        ) {
 
             throw new \yii\web\ForbiddenHttpException(
                 'Agent uchun user o\'chirish taqiqlangan!'
@@ -579,5 +578,4 @@ class UserController extends Controller
 
         throw new NotFoundHttpException(Yii::t('model', 'The requested page does not exist.'));
     }
-
 }

@@ -1,4 +1,5 @@
 <?php
+
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 use mihaildev\elfinder\InputFile;
@@ -338,94 +339,42 @@ $this->registerCss(<<<CSS
 CSS);
 
 $this->registerJs(<<<JS
-let index = 1;
+const basename = path => path.split('/').pop();
 
-function updateFileCounter() {
-    const count = $('#file-fields-wrapper .file-fields-item').length;
-    $('.file-counter').text(count + '/5');
-    
-    if (count >= 4) {
-        $('.max-files-warning').show();
-    } else {
-        $('.max-files-warning').hide();
-    }
-}
+function addRowWithFile(name, path) {
+    const idx = $('#file-fields-wrapper .file-fields-item').length;
 
-$(document).on('click', '.add-btn', function () {
-    const totalFields = $('#file-fields-wrapper .file-fields-item').length;
-    
-    if (totalFields >= 5) {
-        // Modern alert styling
-        const alertDiv = $('<div class="alert alert-warning alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;">' +
-            '<strong>' + translations.attention + '</strong> ' + translations.maxFilesMessage +
-            '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="' + translations.close + '"></button>' +
-            '</div>');
-        
-        $('body').append(alertDiv);
-        
-        setTimeout(function() {
-            alertDiv.remove();
-        }, 3000);
-        
-        return;
-    }
-    
-    let clone = $('#file-fields-wrapper .file-fields-item:first').clone();
-    
-    clone.find('input').each(function () {
-        let name = $(this).attr('name');
-        if (name) {
-            name = name.replace(/\\[\\d+\\]/, '[' + index + ']');
-            $(this).attr('name', name).val('');
-        }
-        
+    let tpl = $('#file-fields-wrapper .file-fields-item:first').clone();
+    tpl.find('input[name*="file_name"]').val(name);
+    tpl.find('input[name*="file_path"]').val(path);
+
+    // fix names & ids
+    tpl.find('input').each(function () {
+        console.log($(this))
+        let n = $(this).attr('name');
+        if (n) $(this).attr('name', $(this).attr('name') + '[' + idx + ']');
         let id = $(this).attr('id');
-        if (id) {
-            id = id.replace(/\\d+$/, index);
-            $(this).attr('id', id);
-        }
+        if (id) $(this).attr('id', id.replace(/\d+$/, idx));
     });
-    
-    // ElFinder widget input tozalanadi
-    clone.find('.elfinder-input').val('');
-    
-    // Counter qo'shish
-    clone.find('.file-counter').remove();
-    clone.prepend('<span class="file-counter">' + (totalFields + 1) + '/5</span>');
-    
-    $('#file-fields-wrapper').append(clone);
-    index++;
-    updateFileCounter();
-});
 
-$(document).on('click', '.remove-btn', function () {
-    const totalFields = $('#file-fields-wrapper .file-fields-item').length;
-    
-    if (totalFields > 1) {
-        $(this).closest('.file-fields-item').fadeOut(300, function() {
-            $(this).remove();
-            updateFileCounter();
-        });
-    } else {
-        // Cannot remove last item notification
-        const alertDiv = $('<div class="alert alert-info alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;">' +
-            '<strong>' + translations.infoTitle + '</strong> ' + translations.minFieldMessage +
-            '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="' + translations.close + '"></button>' +
-            '</div>');
-        
-        $('body').append(alertDiv);
-        
-        setTimeout(function() {
-            alertDiv.remove();
-        }, 3000);
-    }
-});
+    tpl.find('.elfinder-input').val(path);   // for cosmetic reasons
+    tpl.find('.file-counter').remove();
 
-// Initialize counter on page load
-$(document).ready(function() {
-    updateFileCounter();
+    $('#file-fields-wrapper').append(tpl);
+}
+$('input[name="UserFiles[file_path]"]').on('change', function () {
+    const files = $(this).val();           // "path1,path2,path3"
+    if (!files) return;
+
+    files.split(',').forEach((path, idx) => {
+        addRowWithFile(basename(path), path);
+    });
+
+    $('#file-fields-wrapper .file-fields-item:first').remove();
 });
 JS);
+
+
 ?>
 
 <div class="user-files-form">
@@ -434,20 +383,16 @@ JS);
         <p class="form-subtitle"><?= Yii::t('app', 'Loyihangiz uchun zarur fayllarni tanlang va yuklang') ?></p>
     </div>
 
-    <div class="max-files-warning">
-        <strong><?= Yii::t('app', 'Diqqat!') ?></strong> <?= Yii::t('app', 'Siz maksimal fayl limitiga yaqinlashyapsiz.') ?>
-    </div>
-
     <?php $form = ActiveForm::begin(['options' => ['class' => 'modern-form']]); ?>
 
     <div class="file-fields-container">
         <div id="file-fields-wrapper">
             <div class="file-fields-item">
-<!--                <span class="file-counter">1/5</span>-->
+                <!--                <span class="file-counter">1/5</span>-->
 
                 <div class="file-name-wrapper">
                     <label class="field-label"><?= Yii::t('app', 'Fayl nomi') ?></label>
-                    <?= Html::activeTextInput($model, 'file_name[0]', [
+                    <?= Html::activeTextInput($model, 'file_name', [
                         'class' => 'form-control',
                         'placeholder' => Yii::t('app', 'Faylga nom bering...'),
                     ]) ?>
@@ -458,7 +403,8 @@ JS);
                     <?= InputFile::widget([
                         'controller'    => 'elfinder',
                         'path'          => '/category/files',
-                        'name'          => 'UserFiles[file_path][0]',
+                        'name'          => 'UserFiles[file_path]',
+                        'multiple' => true,
                         'options'       => [
                             'class' => 'form-control elfinder-input',
                             'id' => 'file-path-0',
@@ -469,15 +415,6 @@ JS);
                         'template'      => '<div class="input-group">{input}<span class="input-group-btn">{button}</span></div>',
                     ]) ?>
                 </div>
-
-<!--                <div class="action-btns">-->
-<!--                    <button type="button" class="add-btn" title="--><?php //= Yii::t('app', 'Yangi fayl qo\'shish') ?><!--">-->
-<!--                        <i class="fas fa-plus"></i>-->
-<!--                    </button>-->
-<!--                    <button type="button" class="remove-btn" title="--><?php //= Yii::t('app', 'Bu faylni o\'chirish') ?><!--">-->
-<!--                        <i class="fas fa-trash"></i>-->
-<!--                    </button>-->
-<!--                </div>-->
             </div>
         </div>
     </div>
