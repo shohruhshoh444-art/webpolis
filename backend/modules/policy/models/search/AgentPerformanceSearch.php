@@ -1,0 +1,73 @@
+<?php
+
+namespace backend\modules\policy\models\search;
+
+use yii\base\Model;
+use yii\data\ActiveDataProvider;
+use common\models\User;
+use backend\modules\policy\models\PolicyOrder;
+
+class AgentPerformanceSearch extends Model
+{
+    public $date_range;
+
+    public function rules()
+    {
+        return [
+            [['date_range'], 'safe'],
+        ];
+    }
+
+    public function search($params)
+    {
+        $query = User::find()->alias('u')
+            ->leftJoin('auth_assignment', 'auth_assignment.user_id = u.id')
+            ->where(['auth_assignment.item_name' => 'agent'])
+            ->asArray();
+
+        $dataProvider = new ActiveDataProvider([
+            'query' => $query,
+        ]);
+
+        $this->load($params);
+
+        if (empty($this->date_range)) {
+            $this->date_range = date('d.m.Y', strtotime('-10 days')) . ' dan ' . date('d.m.Y');
+        }
+
+        if (!$this->validate()) {
+            return $dataProvider;
+        }
+
+        list($startDate, $endDate) = explode(' dan ', $this->date_range);
+
+        $startDate = \DateTime::createFromFormat('d.m.Y', $startDate)->format('Y-m-d');
+        $endDate = \DateTime::createFromFormat('d.m.Y', $endDate)->format('Y-m-d');
+
+        $query->select([
+            'u.*',
+            'current_policies' => $this->getPoliciesQuery($startDate, $endDate),
+            'previous_policies' => $this->getPoliciesQuery(date('Y-m-d', strtotime($startDate . ' -1 month')), date('Y-m-d', strtotime($endDate . ' -1 month'))),
+            'current_earnings' => $this->getEarningsQuery($startDate, $endDate),
+            'previous_earnings' => $this->getEarningsQuery(date('Y-m-d', strtotime($startDate . ' -1 month')), date('Y-m-d', strtotime($endDate . ' -1 month'))),
+        ]);
+
+        return $dataProvider;
+    }
+
+    private function getPoliciesQuery($startDate, $endDate)
+    {
+        return PolicyOrder::find()
+            ->select('COUNT(*)')
+            ->where('user_id = u.id')
+            ->andWhere(['between', 'created_at', strtotime($startDate), strtotime($endDate)]);
+    }
+
+    private function getEarningsQuery($startDate, $endDate)
+    {
+        return PolicyOrder::find()
+            ->select('SUM(total_amount)')
+            ->where('user_id = u.id')
+            ->andWhere(['between', 'created_at', strtotime($startDate), strtotime($endDate)]);
+    }
+}
