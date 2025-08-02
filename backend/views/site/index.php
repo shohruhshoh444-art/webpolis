@@ -78,7 +78,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
         </div>
         <div class="row g-4 mb-5 mt-2">
             <!-- Card 1 : Products Sold -->
-            <?= statCard('Total Products', array_sum($stats['products_by_type']), $stats['products_by_type'], 'bxs-shopping-bag-alt', 'primary') ?>
+            <?= statCard('Total Products', array_sum($stats['products_by_type']), [], 'bxs-shopping-bag-alt', 'primary') ?>
             <?= statCard('Total Revenue', $stats['total_revenue'], [], 'bx-dollar-circle', 'primary') ?>
 
             <?php if (!User::checkIsAgent()): ?>
