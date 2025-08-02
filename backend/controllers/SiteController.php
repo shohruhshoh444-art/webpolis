@@ -97,13 +97,12 @@ class SiteController extends Controller
                 $range_val = $range;
             }
         } else {
-            // Default to last 30 days
             $to = time();
-            $from = strtotime('-30 days', $to);
+            $from = strtotime('-1 year', $to);
+            $range_val = date('d.m.Y', $from) . ' - ' . date('d.m.Y', $to);
         }
 
-
-        $svc =  new ProductAnalyticsService();
+        $svc = new ProductAnalyticsService();
         $per_month_by_company_data = $svc->getSalesCountByMonthAndCompany($from, $to);
         $per_month_by_company_chart_data = $svc->prepareMonthAndCompanyChartData($per_month_by_company_data);
 
@@ -215,7 +214,8 @@ class SiteController extends Controller
 
         return $this->render('index', [
             'range' => $range_val,
-            'data' => $data, 'charts' => ['chart_1' => $per_month_by_company_chart_data, 'chart_2' => $per_month_by_region_chart_data],
+            'data' => $data,
+            'charts' => ['chart_1' => $per_month_by_company_chart_data, 'chart_2' => $per_month_by_region_chart_data],
             'stats' => [
                 'products_by_type' => $total_products_by_type,
                 'total_revenue' => $total_revenue,

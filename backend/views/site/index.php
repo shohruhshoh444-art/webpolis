@@ -6,21 +6,14 @@ use yii\helpers\Html;
 use yii\helpers\Json;
 use yii\jui\DatePicker;
 
-$cardData = [
-    'sold' => 10,
-    'revenue' => 1322123,
-    'users' => 123123
-
-];
-
 function statCard(string $title, $total, array $breakdown, string $icon, string $color)
 {
     $palette = ['primary', 'success', 'danger', 'warning', 'info', 'secondary'];
-    $colors  = [];
+    $colors = [];
     foreach ($breakdown as $_) {
         $colors[] = 'text-bg-' . $palette[count($colors) % count($palette)];
     }
-?>
+    ?>
     <div class="col-md-4 mb-4">
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-body">
@@ -29,7 +22,7 @@ function statCard(string $title, $total, array $breakdown, string $icon, string 
                         <i class="bx <?= $icon ?> fs-4 text-<?= $color ?>"></i>
                     </div>
                     <div>
-                        <h6 class="text-muted mb-0"><?= $title ?></h6>
+                        <h6 class="text-muted mb-0"><?= Yii::t('backend', $title) ?></h6>
                         <h3 class="fw-bold mb-0"><?= is_numeric($total) ? number_format($total) : '' ?></h3>
                     </div>
                 </div>
@@ -45,13 +38,13 @@ function statCard(string $title, $total, array $breakdown, string $icon, string 
             </div>
         </div>
     </div>
-<?php
+    <?php
 }
 /* @var $this yii\web\View */
 /* @var $chartData array */
 /* @var $range string */
 
-$this->title = 'Monthly sales by company';
+$this->title = Yii::t('backend', 'Statistics');
 $this->registerJsFile('@web/js/chart.min.js', ['position' => \yii\web\View::POS_HEAD, 'type' => 'module']);
 $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::POS_HEAD]);
 ?>
@@ -60,27 +53,28 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
         <div class="position-absolute" style="top: 15px; right: 15px">
             <?= DateRangePicker::widget([
                 'name' => 'range',
-                'value' => $range,
+                'value' => $range,           // the pre-formatted default
                 'convertFormat' => true,
-                'attribute' => 'range',
                 'options' => ['placeholder' => 'Range', 'class' => 'form-control'],
                 'pluginOptions' => [
                     'locale' => [
-                        'format' => 'd.m.Y',
-                        'applyLabel' => 'Qo\'llash',
+                        'format' => 'd.m.Y',  // <-- user sees d.m.Y
+                        'separator' => ' - ',
+                        'applyLabel' => "Qo'llash",
                         'cancelLabel' => 'Bekor qilish',
                     ],
                     'opens' => 'left',
                     'drops' => 'down',
                 ],
                 'pluginEvents' => [
-                    'apply.daterangepicker' => "function(ev, picker) { 
-                            let range = picker.startDate.format('DD.MM.YYYY') + ' - ' + picker.endDate.format('DD.MM.YYYY');
-                            window.location.href = window.location.pathname + '?range=' + range;
-                         }",
+                    'apply.daterangepicker' => "function(ev, picker){
+                let range = picker.startDate.format('DD.MM.YYYY') +
+                            ' - ' +
+                            picker.endDate.format('DD.MM.YYYY');
+                window.location.href = window.location.pathname + '?range=' + range;
+            }",
                 ]
-            ])
-            ?>
+            ]) ?>
         </div>
         <div class="row g-4 mb-5 mt-2">
             <!-- Card 1 : Products Sold -->
@@ -109,8 +103,8 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
 </div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        (function() {
+    document.addEventListener('DOMContentLoaded', function () {
+        (function () {
             const ctx = document.getElementById('chart1').getContext('2d');
             const chartData = <?= Json::encode($charts['chart_1']) ?>;
 
@@ -153,7 +147,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
             });
         })();
 
-        (function() {
+        (function () {
             const ctx = document.getElementById('chart2').getContext('2d');
             const chartData = <?= Json::encode($charts['chart_2']) ?>;
             new Chart(ctx, {
