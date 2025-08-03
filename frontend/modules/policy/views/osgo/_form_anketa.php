@@ -418,7 +418,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
 
                             </div>
 
-                            <div id="driver-info"  class="px-0 <?= (((empty($model->policyOsgoDrivers)) && $model->isNewRecord) && $model->owner_fy === PolicyOsgo::LEGAL_TYPE_FIZ) ? 'd-none' : ''; ?>">
+                            <div id="driver-info"  class="px-0 <?= (((empty($model->policyOsgoDrivers)) && $model->isNewRecord) && $model->owner_fy === PolicyOsgo::LEGAL_TYPE_FIZ) ? 'd-none' : ''; ?> <?php echo ($model->driver_limit_id == PolicyOsgo::DRIVER_UNLIMITED) ? 'd-none' : '' ?>">
 
                                 <div class="row owner_is_driver-block <?php echo ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED && $model->owner_fy != PolicyOsgo::LEGAL_TYPE_YUR) ? '' : 'd-none' ?>">
                                     <div class="mb-0">
@@ -738,7 +738,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                     <?php endforeach; ?>
                                 </div>
                                 <?php if(!($model->owner_fy == PolicyOsgo::LEGAL_TYPE_YUR && $model->driver_limit_id == PolicyOsgo::DEFAULT_DRIVER_LIMIT)): ?>
-                                    <div class="pull-right- page-footer-button mb-3">
+                                    <div class="pull-right- page-footer-button mb-3 <?php echo ($model->driver_limit_id == PolicyOsgo::DRIVER_UNLIMITED) ? 'd-none' : '' ?>">
                                         <button type="button"
                                                 class="add-item-driver btn text-white py-2 px-3" style="background-color:  rgba(182, 55, 52, 1);border-color: rgba(182, 55, 52, 1)">
                                             <?= ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED) ? Yii::t('policy', 'Добавить водителя') : Yii::t('policy', 'Добавить родственник') ?>

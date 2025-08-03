@@ -1832,7 +1832,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public function sendAnketaKs()
     {
         $drivers = null;
-        if (!empty($this->policyOsgoDrivers)) {
+        if (!empty($this->policyOsgoDrivers) && $this->driver_limit_id != self::DRIVER_UNLIMITED) {
             foreach ($this->policyOsgoDrivers as $driver) {
                 $drivers[] = [
                     'surname' => $driver->last_name,
@@ -2050,7 +2050,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public function sendAnketaNeo()
     {
         $drivers = null;
-        if (!empty($this->policyOsgoDrivers)) {
+        if (!empty($this->policyOsgoDrivers) && $this->driver_limit_id != self::DRIVER_UNLIMITED) {
             foreach ($this->policyOsgoDrivers as $driver) {
                 $drivers[] = [
                     'passport__seria' => $driver->pass_sery,
@@ -2296,7 +2296,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $data['cost'] = $cost;
 
         $drivers = [];
-        if (!empty($this->policyOsgoDrivers)) {
+        if (!empty($this->policyOsgoDrivers) && $this->driver_limit_id != self::DRIVER_UNLIMITED) {
             foreach ($this->policyOsgoDrivers as $driver) {
                 $drivers[] = [
                     'passportData' => [
@@ -2545,7 +2545,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $data['cost'] = $cost;
 
         $drivers = [];
-        if (!empty($this->policyOsgoDrivers)) {
+        if (!empty($this->policyOsgoDrivers) && $this->driver_limit_id != self::DRIVER_UNLIMITED) {
             foreach ($this->policyOsgoDrivers as $driver) {
                 $drivers[] = [
                     'passportData' => [
@@ -2792,7 +2792,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $data['cost'] = $cost;
 
         $drivers = [];
-        if (!empty($this->policyOsgoDrivers)) {
+        if (!empty($this->policyOsgoDrivers) && $this->driver_limit_id != self::DRIVER_UNLIMITED) {
             foreach ($this->policyOsgoDrivers as $driver) {
                 $drivers[] = [
                     'passportData' => [
