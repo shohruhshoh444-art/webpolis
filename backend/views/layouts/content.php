@@ -8,7 +8,7 @@ use yii\widgets\Breadcrumbs;
 use backend\widgets\AlertGrowl;
 
 ?>
-<div class="content-wrapper">
+<div class="content-wrapper position-relative">
     <section class="content-header">
         <h1><?= Html::encode($this->title) ?></h1>
         <?= Breadcrumbs::widget([

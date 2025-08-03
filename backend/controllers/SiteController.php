@@ -9,6 +9,7 @@ use backend\models\review\ContactSearch;
 use backend\models\review\Subscribe;
 use backend\models\review\SubscribeSearch;
 use backend\modules\policy\models\PolicyOrder;
+use backend\services\ProductAnalyticsService;
 use common\library\payment\models\PaymentTransaction;
 use common\models\Settings;
 use Yii;
@@ -83,6 +84,35 @@ class SiteController extends Controller
      */
     public function actionIndex()
     {
+        $range = Yii::$app->request->get('range');
+        $from = null;
+        $to = null;
+        $range_val = '';
+
+        if ($range) {
+            $dates = explode(' - ', $range);
+            if (count($dates) == 2) {
+                $from = strtotime($dates[0]);
+                $to = strtotime($dates[1]) + 86399; // end of day
+                $range_val = $range;
+            }
+        } else {
+            $to = time();
+            $from = strtotime('-1 year', $to);
+            $range_val = date('d.m.Y', $from) . ' - ' . date('d.m.Y', $to);
+        }
+
+        $svc = new ProductAnalyticsService();
+        $per_month_by_company_data = $svc->getSalesCountByMonthAndCompany($from, $to);
+        $per_month_by_company_chart_data = $svc->prepareMonthAndCompanyChartData($per_month_by_company_data);
+
+        $per_month_by_region = $svc->getSalesCountByRegion($from, $to);
+        $per_month_by_region_chart_data = $svc->prepareBarChartByRegion($per_month_by_region);
+
+        $total_products_by_type = $svc->getSalesByPeriod($from, $to);
+        $total_revenue = $svc->getTotalRevenue($from, $to);
+
+
         $chart_style = [
             PolicyOrder::PRODUCT_TYPE_OSGO => [
                 'backgroundColor' => 'rgba(54,162,235, 0.8)',
@@ -183,7 +213,14 @@ class SiteController extends Controller
         }
 
         return $this->render('index', [
+            'range' => $range_val,
             'data' => $data,
+            'charts' => ['chart_1' => $per_month_by_company_chart_data, 'chart_2' => $per_month_by_region_chart_data],
+            'stats' => [
+                'products_by_type' => $total_products_by_type,
+                'total_revenue' => $total_revenue,
+                'agents_count' => count(User::getAgentList())
+            ]
         ]);
     }
 

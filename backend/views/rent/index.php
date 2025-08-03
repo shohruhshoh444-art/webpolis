@@ -1,7 +1,6 @@
 <?php
 
 use backend\modules\admin\components\Helper;
-use kartik\daterange\DateRangePicker;
 use yii\helpers\Html;
 use yii\jui\DatePicker;
 use yii\grid\GridView;
