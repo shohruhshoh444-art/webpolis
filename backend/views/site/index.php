@@ -105,17 +105,11 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
             </div>
             <div class="col-lg-6 col-12">
                 <div class="card rounded-4 p-3">
-                    <canvas id="chart2" width="800" height="400"></canvas>
-                </div>
-            </div>
-
-        </div>
-        <div class="row mt-4">
-            <div class="col-lg-6 col-12">
-                <div class="card rounded-4 p-3">
                     <canvas id="chartBar" width="800" height="400"></canvas>
                 </div>
             </div>
+        </div>
+        <div class="row mt-4">
             <div class="col-lg-6 col-12">
                 <div class="card rounded-4 p-3">
                     <canvas id="chartPie" width="800" height="400"></canvas>
@@ -130,10 +124,10 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
         /* ---------- 1. LINE CHART (zoom by granularity) ---------- */
         const ctxLine = document.getElementById('chart1').getContext('2d');
         const lineData = <?= Json::encode($charts['line']) ?>;
-         const palette = [
-                '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6',
-                '#06B6D4', '#F97316', '#84CC16', '#EC4899', '#6366F1'
-            ];
+        const palette = [
+            '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6',
+            '#06B6D4', '#F97316', '#84CC16', '#EC4899', '#6366F1'
+        ];
 
         lineData.datasets.forEach((ds, i) => {
             ds.borderColor = palette[i % palette.length];
