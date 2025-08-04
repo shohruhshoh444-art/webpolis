@@ -109,9 +109,9 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                 </div>
             </div>
         </div>
-        <div class="row mt-4" style="max-height: 400px;">
+        <div class="row mt-4">
             <div class="col-12">
-                <div class="card rounded-4 p-3">
+                <div class="card rounded-4 p-3" style="max-height: 400px;">
                     <canvas id="chartBar" width="800" height="400"></canvas>
                 </div>
             </div>
