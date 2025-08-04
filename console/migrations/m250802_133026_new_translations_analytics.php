@@ -10,8 +10,8 @@ class m250802_133026_new_translations_analytics extends Migration
             'uz-UZ' => 'Statistika',
         ],
         'Total Products' => [
-            'ru-RU' => 'Всего продуктов',
-            'uz-UZ' => 'Jami mahsulotlar',
+            'ru-RU' => 'Всего полиси',
+            'uz-UZ' => 'Jami polislar',
         ],
         'Total Revenue' => [
             'ru-RU' => 'Общий доход',
@@ -35,7 +35,7 @@ class m250802_133026_new_translations_analytics extends Migration
         ],
         'Range' => [
             'ru-RU' => 'Диапазон',
-            'uz-UZ' => 'Oraliq',
+            'uz-UZ' => 'Davr',
         ],
         'Apply' => [
             'ru-RU' => 'Применить',

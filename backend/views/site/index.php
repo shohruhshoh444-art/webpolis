@@ -53,13 +53,13 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
         <div class="position-absolute" style="top: 15px; right: 15px">
             <?= DateRangePicker::widget([
                 'name' => 'range',
-                'value' => $range,           // the pre-formatted default
+                'value' => $range,
                 'convertFormat' => true,
                 'options' => ['placeholder' => 'Range', 'class' => 'form-control'],
                 'pluginOptions' => [
                     'locale' => [
-                        'format' => 'd.m.Y',  // <-- user sees d.m.Y
-                        'separator' => ' - ',
+                        'format' => 'd.m.Y',
+                        'separator' => ' dan ',
                         'applyLabel' => "Qo'llash",
                         'cancelLabel' => 'Bekor qilish',
                     ],
@@ -121,7 +121,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        /* ---------- 1. LINE CHART (zoom by granularity) ---------- */
+        /* linechart */
         const ctxLine = document.getElementById('chart1').getContext('2d');
         const lineData = <?= Json::encode($charts['line']) ?>;
         const palette = [
@@ -152,7 +152,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
             }
         });
 
-        /* ---------- 2. BAR CHART (regions, percentages) ---------- */
+        /* barchart */
         const ctxBar = document.getElementById('chartBar').getContext('2d');
         const barData = <?= Json::encode($charts['bar']) ?>;
         new Chart(ctxBar, {
@@ -161,7 +161,15 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `${ctx.formattedValue}%`
+                        }
+                    }
+
+                },
                 scales: {
                     y: {
                         beginAtZero: true,
@@ -171,7 +179,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
             }
         });
 
-        /* ---------- 3. PIE CHART (companies, percentages) ---------- */
+        /* piechart */
         const ctxPie = document.getElementById('chartPie').getContext('2d');
         const pieData = <?= Json::encode($charts['pie']) ?>;
         new Chart(ctxPie, {

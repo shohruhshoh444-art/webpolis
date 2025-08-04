@@ -85,19 +85,19 @@ class SiteController extends Controller
     public function actionIndex()
     {
         $range = Yii::$app->request->get('range');
-        $granularity = Yii::$app->request->get('granularity', 'month'); // day|week|month
+        $granularity = Yii::$app->request->get('granularity', 'day'); // day|week|month
 
         $from = $to = null;
         $range_val = '';
         if ($range) {
-            [$d1, $d2] = explode(' - ', $range);
+            [$d1, $d2] = explode(' dan ', $range);
             $from = strtotime($d1);
             $to = strtotime($d2) + 86399;
             $range_val = $range;
         } else {
             $to = time();
             $from = strtotime('-1 year', $to);
-            $range_val = date('d.m.Y', $from) . ' - ' . date('d.m.Y', $to);
+            $range_val = date('d.m.Y', $from) . ' dan ' . date('d.m.Y', $to);
         }
 
         $svc = new ProductAnalyticsService();
