@@ -21,6 +21,30 @@ class m250802_133026_new_translations_analytics extends Migration
             'ru-RU' => 'Всего агентов',
             'uz-UZ' => 'Jami agentlar',
         ],
+        'Day' => [
+            'ru-RU' => 'День',
+            'uz-UZ' => 'Kun',
+        ],
+        'Week' => [
+            'ru-RU' => 'Неделя',
+            'uz-UZ' => 'Hafta',
+        ],
+        'Month' => [
+            'ru-RU' => 'Месяц',
+            'uz-UZ' => 'Oy',
+        ],
+        'Range' => [
+            'ru-RU' => 'Диапазон',
+            'uz-UZ' => 'Oraliq',
+        ],
+        'Apply' => [
+            'ru-RU' => 'Применить',
+            'uz-UZ' => 'Qo\'llash',
+        ],
+        'Share' => [
+            'ru-RU' => 'Доля',
+            'uz-UZ' => 'Ulush',
+        ],
     ];
 
     /**

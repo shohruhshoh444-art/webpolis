@@ -92,7 +92,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
         echo Html::dropDownList(
             'granularity',
             $granularity,
-            ['day' => 'Day', 'week' => 'Week', 'month' => 'Month'],
+            ['day' => Yii::t('backend', 'Day'), 'week' => Yii::t('backend', 'Week'), 'month' => Yii::t('backend', 'Month')],
             ['class' => 'form-select form-select-sm', 'onchange' => 'this.form.submit()']
         );
         echo Html::endForm();
