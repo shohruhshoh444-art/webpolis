@@ -105,14 +105,14 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
             </div>
             <div class="col-lg-6 col-12">
                 <div class="card rounded-4 p-3">
-                    <canvas id="chartBar" width="800" height="400"></canvas>
+                    <canvas id="chartPie" width="800" height="400"></canvas>
                 </div>
             </div>
         </div>
         <div class="row mt-4">
-            <div class="col-lg-6 col-12">
+            <div class="col-12">
                 <div class="card rounded-4 p-3">
-                    <canvas id="chartPie" width="800" height="400"></canvas>
+                    <canvas id="chartBar" width="800" height="400"></canvas>
                 </div>
             </div>
         </div>
