@@ -76,16 +76,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                 ]
             ]) ?>
         </div>
-        <?php echo Html::beginForm(['site/index'], 'get', ['class' => 'd-inline-block ms-2']);
-        echo Html::hiddenInput('range', $range);
-        echo Html::dropDownList(
-            'granularity',
-            $granularity,
-            ['day' => 'Day', 'week' => 'Week', 'month' => 'Month'],
-            ['class' => 'form-select form-select-sm', 'onchange' => 'this.form.submit()']
-        );
-        echo Html::endForm();
-        ?>
+
         <div class="row g-4 mb-5 mt-2">
             <!-- Card 1 : Products Sold -->
             <?= statCard('Total Products', array_sum($stats['products_by_type']), [], 'bxs-shopping-bag-alt', 'primary') ?>
@@ -100,6 +91,16 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
         <div class="row">
             <div class="col-lg-6 col-12">
                 <div class="card rounded-4 p-3">
+                    <?php echo Html::beginForm(['site/index'], 'get', ['class' => 'd-inline-block ms-2']);
+                    echo Html::hiddenInput('range', $range);
+                    echo Html::dropDownList(
+                        'granularity',
+                        $granularity,
+                        ['day' => 'Day', 'week' => 'Week', 'month' => 'Month'],
+                        ['class' => 'form-select form-select-sm', 'onchange' => 'this.form.submit()']
+                    );
+                    echo Html::endForm();
+                    ?>
                     <canvas id="chart1" width="800" height="400"></canvas>
                 </div>
             </div>
