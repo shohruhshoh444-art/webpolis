@@ -57,6 +57,8 @@ class Company extends \yii\db\ActiveRecord
     const COMPANY_MY = 4;
     const COMPANY_ALSKOM = 5;
     const COMPANY_KAFOLAT = 6;
+    const COMPANY_SEMURG = 7;
+
     /**
      * {@inheritdoc}
      */

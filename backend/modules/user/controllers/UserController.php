@@ -394,8 +394,8 @@ class UserController extends Controller
     public function actionUpdateProducts($id)
     {
         $user = $this->findModel($id);
-        $products = InsuranceProduct::find()->where(['status' => 1])->all();
-        $companies = Company::find()->where(['status' => 1])->all();
+        $products = InsuranceProduct::find()->where(['status' => InsuranceProduct::STATUS_ACTIVE])->all();
+        $companies = Company::find()->where(['status' => [Company::STATUS_ACTIVE, Company::STATUS_INACTIVE]])->all();
         $regions = HandbookFondRegion::getTerritoryList();
 
         $userProducts = \yii\helpers\ArrayHelper::index($user->userProducts, 'id');

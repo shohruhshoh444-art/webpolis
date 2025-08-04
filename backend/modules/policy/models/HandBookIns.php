@@ -108,6 +108,7 @@ class HandBookIns extends Model
     const METHOD_OSGO_MY_POST_CREATE_ANKETA = 'online/ins/osago/create';
     const METHOD_OSGO_KAFOLAT_POST_CREATE_ANKETA = 'online/ins/osago/create';
     const METHOD_OSGO_ALSKOM_POST_CREATE_ANKETA = 'v1/osago/contract';
+    const METHOD_OSGO_SEMURG_POST_CREATE_ANKETA = 'ords/ins/osago/create';
 
 //    const METHOD_OSGO_POST_CHECK_ANKETA_STATUS = 'osgo/check/payment';
     const METHOD_OSGO_POST_CHECK_ANKETA_STATUS = 'payments/check';
@@ -117,6 +118,7 @@ class HandBookIns extends Model
     const METHOD_OSGO_MY_GET_CHECK_ANKETA_STATUS = 'online/ins/osago/get_polis';
     const METHOD_OSGO_KAFOLAT_GET_CHECK_ANKETA_STATUS = 'online/ins/osago/get_polis';
     const METHOD_OSGO_ALSKOM_GET_CHECK_ANKETA_STATUS = 'v1/osago/contract/policy-check';
+    const METHOD_OSGO_SEMURG_GET_CHECK_ANKETA_STATUS = 'ords/ins/osago/get_polis';
 
     // ACCIDENT
     const METHOD_ACCIDENT_POST_CREATE_ANKETA = 'product/accident/create';

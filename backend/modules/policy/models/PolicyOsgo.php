@@ -1281,6 +1281,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
                 self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
             ],
+            Company::COMPANY_SEMURG => [
+                self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
+                self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
+            ],
         ];
 
         if (!empty($item)) {
@@ -1817,6 +1821,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 return $this->sendAnketaKafolat();
             } elseif ($this->company_id == Company::COMPANY_ALSKOM) {
                 return $this->sendAnketaAlskom();
+            } elseif ($this->company_id == Company::COMPANY_SEMURG) {
+                return $this->sendAnketaSemurg();
             } else {
                 return $this->sendAnketaKs();
             }
@@ -2603,6 +2609,254 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             $handBookService->setBearer(EBASE_URL_INS_TOKEN);
         }
         $handBookService->setMethod(HandBookIns::METHOD_OSGO_KAFOLAT_POST_CREATE_ANKETA);
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+        if (!empty($data)) {
+            $handBookService->setParams($data);
+            $data = $handBookService->sendRequestIns();
+            if (empty($data['contract_id']) && empty($data['UUID'])) {
+                $data = $handBookService->sendRequestIns();
+            }
+            if (!empty($data['contract_id']) && !empty($data['UUID'])) {
+                $response = $data;
+                $this->ins_log = json_encode($data);
+                $this->amount_uzs = $data['amount'];
+                $this->ins_anketa_id = $response['contract_id'] ?: null;
+                $this->uuid_fond = $response['UUID'] ?: null;
+                $this->pay_link_payme = !empty($response['payme_url']) ? $response['payme_url'] : null;
+                $this->pay_link_click = !empty($response['url']) ? $response['url'] : null;
+                $this->pay_link_uzum = !empty($response['pay_link_uzum']) ? $response['pay_link_uzum'] : null;
+                $this->pay_link_paynet = !empty($response['pay_link_paynet']) ? $response['pay_link_paynet'] : null;
+                if (!$this->save(false)) {
+                    _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
+                    if (LOG_DEBUG_SITE) {
+                        $session = Yii::$app->session;
+                        if (!$session->isActive)
+                            $session->open();
+                        $session->addFlash('error', _generate_error($this->errors));
+                    }
+                }
+                return true;
+            } elseif (!empty($data['contract_id'])) {
+                $this->ins_log = json_encode($data);
+                if (!$this->save(false)) {
+                    _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
+                    if (LOG_DEBUG_SITE) {
+                        $session = Yii::$app->session;
+                        if (!$session->isActive)
+                            $session->open();
+                        $session->addFlash('error', _generate_error($this->errors));
+                    }
+                }
+                $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+                $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik uuid bosh qaytdi');
+                $this->_tmp_message = $title;
+                _send_error($titleLog, json_encode($data, JSON_UNESCAPED_UNICODE));
+                $session = Yii::$app->session;
+                if (!$session->isActive)
+                    $session->open();
+                $session->addFlash('error', $title);
+                //                    throw new BadRequestHttpException($title);
+
+            } elseif (empty($data['error']) && !empty($data['message'])) {
+                $this->ins_log = json_encode($data);
+                if (!$this->save(false)) {
+                    _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
+                    if (LOG_DEBUG_SITE) {
+                        $session = Yii::$app->session;
+                        if (!$session->isActive)
+                            $session->open();
+                        $session->addFlash('error', _generate_error($this->errors));
+                    }
+                }
+                $title = $data['message'];
+                $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik error_message bor');
+                $this->_tmp_message = $title;
+                //                    _send_error($titleLog, json_encode($data,JSON_UNESCAPED_UNICODE));
+                $session = Yii::$app->session;
+                if (!$session->isActive)
+                    $session->open();
+                $session->addFlash('error', $title);
+            } else {
+                $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+                $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
+                $this->_tmp_message = $title;
+                _send_error($titleLog, json_encode($data, JSON_UNESCAPED_UNICODE));
+
+                $session = Yii::$app->session;
+                if (!$session->isActive)
+                    $session->open();
+
+                if (!empty($data['message']) && !empty($data['error'])) {
+                    $session->addFlash('error', $data['message']);
+                } else {
+                    $session->addFlash('error', $title);
+                }
+                $this->ins_log = json_encode($data);
+                if (!$this->save(false)) {
+                    _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
+                    if (LOG_DEBUG_SITE) {
+                        $session = Yii::$app->session;
+                        if (!$session->isActive)
+                            $session->open();
+                        $session->addFlash('error', _generate_error($this->errors));
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public function sendAnketaSemurg()
+    {
+
+        if ($this->owner_fy) {
+            $applicant_info = [
+                'organization' => [
+                    'inn' => $this->owner_inn,
+                    'name' => $this->owner_orgname,
+                    'phoneNumber' => clear_phone_full($this->app_phone),
+                ],
+                "address" => $this->app_address,
+                "email" => $this->app_email,
+                "residentOfUzb" => 1,
+                "citizenshipId" => 1
+            ];
+            $owner_info = [
+                'organization' => [
+                    'inn' => $this->owner_inn,
+                    'name' => $this->owner_orgname,
+                    'phoneNumber' => clear_phone_full($this->app_phone),
+                ],
+            ];
+        } else {
+            $applicant_info = [
+                'person' => [
+                    'passportData' => [
+                        'pinfl' => $this->app_pinfl,
+                        'seria' => $this->app_pass_sery,
+                        'number' => $this->app_pass_num,
+                        'issuedBy' => $this->app_pass_issued_by,
+                        'issueDate' => $this->app_pass_issue_date,
+                    ],
+                    'fullName' => [
+                        'firstname' => $this->app_first_name,
+                        'lastname' => $this->app_last_name,
+                        'middlename' => $this->app_middle_name,
+                    ],
+                    'phoneNumber' => clear_phone_full($this->app_phone),
+                    'gender' => 'm',
+                    'birthDate' => $this->app_birthday,
+                    'regionId' => $this->app_region,
+                    'districtId' => $this->app_district,
+                ],
+                'address' => $this->app_address,
+                "email" => $this->app_email,
+                "residentOfUzb" => 1,
+                "citizenshipId" => 1
+            ];
+            $owner_info = [
+                'person' => [
+                    'passportData' => [
+                        'pinfl' => $this->owner_pinfl,
+                        'seria' => $this->owner_pass_sery,
+                        'number' => $this->owner_pass_num,
+                        'issuedBy' => $this->app_pass_issued_by,
+                        'issueDate' => $this->app_pass_issue_date,
+                    ],
+                    'fullName' => [
+                        'firstname' => $this->owner_first_name,
+                        'lastname' => $this->owner_last_name,
+                        'middlename' => $this->owner_middle_name,
+                    ],
+                ],
+                'applicantIsOwner' => (($this->owner_is_applicant)) ? true : false,
+            ];
+        }
+        $data['applicant'] = $applicant_info;
+
+        $data['owner'] = $owner_info;
+
+        $details = [
+            'issueDate' => date('Y-m-d', ($this->updated_at)),
+            'startDate' => $this->start_date,
+            'endDate' => $this->end_date,
+            'driverNumberRestriction' => ($this->driver_limit_id) ? true : false,
+        ];
+        $data['details'] = $details;
+
+        $cost = [
+            'discountId' => $this->owner_is_pensioner,
+            'discountSum' => ($this->owner_is_pensioner == self::DISCOUNT_TYPE_PENSIONER) ? ($this->amount_uzs / 2) : 0,
+            'insurancePremium' => $this->amount_uzs,
+            'sumInsured' => PolicyOsgo::INSURANCE_SUM,
+            'useTerritoryId' => $this->_getUseTerritoryId(),
+            'commission' => '0',
+            'insurancePremiumPaidToInsurer' => $this->amount_uzs,
+            'contractTermConclusionId' => $this->getTermConclusionIdPeriodNapp(),
+            'seasonalInsuranceId' => $this->getPeriodNapp(),
+            'foreignVehicleId' => '1',
+        ];
+        $data['cost'] = $cost;
+
+        $drivers = [];
+        if (!empty($this->policyOsgoDrivers) && $this->driver_limit_id != self::DRIVER_UNLIMITED) {
+            foreach ($this->policyOsgoDrivers as $driver) {
+                $drivers[] = [
+                    'passportData' => [
+                        'pinfl' => $driver->pinfl,
+                        'seria' => $driver->pass_sery,
+                        'number' => $driver->pass_num,
+                        'issuedBy' => $driver->pass_issued_by,
+                        'issueDate' => $driver->pass_issue_date,
+                    ],
+                    'fullName' => [
+                        'lastname' => $driver->last_name,
+                        'firstname' => $driver->first_name,
+                        'middlename' => $driver->middle_name,
+                    ],
+                    'licenseNumber' => $driver->license_number,
+                    'licenseSeria' => $driver->license_series,
+                    'licenseIssueDate' => $driver->license_issue_date,
+                    'relative' => !empty($driver->relationship_id) ? $driver->relationship_id : 0,
+                    'birthDate' => $driver->birthday,
+                    'residentOfUzb' => !empty($driver->resident_id) ? $driver->resident_id : PolicyOsgoDriver::DEFAULT_RESIDENT,
+                ];
+            }
+        } elseif (empty($this->policyOsgoDrivers) && $this->driver_limit_id == self::DRIVER_LIMITED) {
+            $title = Yii::t('policy', 'Ҳайдовчилар тўлдирилмаган');
+            throw new BadRequestHttpException($title);
+        }
+
+        $vehicle = [
+            'techPassport' => [
+                'seria' => $this->tech_pass_series,
+                'number' => $this->tech_pass_number,
+                'issueDate' => $this->tech_pass_issue_date,
+            ],
+            'govNumber' => $this->vehicle_gov_number,
+            'modelCustomName' => $this->vehicle_model_name,
+            'engineNumber' => $this->vehicle_engine_number,
+            'bodyNumber' => $this->vehicle_body_number,
+            'typeId' => $this->vehicle_type_id,
+            'issueYear' => $this->vehicle_issue_year ?? 0,
+            'regionId' => $this->owner_region,
+        ];
+
+        $data['vehicle'] = $vehicle;
+
+        $data['drivers'] = $drivers;
+
+        $handBookService = new HandBookIns();
+        $companyModel = Company::findOne($this->company_id);
+        if (!empty($companyModel)) {
+            $handBookService->setBaseUrl($companyModel->base_url_api);
+            $handBookService->setLogin($companyModel->login);
+            $handBookService->setPassword($companyModel->password);
+        } else {
+            $handBookService->setBaseUrl(EBASE_URL_INS);
+            $handBookService->setBearer(EBASE_URL_INS_TOKEN);
+        }
+        $handBookService->setMethod(HandBookIns::METHOD_OSGO_SEMURG_POST_CREATE_ANKETA);
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
         if (!empty($data)) {
             $handBookService->setParams($data);
