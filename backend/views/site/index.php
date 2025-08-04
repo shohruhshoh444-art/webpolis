@@ -77,7 +77,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
             ]) ?>
         </div>
 
-        <div class="row g-4 mb-5 mt-2">
+        <div class="row g-4 mb-2 mt-2">
             <!-- Card 1 : Products Sold -->
             <?= statCard('Total Products', array_sum($stats['products_by_type']), [], 'bxs-shopping-bag-alt', 'primary') ?>
             <?= statCard('Total Revenue', $stats['total_revenue'], [], 'bx-dollar-circle', 'primary') ?>
@@ -87,19 +87,18 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
             <?php endif; ?>
         </div>
 
-
+        <?php echo Html::beginForm(['site/index'], 'get', ['class' => 'd-inline-block mb-2']);
+        echo Html::hiddenInput('range', $range);
+        echo Html::dropDownList(
+            'granularity',
+            $granularity,
+            ['day' => 'Day', 'week' => 'Week', 'month' => 'Month'],
+            ['class' => 'form-select form-select-sm', 'onchange' => 'this.form.submit()']
+        );
+        echo Html::endForm();
+        ?>
         <div class="row">
             <div class="col-lg-6 col-12">
-                <?php echo Html::beginForm(['site/index'], 'get', ['class' => 'd-inline-block ms-2']);
-                echo Html::hiddenInput('range', $range);
-                echo Html::dropDownList(
-                    'granularity',
-                    $granularity,
-                    ['day' => 'Day', 'week' => 'Week', 'month' => 'Month'],
-                    ['class' => 'form-select form-select-sm', 'onchange' => 'this.form.submit()']
-                );
-                echo Html::endForm();
-                ?>
                 <div class="card rounded-4 p-3">
                     <canvas id="chart1" width="800" height="400"></canvas>
                 </div>
@@ -110,7 +109,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                 </div>
             </div>
         </div>
-        <div class="row mt-4">
+        <div class="row mt-4" style="max-height: 400px;">
             <div class="col-12">
                 <div class="card rounded-4 p-3">
                     <canvas id="chartBar" width="800" height="400"></canvas>
