@@ -5,6 +5,7 @@ namespace backend\services;
 use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\policy\models\Company;
 use common\models\User;
+use DateTime;
 use Yii;
 
 class ProductAnalyticsService
@@ -27,16 +28,13 @@ class ProductAnalyticsService
 	}
 
 	/**
-	 * Returns [ '2023-08' => 14, ... ]  (already existed – kept for convenience)
+	 * Returns [ '2023-08' => 14, ... ]
 	 */
 	public function getSalesCountByMonthAndCompany(?int $from, ?int $to): array
 	{
 		return $this->_getSalesByGranularityAndCompany('YYYY-MM', $from, $to);
 	}
 
-	/* ---------------------------------------------------------
-	   Internal helper that does the actual SQL for every granularity
-	   --------------------------------------------------------- */
 	private function _getSalesByGranularityAndCompany(string $pgFormat, ?int $from, ?int $to): array
 	{
 		$user = Yii::$app->user;
@@ -78,7 +76,7 @@ class ProductAnalyticsService
 
 		$user =  Yii::$app->user;
 		$role = User::getRoleName();
-		$params = [':ps' => 2];          // payment_status = PAID
+		$params = [':ps' => 2];
 		$where = ['payment_status = :ps'];
 
 		if ($from !== null && $to !== null) {
@@ -180,6 +178,27 @@ FROM policy_order ' .
 			$out[$rid] = round(100 * $cnt / $total, 2);
 		}
 		return $out;
+	}
+
+	public function formatDates(array $dates): array
+	{
+		$result = [];
+
+		foreach ($dates as $date) {
+			// full date: YYYY-MM-DD
+			if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+				$dt = DateTime::createFromFormat('Y-m-d', $date);
+				$result[] = $dt ? $dt->format('Y.m.d') : null;
+				// month date
+			} elseif (preg_match('/^\d{4}-\d{2}$/', $date)) {
+				$dt = DateTime::createFromFormat('Y-m', $date);
+				$result[] = $dt ? $dt->format('Y.m') : null;
+			} else {
+				$result[] = $date;
+			}
+		}
+
+		return $result;
 	}
 	public function preparePeriodAndCompanyChartData(array $rows, string $periodLabel): array
 	{

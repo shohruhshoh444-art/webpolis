@@ -80,8 +80,8 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
         <div class="row g-4 mb-2 mt-2">
             <!-- Card 1 : Products Sold -->
             <?= statCard('Total Products', array_sum($stats['products_by_type']), [], 'bxs-shopping-bag-alt', 'primary') ?>
-            <?= statCard('Total Revenue', $stats['total_revenue'], [], 'bx-dollar-circle', 'primary') ?>
             <?= statCard('Total Premium', $stats['total_premium'], [], 'bx bx-money-withdraw', 'primary') ?>
+            <?= statCard('Total Revenue', $stats['total_revenue'], [], 'bx-dollar-circle', 'primary') ?>
 
             <?php if (!User::checkIsAgent()): ?>
                 <?= statCard('Total Agents', $stats['agents_count'], [], 'bx-dollar-circle', 'primary') ?>
@@ -99,13 +99,13 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
         echo Html::endForm();
         ?>
         <div class="row">
-            <div class="col-lg-6 col-12">
-                <div class="card rounded-4 p-3">
+            <div class="col-lg-8 col-12">
+                <div class="card rounded-4 p-3" style="max-height: 400px">
                     <canvas id="chart1" width="800" height="400"></canvas>
                 </div>
             </div>
-            <div class="col-lg-6 col-12">
-                <div class="card rounded-4 p-3">
+            <div class="col-lg-4 col-12">
+                <div class="card rounded-4 p-3" style="height: 400px">
                     <canvas id="chartPie" width="800" height="400"></canvas>
                 </div>
             </div>
@@ -140,6 +140,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
             ds.pointHoverRadius = 6;
         });
 
+        console.log(lineData);
         new Chart(ctxLine, {
             type: 'line',
             data: lineData,

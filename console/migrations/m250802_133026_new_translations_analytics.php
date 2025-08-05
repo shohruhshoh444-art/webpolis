@@ -45,6 +45,10 @@ class m250802_133026_new_translations_analytics extends Migration
             'ru-RU' => 'Доля',
             'uz-UZ' => 'Ulush',
         ],
+        'Total Premium' => [
+            'ru-RU' => 'Общая премия',
+            'uz-UZ'=> 'Jami Premium'
+        ]
     ];
 
     /**
