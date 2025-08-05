@@ -13,17 +13,11 @@ const lineChartPlugins = {
 	},
 	tooltip: {
 		callbacks: {
-
 			title: function(context) {
 				const label = context[0].label;
 				const formatted = str => str.split('-').map((v, i) => i === 0 ? v : v.padStart(2, '0')).reverse().join('.');
 				return formatted(label) // your own formatter
 			},
-			label: function(context) {
-				const label = context.dataset.label || '';
-				const formatted = str => str.split('-').map((v, i) => i === 0 ? v : v.padStart(2, '0')).reverse().join('.');
-				return formatted(label)
-			}
 		},
 		backgroundColor: 'rgba(17, 24, 39, 0.8)',
 		titleFont: {
@@ -45,9 +39,15 @@ const lineChartScales = {
 		},
 		ticks: {
 			callback(value) {
-				const formatted = str => str.split('-').map((v, i) => i === 0 ? v : v.padStart(2, '0')).reverse().join('.');
 				const label = this.getLabelForValue(value);
-				return formatted(label)
+				const parts = label.split('-');
+
+				// remove first two digits of the year
+				parts[0] = parts[0].slice(2);
+
+				const formatted = parts.map((v, i) => i === 0 ? v : v.padStart(2, '0')).reverse().join('.');
+
+				return formatted;
 			},
 			font: {
 				family: "'Inter'",

@@ -84,7 +84,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
             <?= statCard('Total Revenue', $stats['total_revenue'], [], 'bx-dollar-circle', 'primary') ?>
 
             <?php if (!User::checkIsAgent()): ?>
-                <?= statCard('Total Agents', $stats['agents_count'], [], 'bx-dollar-circle', 'primary') ?>
+                <?= statCard('Total Agents', $stats['agents_count'], [], 'bx bxs-user', 'primary') ?>
             <?php endif; ?>
         </div>
 
