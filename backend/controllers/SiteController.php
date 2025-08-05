@@ -96,7 +96,8 @@ class SiteController extends Controller
             $range_val = $range;
         } else {
             $to = time();
-            $from = strtotime('-1 month', $to);
+            $from = strtotime(date('Y-m-01'));
+
             $range_val = date('d.m.Y', $from) . ' dan ' . date('d.m.Y', $to);
         }
 
