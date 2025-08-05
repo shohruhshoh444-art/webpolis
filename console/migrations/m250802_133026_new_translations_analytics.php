@@ -10,8 +10,8 @@ class m250802_133026_new_translations_analytics extends Migration
             'uz-UZ' => 'Statistika',
         ],
         'Total Products' => [
-            'ru-RU' => 'Всего продуктов',
-            'uz-UZ' => 'Jami mahsulotlar',
+            'ru-RU' => 'Всего полиси',
+            'uz-UZ' => 'Jami polislar',
         ],
         'Total Revenue' => [
             'ru-RU' => 'Общий доход',
@@ -21,6 +21,34 @@ class m250802_133026_new_translations_analytics extends Migration
             'ru-RU' => 'Всего агентов',
             'uz-UZ' => 'Jami agentlar',
         ],
+        'Day' => [
+            'ru-RU' => 'День',
+            'uz-UZ' => 'Kun',
+        ],
+        'Week' => [
+            'ru-RU' => 'Неделя',
+            'uz-UZ' => 'Hafta',
+        ],
+        'Month' => [
+            'ru-RU' => 'Месяц',
+            'uz-UZ' => 'Oy',
+        ],
+        'Range' => [
+            'ru-RU' => 'Диапазон',
+            'uz-UZ' => 'Davr',
+        ],
+        'Apply' => [
+            'ru-RU' => 'Применить',
+            'uz-UZ' => 'Qo\'llash',
+        ],
+        'Share' => [
+            'ru-RU' => 'Доля',
+            'uz-UZ' => 'Ulush',
+        ],
+        'Total Premium' => [
+            'ru-RU' => 'Общая премия',
+            'uz-UZ'=> 'Jami Premium'
+        ]
     ];
 
     /**
