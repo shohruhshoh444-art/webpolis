@@ -96,13 +96,13 @@ class SiteController extends Controller
             $range_val = $range;
         } else {
             $to = time();
-            $from = strtotime('-1 year', $to);
+            $from = strtotime('-1 month', $to);
             $range_val = date('d.m.Y', $from) . ' dan ' . date('d.m.Y', $to);
         }
 
         $svc = new ProductAnalyticsService();
 
-        /* ---- 1. LINE CHART (dynamic granularity) ---- */
+        /* linechart */
         switch ($granularity) {
             case 'day':
                 $raw = $svc->getSalesCountByDayAndCompany($from, $to);
@@ -115,17 +115,18 @@ class SiteController extends Controller
         }
         $lineChart = $svc->preparePeriodAndCompanyChartData($raw, $granularity);
 
-        /* ---- 2. BAR CHART – regions with percentages ---- */
+        /* barchart*/
         $regionPct = $svc->getSalesPercentageByRegion($from, $to);
         $barChart = $svc->prepareBarChartByRegionPercent($regionPct);
 
-        /* ---- 3. PIE CHART – companies with percentages ---- */
+        /* pie chart */
         $companyPct = $svc->getSalesPercentageByCompany($from, $to);
         $pieChart = $svc->preparePieChartByCompanyPercent($companyPct);
 
-        /* ---- classic stats cards ---- */
+        // stat cards
         $total_products_by_type = $svc->getSalesByPeriod($from, $to);
         $total_revenue = $svc->getTotalRevenue($from, $to);
+        $total_premium = $svc->getTotalPremium($from, $to);
 
         return $this->render('index', [
             'range' => $range_val,
@@ -138,6 +139,7 @@ class SiteController extends Controller
             'stats' => [
                 'products_by_type' => $total_products_by_type,
                 'total_revenue' => $total_revenue,
+                'total_premium' => $total_premium,
                 'agents_count' => count(User::getAgentList())
             ],
         ]);

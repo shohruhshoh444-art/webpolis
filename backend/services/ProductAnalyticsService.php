@@ -75,6 +75,49 @@ class ProductAnalyticsService
 
 	public function getTotalRevenue(?int $from = null, ?int $to = null): float
 	{
+
+		$user =  Yii::$app->user;
+		$role = User::getRoleName();
+		$params = [':ps' => 2];          // payment_status = PAID
+		$where = ['payment_status = :ps'];
+
+		if ($from !== null && $to !== null) {
+			$where[] = 'created_at BETWEEN :from AND :to';
+			$params[':from'] = $from;
+			$params[':to'] = $to;
+		}
+
+
+		switch ($role) {
+			case 'agent':
+				$params[':user_id'] = $user->id;
+				$where[] = 'user_id = :user_id';
+				break;
+
+			case 'curator':
+				$params[':user_id'] = $user->id;
+				$where[] = 'parent_user_id = :user_id';
+		}
+
+
+		$result = (float) Yii::$app->db->createCommand(
+			'SELECT
+    SUM(
+        total_amount *
+        GREATEST(
+            COALESCE(agent_percent_parent, 0) - COALESCE(agent_percent, 0),
+            0
+        ) / 100.0
+    ) AS pure_income
+FROM policy_order ' .
+				'WHERE ' . implode(' AND ', $where),
+			$params
+		)->queryScalar();
+		return $result;
+	}
+
+	public function getTotalPremium(?int $from = null, ?int $to = null): float
+	{
 		$user = Yii::$app->user;
 		$role = User::getRoleName();
 		$params = [':ps' => 2];          // payment_status = PAID
@@ -101,7 +144,7 @@ class ProductAnalyticsService
 
 		return (float) Yii::$app->db->createCommand(
 			'SELECT COALESCE(SUM(total_amount),0) FROM policy_order ' .
-			'WHERE ' . implode(' AND ', $where),
+				'WHERE ' . implode(' AND ', $where),
 			$params
 		)->queryScalar();
 	}

@@ -13,8 +13,8 @@ function statCard(string $title, $total, array $breakdown, string $icon, string 
     foreach ($breakdown as $_) {
         $colors[] = 'text-bg-' . $palette[count($colors) % count($palette)];
     }
-    ?>
-    <div class="col-md-4 mb-4">
+?>
+    <div class="col-md-3 mb-4">
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-body">
                 <div class="d-flex align-items-center mb-3">
@@ -38,7 +38,7 @@ function statCard(string $title, $total, array $breakdown, string $icon, string 
             </div>
         </div>
     </div>
-    <?php
+<?php
 }
 /* @var $this yii\web\View */
 /* @var $chartData array */
@@ -69,7 +69,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                 'pluginEvents' => [
                     'apply.daterangepicker' => "function(ev, picker){
                 let range = picker.startDate.format('DD.MM.YYYY') +
-                            ' - ' +
+                            ' dan ' +
                             picker.endDate.format('DD.MM.YYYY');
                 window.location.href = window.location.pathname + '?range=' + range;
             }",
@@ -81,6 +81,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
             <!-- Card 1 : Products Sold -->
             <?= statCard('Total Products', array_sum($stats['products_by_type']), [], 'bxs-shopping-bag-alt', 'primary') ?>
             <?= statCard('Total Revenue', $stats['total_revenue'], [], 'bx-dollar-circle', 'primary') ?>
+            <?= statCard('Total Premium', $stats['total_premium'], [], 'bx bx-money-withdraw', 'primary') ?>
 
             <?php if (!User::checkIsAgent()): ?>
                 <?= statCard('Total Agents', $stats['agents_count'], [], 'bx-dollar-circle', 'primary') ?>
@@ -120,7 +121,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
 </div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
         /* linechart */
         const ctxLine = document.getElementById('chart1').getContext('2d');
         const lineData = <?= Json::encode($charts['line']) ?>;
@@ -145,10 +146,19 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                interaction: { intersect: false, mode: 'index' },
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
                 plugins: lineChartPlugins,
                 scales: lineChartScales,
-                elements: { line: { tension: 0.35, borderWidth: 2.5, fill: true } }
+                elements: {
+                    line: {
+                        tension: 0.35,
+                        borderWidth: 2.5,
+                        fill: true
+                    }
+                }
             }
         });
 
@@ -162,7 +172,9 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { display: false },
+                    legend: {
+                        display: false
+                    },
                     tooltip: {
                         callbacks: {
                             label: ctx => `${ctx.formattedValue}%`
@@ -173,7 +185,9 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                 scales: {
                     y: {
                         beginAtZero: true,
-                        ticks: { callback: v => v + '%' }
+                        ticks: {
+                            callback: v => v + '%'
+                        }
                     }
                 }
             }
@@ -197,5 +211,5 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                 }
             }
         });
-    }); 
+    });
 </script>
