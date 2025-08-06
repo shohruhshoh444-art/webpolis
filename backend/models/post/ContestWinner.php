@@ -363,7 +363,7 @@ class ContestWinner extends ActiveRecord
             return null;
         }
         // weight=1 birinchi o'rin → position=0 birinchi rasm
-        $correctPosition = $this->weight - 1;
+        $correctPosition = $this->weight;
         return PostFile::findOne([
             'post_id' => $this->post_id,
             'position' => $correctPosition
