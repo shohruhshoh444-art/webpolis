@@ -14,6 +14,7 @@ use yii\db\Query;
 class AgentSearch extends User
 {
     public $curator_id; // Kurator ID filter uchun
+    public $curator_name;
 
     /**
      * {@inheritdoc}
@@ -22,7 +23,7 @@ class AgentSearch extends User
     {
         return [
             [['id', 'district_id', 'status', 'created_at', 'updated_at', 'curator_id'], 'integer'],
-            [['username', 'first_name', 'last_name', 'middle_name', 'phone', 'address'], 'safe'],
+            [['username', 'first_name', 'last_name', 'middle_name', 'phone', 'address', 'curator_name'], 'safe'],
         ];
     }
 
@@ -44,17 +45,17 @@ class AgentSearch extends User
     public function search($params)
     {
         // Faqat agent rolini olish
-//        $agentIds = (new Query())
-//            ->select(['user_id'])
-//            ->from('auth_assignment')
-//            ->where(['item_name' => 'agent'])
-//            ->column();
+        //        $agentIds = (new Query())
+        //            ->select(['user_id'])
+        //            ->from('auth_assignment')
+        //            ->where(['item_name' => 'agent'])
+        //            ->column();
 
-//        $agentIds = (new Query())
-//            ->select(['aa.user_id::integer'])
-//            ->from('auth_assignment aa')
-//            ->where(['aa.item_name' => 'agent'])
-//            ->column();
+        //        $agentIds = (new Query())
+        //            ->select(['aa.user_id::integer'])
+        //            ->from('auth_assignment aa')
+        //            ->where(['aa.item_name' => 'agent'])
+        //            ->column();
 
         // YANGI KOD (TO'G'RI):
         $agentIds = (new Query())
@@ -67,12 +68,29 @@ class AgentSearch extends User
             ->where(['in', 'id', $agentIds]);
 
         // Agar curator_id berilgan bo'lsa, faqat o'sha kurator agentlari
-//        if (!empty($this->curator_id)) {
-//            $query->andWhere(['user_id' => $this->curator_id]);
-//        }
+        //        if (!empty($this->curator_id)) {
+        //            $query->andWhere(['user_id' => $this->curator_id]);
+        //        }
         // YANGI KOD (TO'G'RI):
         if (!empty($this->curator_id)) {
             $query->andWhere(['user_id' => $this->curator_id]);  // user.user_id = kurator ID
+        }
+
+        $this->load($params);
+
+        if (!empty($this->curator_name)) {
+            $query->andWhere([
+                'in',
+                'user_id',
+                (new \yii\db\Query())
+                    ->select('id')
+                    ->from('user')
+                    ->where([
+                        'or',
+                        ['ilike', 'first_name', $this->curator_name],
+                        ['ilike', 'last_name', $this->curator_name],
+                    ])
+            ]);
         }
 
         $dataProvider = new ActiveDataProvider([
@@ -84,7 +102,6 @@ class AgentSearch extends User
             ],
         ]);
 
-        $this->load($params);
 
         if (!$this->validate()) {
             return $dataProvider;
@@ -109,3 +126,4 @@ class AgentSearch extends User
         return $dataProvider;
     }
 }
+

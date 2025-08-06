@@ -46,11 +46,6 @@ class CuratorController extends Controller
      */
     public function actionIndex()
     {
-        // Faqat administrator ko'ra oladi
-        if (!Yii::$app->user->can('accessAdmin')) {
-            throw new \yii\web\ForbiddenHttpException('Access denied');
-        }
-
         $searchModel = new CuratorSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
@@ -67,11 +62,6 @@ class CuratorController extends Controller
      */
     public function actionMyAgents()
     {
-        // Kurator yoki Admin ko'ra oladi
-        if (!Yii::$app->user->can('accessCurator') && !Yii::$app->user->can('accessAdmin')) {
-            throw new \yii\web\ForbiddenHttpException('Access denied');
-        }
-
         $searchModel = new AgentSearch();
 
         // Agar kurator bo'lsa, faqat o'zi yaratgan agentlar
