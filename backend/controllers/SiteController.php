@@ -85,142 +85,64 @@ class SiteController extends Controller
     public function actionIndex()
     {
         $range = Yii::$app->request->get('range');
-        $from = null;
-        $to = null;
-        $range_val = '';
+        $granularity = Yii::$app->request->get('granularity', 'day'); // day|week|month
 
+        $from = $to = null;
+        $range_val = '';
         if ($range) {
-            $dates = explode(' - ', $range);
-            if (count($dates) == 2) {
-                $from = strtotime($dates[0]);
-                $to = strtotime($dates[1]) + 86399; // end of day
-                $range_val = $range;
-            }
+            [$d1, $d2] = explode(' dan ', $range);
+            $from = strtotime($d1);
+            $to = strtotime($d2) + 86399;
+            $range_val = $range;
         } else {
             $to = time();
-            $from = strtotime('-1 year', $to);
-            $range_val = date('d.m.Y', $from) . ' - ' . date('d.m.Y', $to);
+            $from = strtotime(date('Y-m-01'));
+
+            $range_val = date('d.m.Y', $from) . ' dan ' . date('d.m.Y', $to);
         }
 
         $svc = new ProductAnalyticsService();
-        $per_month_by_company_data = $svc->getSalesCountByMonthAndCompany($from, $to);
-        $per_month_by_company_chart_data = $svc->prepareMonthAndCompanyChartData($per_month_by_company_data);
 
-        $per_month_by_region = $svc->getSalesCountByRegion($from, $to);
-        $per_month_by_region_chart_data = $svc->prepareBarChartByRegion($per_month_by_region);
+        /* linechart */
+        switch ($granularity) {
+            case 'day':
+                $raw = $svc->getSalesCountByDayAndCompany($from, $to);
+                break;
+            case 'week':
+                $raw = $svc->getSalesCountByWeekAndCompany($from, $to);
+                break;
+            default:
+                $raw = $svc->getSalesCountByMonthAndCompany($from, $to);
+        }
+        $lineChart = $svc->preparePeriodAndCompanyChartData($raw, $granularity);
 
+        /* barchart*/
+        $regionPct = $svc->getSalesPercentageByRegion($from, $to);
+        $barChart = $svc->prepareBarChartByRegionPercent($regionPct);
+
+        /* pie chart */
+        $companyPct = $svc->getSalesPercentageByCompany($from, $to);
+        $pieChart = $svc->preparePieChartByCompanyPercent($companyPct);
+
+        // stat cards
         $total_products_by_type = $svc->getSalesByPeriod($from, $to);
         $total_revenue = $svc->getTotalRevenue($from, $to);
-
-
-        $chart_style = [
-            PolicyOrder::PRODUCT_TYPE_OSGO => [
-                'backgroundColor' => 'rgba(54,162,235, 0.8)',
-                'borderColor' => 'rgba(54,162,235, 1)',
-                'borderWidth' => 1,
-            ],
-
-            PolicyOrder::PRODUCT_TYPE_OSGOR => [
-                'backgroundColor' => 'rgba(254,99,131, 0.8)',
-                'borderColor' => 'rgba(254,99,131, 1)',
-                'borderWidth' => 1,
-            ], // YANGI QATOR'LAR QO'SHING:
-            PolicyOrder::PRODUCT_TYPE_OSGO_LIMIT => [
-                'backgroundColor' => 'rgba(153,102,255, 0.8)',
-                'borderColor' => 'rgba(153,102,255, 1)',
-                'borderWidth' => 1,
-            ],
-            PolicyOrder::PRODUCT_TYPE_OSGOP => [
-                'backgroundColor' => 'rgba(255,204,86, 0.8)',
-                'borderColor' => 'rgba(255,204,86, 1)',
-                'borderWidth' => 1,
-            ],
-            PolicyOrder::PRODUCT_TYPE_SPORT => [
-                'backgroundColor' => 'rgba(54,162,235, 0.8)',
-                'borderColor' => 'rgba(54,162,235, 1)',
-                'borderWidth' => 1,
-            ],
-            PolicyOrder::PRODUCT_TYPE_DOCUMENT => [
-                'backgroundColor' => 'rgba(254,99,131, 0.8)',
-                'borderColor' => 'rgba(254,99,131, 1)',
-                'borderWidth' => 1,
-            ],
-            PolicyOrder::PRODUCT_TYPE_ACCIDENT => [
-                'backgroundColor' => 'rgba(255,204,86, 0.8)',
-                'borderColor' => 'rgba(255,204,86, 1)',
-                'borderWidth' => 1,
-            ],
-            PolicyOrder::PRODUCT_TYPE_TRAVEL => [
-                'backgroundColor' => 'rgba(54,162,235, 0.8)',
-                'borderColor' => 'rgba(54,162,235, 1)',
-                'borderWidth' => 1,
-            ],
-        ];
-        $userID = Yii::$app->user->id;
-        $query = PolicyOrder::find()
-            ->select(['COUNT(*) AS cnt', 'type'])
-            ->andWhere(['payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
-        if (Yii::$app->user->can('agent')) {
-            $query->andWhere(['user_id' => $userID]);
-        }
-        $data_chart = $query->groupBy(['type'])
-            ->indexBy(['type'])
-            ->asArray()
-            ->all();
-
-        $data = [
-            'pie_values' => [],
-            'bar' => [
-                'labels' => [],
-                'items' => [],
-            ],
-        ];
-        $data['pie_labels'] = array_keys($data_chart);
-        foreach ($data_chart ?? [] as $key => $value) {
-            $data['pie_values'][] = $value['cnt'];
-        }
-        foreach ($data['pie_labels'] ?? [] as $key => $type) {
-            $data['pie_labels'][$key] = PolicyOrder::getProductsListAsArray($type);
-        }
-
-        $timestamp = strtotime("-6 month");
-
-        $query = PolicyOrder::find()
-            ->select(["to_char(to_timestamp(created_at), 'YYYY-MM') AS year_month", 'COUNT(*) AS cnt', 'type'])
-            ->andWhere(['payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID])
-            ->andWhere(['>=', 'created_at', $timestamp]);
-        if (Yii::$app->user->can('agent')) {
-            $query->andWhere(['user_id' => $userID]);
-        }
-
-        $data_chart_2 = $query->groupBy(['year_month', 'type'])
-            ->orderBy(['year_month' => SORT_ASC])
-            ->asArray()
-            ->all();
-        $data_bar = [];
-        foreach ($data_chart_2 ?? [] as $key => $item) {
-            if (!in_array($item['year_month'], $data['bar']['labels'])) {
-                $data['bar']['labels'][] = $item['year_month'];
-            }
-            $data_bar[$item['type']][] = $item['cnt'];
-        }
-
-        foreach ($data_bar ?? [] as $type => $items) {
-            $style = $chart_style[$type];
-            $style['label'] = PolicyOrder::getProductsListAsArray($type);
-            $style['data'] = $items;
-            $data['bar']['items'][] = $style;
-        }
+        $total_premium = $svc->getTotalPremium($from, $to);
 
         return $this->render('index', [
             'range' => $range_val,
-            'data' => $data,
-            'charts' => ['chart_1' => $per_month_by_company_chart_data, 'chart_2' => $per_month_by_region_chart_data],
+            'granularity' => $granularity,
+            'charts' => [
+                'line' => $lineChart,
+                'bar' => $barChart,
+                'pie' => $pieChart,
+            ],
             'stats' => [
                 'products_by_type' => $total_products_by_type,
                 'total_revenue' => $total_revenue,
+                'total_premium' => $total_premium,
                 'agents_count' => count(User::getAgentList())
-            ]
+            ],
         ]);
     }
 
