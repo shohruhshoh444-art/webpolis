@@ -677,18 +677,6 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
             </div>
         </div>
 
-        <!-- Granularity selector - Site/index dan nusxa -->
-        <?php echo Html::beginForm(['index'], 'get', ['class' => 'd-inline-block mb-2']);
-        echo Html::hiddenInput('range', $range);
-        echo Html::dropDownList(
-                'granularity',
-                $granularity,
-                ['day' => Yii::t('backend', 'Day'), 'week' => Yii::t('backend', 'Week'), 'month' => Yii::t('backend', 'Month')],
-                ['class' => 'form-select form-select-sm', 'onchange' => 'this.form.submit()']
-        );
-        echo Html::endForm();
-        ?>
-
         <!-- Table Section -->
         <div class="table-container">
             <div class="table-responsive">
@@ -886,6 +874,18 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                 </table>
             </div>
         </div>
+
+        <!-- Granularity selector - Site/index dan nusxa -->
+        <?php echo Html::beginForm(['index'], 'get', ['class' => 'd-inline-block mb-2']);
+        echo Html::hiddenInput('range', $range);
+        echo Html::dropDownList(
+                'granularity',
+                $granularity,
+                ['day' => Yii::t('backend', 'Day'), 'week' => Yii::t('backend', 'Week'), 'month' => Yii::t('backend', 'Month')],
+                ['class' => 'form-select form-select-sm', 'onchange' => 'this.form.submit()']
+        );
+        echo Html::endForm();
+        ?>
 
         <!-- Charts Section - Site/index dan aynan nusxa -->
         <div class="row">
