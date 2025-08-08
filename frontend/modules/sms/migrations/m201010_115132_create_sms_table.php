@@ -35,6 +35,7 @@ class m201010_115132_create_sms_table extends Migration
             'status' => $this->string()->defaultValue(Sms::STATUS_NOT_VERIFIED),
             'error_code' => $this->string(),
             'error_description' => $this->text(),
+            'schedule_at' => $this->dateTime(),
             'created_at' => $this->dateTime(),
             'updated_at' => $this->dateTime(),
             'created_by' => $this->integer()->null(),
