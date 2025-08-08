@@ -4,6 +4,7 @@ namespace backend\services;
 
 use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\policy\models\Company;
+use common\library\payment\models\PaymentTransaction;
 use common\models\User;
 use DateTime;
 use Yii;
@@ -527,4 +528,36 @@ FROM policy_order ' .
 			]
 		];
 	}
+
+
+    // 🔧 YANGI: Bar chart uchun ProductAnalyticsService dan kelgan ma'lumotni formatga keltirish
+    public function prepareBarChartFromSalesData($salesData)
+    {
+        $labels = [];
+        $data = [];
+        $bgColors = [];
+        $palette = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#06B6D4', '#F97316', '#84CC16'];
+
+        $i = 0;
+        foreach ($salesData as $type => $count) {
+            $labels[] = ucfirst(str_replace('_', ' ', $type));
+            $data[] = (int)$count;
+            $bgColors[] = $palette[$i % count($palette)];
+            $i++;
+        }
+
+        return [
+            'labels' => $labels,
+            'datasets' => [
+                [
+                    'label' => 'Mahsulot turlari',
+                    'data' => $data,
+                    'backgroundColor' => $bgColors,
+                    'borderWidth' => 1,
+                    'borderRadius' => 4,
+                    'barThickness' => 32,
+                ]
+            ]
+        ];
+    }
 }

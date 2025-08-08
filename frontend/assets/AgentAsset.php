@@ -15,9 +15,11 @@ class AgentAsset extends AssetBundle
     public $css = [
         'css/sidebars.css',
         'css/dashboard.css',
+        'css/lightbox.css',
     ];
     public $js = [
         'js/sidebars.js',
+        'js/lightbox.js',
     ];
     public $depends = [
         'frontend\assets\V1AgentAsset',

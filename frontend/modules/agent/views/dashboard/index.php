@@ -13,42 +13,28 @@ use yii\web\View;
 
 /**
  * @var $this yii\web\View
- * @var $data_chart array
- * @var $data array
  * @var $data_agent array
  * @var $referral_url string
  * @var $searchModel backend\modules\policy\models\search\PolicyOrderSearch
  * @var $dataProvider yii\data\ActiveDataProvider
  * @var $companies array
- * @var $companyData array              // YANGI
- * @var $activeProducts array           // YANGI
- * @var $productTitles array            // YANGI
- * @var $productMapping array           // YANGI
- * @var $chartColors array              // YANGI
- * @var $chartConfig array              // YANGI
- * @var $tableConfig array              // YANGI
+ * @var $companyData array
+ * @var $activeProducts array
+ * @var $productTitles array
+ * @var $productMapping array
+ * @var $tableConfig array
+ * @var $charts array
+ * @var $range string
+ * @var $granularity string
  */
-
 
 $this->title = Yii::t('menu_items', 'Report');
 $this->params['customer'] = true;
 $this->params['breadcrumbs'][] = $this->title;
 
+
 // Get request parameters
 $params = Yii::$app->request->get();
-
-// Prepare data for charts
-$chartData = [
-    'pie' => [
-        'labels' => $data['pie_labels'] ?? [],
-        'values' => $data['pie_values'] ?? [],
-        'colors' => $chartColors ?? [], // YANGI
-    ],
-    'bar' => [
-        'labels' => $data['bar']['labels'] ?? [],
-        'items' => $data['bar']['items'] ?? [],
-    ]
-];
 
 // Calculate totals
 $totalSold = 0;
@@ -60,23 +46,6 @@ foreach ($data_agent as $agent) {
     $totalAgentEarning += $agent['total_agent_earning'];
     $processedProducts[] = $agent['type_group'];
 }
-
-
-// DEBUG: Ma'lumotlarni tekshirish
-echo "<!-- DEBUG: Companies count: " . count($companies ?? []) . " -->";
-echo "<!-- DEBUG: CompanyAverages: " . json_encode($companyAverages ?? []) . " -->";
-
-// Element mavjudligini tekshirish
-//if (YII_DEBUG) {
-//    $this->registerJs("
-//    console.log('=== DEBUGGING START ===');
-//    console.log('Company selector element:', document.getElementById('company-selector'));
-//    console.log('Companies data:', " . Json::encode($companies ?? []) . ");
-//    console.log('Company data raw:', " . Json::encode($companyData ?? []) . ");
-//    console.log('=== DEBUGGING END ===');
-//    ", \yii\web\View::POS_READY);
-//}
-
 
 // Register modern CSS
 $css = <<<CSS
@@ -174,6 +143,13 @@ $css = <<<CSS
     font-size: 0.875rem;
     font-weight: 500;
 }
+
+/* Chart cards - Site/index uchun mos */
+.card.rounded-4 {
+    border-radius: var(--border-radius) !important;
+}
+
+/* Chart titles removed - Site/index da yo'q */
 
 /* Filter section */
 .filter-section {
@@ -419,35 +395,10 @@ $css = <<<CSS
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
 }
+
 .agent-earning {
-    color: #165AB7 !important;  /* Yashil rang - agent daromadi uchun */
+    color: #165AB7 !important;
     font-weight: 500;
-}
-/* Charts section */
-.charts-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-    gap: 1.5rem;
-    margin-top: 2rem;
-}
-
-.chart-card {
-    background: white;
-    border-radius: var(--border-radius);
-    padding: 1.5rem;
-    box-shadow: var(--card-shadow);
-}
-
-.chart-card h3 {
-    margin: 0 0 1.5rem;
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: #1e293b;
-}
-
-.chart-wrapper {
-    position: relative;
-    height: 300px;
 }
 
 /* Empty state */
@@ -583,10 +534,6 @@ $css = <<<CSS
         font-size: 0.65rem;
     }
     
-    .charts-container {
-        grid-template-columns: 1fr;
-    }
-    
     .table-container {
         margin: 0;
     }
@@ -629,6 +576,13 @@ $css = <<<CSS
 CSS;
 
 $this->registerCss($css);
+
+
+/* @var $this yii\web\View */
+/* @var $chartData array */
+/* @var $range string */
+$this->registerJsFile('@web/js/chart.min.js', ['position' => \yii\web\View::POS_HEAD, 'type' => 'module']);
+$this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::POS_HEAD]);
 ?>
 
     <!-- Page Header -->
@@ -672,9 +626,9 @@ $this->registerCss($css);
             <div class="row align-items-end">
                 <div class="col-lg-4 col-md-6">
                     <?php $form = ActiveForm::begin([
-                        'id' => 'date-range-form',
-                        'action' => Url::to(['index']),
-                        'method' => 'GET',
+                            'id' => 'date-range-form',
+                            'action' => Url::to(['index']),
+                            'method' => 'GET',
                     ]); ?>
 
                     <div class="date-range-container">
@@ -687,27 +641,27 @@ $this->registerCss($css);
                         } ?>
 
                         <?= $form->field($searchModel, 'dateRange', [
-                            'addon' => ['prepend' => ['content' => '<i class="bx bx-calendar bx-sm"></i>']],
-                            'options' => ['class' => 'drp-container']
+                                'addon' => ['prepend' => ['content' => '<i class="bx bx-calendar bx-sm"></i>']],
+                                'options' => ['class' => 'drp-container']
                         ])->widget(DateRangePicker::class, [
-                            'convertFormat' => true,
-                            'pluginOptions' => [
-                                'locale' => [
-                                    'format' => 'd.m.Y',
-                                    'separator' => ' dan ',
-                                    'applyLabel' => 'Qo\'llash',
-                                    'cancelLabel' => 'Bekor qilish',
+                                'convertFormat' => true,
+                                'pluginOptions' => [
+                                        'locale' => [
+                                                'format' => 'd.m.Y',
+                                                'separator' => ' dan ',
+                                                'applyLabel' => 'Qo\'llash',
+                                                'cancelLabel' => 'Bekor qilish',
+                                        ],
+                                        'opens' => 'left',
+                                        'drops' => 'down',
                                 ],
-                                'opens' => 'left',
-                                'drops' => 'down',
-                            ],
-                            'pluginEvents' => [
-                                "apply.daterangepicker" => "function() { $('#date-range-form').submit(); }",
-                                "cancel.daterangepicker" => "function() { 
+                                'pluginEvents' => [
+                                        "apply.daterangepicker" => "function() { $('#date-range-form').submit(); }",
+                                        "cancel.daterangepicker" => "function() { 
                                 $('#policyordersearch-daterange').val('');
                                 $('#date-range-form').submit();
                             }",
-                            ],
+                                ],
                         ])->label(Yii::t('app', 'Davr tanlash')) ?>
                     </div>
 
@@ -715,12 +669,26 @@ $this->registerCss($css);
                 </div>
 
                 <div class="col-lg-8 col-md-6 text-end">
+                    <!-- Export section -->
                     <div class="export-section mb-3">
                         <!-- Export buttons -->
                     </div>
                 </div>
             </div>
         </div>
+
+        <!-- Granularity selector - Site/index dan nusxa -->
+        <?php echo Html::beginForm(['index'], 'get', ['class' => 'd-inline-block mb-2']);
+        echo Html::hiddenInput('range', $range);
+        echo Html::dropDownList(
+                'granularity',
+                $granularity,
+                ['day' => Yii::t('backend', 'Day'), 'week' => Yii::t('backend', 'Week'), 'month' => Yii::t('backend', 'Month')],
+                ['class' => 'form-select form-select-sm', 'onchange' => 'this.form.submit()']
+        );
+        echo Html::endForm();
+        ?>
+
         <!-- Table Section -->
         <div class="table-container">
             <div class="table-responsive">
@@ -748,12 +716,11 @@ $this->registerCss($css);
                     <?php $total_agent_earning = 0; ?>
                     <?php $table_index = 1; ?>
 
-
                     <!-- ===== YANGI: 4 ta FIXED OSGO QATORLARI ===== -->
                     <?php
                     $fixedOsgoTypes = [
-                        'osgo' => 'osgo',
-                        'osgo_limit' => 'osgo_limit',
+                            'osgo' => 'osgo',
+                            'osgo_limit' => 'osgo_limit',
                     ];
 
                     // Agent sotgan type'larni mapping qilish
@@ -790,8 +757,10 @@ $this->registerCss($css);
                                 <td class="text-center company-cell">
                                     <?php if ($productData && $productData['policy_count'] > 0): ?>
                                         <div class="company-percent success">
-                                            <small class="policy-count"><?= number_format($productData['total_sold'], 0, '.', ' ') ?> so'm</small>
-                                            <small class="agent-earning"><?= number_format($productData['total_earning'], 0, '.', ' ') ?> so'm</small>
+                                            <small class="policy-count"><?= number_format($productData['total_sold'], 0, '.', ' ') ?>
+                                                so'm</small>
+                                            <small class="agent-earning"><?= number_format($productData['total_earning'], 0, '.', ' ') ?>
+                                                so'm</small>
                                             <small class="policy-count">(<?= $productData['policy_count'] ?> ta)</small>
                                         </div>
                                     <?php else: ?>
@@ -823,10 +792,7 @@ $this->registerCss($css);
                             <?php
                             $productSlug = $product->slug;
 
-//                            if (in_array($productSlug, ['osgo_other', 'osgo_limit_city', 'osgo_limit_other'])) {
-//                                continue;
-//                            }
-                            if (in_array($productSlug, ['osgo','osgo_limit'])) {
+                            if (in_array($productSlug, ['osgo', 'osgo_limit'])) {
                                 continue;
                             }
 
@@ -852,8 +818,10 @@ $this->registerCss($css);
                                             data-product="<?= $productSlug ?>">
                                             <?php if ($productData && $productData['policy_count'] > 0): ?>
                                                 <div class="company-percent success">
-                                                    <small class="policy-count"><?= number_format($productData['total_sold'], 0, '.', ' ') ?> so'm</small>
-                                                    <small class="agent-earning"><?= number_format($productData['total_earning'], 0, '.', ' ') ?> so'm</small>
+                                                    <small class="policy-count"><?= number_format($productData['total_sold'], 0, '.', ' ') ?>
+                                                        so'm</small>
+                                                    <small class="agent-earning"><?= number_format($productData['total_earning'], 0, '.', ' ') ?>
+                                                        so'm</small>
                                                     <small class="policy-count">(<?= $productData['policy_count'] ?>
                                                         ta)</small>
                                                 </div>
@@ -880,9 +848,6 @@ $this->registerCss($css);
                         </td>
                         <td class="text-right font-bold number-format"><?= number_format($totalSold, 0, '.', ' ') ?></td>
                         <td class="text-right font-bold number-format"><?= number_format($totalAgentEarning, 0, '.', ' ') ?></td>
-<!--                        <td class="text-right font-bold">-->
-<!--                            --><?php //= $totalSold > 0 ? round(($totalAgentEarning / $totalSold) * 100, 1) : 0 ?><!--%-->
-<!--                        </td>-->
 
                         <!-- 🔧 DINAMIK: Har kampaniya uchun jami -->
                         <?php foreach ($companies as $company): ?>
@@ -922,200 +887,170 @@ $this->registerCss($css);
             </div>
         </div>
 
-
-        <!-- Charts Section -->
-        <?php if (!empty($chartData['pie']['labels']) || !empty($chartData['bar']['labels'])): ?>
-            <div class="charts-container">
-                <?php if (!empty($chartData['pie']['labels'])): ?>
-                    <div class="chart-card">
-                        <h3>
-                            <i class="bx bx-pie-chart-alt-2 me-2"></i>
-                            <?= Yii::t('frontend', 'Sug\'urta turlari bo\'yicha taqsimot') ?>
-                        </h3>
-                        <div class="chart-wrapper">
-                            <canvas id="pieChart"></canvas>
-                        </div>
-                    </div>
-                <?php endif; ?>
-
-                <?php if (!empty($chartData['bar']['labels'])): ?>
-                    <div class="chart-card">
-                        <h3>
-                            <i class="bx bx-bar-chart-alt-2 me-2"></i>
-                            <?= Yii::t('frontend', '6 oylik dinamika') ?>
-                        </h3>
-                        <div class="chart-wrapper">
-                            <canvas id="barChart"></canvas>
-                        </div>
-                    </div>
-                <?php endif; ?>
+        <!-- Charts Section - Site/index dan aynan nusxa -->
+        <div class="row">
+            <div class="col-lg-8 col-12">
+                <div class="card rounded-4 p-3" style="max-height: 400px">
+                    <canvas id="chart1" width="800" height="400"></canvas>
+                </div>
             </div>
-        <?php else: ?>
-            <div class="empty-state">
-                <i class="bx bx-chart"></i>
-                <p>Chart ma'lumotlari yo'q</p>
+            <div class="col-lg-4 col-12">
+                <div class="card rounded-4 p-3" style="height: 400px">
+                    <canvas id="chartPie" width="800" height="400"></canvas>
+                </div>
             </div>
-        <?php endif; ?>
+        </div>
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card rounded-4 p-3" style="max-height: 400px;">
+                    <canvas id="chartBar" width="800" height="400"></canvas>
+                </div>
+            </div>
+        </div>
     </div>
+
 <?php
-// Faqat Chart.js register qilish
-$this->registerJsFile('https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js', [
-    'position' => View::POS_HEAD
-]);
 
-$chartDataJson = Json::encode($chartData);
-
-// SHU QATORLARNI QO'SHING:
+// CSS va JavaScript fayllarni yuklash
 $this->registerCssFile('https://code.jquery.com/ui/1.13.2/themes/ui-lightness/jquery-ui.css');
 $this->registerJsFile('https://code.jquery.com/ui/1.13.2/jquery-ui.min.js', [
-    'depends' => [\yii\web\JqueryAsset::class]
+        'depends' => [\yii\web\JqueryAsset::class]
+]);
+$this->registerJsFile('https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js', [
+        'depends' => [\yii\web\JqueryAsset::class]
 ]);
 
-// 🔧 YANGI TABLE ENHANCEMENT JavaScript
-$chartDataJson = Json::encode($chartData);
-$companyDataJson = Json::encode($companyData ?? []);
-$productMappingJson = Json::encode($productMapping ?? []);
-$chartConfigJson = Json::encode($chartConfig ?? []);
-
-// 🔧 YANGI TUZATILGAN JavaScript blok
+// JavaScript blok - CDN Chart.js uchun
 $this->registerJs("
-// Global data
-window.chartData = {$chartDataJson};
-window.companyData = {$companyDataJson};
-window.productMapping = {$productMappingJson};
-window.chartConfig = {$chartConfigJson};
+// Chart utils - local file o'rniga
+const lineChartPlugins = {
+    legend: {
+        display: true,
+        position: 'top'
+    },
+    tooltip: {
+        mode: 'index',
+        intersect: false,
+    }
+};
 
-console.log('🎯 All data loaded:', {
-    chartData: window.chartData,
-    companyData: window.companyData,
-    productMapping: window.productMapping,
-    chartConfig: window.chartConfig
-});
+const lineChartScales = {
+    x: {
+        display: true,
+        grid: {
+            display: false
+        }
+    },
+    y: {
+        display: true,
+        beginAtZero: true,
+        grid: {
+            color: '#f1f5f9'
+        }
+    }
+};
 
-// DOM ready
-document.addEventListener('DOMContentLoaded', function() {
-    console.log('📱 Dynamic table initialization started');
-    
-    // Initialize charts
-    initializeCharts();
-    
+if (document.readyState == 'complete' || document.readyState == 'interactive' ) {
+    loadCharts();
+}
+else {
+    document.addEventListener('DOMContentLoaded', loadCharts);
+}
+
+function loadCharts() {
+    /* linechart */
+    const ctxLine = document.getElementById('chart1').getContext('2d');
+    const lineData = " . Json::encode($charts['line']) . ";
+    const palette = [
+        '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6',
+        '#06B6D4', '#F97316', '#84CC16', '#EC4899', '#6366F1'
+    ];
+
+    lineData.datasets.forEach((ds, i) => {
+        ds.borderColor = palette[i % palette.length];
+        ds.backgroundColor = palette[i % palette.length] + '20';
+        ds.pointBackgroundColor = palette[i % palette.length];
+        ds.pointBorderColor = '#fff';
+        ds.pointBorderWidth = 2;
+        ds.pointRadius = 4;
+        ds.pointHoverRadius = 6;
+    });
+
+    console.log(lineData);
+    new Chart(ctxLine, {
+        type: 'line',
+        data: lineData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            },
+            plugins: lineChartPlugins,
+            scales: lineChartScales,
+            elements: {
+                line: {
+                    tension: 0.35,
+                    borderWidth: 2.5,
+                    fill: true
+                }
+            }
+        }
+    });
+
+    /* barchart */
+    const ctxBar = document.getElementById('chartBar').getContext('2d');
+    const barData = " . Json::encode($charts['bar']) . ";
+    new Chart(ctxBar, {
+        type: 'bar',
+        data: barData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => `\${ctx.formattedValue}%`
+                    }
+                }
+
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: v => v + '%'
+                    }
+                }
+            }
+        }
+    });
+
+    /* piechart */
+    const ctxPie = document.getElementById('chartPie').getContext('2d');
+    const pieData = " . Json::encode($charts['pie']) . ";
+    new Chart(ctxPie, {
+        type: 'pie',
+        data: pieData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: ctx => `\${ctx.label}: \${ctx.formattedValue}%`
+                    }
+                }
+            }
+        }
+    });
+
     // Initialize table enhancements
     initializeTableEnhancements();
-    
-    console.log('✅ Dynamic table ready');
-});
-
-// Chart initialization
-function initializeCharts() {
-    // Pie Chart with dynamic colors
-    const pieCtx = document.getElementById('pieChart');
-    if (pieCtx && window.chartData && window.chartData.pie && window.chartData.pie.labels && window.chartData.pie.labels.length > 0) {
-        const colors = window.chartData.pie.colors && window.chartData.pie.colors.length > 0 
-            ? window.chartData.pie.colors 
-            : ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#06b6d4'];
-            
-        new Chart(pieCtx, {
-            type: 'doughnut',
-            data: {
-                labels: window.chartData.pie.labels,
-                datasets: [{
-                    data: window.chartData.pie.values,
-                    backgroundColor: colors,
-                    borderWidth: 2,
-                    borderColor: '#ffffff',
-                    hoverBorderWidth: 3,
-                    hoverBorderColor: '#ffffff'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { 
-                    legend: { 
-                        position: 'bottom',
-                        labels: {
-                            padding: 15,
-                            usePointStyle: true,
-                            pointStyle: 'circle'
-                        }
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                const label = context.label || '';
-                                const value = context.parsed || 0;
-                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                                const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
-                                return label + ': ' + value + ' (' + percentage + '%)';
-                            }
-                        }
-                    }
-                },
-                animation: {
-                    animateRotate: (window.chartConfig && window.chartConfig.enable_animations !== false),
-                    animateScale: (window.chartConfig && window.chartConfig.enable_animations !== false),
-                    duration: 1000
-                }
-            }
-        });
-        console.log('✅ Pie chart created with', colors.length, 'colors');
-    }
-    
-    // Bar Chart
-    const barCtx = document.getElementById('barChart');
-    if (barCtx && window.chartData && window.chartData.bar && window.chartData.bar.labels && window.chartData.bar.labels.length > 0) {
-        const gradient = barCtx.getContext('2d').createLinearGradient(0, 0, 0, 300);
-        gradient.addColorStop(0, 'rgba(59, 130, 246, 0.8)');
-        gradient.addColorStop(1, 'rgba(59, 130, 246, 0.2)');
-        
-        new Chart(barCtx, {
-            type: 'bar',
-            data: {
-                labels: window.chartData.bar.labels,
-                datasets: [{
-                    label: 'Daromad',
-                    data: window.chartData.bar.items,
-                    backgroundColor: gradient,
-                    borderColor: 'rgba(59, 130, 246, 1)',
-                    borderWidth: 2,
-                    borderRadius: 8,
-                    borderSkipped: false,
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { 
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                const value = context.parsed.y || 0;
-                                return 'Daromad: ' + value.toLocaleString() + ' so\\'m';
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: { color: 'rgba(0, 0, 0, 0.1)' },
-                        ticks: {
-                            callback: function(value) {
-                                return value.toLocaleString();
-                            }
-                        }
-                    },
-                    x: { grid: { display: false } }
-                },
-                animation: {
-                    duration: (window.chartConfig && window.chartConfig.enable_animations !== false) ? 1000 : 0,
-                    easing: 'easeInOutQuart'
-                }
-            }
-        });
-        console.log('✅ Bar chart created');
-    }
 }
 
 // Table enhancements
@@ -1166,22 +1101,6 @@ function initializeTableEnhancements() {
         });
     });
     
-    // Tooltip for company data
-    companyCells.forEach(function(cell) {
-        const companyId = cell.getAttribute('data-company');
-        const productType = cell.getAttribute('data-product');
-        
-        if (companyId && productType) {
-            cell.addEventListener('mouseenter', function() {
-                showCompanyTooltip(cell, companyId, productType);
-            });
-            
-            cell.addEventListener('mouseleave', function() {
-                hideCompanyTooltip();
-            });
-        }
-    });
-    
     // Mobile swipe hint
     if (window.innerWidth <= 768) {
         showMobileSwipeHint();
@@ -1196,9 +1115,9 @@ function highlightCompanyColumn(columnIndex, highlight) {
     
     rows.forEach(function(row) {
         const cells = row.querySelectorAll('td');
-        const targetCell = cells[5 + columnIndex]; // 5 = fixed columns before company columns
+        const targetCell = cells[4 + columnIndex]; // 4 = fixed columns before company columns
         
-        if (targetCell && targetCell.classList.contains('company-cell') || targetCell && targetCell.classList.contains('company-total')) {
+        if (targetCell && (targetCell.classList.contains('company-cell') || targetCell.classList.contains('company-total'))) {
             if (highlight) {
                 targetCell.style.backgroundColor = '#e0f2fe';
                 targetCell.style.transform = 'scale(1.02)';
@@ -1209,71 +1128,6 @@ function highlightCompanyColumn(columnIndex, highlight) {
             }
         }
     });
-}
-
-// Company tooltip
-let tooltipTimeout;
-function showCompanyTooltip(cell, companyId, productType) {
-    clearTimeout(tooltipTimeout);
-    
-    // Get company data from global variable
-    const companyData = window.companyData && window.companyData[companyId] && window.companyData[companyId][productType];
-    
-    if (!companyData || !companyData.policy_count || companyData.policy_count === 0) {
-        return; // Don't show tooltip for empty data
-    }
-    
-    // Create tooltip
-    const tooltip = document.createElement('div');
-    tooltip.className = 'company-tooltip';
-    tooltip.innerHTML = 
-        '<div class=\"tooltip-content\">' +
-        '<strong>' + companyData.avg_percent + '%</strong><br>' +
-        '<small>Polislar: ' + companyData.policy_count + ' ta</small><br>' +
-        '<small>Summa: ' + companyData.total_sold.toLocaleString() + ' so\\'m</small><br>' +
-        '<small>Daromad: ' + companyData.total_earning.toLocaleString() + ' so\\'m</small>' +
-        '</div>';
-    
-    // Style tooltip
-    tooltip.style.cssText = 
-        'position: absolute;' +
-        'background: #1f2937;' +
-        'color: white;' +
-        'padding: 8px 12px;' +
-        'border-radius: 6px;' +
-        'font-size: 12px;' +
-        'z-index: 1000;' +
-        'box-shadow: 0 4px 6px rgba(0,0,0,0.1);' +
-        'pointer-events: none;' +
-        'opacity: 0;' +
-        'transition: opacity 0.2s ease;';
-    
-    document.body.appendChild(tooltip);
-    
-    // Position tooltip
-    const rect = cell.getBoundingClientRect();
-    tooltip.style.left = rect.left + (rect.width / 2) - (tooltip.offsetWidth / 2) + 'px';
-    tooltip.style.top = rect.top - tooltip.offsetHeight - 8 + 'px';
-    
-    // Show tooltip
-    setTimeout(function() { tooltip.style.opacity = '1'; }, 10);
-    
-    // Store reference
-    window.currentTooltip = tooltip;
-}
-
-function hideCompanyTooltip() {
-    tooltipTimeout = setTimeout(function() {
-        if (window.currentTooltip) {
-            window.currentTooltip.style.opacity = '0';
-            setTimeout(function() {
-                if (window.currentTooltip && window.currentTooltip.parentNode) {
-                    window.currentTooltip.parentNode.removeChild(window.currentTooltip);
-                }
-                window.currentTooltip = null;
-            }, 200);
-        }
-    }, 100);
 }
 
 // Mobile swipe hint
