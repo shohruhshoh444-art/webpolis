@@ -17,7 +17,7 @@ class SmsSearch extends Sms
     {
         return [
             [['id', 'created_by', 'updated_by'], 'integer'],
-            [['recipient', 'message_id', 'code', 'text', 'priority', 'type', 'status', 'error_code', 'error_description', 'created_at', 'updated_at'], 'safe'],
+            [['recipient', 'message_id', 'code', 'text', 'priority', 'type', 'status', 'error_code', 'error_description', 'schedule_at', 'created_at', 'updated_at'], 'safe'],
         ];
     }
 
