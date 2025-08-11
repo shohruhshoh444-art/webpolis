@@ -269,7 +269,7 @@ $(function () {
 });
 
 
-$(function () {
+$(document).ready(function () {
     $('.mask-card-number').mask('0000 0000 0000 0000');
     $('.mask-card-expire').mask('00/00');
     $('.mask-phone').mask('+000 (00) 000-00-00');

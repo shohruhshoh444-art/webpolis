@@ -12,6 +12,7 @@ use backend\modules\policy\models\PolicyOrder;
 use backend\modules\user\models\UserFiles;
 use backend\modules\user\models\UserProduct;
 use backend\models\insurance\InsuranceProduct;
+use backend\services\ProductAnalyticsService;
 use common\library\payment\models\PaymentTransaction;
 use common\models\User;
 use frontend\modules\agent\models\search\PolicyOrderSearch;
@@ -31,7 +32,7 @@ class DashboardController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['index','my-prizes'], // ← my-prizes qo'shildi
+                'only' => ['index'],
                 'rules' => [
                     [
 //                        'actions' => ['osgo'],
@@ -49,6 +50,46 @@ class DashboardController extends Controller
     {
         $userID = Yii::$app->user->id;
 
+        // 🔧 CHART QISMI: Date range handling
+        $range = Yii::$app->request->get('range');
+        $granularity = Yii::$app->request->get('granularity', 'day'); // day|week|month
+
+        $from = $to = null;
+        $range_val = '';
+        if ($range) {
+            [$d1, $d2] = explode(' dan ', $range);
+            $from = strtotime($d1);
+            $to = strtotime($d2) + 86399;
+            $range_val = $range;
+        } else {
+            $to = time();
+            $from = strtotime(date('Y-m-01'));
+            $range_val = date('d.m.Y', $from) . ' dan ' . date('d.m.Y', $to);
+        }
+
+        // 🔧 AGENT CHART QISMI: ProductAnalyticsService dan foydalanish
+        $svc = new \backend\services\ProductAnalyticsService();
+
+        /* 1. Line chart - Agent ning vaqt bo'yicha sotuvlari */
+        switch ($granularity) {
+            case 'day':
+                $raw = $svc->getSalesCountByDayAndCompany($from, $to);
+                break;
+            case 'week':
+                $raw = $svc->getSalesCountByWeekAndCompany($from, $to);
+                break;
+            default:
+                $raw = $svc->getSalesCountByMonthAndCompany($from, $to);
+        }
+        $lineChartData = $svc->preparePeriodAndCompanyChartData($raw, $granularity);
+
+        /* 2. Bar chart - Agent ning mahsulot turlari bo'yicha sotuvlari */
+        $salesByType = $svc->getSalesByPeriod($from, $to);
+        $barChartData = $svc->prepareBarChartFromSalesData($salesByType);
+
+        /* 3. Pie chart - Agent ning kompaniyalar bo'yicha sotuvlari */
+        $companyPct = $svc->getSalesPercentageByCompany($from, $to);
+        $pieChartData = $svc->preparePieChartByCompanyPercent($companyPct);
 
         // 🔧 DINAMIK: Active insurance products olish
         $activeProducts = InsuranceProduct::find()
@@ -84,55 +125,19 @@ class DashboardController extends Controller
             list($startDate, $endDate) = explode(Yii::t('app', ' dan '), $searchModel->dateRange);
         }
 
-
-
-        // Chart uchun query
-        $query = PolicyOrder::find()
-            ->select(['COUNT(*) AS cnt', 'type'])
-            ->andWhere(['payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID])
-            ->andWhere(['user_id' => $userID]);
-
-        // ✅ Date filter qo'shish
-        $query->andWhere([
-            'between', "created_at",
-            strtotime($startDate . ' 00:00:00'),
-            strtotime($endDate . ' 23:59:59')
-        ]);
-
-        $data_chart = $query->groupBy(['type'])
-            ->indexBy(['type'])
-            ->asArray()
-            ->all();
-
-        // Chart data tayyorlash
-        $data = [
-            'pie_values' => [],
-            'bar' => [
-                'labels' => [],
-                'items' => [],
-            ],
-        ];
-
-        $data['pie_labels'] = array_keys($data_chart);
-        foreach ($data_chart ?? [] as $key => $value) {
-            $data['pie_values'][] = $value['cnt'];
-        }
-        foreach ($data['pie_labels'] ?? [] as $key => $type) {
-            $data['pie_labels'][$key] = PolicyOrder::getProductsListAsArray($type,$productTitles);
-        }
-
+        // Agent ma'lumotlari uchun query
         $query2 = (new Query())
             ->select([
                 "po.type AS type_group",
                 'COUNT(po.id) AS policy_count',
                 'SUM(po.total_amount) AS total_sold',
                 "SUM(
-            CASE 
-                WHEN po.user_id IS NULL OR po.agent_percent = 0 
-                THEN 0  
-                ELSE (po.total_amount * (po.agent_percent/100)) 
-            END
-        ) AS total_agent_earning"
+        CASE 
+            WHEN po.user_id IS NULL OR po.agent_percent = 0 
+            THEN 0  
+            ELSE (po.total_amount * (po.agent_percent/100)) 
+        END
+    ) AS total_agent_earning"
             ])
             ->from('policy_order po')
             ->where(['po.user_id' => $userID])
@@ -162,14 +167,20 @@ class DashboardController extends Controller
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
-            'data_chart' => $data_chart,
-            'data' => $data,
             'data_agent' => $data_agent,
             'referral_url' => $referral_url,
             'companies' => $companies,
             'companyData' => $companyData,  // YANGI: kampaniya ma'lumotlari
             'activeProducts' => $activeProducts,        // YANGI
             'productTitles' => $productTitles,          // YANGI
+            // 🔧 CHART QISMI: Chart va stats ma'lumotlari
+            'range' => $range_val,
+            'granularity' => $granularity,
+            'charts' => [
+                'line' => $lineChartData,
+                'bar' => $barChartData,
+                'pie' => $pieChartData,
+            ],
         ]);
     }
     public function actionFile()
@@ -187,7 +198,6 @@ class DashboardController extends Controller
             'dataProvider' => $dataProvider,
         ]);
     }
-
 
 
     public function actionRent()
@@ -257,7 +267,6 @@ class DashboardController extends Controller
         try {
 
             $user = Yii::$app->user->identity;
-
             $regionId = 0;
 
             if ($user && $user->district_id) {
@@ -267,7 +276,6 @@ class DashboardController extends Controller
                     ->scalar();
 
             }
-
             // Konkurs kategoriyasini olish
             $contestCategory = PostCategories::findOne(['key' => PostCategories::KEY_KONKURS]);
 
@@ -278,7 +286,7 @@ class DashboardController extends Controller
             // ✅ PAGINATION UCHUN QUERY
             $query = Posts::find()
                 ->joinWith([
-                    'contestWinners' => function($query) {
+                    'contestWinners' => function ($query) {
                         $query->with(['user', 'createdBy']);
                     },
                     'category',
@@ -438,6 +446,140 @@ class DashboardController extends Controller
             ]);
         }
     }
+
+    public function actionContestDetail($id)
+    {
+        try {
+            $contestCategory = PostCategories::findOne(['key' => PostCategories::KEY_KONKURS]);
+
+            if (!$contestCategory) {
+                throw new \yii\web\NotFoundHttpException('Konkurs kategoriyasi topilmadi');
+            }
+            /** @var Posts $contest */
+            $contest = Posts::find()
+                ->with([
+                    'contestWinners' => function ($query) {
+                        $query->with(['user', 'createdBy'])->orderBy(['weight' => SORT_ASC]); // O'rin bo'yicha tartiblash
+                    },
+                    'postFiles' => function ($query) {
+                        $query->orderBy(['position' => SORT_ASC]); // Pozitsiya bo'yicha tartiblash
+                    }
+                ])->where([
+                    'id' => $id,
+                    'category_id' => $contestCategory->id,
+                    'status' => Posts::STATUS_ACTIVE
+                ])->one();
+
+            if (!$contest) {
+                throw new \yii\web\NotFoundHttpException("Konkurs topilmadi (ID: $id)");
+            }
+
+            // Qolgan kodlar o'zgarishsiz...
+            $contestData = [
+                'id' => $contest->id,
+                'title' => $contest->title,
+                'summary' => $contest->summary,
+                'body' => $contest->body,
+                'main_image' => $contest->image, // ✅ Asosiy rasm alohida
+//                'image' => $contest->image,
+                'created_at' => $contest->created_at,
+                'published_date' => $contest->published_date,
+                'end_date' => $contest->end_date,
+                'winners' => [],
+                'winners_count' => 0,
+                'post_files' => [], // ✅ PostFiles rasmlar alohida
+                'winner_images' => []
+            ];
+
+            // ✅ POST FILES ni pozitsiya bo'yicha indexlash
+            $postFilesByPosition = [];
+            if (!empty($contest->postFiles)) {
+                foreach ($contest->postFiles as $file) {
+                    $postFilesByPosition[$file->position] = $file;
+                }
+            }
+
+
+            // ✅ PostFiles rasmlarni alohida array'ga saqlash
+            $postFiles = [];
+            if (!empty($contest->postFiles)) {
+                foreach ($contest->postFiles as $file) {
+                    $postFiles[] = [
+                        'path' => $file->path,
+                        'name' => $file->name,
+                        'position' => $file->position
+                    ];
+                }
+            }
+
+            // ✅ G'oliblarni qayta ishlash va rasmlar bilan bog'lash
+            $winnerImages = [];
+            if (!empty($contest->contestWinners)) {
+                foreach ($contest->contestWinners as $winner) {
+                    $position = $winner->weight ?: 0; // G'olib o'rni (1, 2, 3, ...)
+                    $filePosition = $position; // File pozitsiyasi (0, 1, 2, ...) chunki position 0 dan boshlanadi
+
+                    $winnerData = [
+                        'id' => $winner->user_id,
+                        'name' => $winner->user ? $winner->user->first_name . ' ' . $winner->user->last_name : 'N/A',
+                        'username' => $winner->user ? $winner->user->username : null,
+                        'prize_text' => $winner->prize_text,
+                        'created_at' => $winner->created_at,
+                        'created_by' => null,
+                        'position' => $position, // 1, 2, 3, ...
+                        'prize_image' => null,
+                        'prize_image_name' => null
+                    ];
+
+                    // ✅ Winner position ga mos rasm topish
+                    if (isset($postFilesByPosition[$filePosition])) {
+                        $prizeFile = $postFilesByPosition[$filePosition];
+                        $winnerData['prize_image'] = $prizeFile->path;
+                        $winnerData['prize_image_name'] = $prizeFile->name;
+
+                        // Winner rasmini alohida ro'yxatga qo'shish
+                        $winnerImages[] = [
+                            'path' => $prizeFile->path,
+                            'name' => $prizeFile->name,
+                            'winner_name' => $winnerData['name'],
+                            'position' => $position,
+                            'file_position' => $filePosition,
+                            'is_winner_image' => true
+                        ];
+                    }
+
+                    $contestData['winners'][] = $winnerData;
+                }
+                $contestData['winners_count'] = count($contestData['winners']);
+            }
+
+            $contestData['post_files'] = $postFiles; // ✅ PostFiles alohida
+            $contestData['winner_images'] = $winnerImages;
+
+            // Status aniqlash
+            if ($contest->isContest()) {
+                if ($contest->isContestComing()) {
+                    $contestData['status'] = 'coming';
+                    $contestData['status_text'] = 'Tez orada';
+                } elseif ($contest->isContestActive()) {
+                    $contestData['status'] = 'active';
+                    $contestData['status_text'] = 'Faol';
+                } elseif ($contest->isContestFinished()) {
+                    $contestData['status'] = 'finished';
+                    $contestData['status_text'] = 'Tugagan';
+                }
+            }
+
+            return $this->render('contest-detail', [
+                'contest' => $contestData,
+            ]);
+
+        } catch (\Exception $e) {
+            Yii::error("Contest detail error: " . $e->getMessage());
+            throw new \yii\web\NotFoundHttpException('Konkurs topilmadi: ' . $e->getMessage());
+        }
+    }
+
     private function getProductTitle($productType, $productTitles)
     {
         // Insurance product title'dan olish
