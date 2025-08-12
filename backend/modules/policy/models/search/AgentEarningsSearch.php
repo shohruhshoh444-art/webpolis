@@ -17,7 +17,7 @@ class AgentEarningsSearch extends Model
     public $date_range;
     public $company_id;
     public $type;
-    public $user_id;
+    public $user_id; //This seems to be for sub-agent filtering, which might be legacy.
 
     public function rules()
     {
@@ -28,113 +28,75 @@ class AgentEarningsSearch extends Model
 
     public function attributeLabels()
     {
-
         return [
-            'date_range' => Yii::t('policy','Vaqt oralig`i'),
-            'agent_id' => Yii::t('policy','Agent'),
-            'company_id' => Yii::t('policy','Kompaniya'),
-            'user_id' => Yii::t('policy','Subagent'),
-            'type' => Yii::t('policy','Sug`urta turi'),
+            'date_range' => Yii::t('policy', 'Vaqt oralig`i'),
+            'agent_id' => Yii::t('policy', 'Agent'), // This is the seller
+            'company_id' => Yii::t('policy', 'Kompaniya'),
+            'user_id' => Yii::t('policy', 'Subagent'), // Legacy label, might need review
+            'type' => Yii::t('policy', 'Sug`urta turi'),
         ];
     }
 
-    public function search($params, $role = 'agent')
+    public function search($params)
     {
         $this->load($params);
-        // Agar date_range bo'sh bo‘lsa, uni joriy oyning boshidan bugungi sanagacha o‘rnatamiz
+
         if (empty($this->date_range)) {
-            $startDate = date('01.m.Y'); // Joriy oyning birinchi kuni
-            $endDate = date('d.m.Y'); // Bugungi sana
+            $startDate = date('01.m.Y');
+            $endDate = date('d.m.Y');
             $this->date_range = "$startDate dan $endDate";
         }
 
-        $filter = false;
+        $query = (new Query())
+            ->select([
+                "po.parent_user_id AS agent_id", // Grouping by the earner (Curator)
+                'po.company_id',
+                'po.type',
+                'COUNT(po.id) AS policy_count',
+                'SUM(po.total_amount) AS total_sold',
+                "SUM(CASE 
+                    WHEN po.parent_user_id IS NULL OR po.agent_percent_parent = 0 
+                    THEN 0  
+                    ELSE (po.total_amount * (po.agent_percent_parent/100)) 
+                END) AS total_earning",
+                "SUM(CASE 
+                    WHEN po.user_id IS NULL OR po.agent_percent = 0 
+                    THEN 0  
+                    ELSE (po.total_amount * (po.agent_percent/100)) 
+                END) AS total_agent_earning"
+            ])
+            ->from('policy_order po')
+            ->where(['po.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
+
+        $currentUser = Yii::$app->user->identity;
+        $role = $currentUser->getRoleName();
+
+        // The main filter from the dropdown, $this->agent_id, is for the SELLER (po.user_id)
         if (!empty($this->agent_id)) {
-            $agent_id = $this->agent_id;
-            $filter = true;
-        } else {
-            $agent_id = Yii::$app->user->getId();
+            $query->andWhere(['po.user_id' => $this->agent_id]);
         }
 
-        if ($role == 'admin') {
-            // Admin bo'lsa, guest user (user_id null) uchun agent_percent = 100
-            $query = (new Query())
-                ->select([
-                    "parent_user_id AS agent_id",
-                    'po.company_id',
-                    'po.type',
-                    'COUNT(po.id) AS policy_count',
-                    'SUM(po.total_amount) AS total_sold',
-                    "
-                    SUM(
-                        CASE 
-                            WHEN po.parent_user_id IS NULL OR po.agent_percent_parent = 0 
-                            THEN 0  
-                            ELSE (po.total_amount * (po.agent_percent_parent/100)) 
-                        END
-                    ) AS total_earning",
-                    "
-                    SUM(
-                        CASE 
-                            WHEN po.parent_user_id IS NULL OR po.agent_percent = 0 
-                            THEN 0  
-                            ELSE (po.total_amount * (po.agent_percent/100)) 
-                        END
-                    ) AS total_agent_earning"
-                ])
-                ->from('policy_order po')
-                ->where(['po.parent_user_id' => User::getSubAgentIds($agent_id, $filter), 'po.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
-
-            if (!$filter) {
-                $query->orWhere([
-                    'and',
-                    ['po.parent_user_id' => null],
-                    ['po.agent_percent_parent' => 0],
-                    ['po.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]
-                ]);
-            }
-
-            $query->groupBy(['agent_id', 'po.company_id', 'po.type']);
-
-        } else {
-
-            $query = (new Query())
-                ->select([
-                    "user_id AS agent_id",
-                    'po.company_id',
-                    'po.type',
-                    'COUNT(po.id) AS policy_count',
-                    'SUM(po.total_amount) AS total_sold',
-                    "
-                SUM(
-                    CASE 
-                        WHEN po.user_id IS NULL OR po.agent_percent_parent = 0 
-                        THEN 0  
-                        ELSE (po.total_amount * (po.agent_percent_parent/100)) 
-                    END
-                ) AS total_earning",
-                    "
-                SUM(
-                    CASE 
-                        WHEN po.user_id IS NULL OR po.agent_percent = 0 
-                        THEN 0  
-                        ELSE (po.total_amount * (po.agent_percent/100)) 
-                    END
-                ) AS total_agent_earning"
-                ])
-                ->from('policy_order po')
-                ->where(['po.user_id' => User::getSubAgentIds($agent_id, $filter)])
-                ->andWhere(['>', 'po.agent_percent', 0])
-                ->andWhere(['po.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]) // Agentlar bilan ishlash
-                ->groupBy(['agent_id', 'po.company_id', 'po.type']);
-
+        switch ($role) {
+            case 'curator':
+                // A curator should only see earnings from sales made by their own agents.
+                // If the filter is not set, show all their agents.
+                if (empty($this->agent_id)) {
+                    $agentIds = ArrayHelper::getColumn(User::getAgentsByCurator($currentUser->id), 'id');
+                    $query->andWhere(['po.user_id' => $agentIds]);
+                }
+                break;
+            case 'agent':
+                // An agent should only see earnings generated by their own sales.
+                $query->andWhere(['po.user_id' => $currentUser->id]);
+                break;
+            // For admin/administrator, if no agent_id is selected, no additional filter is applied,
+            // so they see earnings from all sales, grouped by curator.
         }
 
-        // **Filtrlar qo‘shish**
         if (!empty($this->date_range)) {
-            list($tartDate, $endDate) = explode(Yii::t('app', ' dan '), $this->date_range);
+            list($startDate, $endDate) = explode(Yii::t('app', ' dan '), $this->date_range);
             $query->andWhere([
-                'between', "po.created_at", strtotime($tartDate . ' 00:00:00'), strtotime($endDate . ' 23:59:59')
+                'between', "po.created_at", strtotime($startDate . ' 00:00:00'), strtotime($endDate . ' 23:59:59')
             ]);
         }
         if (!empty($this->company_id)) {
@@ -143,13 +105,11 @@ class AgentEarningsSearch extends Model
         if (!empty($this->type)) {
             $query->andWhere(['po.type' => $this->type]);
         }
-        if (!empty($this->type)) {
-            $query->andWhere(['po.type' => $this->type]);
-        }
         if (!empty($this->user_id)) {
             $query->andWhere(['po.user_id' => $this->user_id]);
         }
 
+        $query->groupBy(['po.parent_user_id', 'po.company_id', 'po.type']);
         $data = $query->all();
 
         return new ArrayDataProvider([
@@ -158,18 +118,34 @@ class AgentEarningsSearch extends Model
         ]);
     }
 
-
     public static function getAgentsList()
     {
-        return ArrayHelper::map(
-            (new Query())->select(['id', "CONCAT(id, ' - ', first_name, ' ', last_name, ' ', middle_name) AS name"])
-                ->from('user')
-                ->where(['id' => User::getSubAgentIds(Yii::$app->user->getId())])
-                ->orderBy(['id' => SORT_ASC])
-                ->all(),
-            'id',
-            'name'
-        );
+        $currentUser = Yii::$app->user->identity;
+        $role = User::getRoleName($currentUser->id);
+
+        $query = new Query();
+        $query->select(['id', "CONCAT(id, ' - ', first_name, ' ', last_name, ' ', middle_name) AS name"])
+            ->from('user');
+
+        switch($role) {
+            case 'admin':
+            case 'administrator':
+                // Admins should see a list of all SELLERS (i.e., users with the 'agent' role)
+                $agentIds = (new Query())->select('user_id')->from('auth_assignment')->where(['item_name' => User::USER_ROLE_AGENT])->column();
+                $query->where(['id' => $agentIds]);
+                break;
+            case 'curator':
+                // Curators should see a list of the agents they manage.
+                $agentIds = ArrayHelper::getColumn(User::getAgentsByCurator($currentUser->id), 'id');
+                $query->where(['id' => $agentIds]);
+                break;
+            case 'agent':
+                // Agents should only see themselves in the list.
+                $query->where(['id' => $currentUser->id]);
+                break;
+        }
+
+        return ArrayHelper::map($query->orderBy(['id' => SORT_ASC])->all(), 'id', 'name');
     }
 
     public static function getCompanyList()
