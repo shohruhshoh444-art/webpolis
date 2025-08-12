@@ -46,6 +46,7 @@ function statCard(string $title, $total, array $breakdown, string $icon, string 
 
 $this->title = Yii::t('backend', 'Statistics');
 $this->registerJsFile('@web/js/chart.min.js', ['position' => \yii\web\View::POS_HEAD, 'type' => 'module']);
+$this->registerJsFile('@web/js/chartjs-plugin-datalabels.js', ['position' => \yii\web\View::POS_HEAD]);
 $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::POS_HEAD]);
 ?>
 <div class="container-fluid">
@@ -177,11 +178,13 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                         display: false
                     },
                     tooltip: {
-                        callbacks: {
-                            label: ctx => `${ctx.formattedValue}%`
-                        }
-                    }
-
+                        enabled: false,
+                    },
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'top',
+                        formatter: v => v  + ' %',
+                    },
                 },
                 scales: {
                     y: {
@@ -206,7 +209,10 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                 plugins: {
                     tooltip: {
                         callbacks: {
-                            label: ctx => `${ctx.label}: ${ctx.formattedValue}%`
+                            enabled: false,
+                        },
+                        datalabels: {
+                            formatter: v=v + ' %',
                         }
                     }
                 }
