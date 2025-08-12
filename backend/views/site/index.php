@@ -179,12 +179,11 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                         display: false
                     },
                     tooltip: {
-                        enabled: false,
                     },
                     datalabels: {
-                        anchor: 'end',
                         align: 'top',
-                        formatter: v => v ,
+                        formatter: v => v + ' %',
+                        color: ctx => contrast(ctx.dataset.backgroundColor[ctx.dataIndex])
                     },
                 },
                 scales: {
@@ -210,11 +209,10 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                 maintainAspectRatio: false,
                 plugins: {
                     tooltip: {
-                        callbacks: {
-                            enabled: false,
-                        },
                         datalabels: {
-                            formatter: v=>v + ' %',
+                            formatter: v => v + ' %',
+                            font: { weight: 'bold' },
+                            color: ctx => contrast(ctx.dataset.backgroundColor[ctx.dataIndex])
                         }
                     }
                 }
