@@ -193,7 +193,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                         anchor: 'end',
                         align: 'top',
                         formatter: v => v + ' %',
-                        color: ctx => contrast(ctx.dataset.backgroundColor[ctx.dataIndex])
+                        color: 'black'
                     },
                 },
                 scales: {
