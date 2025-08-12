@@ -46,7 +46,7 @@ function statCard(string $title, $total, array $breakdown, string $icon, string 
 
 $this->title = Yii::t('backend', 'Statistics');
 $this->registerJsFile('@web/js/chart.min.js', ['position' => \yii\web\View::POS_HEAD, 'type' => 'module']);
-$this->registerJsFile('@web/js/chartjs-plugin-datalabels.js', ['position' => \yii\web\View::POS_HEAD]);
+$this->registerJsFile('@web/js/chartjs-plugin-datalabels.js', ['position' => \yii\web\View::POS_HEAD, 'type' => 'module']);
 $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::POS_HEAD]);
 ?>
 <div class="container-fluid">
@@ -168,6 +168,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
         const ctxBar = document.getElementById('chartBar').getContext('2d');
         const barData = <?= Json::encode($charts['bar']) ?>;
         new Chart(ctxBar, {
+            plugins: [ChartDataLabels],
             type: 'bar',
             data: barData,
             options: {
@@ -183,7 +184,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                     datalabels: {
                         anchor: 'end',
                         align: 'top',
-                        formatter: v => v  + ' %',
+                        formatter: v => v ,
                     },
                 },
                 scales: {
@@ -201,6 +202,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
         const ctxPie = document.getElementById('chartPie').getContext('2d');
         const pieData = <?= Json::encode($charts['pie']) ?>;
         new Chart(ctxPie, {
+            plugins: [ChartDataLabels],
             type: 'pie',
             data: pieData,
             options: {
@@ -212,7 +214,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                             enabled: false,
                         },
                         datalabels: {
-                            formatter: v=v + ' %',
+                            formatter: v=>v + ' %',
                         }
                     }
                 }
