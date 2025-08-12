@@ -190,6 +190,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                     tooltip: {
                     },
                     datalabels: {
+                        anchor: 'end',
                         align: 'top',
                         formatter: v => v + ' %',
                         color: ctx => contrast(ctx.dataset.backgroundColor[ctx.dataIndex])
