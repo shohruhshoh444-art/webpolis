@@ -863,7 +863,7 @@ class User extends ActiveRecord implements IdentityInterface
             ->joinWith(['authAssignments' => function($query) {
                 $query->where(['item_name' => self::USER_ROLE_AGENT]);
             }])
-            ->where(['user_id' => $curatorId])
+            ->where(['user.user_id' => $curatorId])
             ->all();
     }
 
