@@ -58,6 +58,9 @@ $gridColumns = [
     [
         'label' => Yii::t('backend', 'Progress'),
         'value' => function ($model) {
+            if ($model['previous_policies'] == 0) {
+                return '0';
+            }
             $progress = (($model['current_policies'] - $model['previous_policies']) / $model['previous_policies']) * 100;
             return sprintf('%.2f%%', $progress);
         },
