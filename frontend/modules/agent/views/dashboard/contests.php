@@ -1,4 +1,5 @@
 <?php
+
 use yii\widgets\LinkPager;
 use backend\models\post\ContestWinner;
 use yii\helpers\Html;
@@ -73,10 +74,12 @@ $this->params['breadcrumbs'][] = $this->title;
                     <div class="contest-card col-md-4 col-sm-6">
                         <!-- Contest Image -->
                         <?php if (!empty($contest['image'])): ?>
-                            <img src="<?= $contest['image'] ?>" alt="<?= Html::encode($contest['title']) ?>" class="contest-image">
+                            <a href="<?= Url::to(['contest-detail', 'id' => $contest['id']]) ?>">
+                                <img src="<?= $contest['image'] ?>" alt="<?= Html::encode($contest['title']) ?>"
+                                     class="contest-image">
+                            </a>
                         <?php endif; ?>
-                        <div class="contest-header">
-                            <h3 class="contest-title"><?= Html::encode($contest['title']) ?></h3>
+                        <div class="contest-header-one">
                             <div class="contest-date">
                                 <i class="bx bx-calendar"></i>
                                 <?php if (!empty($contest['published_date'])): ?>
@@ -88,65 +91,30 @@ $this->params['breadcrumbs'][] = $this->title;
                                     <?= date('d.m.Y', $contest['created_at']) ?>
                                 <?php endif; ?>
                             </div>
+                            <a href="<?= Url::to(['contest-detail', 'id' => $contest['id']]) ?>">
+                                <h3 class="contest-title"><?= Html::encode($contest['title']) ?></h3>
+                            </a>
                             <div class="contest-status">
                                 <span class="status-badge <?= ContestWinner::getStatusBadgeClass($contest['status']) ?>">
                                     <?= Html::encode($contest['status_text']) ?>
                                 </span>
                             </div>
-                        </div>
-
-                        <!-- Contest Body -->
-                        <div class="contest-body">
-                            <!-- Summary -->
-                            <?php if (!empty($contest['body'])): ?>
-                                <div class="contest-summary">
-                                    <?= mb_substr($contest['body'], 0, 120) ?>
-                                    <?= mb_strlen($contest['body']) > 120 ? '...' : '' ?>
-                                </div>
-                            <?php endif; ?>
-
-                            <!-- Winners -->
-                            <div class="contest-winners">
-                                <div class="winners-title">
-                                    <i class="bx bx-crown"></i>
-                                    <?= Yii::t('frontend', 'G\'olib(lar)') ?>
-                                    <?php if ($contest['winners_count'] > 0): ?>
-                                        <span class="badge bg-primary rounded-pill"><?= $contest['winners_count'] ?></span>
-                                    <?php endif; ?>
-                                </div>
-
-                                <?php if (!empty($contest['winners'])): ?>
-                                    <div class="winners-list">
-                                        <?php foreach (array_slice($contest['winners'], 0, 3) as $winner): ?>
-                                            <div class="winner-item">
-                                                <div class="winner-name">
-                                                    <i class="bx bx-user me-1"></i>
-                                                    <?= Html::encode(trim($winner['name'])) ?>
-                                                </div>
-                                                <div class="winner-date">
-                                                    <?= date('d.m.Y', $winner['created_at']) ?>
-                                                </div>
-                                            </div>
-                                        <?php endforeach; ?>
-
-                                        <?php if ($contest['winners_count'] > 3): ?>
-                                            <div class="winner-item">
-                                                <div class="winner-name text-muted">
-                                                    <i class="bx bx-dots-horizontal-rounded me-1"></i>
-                                                    <?= Yii::t('frontend', 'va yana') ?>  <?= $contest['winners_count'] - 3 ?>  <?= Yii::t('frontend', 'ta g\'olib') ?>
-                                                </div>
-                                            </div>
-                                        <?php endif; ?>
+                            <div class="contest-body">
+                                <!-- Summary -->
+                                <!-- Winners -->
+                                <div class="contest-winners">
+                                    <div class="contest-actions ">
+                                        <a href="<?= Url::to(['contest-detail', 'id' => $contest['id']]) ?>"
+                                           class="btn btn-danger btn-custom-color">
+                                            <i class="bx bx-show"></i>
+                                            <?= Yii::t('frontend', 'Batafsil ko\'rish') ?>
+                                        </a>
                                     </div>
-                                <?php else: ?>
-                                    <div class="no-winners">
-                                        <i class="bx bx-info-circle me-1"></i>
-                                        <?= Yii::t('frontend', 'Hozircha g\'olib(lar) yo\'q') ?>
-                                    </div>
-                                <?php endif; ?>
+                                </div>
                             </div>
                         </div>
                     </div>
+
                 <?php endforeach; ?>
             </div>
 
@@ -161,25 +129,25 @@ $this->params['breadcrumbs'][] = $this->title;
         <?php endif; ?>
     </div>
 </div>
-    <?php if ($dataProvider->totalCount > $dataProvider->pagination->pageSize): ?>
+<?php if ($dataProvider->totalCount > $dataProvider->pagination->pageSize): ?>
     <div class="pagination-container w-100">
         <?= LinkPager::widget([
-            'pagination' => $dataProvider->pagination,
-            'options' => [
-                'class' => 'pagination',
-            ],
-            'linkOptions' => [
-                'class' => 'page-link',
-            ],
-            'activePageCssClass' => 'active',
-            'disabledPageCssClass' => 'disabled',
-            'firstPageLabel' => Yii::t('frontend', 'Birinchi'),
-            'lastPageLabel' => Yii::t('frontend', 'Oxirgi'),
-            'prevPageLabel' => Yii::t('frontend', 'Avvalgi'),
-            'nextPageLabel' => Yii::t('frontend', 'Keyingi'),
-            'maxButtonCount' => 5,
-            'hideOnSinglePage' => true, // ✅ MUHIM: Bitta sahifa bo'lsa yashirish
-            'registerLinkTags' => true,
+                'pagination' => $dataProvider->pagination,
+                'options' => [
+                        'class' => 'pagination',
+                ],
+                'linkOptions' => [
+                        'class' => 'page-link',
+                ],
+                'activePageCssClass' => 'active',
+                'disabledPageCssClass' => 'disabled',
+                'firstPageLabel' => Yii::t('frontend', 'Birinchi'),
+                'lastPageLabel' => Yii::t('frontend', 'Oxirgi'),
+                'prevPageLabel' => Yii::t('frontend', 'Avvalgi'),
+                'nextPageLabel' => Yii::t('frontend', 'Keyingi'),
+                'maxButtonCount' => 5,
+                'hideOnSinglePage' => true, // ✅ MUHIM: Bitta sahifa bo'lsa yashirish
+                'registerLinkTags' => true,
         ]) ?>
     </div>
-        <?php endif; ?>
+<?php endif; ?>

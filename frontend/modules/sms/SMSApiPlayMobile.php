@@ -3,7 +3,6 @@
 
 namespace frontend\modules\sms;
 
-use common\library\request\models\RequestHistory;
 use frontend\modules\sms\models\Sms;
 use Yii;
 use yii\httpclient\Client;
@@ -15,12 +14,12 @@ class SMSApiPlayMobile
 
     const IS_TEST = true;
     const AUTO_CAPTURE = true;
-    const TRANSACTION_PREFIX = "insuranceon_prod_";
+    const TRANSACTION_PREFIX = "webpolis_test_";
 
-    private $baseUrl = "http://91.204.239.44/broker-api/send";
+    private $baseUrl = "https://send.smsxabar.uz/broker-api/send";
     private $language = 'ru';
-    private $login = 'inson';
-    private $password = 'QXBgjaQeJc';
+    private $login = '';
+    private $password = '';
     private $method = "";
     private $params = [];
 
@@ -28,6 +27,10 @@ class SMSApiPlayMobile
 
     public function __construct($token = null)
     {
+        $login = !empty(Yii::$app->params['sms_login']) ? Yii::$app->params['sms_login'] :'login';
+        $password = !empty(Yii::$app->params['sms_password']) ? Yii::$app->params['sms_password'] : 'password';
+        $this->login = $login;
+        $this->password = $password;
     }
 
     /**

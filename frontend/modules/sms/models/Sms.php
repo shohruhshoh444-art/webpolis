@@ -22,6 +22,7 @@ use yii\behaviors\TimestampBehavior;
  * @property string $status
  * @property string $error_code
  * @property string $error_description
+ * @property string $schedule_at
  * @property string $created_at
  * @property string $updated_at
  * @property int $created_by
@@ -73,7 +74,7 @@ class Sms extends \yii\db\ActiveRecord
         return [
             [['recipient', ], 'required'],
             [['text', 'error_description'], 'string'],
-            [['created_at', 'updated_at', 'code', 'status', 'type', ], 'safe'],
+            [['schedule_at', 'created_at', 'updated_at', 'code', 'status', 'type', ], 'safe'],
             [['created_by', 'updated_by'], 'integer'],
             [['status', ], 'default', 'value' => self::STATUS_NOT_VERIFIED],
             [['type', ], 'default', 'value' => self::TYPE_OPT],

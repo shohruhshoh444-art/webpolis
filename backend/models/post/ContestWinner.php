@@ -354,20 +354,11 @@ class ContestWinner extends ActiveRecord
     }
 
     /**
-     * Gets query for [[ContestImage]].
-     * @return PostFile
+     * @return \yii\db\ActiveQuery
      */
     public function getContestImageWin()
     {
-        if (empty($this->weight) || empty($this->post_id)) {
-            return null;
-        }
-        // weight=1 birinchi o'rin → position=0 birinchi rasm
-        $correctPosition = $this->weight - 1;
-        return PostFile::findOne([
-            'post_id' => $this->post_id,
-            'position' => $correctPosition
-        ]);
+        return $this->hasOne(PostFile::class, ['post_id' => 'post_id', 'position' => 'weight',]);
     }
 
     /**

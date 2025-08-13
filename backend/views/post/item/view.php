@@ -143,6 +143,33 @@ $category_key = PostCategories::getKeyTypeArray($model->category->key);
                             'format' => 'html', // ✅ HTML taglarni render qiladi
                             'visible' => (in_array($category_key, $visible_field_in_types['body']) || Yii::$app->user->can('administrator')),
                         ],
+                            [
+                                    'label' => 'Qo\'shilgan sovrinlar',
+                                    'format' => 'raw',
+                                    'value' => function ($model) {
+                                        if (empty($model->postFiles)) {
+                                            return '<span class="text-muted">Rasmlar yuklanmagan</span>';
+                                        }
+
+                                        $html = '<div style="display: flex; flex-wrap: wrap; gap: 10px;">';
+                                        foreach ($model->postFiles as $file) {
+                                            $html .= '<div>';
+                                            $html .= Html::img($file->path, [
+                                                    'alt' => $file->name,
+                                                    'style' => 'width: 80px; height: 80px; object-fit: contain; border-radius: 4px; cursor: pointer;',
+                                                    'title' => $file->name,
+                                                    'onclick' => "window.open('{$file->path}', '_blank')"
+                                            ]);
+                                            $html .= '</div>';
+                                        }
+                                        $html .= '</div>';
+                                        $html .= '<small class="text-muted">' . Yii::t("backend","Jami:") . count($model->postFiles) .' '. Yii::t("backend","ta sovrin") . ' </small>';
+
+                                        return $html;
+                                    },
+                                    'visible' => !empty($model->postFiles)
+                            ],
+
                         [
                             'attribute' => 'meta_title',
                             'format' => 'raw',
