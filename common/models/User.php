@@ -592,7 +592,7 @@ class User extends ActiveRecord implements IdentityInterface
             $agentIds = (new Query())
                 ->select(['user_id'])
                 ->from('auth_assignment')
-                ->where(['item_name' => self::USER_ROLE_CURATOR])
+                ->where(['item_name' => self::USER_ROLE_AGENT])
                 ->column();
 
             // Faqat o‘zining subagentlarini qaytarish
@@ -863,7 +863,7 @@ class User extends ActiveRecord implements IdentityInterface
             ->joinWith(['authAssignments' => function($query) {
                 $query->where(['item_name' => self::USER_ROLE_AGENT]);
             }])
-            ->where(['user_id' => $curatorId])
+            ->where(['user.user_id' => $curatorId])
             ->all();
     }
 
@@ -955,5 +955,24 @@ class User extends ActiveRecord implements IdentityInterface
         // Faqat "Agent" yozish - role check kerak emas
         return $displayName . ' (Agent)';
     }
-    
+
+    /**
+     * @param bool $unreadOnly
+     * @param int|null $limit
+     * @return array|ActiveRecord[]
+     */
+    public function getNotifications(bool $unreadOnly = false, int $limit = null)
+    {
+        $query = Notification::find()->where(['to_user_id' => $this->id]);
+
+        if ($unreadOnly) {
+            $query->andWhere(['is_read' => false]);
+        }
+
+        if ($limit !== null) {
+            $query->limit($limit);
+        }
+
+        return $query->orderBy(['created_at' => SORT_DESC])->all();
+    }
 }
