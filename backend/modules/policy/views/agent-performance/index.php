@@ -50,6 +50,12 @@ $gridColumns = [
         },
     ],
     [
+        'label' => Yii::t('policy', 'Phone'),
+        'value' => function ($model) {
+            return mask_to_phone_format($model['phone']);
+        }
+    ],
+    [
         'label' => Yii::t('backend', 'Progress'),
         'value' => function ($model) {
             if ($model['previous_policies'] == 0) {
