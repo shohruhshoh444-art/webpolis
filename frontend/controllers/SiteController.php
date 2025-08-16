@@ -145,7 +145,8 @@ class SiteController extends Controller
                     if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
                         $result['osgo'] = $modelOsgo->calculatePremPrice();
                     } else {
-                        $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
+                        $session['osgo_manual_mode'] = true;
+                        return $this->redirect(['/policy/osgo/form']);
                     }
                 } else {
                     $result['osgo'] = $modelOsgo->calculatePremPrice();
@@ -514,7 +515,7 @@ class SiteController extends Controller
             if (!$model->findByEmail($model->email)) {
                 $model->status = 1;
                 if ($model->save()) {
-                    $session->setFlash('success', Yii::t('app', 'Thank you for Subscribing!'));
+                    $session->setFlash('success',Yii::t('app', 'Thank you for Subscribing!'));
                     return SubscribeWidget::widget([
                         'model' => $model,
                         'type' => 'success',
@@ -539,7 +540,7 @@ class SiteController extends Controller
                 }
             } else {
 
-                $session->setFlash('info', Yii::t('app', 'You have already subscribed'));
+                $session->setFlash('info',Yii::t('app', 'You have already subscribed'));
                 return SubscribeWidget::widget([
                     'model' => $model,
                     'type' => 'info',
