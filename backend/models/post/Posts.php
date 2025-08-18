@@ -615,55 +615,62 @@ class Posts extends ActiveRecord
     {
         parent::afterSave($insert, $changedAttributes);
 
-        // ✅ TO'G'RILANGAN - Upload qilingan rasmlar
+        // 1. Yangi rasmlar
         if (!empty($uploadedImages = json_decode($this->uploaded_images))) {
-            // ✅ Ohirgi position'ni topish
-            $lastPosition = PostFile::find()->where(['post_id' => $this->id])->max('position');
-            if (empty($lastPosition)) $lastPosition = 0;
-
-            // ✅ Har bir yangi rasm uchun ketma-ket position
-            $currentPosition = $lastPosition + 1; // ← Keyingi position dan boshlash
-
             foreach ($uploadedImages as $file) {
                 $image = new PostFile();
                 $image->post_id = $this->id;
                 $image->generate_name = $file->generate_name;
                 $image->name = $file->name;
                 $image->path = $file->path;
-                $image->position = $currentPosition; // ✅ TO'G'RI position
-
-                if ($image->save()) {
-                    $currentPosition++; // ✅ Keyingi rasm uchun increment
-                } else {
-                    // Debug log
-                    Yii::error('PostFile save error: ' . json_encode($image->errors), 'upload');
-                }
+                $image->position = isset($file->position) ? $file->position : 1;
+                $image->save();
             }
         }
 
-        // ✅ O'chirilgan rasmlar (o'zgarmaydi)
+        // 2. O'chirilgan rasmlar
         if (!empty($deletedImages = json_decode($this->deleted_images))) {
             foreach ($deletedImages as $generate_name) {
-                if (!empty($image = PostFile::findOne(['generate_name' => $generate_name]))) {
+                if ($image = PostFile::findOne(['generate_name' => $generate_name])) {
                     $basePath = str_replace("backend", "", Yii::$app->basePath);
                     if ($image->delete()) unlink($basePath . $image->path);
                 }
             }
         }
 
-        // ✅ Saralangan rasmlar (o'zgarmaydi)
+        // 3. ✅ TO'G'RILANGAN - Sorted rasmlar (1 dan boshlash)
         if (!empty($sortedImages = json_decode($this->sorted_images))) {
-            $position = 0;
+            $position = 1; // ← BU ASOSIY FIX!
             foreach ($sortedImages as $item) {
-                if (!empty($image = PostFile::findOne(['generate_name' => $item->key]))) {
+                if ($image = PostFile::findOne(['generate_name' => $item->key])) {
                     $image->position = $position;
                     $image->save();
                     $position++;
                 }
             }
         }
+
+        // 4. ✅ SIMPLE - Gap'larni to'ldirish
+        $this->fixPositions();
     }
 
+    // ✅ SIMPLE helper method
+    private function fixPositions()
+    {
+        $images = PostFile::find()
+            ->where(['post_id' => $this->id])
+            ->orderBy(['position' => SORT_ASC])
+            ->all();
+
+        $position = 1;
+        foreach ($images as $image) {
+            if ($image->position != $position) {
+                $image->position = $position;
+                $image->save(false);
+            }
+            $position++;
+        }
+    }
     // ========== KONKURS METHODLARI (MAVJUD FIELDLAR BILAN) ==========
 
     /**
