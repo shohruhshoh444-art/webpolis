@@ -86,6 +86,7 @@ class SiteController extends Controller
     {
         $range = Yii::$app->request->get('range');
         $granularity = Yii::$app->request->get('granularity', 'day'); // day|week|month
+        $user = Yii::$app->user;
 
         $from = $to = null;
         $range_val = '';

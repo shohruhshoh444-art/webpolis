@@ -76,14 +76,8 @@ class ReportController extends Controller
      */
     public function actionAgent()
     {
-        $role = 'agent';
-        if (Yii::$app->user->can('accessAdmin')) {
-            $role = 'admin';
-        }
-        Yii::warning($role);
-
         $searchModel = new AgentEarningsSearch();
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, $role);
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
         return $this->render('agent', [
             'searchModel' => $searchModel,
