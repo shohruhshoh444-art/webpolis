@@ -137,16 +137,39 @@ class SiteController extends Controller
                 'vehicle_gov_number' => mb_strtoupper($session_osgo_calc['vehicle_gov_number']),
             ];
 
-            if(false){
+            if (false) {
                 $result['osgo'] = $modelOsgo->calculatePremPrice();
-            }else{
+            } else {
                 if ($modelOsgo->checkVehicleDataAuto()) {
                     $out = Provider::_getTechPassData($items, $modelOsgo);
                     if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
                         $result['osgo'] = $modelOsgo->calculatePremPrice();
                     } else {
                         $session['osgo_manual_mode'] = true;
-                        return $this->redirect(['/policy/osgo/form']);
+                        $result['osgo'] = 0;
+
+                        return $this->renderAjax('index', [
+                            'title' => Settings::getSettingValue(Settings::KEY_SITE_NAME),
+                            'logo' => Yii::$app->request->hostInfo . Settings::getLogoValue(),
+                            'metaKeywords' => $this->getSettingValue('home_page_meta_keywords'),
+                            'metaDescription' => $this->getSettingValue('home_page_meta_description'),
+                            'footerText' => $this->getSettingValue('home_page_footer_text'),
+                            'slider' => Sliders::findOne(['key' => 'home_main_slider', 'status' => Sliders::STATUS_ACTIVE]),
+                            'home_about_us_part' => HtmlParts::getItemByKey(HtmlParts::HOME_ABOUT_US_PART),
+                            'why_choose_us' => PostCategories::getItemByKey(PostCategories::KEY_WHY_CHOOSE_US),
+                            'informer' => PostCategories::getItemByKey(PostCategories::KEY_INFORMER),
+                            'companies_served' => PostCategories::getItemByKey(PostCategories::KEY_COMPANIES_SERVED),
+                            'partners' => PostCategories::getItemByKey(PostCategories::KEY_PARTNERS),
+                            'comments' => Comments::_getHomeCommentItems(),
+                            'latest_news' => PostCategories::getItemByKey(PostCategories::KEY_NEWS),
+                            'how_services' => PostCategories::getItemByKey(PostCategories::KEY_HOW_SERVICE),
+                            'modelOsgo' => $modelOsgo,
+                            'companies' => $companies,
+                            'result' => $result,
+                            'type' => $type,
+                            'product_list_online' => InsuranceProduct::_getOnlineItems(),
+                            'videos' => $videos,
+                        ]);
                     }
                 } else {
                     $result['osgo'] = $modelOsgo->calculatePremPrice();
@@ -154,8 +177,7 @@ class SiteController extends Controller
             }
 
             $use_territory_id = PolicyOsgo::USE_TERRITORY_REGION_CITY;
-            if (!empty($out['USE_TERRITORY']))
-            {
+            if (!empty($out['USE_TERRITORY'])) {
                 $use_territory_id = $modelOsgo->_getUseTerritoryId($out['USE_TERRITORY']);
             }
 
@@ -173,7 +195,6 @@ class SiteController extends Controller
                 $session['model_osgo_calc'] = $session_osgo_calc;
 
                 $companies = Company::getCompanyList($use_territory_id, $modelOsgo->driver_limit_id);
-
             } else {
                 $result = null;
             }
@@ -202,7 +223,7 @@ class SiteController extends Controller
             ]);
         }
 
-        
+
         return $this->render('index', [
             'title' => Settings::getSettingValue(Settings::KEY_SITE_NAME),
             'logo' => Yii::$app->request->hostInfo . Settings::getLogoValue(),
@@ -299,7 +320,7 @@ class SiteController extends Controller
         if (Yii::$app->request->isAjax && $model->load(Yii::$app->request->post())) {
             if ($model->save()) {
                 $message_tmp = Yii::t('frontend', 'Thank you for contacting us. We will respond to you as soon as possible.');
-//                $message_tmp .= Yii::t('frontend','Your application ID: {id}.', ['id' => $model->id]);
+                //                $message_tmp .= Yii::t('frontend','Your application ID: {id}.', ['id' => $model->id]);
                 $message = [
                     'type' => 'success',
                     'message' => $message_tmp,
@@ -308,7 +329,6 @@ class SiteController extends Controller
                 $model = new Contact(['scenario' => Contact::SCENARIO_FUEL]);
 
                 return $this->redirect(['/'], 301);
-
             } else {
                 $message_tmp = _generate_error($model->errors) . Yii::t('frontend', 'There was an error sending your message.');
                 $message = [
@@ -325,14 +345,13 @@ class SiteController extends Controller
         if ($model->load(Yii::$app->request->post())) {
             if ($model->save()) {
                 $message_tmp = Yii::t('frontend', 'Thank you for contacting us. We will respond to you as soon as possible.');
-//                $message_tmp .= Yii::t('frontend','Your application ID: {id}.', ['id' => $model->id]);
+                //                $message_tmp .= Yii::t('frontend','Your application ID: {id}.', ['id' => $model->id]);
                 $message = [
                     'type' => 'success',
                     'message' => $message_tmp,
                 ];
                 Yii::$app->session->addFlash('success', $message_tmp);
                 $model = new Contact(['scenario' => Contact::SCENARIO_FUEL]);
-
             } else {
                 Yii::$app->session->addFlash('error', _generate_error($model->errors));
                 Yii::$app->session->addFlash('error', 'There was an error sending your message.');
@@ -515,7 +534,7 @@ class SiteController extends Controller
             if (!$model->findByEmail($model->email)) {
                 $model->status = 1;
                 if ($model->save()) {
-                    $session->setFlash('success',Yii::t('app', 'Thank you for Subscribing!'));
+                    $session->setFlash('success', Yii::t('app', 'Thank you for Subscribing!'));
                     return SubscribeWidget::widget([
                         'model' => $model,
                         'type' => 'success',
@@ -540,14 +559,13 @@ class SiteController extends Controller
                 }
             } else {
 
-                $session->setFlash('info',Yii::t('app', 'You have already subscribed'));
+                $session->setFlash('info', Yii::t('app', 'You have already subscribed'));
                 return SubscribeWidget::widget([
                     'model' => $model,
                     'type' => 'info',
                     'message' => Yii::t('app', 'You have already subscribed'),
                 ]);
             }
-
         } else {
             return SubscribeWidget::widget([
                 'model' => $model,
@@ -572,13 +590,13 @@ class SiteController extends Controller
 
             $model = PolicyOsgo::findOne(['uuid_fond' => $h]);
             if (($path = $model->getDownloadPolicyPdf())) {
-                return Yii::$app->response->sendFile($path, $model->fullPolicyNumber.'.pdf');
+                return Yii::$app->response->sendFile($path, $model->fullPolicyNumber . '.pdf');
             } else {
-                throw new \yii\web\NotFoundHttpException(Yii::t('policy','Policy is not found!'));
+                throw new \yii\web\NotFoundHttpException(Yii::t('policy', 'Policy is not found!'));
             }
         }
 
-        throw new \yii\web\NotFoundHttpException(Yii::t('policy','Policy is not found!'));
+        throw new \yii\web\NotFoundHttpException(Yii::t('policy', 'Policy is not found!'));
     }
 
     /**
@@ -590,6 +608,5 @@ class SiteController extends Controller
     {
         return $this->render('maintenance');
     }
-
-
 }
+
