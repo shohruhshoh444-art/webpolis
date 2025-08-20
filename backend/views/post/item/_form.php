@@ -20,24 +20,25 @@ use mihaildev\elfinder\InputFile;
 /* @var $form yii\widgets\ActiveForm */
 
 $visible_field_in_types = Posts::_getVisibilityFields();
+$isKonkurs = ($model->category_key === 'konkurs' || ($modelCategory && $modelCategory->key === 'konkurs'));
+
 ?>
 
 <div class="posts-form box-body">
-
     <?php $form = ActiveForm::begin(); ?>
-
     <div class="row">
         <div class="col-lg-5 col-md-6 col-sm-12">
-            <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?><br>
+            <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?>
+
             <?php if (in_array($model->category_key, $visible_field_in_types['summary']) || Yii::$app->user->can('administrator')): ?>
                 <?= $form->field($model, 'summary')->textarea(['rows' => 3]) ?>
             <?php endif; ?>
 
             <?php if (in_array($model->category_key, $visible_field_in_types['work_position']) || Yii::$app->user->can('administrator')): ?>
-                <?php echo $form->field($model, 'work_position')->textInput(['maxlength' => true]) ?>
+                <?= $form->field($model, 'work_position')->textInput(['maxlength' => true]) ?>
             <?php endif; ?>
-
         </div>
+
         <?php if (in_array($model->category_key, $visible_field_in_types['regions']) || Yii::$app->user->can('administrator')): ?>
             <div class="col-lg-5 col-md-6 col-sm-12">
                 <?= $form->field($model, 'regions')->widget(Select2::class, [
@@ -129,7 +130,8 @@ $visible_field_in_types = Posts::_getVisibilityFields();
                     <?php
                     $initialPreview = [];
                     $initialPreviewConfig = [];
-                    if (!empty($images = $model->postFiles)) {
+                    // ✅ POSITION bo'yicha sort qilish
+                    if (!empty($images = $model->getPostFiles()->orderBy(['position' => SORT_ASC])->all())) {
                         foreach ($images as $image) {
                             array_push($initialPreview, $image->path);
                             array_push($initialPreviewConfig, [
@@ -137,7 +139,16 @@ $visible_field_in_types = Posts::_getVisibilityFields();
                                     'key' => $image->generate_name,
                             ]);
                         }
-                    } ?>
+                    }
+                    ?>
+
+                    <?php
+                    // 1. OPTION: PHP da hisoblash
+                    $existingImageCount = 0;
+                    if (!empty($initialPreviewConfig) && is_array($initialPreviewConfig)) {
+                        $existingImageCount = count($initialPreviewConfig);
+                    }
+                    ?>
                     <?= $form->field($model, 'uploaded_images')->hiddenInput(['id' => 'uploaded_images'])->label(false) ?>
                     <?= $form->field($model, 'deleted_images')->hiddenInput(['id' => 'deleted_images'])->label(false) ?>
                     <?= $form->field($model, 'sorted_images')->hiddenInput(['id' => 'sorted_images'])->label(false) ?>
@@ -147,17 +158,12 @@ $visible_field_in_types = Posts::_getVisibilityFields();
 //                    deleted = document.getElementById('deleted_images'),
 //                    sorted = document.getElementById('sorted_images');
 
-                        var uploadedImages = {}, deletedImages = [], currentPosition = 0,
+// currentPosition = 1, // ← 1 dan boshlash
+                        var uploadedImages = {}, deletedImages = [], 
+                        currentPosition = " . ($existingImageCount + 1) . ", // ← XAVFSIZ!
                         uploaded = document.getElementById('uploaded_images'),
                         deleted = document.getElementById('deleted_images'),
                         sorted = document.getElementById('sorted_images');
-                        // Mavjud rasmlarning maksimal position'ini topish
-                        var existingImages = " . json_encode($initialPreviewConfig) . ";
-                        if (existingImages && existingImages.length > 0) {
-                            existingImages.forEach(function(img, index) {
-                                currentPosition = Math.max(currentPosition, index + 1);
-                            });
-                            }
                     ");
                     ?>
                     <label class="control-label"><?= Yii::t('model', 'Images') ?></label>
@@ -204,7 +210,6 @@ $visible_field_in_types = Posts::_getVisibilityFields();
                                     data.response.position = currentPosition++;
                                     uploadedImages[previewId] = data.response;
                                     uploaded.value = JSON.stringify(uploadedImages);
-                                    console.log("File yuklandi, position:", data.response.position);
                                 }'),
                                     'filedeleted' => new JsExpression('function(event, key) {
                                     deletedImages.push(key);
@@ -212,29 +217,11 @@ $visible_field_in_types = Posts::_getVisibilityFields();
                                 }'),
                                     'filesuccessremove' => new JsExpression('function(event, previewId) {
                                     delete uploadedImages[previewId];
-                                    // Position\'larni qayta hisoblash
-                                    currentPosition = 0;
-                                    var tempImages = {};
-                                    Object.keys(uploadedImages).forEach(function(key) {
-                                        uploadedImages[key].position = currentPosition;
-                                        tempImages[key] = uploadedImages[key];
-                                        currentPosition++;
-                                    });
-                                    uploadedImages = tempImages;
                                     uploaded.value = JSON.stringify(uploadedImages);
-                                    console.log("File o\'chirildi, yangi position\'lar:", uploadedImages);
+                                    
                                 }'),
                                     'filesorted' => new JsExpression('function(event, params) {
-                                    // Drag & drop orqali tartiblanganda position\'larni yangilash
-                                    currentPosition = 0;
-                                    Object.keys(uploadedImages).forEach(function(previewId) {
-                                        if (uploadedImages[previewId]) {
-                                            uploadedImages[previewId].position = currentPosition++;
-                                        }
-                                    });
                                     sorted.value = JSON.stringify(params.stack);
-                                    uploaded.value = JSON.stringify(uploadedImages);
-                                    console.log("Rasmlar tartiblandi, yangi position\'lar:", uploadedImages);
                             }')
                             ]
                     ]); ?>

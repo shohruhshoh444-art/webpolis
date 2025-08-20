@@ -22,6 +22,12 @@ $gridColumns = [
         }
     ],
     [
+        'label' => Yii::t('policy', 'Phone'),
+        'value' => function ($model) {
+            return mask_to_phone_format($model['phone']);
+        }
+    ],
+    [
         'attribute' => 'current_policies',
         'label' => Yii::t('backend', 'Current Policies'),
     ],

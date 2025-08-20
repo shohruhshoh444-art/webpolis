@@ -147,12 +147,14 @@ $category_key = PostCategories::getKeyTypeArray($model->category->key);
                                     'label' => 'Qo\'shilgan sovrinlar',
                                     'format' => 'raw',
                                     'value' => function ($model) {
-                                        if (empty($model->postFiles)) {
-                                            return '<span class="text-muted">Rasmlar yuklanmagan</span>';
+                                        // ✅ FAQAT BU QATORNI O'ZGARTIRISH:
+                                        $postFiles = $model->getPostFiles()->orderBy(['position' => SORT_ASC])->all();
+                                        if (empty($postFiles)) {
+                                            return '<span class="text-muted">' . Yii::t('views', 'Rasmlar yuklanmagan') . '</span>';
                                         }
 
                                         $html = '<div style="display: flex; flex-wrap: wrap; gap: 10px;">';
-                                        foreach ($model->postFiles as $file) {
+                                        foreach ($postFiles as $file) {
                                             $html .= '<div>';
                                             $html .= Html::img($file->path, [
                                                     'alt' => $file->name,
