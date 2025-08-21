@@ -486,10 +486,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      */
     public function validateVehicleNumber($attribute, $params)
     {
-        if (Yii::$app->session->get('osgo_manual_mode', false)) {
-            return;
-        }
-
         $plateAndPassport = [
             'tech_pass_series'   => mb_strtoupper($this->tech_pass_series),
             'tech_pass_number'   => mb_strtoupper($this->tech_pass_number),
@@ -524,7 +520,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
         if ($this->checkVehicleDataAuto()) {
             $message = $providerOut['ERROR_MESSAGE'] ?? Yii::t('frontend', 'Проверьте еще раз');
-            Yii::$app->session->set('osgo_manual_mode', true);
         }
     }
 
