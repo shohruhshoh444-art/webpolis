@@ -20,8 +20,14 @@ class HandBookIns extends Model
     const SENDER_PINFL = "30101995750028";
     const API_ON_MAINTENANCE = false;
     const APP_VERSION = '0.0.1';
+    const APP_VERSION_ANDROID = '1.0.0';
+    const APP_VERSION_IOS = '1.0.0';
     const APP_VERSION_UPDATED = false;
     const APP_VERSION_UPDATE_REQUIRED = false;
+
+    const TYPE_OSGO = 201;
+    const TYPE_TRAVEL = 202;
+    const TYPE_KASKO = 203;
 
     const TRAVEL_DEFAULT_PURPOSE = 0;
     const TRAVEL_DEFAULT_PROGRAM = 1;
@@ -73,6 +79,8 @@ class HandBookIns extends Model
     const SOURCE_DEFAULT = 'webpolis';
     const SOURCE_SITE = 'site';
     const SOURCE_API = 'api';
+    const SOURCE_APP = 'app_android';
+    const SOURCE_APP_IOS = 'app_ios';
 
     // TRAVEL METHODS
     const METHOD_GET_POLICY_INFO = 'check/polis';
@@ -94,7 +102,8 @@ class HandBookIns extends Model
     const METHOD_OSGO_GET_DISTRICTS = 'osgo/reference/districts';
 
     const METHOD_OSGO_POST_CALC_PREM = 'osgo/provider/calc-prem';
-    const METHOD_OSGO_POST_CALC_PREM_KS_V2 = 'osgo/calc-prem';
+    const METHOD_OSGO_POST_CALC_PREM_KS_V1 = 'osgo/calc-prem';
+    const METHOD_OSGO_POST_CALC_PREM_KS_V2 = 'osgo/v2/calc-prem';
     const METHOD_OSGO_POST_VEHICLE = 'osgo/provider/vehicle';
     const METHOD_OSGO_POST_PASSPORT_BIRTH_DATE = 'osgo/provider/passport-birth-date';
     const METHOD_OSGO_POST_PASSPORT_PERSONAL_ID = 'osgo/provider/passport-pinfl';
@@ -205,10 +214,15 @@ class HandBookIns extends Model
      */
     public static function getApiInfo ()
     {
+        $androidVersion = Settings::getValueByKey(Settings::KEY_ANDROID_VERSION);
+        $iphoneVersion = Settings::getValueByKey(Settings::KEY_IPHONE_VERSION);
+        $mobileTextVersion = Settings::getValueByKey(Settings::KEY_MOBILE_TEXT_VERSION);
         $array = [
             'API_ON_MAINTENANCE' => self::API_ON_MAINTENANCE,
             'APP_VERSION_UPDATE_REQUIRED' => self::APP_VERSION_UPDATE_REQUIRED,
-            'APP_VERSION' => self::APP_VERSION,
+            'APP_VERSION_ANDROID' => !empty($androidVersion) ?  $androidVersion : self::APP_VERSION_ANDROID,
+            'APP_VERSION_IOS' => !empty($iphoneVersion) ? $iphoneVersion : self::APP_VERSION_IOS,
+            'MOBILE_TEXT_VERSION' => (int)$mobileTextVersion ?? 0,
         ];
         return $array;
     }

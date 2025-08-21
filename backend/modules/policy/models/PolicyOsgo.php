@@ -14,6 +14,7 @@ use common\library\payment\models\PaymentTransaction;
 use common\models\Settings;
 use common\models\User;
 use DateTime;
+use Mpdf\Mpdf;
 use Yii;
 use yii\behaviors\TimestampBehavior;
 use yii\data\ActiveDataProvider;
@@ -21,6 +22,7 @@ use yii\db\Exception;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Url;
 use yii\web\BadRequestHttpException;
+use yii\web\NotFoundHttpException;
 
 /**
  * This is the model class for table "{{%policy_osgo}}".
@@ -115,6 +117,7 @@ use yii\web\BadRequestHttpException;
  * @property int $created_at
  * @property int $updated_at
  *
+ * @property string $fullFileName
  * @property string $fullPolicyNumber
  * @property string $ownerFullName
  * @property string $ownerFullPassNumber
@@ -138,6 +141,8 @@ use yii\web\BadRequestHttpException;
  * @property string $baseDownloadUrl
  * @property string $downloadPolicyFondUrl
  * @property string $downloadPolicyFondUrlView
+ * @property string $downloadPolicyLocalUrlFile
+ * @property string $downloadPolicyPdfLocalUrl
  *
  * @property PolicyAccident $policyAccident
  * @property SourceCounter $source0
@@ -681,6 +686,15 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     /**
      * @return string
      */
+    public function getFullFileName()
+    {
+        $str = trim($this->fullPolicyNumber . '-' . $this->vehicle_gov_number);
+        return $str;
+    }
+
+    /**
+     * @return string
+     */
     public function getFullTechPassNumber()
     {
         $full_string = $this->tech_pass_series ?: null;
@@ -960,7 +974,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             $handBookService->setLogin($company->login);
             $handBookService->setPassword($company->password);
             $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
-            $handBookService->setMethod(HandBookIns::METHOD_OSGO_POST_CALC_PREM_KS_V2);
+            $handBookService->setMethod(HandBookIns::METHOD_OSGO_POST_CALC_PREM_KS_V1);
             //            Yii::warning($this->attributes);
             if (!empty($this->vehicle_type_id) && !empty($this->region_id) && !is_null($this->driver_limit_id) && !empty($this->period_id)) {
                 $handBookService->setParams([
@@ -3496,7 +3510,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         if (!is_dir($directory)) {
             \yii\helpers\FileHelper::createDirectory($directory);
         }
-        $h = str_replace(' ', '-', $this->fullPolicyNumber);
+        $h = str_replace(' ', '-', $this->fullFileName);
         $generateName = $h . ".{$ext}";
         $path = Yii::getAlias('@uploadsPath') . $folder . $generateName;
 
@@ -3552,44 +3566,129 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     }
 
     /**
-     * @return int|string
-     * @throws \yii\base\Exception
+     * @return string
      */
-    public function getDownloadPolicyPdf()
+    public function getDownloadPolicyLocalUrlFile()
     {
-        $h = str_replace(' ', '-', $this->fullPolicyNumber);
+        $h = str_replace(' ', '-', $this->fullFileName);
         $folder = self::UPLOAD_POLICY_FOLDER;
         $ext = self::UPLOAD_POLICY_EXT;
         $generateName = $h . ".{$ext}";
         $path = Yii::getAlias('@uploadsPath') . $folder . $generateName;
-        $path_url = Yii::getAlias('@uploadsUrl') . $folder . $generateName;
-
-        if (file_exists($path) && filesize($path) > 1) {
-            return $path;
-        } else {
-            $file_path = $this->generatePolicyFolderFile();
-
-            $baseUrl = $this->downloadPolicyFondUrl;
-            $params = [
-                'id' => $this->uuid_fond
-            ];
-            $baseUrl .= "?" . http_build_query($params);
-            $path = $baseUrl;
-            return $path;
-
-            //            // Use file_get_contents() function to get the file
-            //            // from url and use file_put_contents() function to
-            //            // save the file by using base name
-            //            $file_headers = get_headers($baseUrl);
-            //            if ( (strpos($file_headers[7], '404') == false) && file_get_contents($baseUrl) && file_put_contents($path, file_get_contents($baseUrl)))
-            //            {
-            //                return $path;
-            //            }
-            //            else
-            //            {
-            //                return 0;
-            //            }
+        $path_file = Yii::getAlias('@uploadsUrl') . $folder . $generateName;
+        // 1. Agar fayl allaqachon mavjud bo‘lsa, to‘g‘ridan-to‘g‘ri qaytar
+        if (is_file($path) && filesize($path) > 1) {
+            return $path_file;
         }
+        return $this->downloadPolicyFondUrlView;
+    }
+
+    /**
+     * @return string
+     * @throws \yii\base\Exception
+     */
+    public function getDownloadPolicyPdf()
+    {
+        $h = str_replace(' ', '-', $this->fullFileName);
+        $folder = self::UPLOAD_POLICY_FOLDER;
+        $ext = self::UPLOAD_POLICY_EXT;
+        $generateName = $h . ".{$ext}";
+        $path = Yii::getAlias('@uploadsPath') . $folder . $generateName;
+        $path_file = Yii::getAlias('@uploadsUrl') . $folder . $generateName;
+
+        // 1. Agar fayl allaqachon mavjud bo‘lsa, to‘g‘ridan-to‘g‘ri qaytar
+        if (is_file($path) && filesize($path) > 1) {
+            return $path;
+        }
+
+        $this->generatePolicyFolderFile();
+
+        $baseUrl = $this->downloadPolicyFondUrl;
+        $params = [
+            'id' => $this->uuid_fond
+        ];
+        $baseUrl .= "?" . http_build_query($params);
+//            $path = $baseUrl;
+//            return $path;
+
+        // 3. Faqat bitta HTTP so‘rov qilish
+        $context = stream_context_create([
+            'http' => [
+                'timeout' => 10 // tarmoq sekin bo‘lsa kutishni cheklash
+            ]
+        ]);
+
+        $fileContent = @file_get_contents($baseUrl, false, $context);
+
+        // Agar kontent bo‘lsa va saqlash muvaffaqiyatli bo‘lsa
+        if ($fileContent !== false && strlen($fileContent) > 1 && file_put_contents($path, $fileContent)) {
+
+            $mpdf = new Mpdf([
+                'marginLeft' => 5,
+                'marginRight' => 5,
+                'marginTop' => 2,
+                'marginBottom' => 2,
+                'filename' => $generateName,
+                'options' => ['title' => $generateName],
+            ]);
+
+            $webroot = Yii::getAlias('@baseRootPath');
+            $basePath = $webroot . $path_file;
+
+            if (!file_exists($basePath)) {
+                throw new NotFoundHttpException(Yii::t('app', 'PDF file topilmadi !!!'));
+            }
+
+            $pageCount = $mpdf->setSourceFile($basePath);
+            // Har bir sahifani o'qib, o'zgartirish
+            for ($i = 1; $i <= $pageCount; $i++) {
+                // import page i
+                $tplIdx = $mpdf->importPage($i);
+
+                $mpdf->AddPage(); // Yangi sahifani qo'shish
+                $mpdf->useTemplate($tplIdx, 0, 0, 205, 275);
+
+                // Agar mavjud bo'lsa o'ziga mos watermark, bo'lmasa defaultini oladi
+                $watermarkImage = Yii::$app->params['watermark'][$i] ?? Yii::$app->params['watermark'][2];
+                Yii::warning($watermarkImage);
+                // Har bir sahifaga alohida watermark rasm qo‘yish
+                if (!empty($watermarkImage)) {
+                    if ($i == 1) {
+                        $mpdf->Image(
+                            $watermarkImage, // rasm manzili
+                            10,   // X koordinata
+                            250,  // Y koordinata
+                            180,  // kenglik
+                            45,   // balandlik
+                            'jpg', // format
+                            '',    // link yo'q
+                            true,  // transparency
+                            false  // no padding
+                        );
+                    } else {
+
+                        $mpdf->Image(
+                            $watermarkImage, // rasm manzili
+                            10,   // X koordinata
+                            205,  // Y koordinata
+                            190,  // kenglik
+                            90,   // balandlik
+                            'jpg', // format
+                            '',    // link yo'q
+                            true,  // transparency
+                            false  // no padding
+                        );
+                    }
+                }
+            }
+
+            $mpdf->Output($path, \Mpdf\Output\Destination::FILE);
+
+            return $path;
+        }
+
+        // Agar yuklab bo‘lmadi
+        return $baseUrl;
     }
 
     /**
@@ -3599,7 +3698,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public function getDownloadPolicyPdfLocalUrl()
     {
         if (!empty($this->policy_series) && $this->status == self::STATUS_GIVEN) {
-            $h = (!empty($this->policy_series)) ? str_replace(' ', '-', $this->fullPolicyNumber) : $this->uuid_fond;
+            $h = (!empty($this->policy_series)) ? str_replace(' ', '-', $this->fullFileName) : $this->uuid_fond;
             $folder = self::UPLOAD_POLICY_FOLDER;
             $ext = self::UPLOAD_POLICY_EXT;
             $generateName = $h . ".{$ext}";
@@ -4913,6 +5012,56 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         ];
     }
 
+
+    public static function loadValuesApiV2($params)
+    {
+        return [
+            'company_id' => $params['company_id'] ?? null,
+            'tech_pass_series' => $params['texpsery'] ?? null,
+            'tech_pass_number' => $params['texpnumber'] ?? null,
+            'policy_series' => $params['policy_seria'] ?? null,
+            'policy_number' => $params['policy_number'] ?? null,
+            'vehicle_marka_id' => $params['marka'] ?? null,
+            'vehicle_model_id' => $params['model'] ?? null,
+            'vehicle_model_name' => $params['vmodel'] ?? null,
+            'vehicle_gov_number' => $params['renumber'] ?? null,
+            'vehicle_type_id' => $params['type'] ?? null,
+            'tech_pass_issue_date' => !empty($params['texpdate']) ? date('Y-m-d',strtotime($params['texpdate'])) : null,
+            'vehicle_issue_year' => $params['year'] ?? null,
+            'vehicle_body_number' => $params['kuzov'] ?? null,
+            'vehicle_engine_number' => $params['dvigatel'] ?? null,
+            'region_id' => $params['use_territory'] ?? null,
+            'owner_fy' => $params['owner_fy'] ?? null,
+            'owner_pinfl' => $params['owner_pinfl'] ?? null,
+            'owner_birthday' => !empty($params['owner_birthdate']) ? date('Y-m-d',strtotime($params['owner_birthdate'])) : null,
+            'owner_pass_sery' => !empty($params['owner_pasp_sery']) ? mb_strtoupper($params['owner_pasp_sery']) : null,
+            'owner_pass_num' => $params['owner_pasp_num'] ?? null,
+            'owner_last_name' => !empty($params['owner_surname']) ? mb_strtoupper($params['owner_surname']) : null,
+            'owner_first_name' => !empty($params['owner_name']) ? mb_strtoupper($params['owner_name']) : null,
+            'owner_middle_name' => !empty($params['owner_patronym']) ? mb_strtoupper($params['owner_patronym']) : null,
+            'owner_region' => $params['owner_oblast'] ?? null,
+            'owner_is_driver' => $params['owner_isdriver'] ?? null,
+            'owner_district' => $params['owner_rayon'] ?? null,
+            'owner_is_pensioner' => $params['has_benefit'] ?? null,
+            'owner_inn' => $params['owner_inn'] ?? null,
+            'owner_orgname' => !empty($params['owner_orgname']) ? mb_strtoupper($params['owner_orgname']) : null,
+            'owner_is_applicant' => !empty($params['applicant_isowner']) ? 1 : 0,
+            'app_pinfl' => $params['appl_pinfl'] ?? null,
+            'app_birthday' => !empty($params['appl_birthdate']) ? date('Y-m-d',strtotime($params['appl_birthdate'])) : null,
+            'app_pass_sery' => !empty($params['appl_pasp_sery']) ? mb_strtoupper($params['appl_pasp_sery']) : null,
+            'app_pass_num' => $params['appl_pasp_num'] ?? null,
+            'app_last_name' =>!empty($params['appl_surname']) ? mb_strtoupper($params['appl_surname']) : null,
+            'app_first_name' => !empty($params['appl_name']) ? mb_strtoupper($params['appl_name']) : null,
+            'app_middle_name' => !empty($params['appl_patronym']) ? mb_strtoupper($params['appl_patronym']) : null,
+            'app_region' => $params['appl_oblast'] ?? null,
+            'app_district' => $params['appl_rayon'] ?? null,
+            'driver_limit_id' => $params['driver_limit'] ?? null,
+            'app_phone' => $params['owner_phone'] ?? null,
+            'period_id' => PolicyOsgo::PERIOD_12_MONTH,
+            'start_date' => !empty($params['contract_begin']) ? date('d.m.Y',strtotime($params['contract_begin'])) : null,
+            'opl_type' => $params['opl_type'] ?? null,
+        ];
+    }
 
 
     /**

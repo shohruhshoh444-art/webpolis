@@ -7,6 +7,7 @@ Yii::setAlias('@console', dirname(dirname(__DIR__)) . '/console');
 Yii::setAlias('@rootDir', dirname(dirname(__DIR__)));
 Yii::setAlias('@uploadsUrl', '/uploads');
 Yii::setAlias('@uploadsPath', dirname(dirname(__DIR__)) . Yii::getAlias('@uploadsUrl'));
+Yii::setAlias('@baseRootPath', dirname(__DIR__, 2));
 
 $host = $_SERVER['HTTP_HOST'];
 

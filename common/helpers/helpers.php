@@ -36,6 +36,7 @@ if ($domainName == LOCAL_DOMAIN_NAME) {
 define("HEADER_APP_PARAM", "MobileAgent");
 define("LOG_DEBUG_SITE", true);
 
+use backend\modules\policy\models\HandBookIns;
 use common\library\request_logger\models\RequestHistory;
 use common\models\User;
 use yii\httpclient\Client;
@@ -100,6 +101,32 @@ if (!function_exists('_blackWords')) {
     }
 
 }
+
+if (!function_exists('_check_user_agent')) {
+
+    /**
+     * @param $force
+     * @return string
+     */
+    function _check_user_agent($force = false) {
+        $platform = Yii::$app->request->headers->get('platform');
+//        Yii::warning("\n\n\nuserAgent\n\n");
+//        Yii::warning($platform);
+//        Yii::warning("\n\n\nuserAgent END\n\n");
+        if (stripos($platform, 'ios') !== false || stripos($platform, 'iPad') !== false) {
+            $platform = HandBookIns::SOURCE_APP_IOS;
+        }
+        else {
+            $platform = HandBookIns::SOURCE_APP;
+        }
+//        Yii::warning("\n\n\nuserAgent\n\n");
+//        Yii::warning($platform);
+//        Yii::warning("\n\n\nuserAgent END\n\n");
+        return $platform;
+    }
+
+}
+
 
 
 if (!function_exists('_response_out')) {
@@ -1372,6 +1399,149 @@ if (!function_exists('jsonPrettyPrint')){
     }
 }
 
+
+if (!function_exists('mask_to_phone_format')) {
+
+
+    /**
+     * @param $phoneNumber
+     * @return array|string|string[]|null
+     */
+    function mask_to_phone_format($phoneNumber)
+    {
+        $phoneNumber = clear_phone_full($phoneNumber);
+        $phoneNumber = preg_replace('/[^0-9]/', '', $phoneNumber);
+
+        if (strlen($phoneNumber) > 10) {
+            $countryCode = substr($phoneNumber, 0, strlen($phoneNumber) - 9);
+            $areaCode = substr($phoneNumber, -9, 2);
+            $nextThree = substr($phoneNumber, -7, 3);
+            $lastFour = substr($phoneNumber, -4, 4);
+
+            $phoneNumber = '+' . $countryCode . '(' . $areaCode . ')' . $nextThree . '-' . $lastFour;
+        } else if (strlen($phoneNumber) == 10) {
+            $areaCode = substr($phoneNumber, 0, 3);
+            $nextThree = substr($phoneNumber, 3, 3);
+            $lastFour = substr($phoneNumber, 6, 4);
+
+            $phoneNumber = '(' . $areaCode . ') ' . $nextThree . '-' . $lastFour;
+        } else if (strlen($phoneNumber) == 7) {
+            $nextThree = substr($phoneNumber, 0, 3);
+            $lastFour = substr($phoneNumber, 3, 4);
+
+            $phoneNumber = $nextThree . '-' . $lastFour;
+        }
+        return $phoneNumber;
+    }
+
+}
+
+
+if (!function_exists('_is_target')) {
+
+    /**
+     * @param $link
+     * @return string|null
+     */
+    function _is_target($link) {
+        $target = null;
+        if (substr( $link, 0, 4 ) === "http") {
+            $target = "_blank";
+        }
+
+        return $target;
+    }
+
+}
+
+if(!function_exists('isPost'))
+{
+    function isPost()
+    {
+        return Yii::$app->request->isPost;
+    }
+}
+
+if (!function_exists('post'))
+{
+    function post($params = null)
+    {
+        return !is_null($params) ? Yii::$app->request->post($params) : Yii::$app->request->post();
+    }
+}
+
+
+if(!function_exists('isGet'))
+{
+    function isGet()
+    {
+        return Yii::$app->request->isGet;
+    }
+}
+
+if (!function_exists('get'))
+{
+    function get($params = null)
+    {
+        return !is_null($params) ? Yii::$app->request->get($params) : Yii::$app->request->get();
+    }
+}
+
+if (!function_exists('match_pattern_phone_format'))
+{
+    function matchPatternPhoneFormat($phone): ?string
+    {
+        if (strlen($phone) !== 12 && !is_numeric($phone)){
+            return null;
+        } // 998991234567
+        return '+'.substr($phone,0,3).' ('.substr($phone,3,2).') '.substr($phone,5,3).'-'.substr($phone,8,2).'-'.substr($phone,10,2);
+    }
+}
+if (!function_exists('checkAndGet'))
+{
+    function checkAndGet($data,$default = null)
+    {
+        return !empty($data) ? $data : $default;
+    }
+}
+
+if (!function_exists('removeFirstSlash'))
+{
+    function removeFirstSlash(string $item,$subject = '')
+    {
+        if (empty($item))
+        {
+            return null;
+        }
+        return preg_replace('/^\//',$subject,$item);
+    }
+}
+
+if(!function_exists('formatDate'))
+{
+    function formatDate(string $format,$date,bool $unixTimeStamp = false)
+    {
+        if (empty($format))
+        {
+            return null;
+        }
+        if (!$unixTimeStamp)
+        {
+            return date($format,strtotime($date));
+        }
+        return date($format,$date);
+    }
+}
+
+if(!function_exists('formatSum'))
+{
+    function formatSum($number): ?string
+    {
+        if (!empty($number))
+            return number_format($number,0,' ',' ');
+        return null;
+    }
+}
 
 if(!function_exists('getFirstErrorMessage'))
 {

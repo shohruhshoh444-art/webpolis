@@ -19,6 +19,7 @@ use yii\db\ActiveRecord;
  */
 class LanguageSource extends ActiveRecord
 {
+    const CATEGORY_MOBILE_APP = 'mobile_app';
     const INSERT_LANGUAGE_ITEMS_LIMIT = 10;
 
     /**
