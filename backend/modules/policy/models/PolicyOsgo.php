@@ -1643,7 +1643,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      */
     public function sendNewPolicyInfoMessage($only_bot = false)
     {
-        $policy_pdf_link = !empty($this->getDownloadPolicyPdfLocalUrl()) ? Url::to($this->getDownloadPolicyPdfLocalUrl(), true) : null;
+        $policy_pdf_link = null;
         $policy_number = !empty($this->fullPolicyNumber) ? $this->fullPolicyNumber : '<b>' . Yii::t('policy', 'Polis nomer topilmadi.') . '</b>';
         $policy_link = !empty($this->uuid_fond) ? '<a href="' . $this->downloadPolicyFondUrl . '?id=' . $this->uuid_fond . '">' . $policy_number . '</a>' : '<b>' . $policy_number . '</b>';
         $policy_link_dw = !empty($this->uuid_fond) ? '<a href="' . $this->downloadPolicyFondUrl . '?id=' . $this->uuid_fond . '"><b>' . Yii::t('policy', 'Download policy') . '</b></a>' : null;
@@ -1658,11 +1658,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'policy' => $policy_link,
             'time' => date('d.m.Y H:i', $this->policyOrder->updated_at),
         ]);
-
-        Yii::warning("\n\nsendNewPolicyInfoMessage\n");
-        Yii::warning("\n\n$text\n");
-        Yii::warning("\n\n$this->fullPolicyNumber\n");
-        Yii::warning("\n\n$this->policy_series\n");
 
         if (!empty($this->botUser->status)) {
             $text_bot_user = $text;
@@ -1714,8 +1709,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     $modelMessage->bot_user_id = $this->botUser->id;
                     if (!$modelMessage->save()) {
                         $title_message = 'PolicyOsgo $modelMessage not saved';
-                        Yii::warning("\n\n\n$title_message\n\n");
-                        Yii::warning($modelMessage->errors);
                         _send_error('PolicyOsgo $modelMessage not saved', json_encode($modelMessage->errors, JSON_UNESCAPED_UNICODE));
                     }
                 }
@@ -1749,8 +1742,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $modelMessage->type = BotUserMessage::TYPE_OUT;
                 if (!$modelMessage->save()) {
                     $title_message = 'PolicyOsgo $modelMessage not saved';
-                    Yii::warning("\n\n\n$title_message\n\n");
-                    Yii::warning($modelMessage->errors);
                     _send_error('PolicyOsgo $modelMessage not saved', json_encode($modelMessage->errors, JSON_UNESCAPED_UNICODE));
                 }
             }
@@ -3706,23 +3697,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public function getDownloadPolicyPdfLocalUrl()
     {
         if (!empty($this->policy_series) && $this->status == self::STATUS_GIVEN) {
-            $h = (!empty($this->policy_series)) ? str_replace(' ', '-', $this->fullFileName) : $this->uuid_fond;
-            $folder = self::UPLOAD_POLICY_FOLDER;
-            $ext = self::UPLOAD_POLICY_EXT;
-            $generateName = $h . ".{$ext}";
-            $path = Yii::getAlias('@uploadsPath') . $folder . $generateName;
-            $path_url = Yii::getAlias('@uploadsUrl') . $folder . $generateName;
-
-            if (file_exists($path) && filesize($path) > 1) {
-                return $path_url;
-            } else {
-                if (($path = $this->getDownloadPolicyPdf())) {
-                    return $path;
-                }
-            }
-            return 0;
+            $path = Url::to(['/policy/check/downloadp', 'h' => $this->uuid_fond]);
+            return $path;
         }
-        return 0;
+        return '#';
     }
 
     public function checkDiscountNeo(): bool
