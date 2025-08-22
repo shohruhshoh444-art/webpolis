@@ -3622,7 +3622,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         // 3. Faqat bitta HTTP so‘rov qilish
         $context = stream_context_create([
             'http' => [
-                'timeout' => 10 // tarmoq sekin bo‘lsa kutishni cheklash
+                'timeout' => 30 // tarmoq sekin bo‘lsa kutishni cheklash
             ]
         ]);
 
