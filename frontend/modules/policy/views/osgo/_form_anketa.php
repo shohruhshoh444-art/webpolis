@@ -965,6 +965,62 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
     ms-auto me-0
     -->
 <?php
+$validationMessage = Yii::t('validation', 'Телефон рақамида барча рақамлар бир хил бўлиши мумкин эмас');
+$phoneValidationJS = <<<JS
+$(document).ready(function() {
+    function validatePhone(\$input) {
+        var phone = \$input.val();
+        var cleanPhone = phone.replace(/[^0-9]/g, '');
+        var \$errorDiv = \$input.closest('.form-group').find('.help-block');
+        var \$formGroup = \$input.closest('.form-group');
+        
+        // Agar telefon raqam uzunligi yetarli bo'lsa va 998 bilan boshlansa
+        if (cleanPhone.length >= 12 && cleanPhone.substring(0, 3) === '998') {
+            var phoneNumber = cleanPhone.substring(3);
+            
+            // 1. Barcha raqamlar bir xil emasligini tekshirish
+            if (/^(\d)\\1{8}$/.test(phoneNumber)) {
+                \$errorDiv.text('$validationMessage').show();
+                \$formGroup.addClass('has-error');
+                return false;
+            }
+            
+            // 2. Noto'g'ri patternlarni tekshirish
+            var invalidPatterns = [
+                '111111111', '222222222', '333333333', '444444444', '555555555',
+                '666666666', '777777777', '888888888', '999999999', '000000000'
+            ];
+            
+            if (invalidPatterns.includes(phoneNumber)) {
+                \$errorDiv.text('Киритилган телефон рақами нотўғри форматда').show();
+                \$formGroup.addClass('has-error');
+                return false;
+            }
+        }
+        
+        // Agar telefon raqam uzunligi noto'g'ri bo'lsa
+        if (cleanPhone.length > 12 || (cleanPhone.length === 12 && cleanPhone.substring(0, 3) !== '998')) {
+            \$errorDiv.text('Телефон рақами узунлиги нотўғри (998XXXXXXXXX)').show();
+            \$formGroup.addClass('has-error');
+            return false;
+        }
+        
+        // Agar hamma validatsiya o'tgan bo'lsa
+        \$errorDiv.hide();
+        \$formGroup.removeClass('has-error');
+        return true;
+    }
+    
+    // Input, focus va blur paytida bir xil validatsiya
+    $('#policyosgo-app_phone').on('input focus blur', function() {
+        validatePhone($(this));
+    });
+});
+JS;
+
+$this->registerJs($phoneValidationJS);
+?>
+<?php
 $labelDriver = ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED) ? Yii::t('policy', 'Водитель') : Yii::t('policy', 'Родственник');
 $jsPjax = <<<JS
 

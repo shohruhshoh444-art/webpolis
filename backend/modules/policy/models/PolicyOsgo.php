@@ -455,7 +455,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 ['app_phone'],
                 'match',
                 'pattern' => '/^\+998 \((\d{2})\) (\d{3})-(\d{2})-(\d{2})$/',
-                'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_STEP_OSGOR_FORM],
+                'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_STEP_OSGOR_FORM, self::SCENARIO_SITE_STEP_OSGOP_FORM],
                 'message' => Yii::t('validation', 'Неверный формат телефона')
             ],
             [
@@ -464,6 +464,16 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 'pattern' => '/^(998)[0-9]{9}$/',
                 'on' => self::SCENARIO_SITE_API,
                 'message' => Yii::t('validation', 'Неверный формат телефона')
+            ],
+            [
+                ['app_phone'],
+                'validatePhonePattern',
+                'on' => [
+                    self::SCENARIO_SITE_STEP_FORM,        // OSGO uchun
+                    self::SCENARIO_SITE_STEP_OSGOR_FORM,  // OSGOR uchun
+                    self::SCENARIO_SITE_STEP_OSGOP_FORM,  // OSGOP uchun
+                    self::SCENARIO_SITE_API               // API uchun
+                ]
             ],
             [['owner_is_pensioner',], 'default', 'value' => self::DEFAULT_OWNER_IS_PENSIONER],
             [['status',], 'default', 'value' => self::STATUS_NEW],
@@ -666,6 +676,41 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     }
 
     /**
+     * Telefon raqamda takrorlanuvchi raqamlarni tekshirish
+     * OSGO, OSGOP, OSGOR - barcha product'lar uchun bir xil
+     */
+    public function validatePhonePattern($attribute, $params)
+    {
+        if (empty($this->$attribute)) {
+            return;
+        }
+
+        $phone = preg_replace('/[^0-9]/', '', $this->$attribute);
+
+        if (strlen($phone) >= 12 && substr($phone, 0, 3) === '998') {
+            $phoneNumber = substr($phone, 3);
+
+            // 1. Barcha raqamlar bir xil
+            if (preg_match('/^(\d)\1{8}$/', $phoneNumber)) {
+                $this->addError($attribute, Yii::t('validation', 'Телефон рақамида барча рақамлар бир хил бўлиши мумкин эмас'));
+                return;
+            }
+
+            // 3. Noto'g'ri pattern'lar
+            $invalidPatterns = [
+                '111111111', '222222222', '333333333', '444444444', '555555555',
+                '666666666', '777777777', '888888888', '999999999', '000000000'
+            ];
+
+            if (in_array($phoneNumber, $invalidPatterns)) {
+                $this->addError($attribute, Yii::t('validation', 'Киритилган телефон рақами нотўғри форматда'));
+            }
+        } else {
+            $this->addError($attribute, Yii::t('validation', 'Телефон рақами узунлиги нотўғри (998XXXXXXXXX)'));
+        }
+    }
+
+    /**
      * @return string
      */
     public function getAppFullName()
@@ -710,7 +755,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         return $full_string;
     }
 
-
     /**
      * @return string
      */
@@ -730,7 +774,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $full_string .= (!empty($this->owner_pass_num)) ? ' ' . $this->owner_pass_num : null;
         return $full_string;
     }
-
 
     /**
      * Gets query for [[Company]].
