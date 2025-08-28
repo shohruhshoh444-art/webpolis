@@ -6,6 +6,7 @@ use backend\models\post\ContestWinner;
 use Error;
 use frontend\modules\sms\models\Sms;
 use Yii;
+use yii\behaviors\TimestampBehavior;
 
 /**
  * This is the model class for table "notification".
