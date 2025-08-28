@@ -22,8 +22,8 @@ class m250808_140750_create_notification_table extends Migration
             'topics' => $this->string(),
             'revision_model_id' => $this->integer(),
             'from_user_id' => $this->integer()->null(),
-            'created_at' => $this->timestamp(),
-            'updated_at' => $this->timestamp()
+            'created_at' => $this->integer(),
+            'updated_at' => $this->integer()
         ]);
 
         $this->addForeignKey(
