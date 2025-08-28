@@ -3,9 +3,11 @@
 namespace frontend\modules\sms\models;
 
 use common\components\behaviors\AuthorBehavior;
+use common\models\MessageTemplate;
+use common\models\MessageTemplatePayload;
+use common\models\Notification;
 use common\models\User;
 use frontend\modules\sms\SMSApiPlayMobile;
-use frontend\modules\sms\SMSServiceEskiz;
 use Yii;
 use yii\behaviors\TimestampBehavior;
 
@@ -71,12 +73,12 @@ class Sms extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['recipient', ], 'required'],
+            [['recipient',], 'required'],
             [['text', 'error_description'], 'string'],
-            [['created_at', 'updated_at', 'code', 'status', 'type', ], 'safe'],
+            [['schedule_at', 'created_at', 'updated_at', 'code', 'status', 'type',], 'safe'],
             [['created_by', 'updated_by'], 'integer'],
-            [['status', ], 'default', 'value' => self::STATUS_NOT_VERIFIED],
-            [['type', ], 'default', 'value' => self::TYPE_OPT],
+            [['status',], 'default', 'value' => self::STATUS_NOT_VERIFIED],
+            [['type',], 'default', 'value' => self::TYPE_OPT],
             [['recipient', 'message_id', 'priority', 'error_code'], 'string', 'max' => 255],
             [['created_by'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['created_by' => 'id']],
             [['updated_by'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['updated_by' => 'id']],
@@ -89,18 +91,18 @@ class Sms extends \yii\db\ActiveRecord
     public function attributeLabels()
     {
         return [
-            'id' => Yii::t('slug','ID'),
-            'recipient' => Yii::t('slug','Номер телефона'),
-            'message_id' => Yii::t('slug','Message ID'),
-            'text' => Yii::t('slug','Text'),
-            'priority' => Yii::t('slug','Priority'),
-            'status' => Yii::t('slug','Status'),
-            'error_code' => Yii::t('slug','Error Code'),
-            'error_description' => Yii::t('slug','Error Description'),
-            'created_at' => Yii::t('slug','Created At'),
-            'updated_at' => Yii::t('slug','Updated At'),
-            'created_by' => Yii::t('slug','Created By'),
-            'updated_by' => Yii::t('slug','Updated By'),
+            'id' => Yii::t('slug', 'ID'),
+            'recipient' => Yii::t('slug', 'Номер телефона'),
+            'message_id' => Yii::t('slug', 'Message ID'),
+            'text' => Yii::t('slug', 'Text'),
+            'priority' => Yii::t('slug', 'Priority'),
+            'status' => Yii::t('slug', 'Status'),
+            'error_code' => Yii::t('slug', 'Error Code'),
+            'error_description' => Yii::t('slug', 'Error Description'),
+            'created_at' => Yii::t('slug', 'Created At'),
+            'updated_at' => Yii::t('slug', 'Updated At'),
+            'created_by' => Yii::t('slug', 'Created By'),
+            'updated_by' => Yii::t('slug', 'Updated By'),
         ];
     }
 
@@ -127,7 +129,7 @@ class Sms extends \yii\db\ActiveRecord
      * @return bool
      * @throws \yii\base\InvalidConfigException
      */
-    public static function sendSMS($phone, $message=null)
+    public static function sendSMS($phone, $message = null)
     {
         $sms = new SMSApiPlayMobile();
         $data = [
@@ -150,21 +152,17 @@ class Sms extends \yii\db\ActiveRecord
      * @return bool
      * @throws \yii\base\InvalidConfigException
      */
-    public static function sendSMSEskiz($phone, $message=null)
-    {
-        $sms = new SMSServiceEskiz();
-        $data = [
-            [
-                'recipient' => clear_phone_full($phone),
-                'priority' => Sms::PRIORITY_REALTIME,
-                'text' => $message,
-            ],
-        ];
-        $sms->prepareSMS($data);
-        if ($sms->sendRequest()) {
-            return true;
-        }
 
-        return false;
+
+    public function loadFromTemplate(MessageTemplatePayload $payload, $templateKey = Notification::WINNER_TEMPLATE_KEY_SMS)
+    {
+        $template = MessageTemplate::findOne(['key' => $templateKey]);
+
+        if (!$template) {
+            throw Error("Message template with '$templateKey' key not found");
+        }
+        $rendered_body = MessageTemplate::render($template->body, $payload->toArray());
+
+        $this->text = $rendered_body;
     }
 }

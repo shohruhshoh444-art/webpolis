@@ -14,7 +14,7 @@ function statCard(string $title, $total, array $breakdown, string $icon, string 
         $colors[] = 'text-bg-' . $palette[count($colors) % count($palette)];
     }
 ?>
-    <div class="col-md-3 mb-4">
+    <div class="col-md-6 col-lg-3 mb-4 col-12">
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-body">
                 <div class="d-flex align-items-center mb-3">
@@ -46,6 +46,13 @@ function statCard(string $title, $total, array $breakdown, string $icon, string 
 
 $this->title = Yii::t('backend', 'Statistics');
 $this->registerJsFile('@web/js/chart.min.js', ['position' => \yii\web\View::POS_HEAD, 'type' => 'module']);
+<<<<<<< Updated upstream
+||||||| Stash base
+$this->registerJsFile('@web/js/chartjs-plugin-datalabels.js', ['position' => \yii\web\View::POS_HEAD, 'type' => 'module']);
+=======
+$this->registerJsFile('@web/js/chartjs-plugin-pie-outlabels.js', ['position' => \yii\web\View::POS_HEAD, 'type' => 'module']);
+$this->registerJsFile('@web/js/chartjs-plugin-datalabels.js', ['position' => \yii\web\View::POS_HEAD, 'type' => 'module']);
+>>>>>>> Stashed changes
 $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::POS_HEAD]);
 ?>
 <div class="container-fluid">
@@ -177,11 +184,29 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                         display: false
                     },
                     tooltip: {
+<<<<<<< Updated upstream
                         callbacks: {
                             label: ctx => `${ctx.formattedValue}%`
                         }
                     }
 
+||||||| Stash base
+                        enabled: false,
+                    },
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'top',
+                        formatter: v => v ,
+                    },
+=======
+                        enabled: false,
+                    },
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'top',
+                        formatter: v => v,
+                    },
+>>>>>>> Stashed changes
                 },
                 scales: {
                     y: {
@@ -198,15 +223,36 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
         const ctxPie = document.getElementById('chartPie').getContext('2d');
         const pieData = <?= Json::encode($charts['pie']) ?>;
         new Chart(ctxPie, {
+<<<<<<< Updated upstream
             type: 'pie',
+||||||| Stash base
+            plugins: [ChartDataLabels],
+            type: 'pie',
+=======
+            type: 'outlabeledPie',
+>>>>>>> Stashed changes
             data: pieData,
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
+                    outlabels: {
+                        stretch: 45
+                    },
                     tooltip: {
-                        callbacks: {
-                            label: ctx => `${ctx.label}: ${ctx.formattedValue}%`
+                        enabled: false,
+                        },
+                        datalabels: {
+                            formatter: v => v + ' %',
+                        }
+                }
+            }
+        });
+    });
+</script>
+             datalabels: {
+                            formatter: v => v + ' %',
+>>>>>>> Stashed changes
                         }
                     }
                 }

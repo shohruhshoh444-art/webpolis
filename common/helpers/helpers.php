@@ -47,16 +47,23 @@ if (!function_exists('d')) {
      * Debug function
      * d($var);
      */
-    function d($var,$caller=null)
+    function d($var, $caller = null)
     {
-        if(!isset($caller)){
+        if (!isset($caller)) {
             $debug_backtrace = debug_backtrace(1);
             $caller = array_shift($debug_backtrace);
         }
-        echo '<code>File: '.$caller['file'].' / Line: '.$caller['line'].'</code>';
+        echo '<code>File: ' . $caller['file'] . ' / Line: ' . $caller['line'] . '</code>';
         echo '<pre>';
         yii\helpers\VarDumper::dump($var, 10, true);
         echo '</pre>';
+    }
+}
+
+if (!function_exists('is_console')) {
+    function is_console(): bool
+    {
+        return \Yii::$app instanceof \yii\console\Application;
     }
 }
 
@@ -70,7 +77,7 @@ if (!function_exists('dd')) {
     {
         $debug_backtrace = debug_backtrace(1);
         $caller = array_shift($debug_backtrace);
-        d($var,$caller);
+        d($var, $caller);
         die();
     }
 }
@@ -82,7 +89,7 @@ if (!function_exists('_lang')) {
      */
     function _lang()
     {
-        $lang = explode('-',Yii::$app->language);
+        $lang = explode('-', Yii::$app->language);
         return $lang[0];
     }
 }
@@ -93,18 +100,74 @@ if (!function_exists('_blackWords')) {
      * @param $force
      * @return string[]
      */
-    function _blackWords($force = false) {
+    function _blackWords($force = false)
+    {
         $blackWords = ['YandexBot', 'Eric', 'TwitterBot', 'apple-touch-icon', 'We need money to survive'];
 
         return $blackWords;
+    }
+}
+
+<<<<<<< Updated upstream
+||||||| Stash base
+if (!function_exists('_check_user_agent')) {
+
+    /**
+     * @param $force
+     * @return string
+     */
+    function _check_user_agent($force = false) {
+        $platform = Yii::$app->request->headers->get('platform');
+//        Yii::warning("\n\n\nuserAgent\n\n");
+//        Yii::warning($platform);
+//        Yii::warning("\n\n\nuserAgent END\n\n");
+        if (stripos($platform, 'ios') !== false || stripos($platform, 'iPad') !== false) {
+            $platform = HandBookIns::SOURCE_APP_IOS;
+        }
+        else {
+            $platform = HandBookIns::SOURCE_APP;
+        }
+//        Yii::warning("\n\n\nuserAgent\n\n");
+//        Yii::warning($platform);
+//        Yii::warning("\n\n\nuserAgent END\n\n");
+        return $platform;
     }
 
 }
 
 
+=======
+if (!function_exists('_check_user_agent')) {
+
+    /**
+     * @param $force
+     * @return string
+     */
+    function _check_user_agent($force = false)
+    {
+        $platform = Yii::$app->request->headers->get('platform');
+        //        Yii::warning("\n\n\nuserAgent\n\n");
+        //        Yii::warning($platform);
+        //        Yii::warning("\n\n\nuserAgent END\n\n");
+        if (stripos($platform, 'ios') !== false || stripos($platform, 'iPad') !== false) {
+            $platform = HandBookIns::SOURCE_APP_IOS;
+        } else {
+            $platform = HandBookIns::SOURCE_APP;
+        }
+        //        Yii::warning("\n\n\nuserAgent\n\n");
+        //        Yii::warning($platform);
+        //        Yii::warning("\n\n\nuserAgent END\n\n");
+        return $platform;
+    }
+}
+
+
+>>>>>>> Stashed changes
+
 if (!function_exists('_response_out')) {
 
-    function _response_out($message='Success', $response = null, $code=false, $status = 200) {
+    function _response_out($message = 'Success', $response = null, $code = false, $status = 200)
+    {
         Yii::$app->response->statusCode = $status;
         if ($status !== 200) {
             if (!empty($response) && is_array($response)) {
@@ -133,13 +196,13 @@ if (!function_exists('_getBirthdayFromPinfl')) {
      */
     function _getBirthdayFromPinfl($pinfl)
     {
-        $asr = [['3','4'],['5','6']];
+        $asr = [['3', '4'], ['5', '6']];
         $chars = str_split($pinfl);
         $year_prefix = '20';
-        if (in_array($chars[0],$asr[0])) {
+        if (in_array($chars[0], $asr[0])) {
             $year_prefix = '19';
         }
-        return $chars[1].$chars[2].'.'.$chars[3].$chars[4].'.'.$year_prefix.$chars[5].$chars[6];
+        return $chars[1] . $chars[2] . '.' . $chars[3] . $chars[4] . '.' . $year_prefix . $chars[5] . $chars[6];
     }
 }
 
@@ -192,7 +255,7 @@ if (!function_exists('_getCarAutoNumberPrefix')) {
      */
     function _getCarAutoNumberPrefix($auto_number)
     {
-        return intval(mb_substr($auto_number,0,2));
+        return intval(mb_substr($auto_number, 0, 2));
     }
 }
 
@@ -207,59 +270,59 @@ if (!function_exists('_getRegionInfoList')) {
         return [
             1 => [
                 'name' => Yii::t('policy', 'Toshkent shahri'),
-                'auto_numbers' => [1,2,3,4,5,6,7,8,9],
+                'auto_numbers' => [1, 2, 3, 4, 5, 6, 7, 8, 9],
             ],
             2 => [
                 'name' => Yii::t('policy', 'Toshkent viloyati'),
-                'auto_numbers' => [10,11,12,13,14,15,16,17,18,19],
+                'auto_numbers' => [10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
             ],
             3 => [
                 'name' => Yii::t('policy', 'Andijon viloyati'),
-                'auto_numbers' => [60,61,62,63,64,65,66,67,68,69],
+                'auto_numbers' => [60, 61, 62, 63, 64, 65, 66, 67, 68, 69],
             ],
             4 => [
                 'name' => Yii::t('policy', 'Buxoro viloyati'),
-                'auto_numbers' => [80,81,82,83,84],
+                'auto_numbers' => [80, 81, 82, 83, 84],
             ],
             5 => [
                 'name' => Yii::t('policy', 'Jizzax viloyati'),
-                'auto_numbers' => [25,26,27,28,29],
+                'auto_numbers' => [25, 26, 27, 28, 29],
             ],
             6 => [
                 'name' => Yii::t('policy', 'Qashqadaryo viloyati'),
-                'auto_numbers' => [70,71,72,73,74],
+                'auto_numbers' => [70, 71, 72, 73, 74],
             ],
             7 => [
                 'name' => Yii::t('policy', 'Qoraqalpog`iston Respublikasi'),
-                'auto_numbers' => [95,96,97,98,99],
+                'auto_numbers' => [95, 96, 97, 98, 99],
             ],
             8 => [
                 'name' => Yii::t('policy', 'Navoiy viloyati'),
-                'auto_numbers' => [85,86,87,88,89],
+                'auto_numbers' => [85, 86, 87, 88, 89],
             ],
             9 => [
                 'name' => Yii::t('policy', 'Namangan viloyati'),
-                'auto_numbers' => [50,51,52,53,54,55,56,57,58,59],
+                'auto_numbers' => [50, 51, 52, 53, 54, 55, 56, 57, 58, 59],
             ],
             10 => [
                 'name' => Yii::t('policy', 'Samarqand viloyati'),
-                'auto_numbers' => [30,31,32,33,34,35,36,37,38,39],
+                'auto_numbers' => [30, 31, 32, 33, 34, 35, 36, 37, 38, 39],
             ],
             11 => [
                 'name' => Yii::t('policy', 'Sirdaryo viloyati'),
-                'auto_numbers' => [20,21,22,23,24],
+                'auto_numbers' => [20, 21, 22, 23, 24],
             ],
             12 => [
                 'name' => Yii::t('policy', 'Surxondaryo viloyati'),
-                'auto_numbers' => [75,76,77,78,79],
+                'auto_numbers' => [75, 76, 77, 78, 79],
             ],
             13 => [
                 'name' => Yii::t('policy', 'Farg`ona viloyati'),
-                'auto_numbers' => [40,41,42,43,44,45,46,47,48,49],
+                'auto_numbers' => [40, 41, 42, 43, 44, 45, 46, 47, 48, 49],
             ],
             14 => [
                 'name' => Yii::t('policy', 'Xorazm viloyati'),
-                'auto_numbers' => [90,91,92,93,94],
+                'auto_numbers' => [90, 91, 92, 93, 94],
             ],
         ];
     }
@@ -274,8 +337,8 @@ if (!function_exists('_checkRegionByUseTerritory')) {
     function _checkRegionByUseTerritory($id)
     {
         $ar = [
-            1 => [1,2],
-            3 => [3,4,5,6,7,8,9,10,11,12,13,14],
+            1 => [1, 2],
+            3 => [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
         ];
         return !empty($ar[$id]) ? $ar[$id] : [];
     }
@@ -292,11 +355,10 @@ if (!function_exists('_langFull')) {
     }
 }
 
-if (!function_exists('fullLangList'))
-{
+if (!function_exists('fullLangList')) {
     function fullLangList(): array
     {
-        return ['uz-UZ','ru-RU',];
+        return ['uz-UZ', 'ru-RU',];
     }
 }
 
@@ -306,7 +368,7 @@ if (!function_exists('_date_current')) {
      * @param bool $short
      * @return false|string
      */
-    function _date_current($short=false)
+    function _date_current($short = false)
     {
         $date = date('Y-m-d H:i:s');
         if ($short) {
@@ -337,7 +399,7 @@ if (!function_exists('is_mobile_app')) {
             $sid = Yii::$app->request->get('s_p_id');
             $session['source_promo_id'] = [
                 'number' => $sid,
-                'lifetime' => 3600*24*365,
+                'lifetime' => 3600 * 24 * 365,
             ];
             $cookie = new Cookie([
                 'name' => 'source_promo_id',
@@ -348,7 +410,7 @@ if (!function_exists('is_mobile_app')) {
             Yii::$app->response->cookies->add($cookie);
         }
 
-        if( $headers->get(HEADER_APP_PARAM) == HEADER_APP_PARAM || $session->get('is_mobile_app') || $session->get('is_telegram_bot')){
+        if ($headers->get(HEADER_APP_PARAM) == HEADER_APP_PARAM || $session->get('is_mobile_app') || $session->get('is_telegram_bot')) {
             Yii::warning("is_mobile_app");
             Yii::warning($headers->toArray());
             $session->set('is_mobile_app', 'is_mobile_app');
@@ -373,7 +435,8 @@ if (!function_exists('getBearerToken')) {
     /**
      * get access token from header
      * */
-    function getBearerToken($HTTP_AUTHORIZATION) {
+    function getBearerToken($HTTP_AUTHORIZATION)
+    {
         $headers = trim($HTTP_AUTHORIZATION);
         // HEADER: Get the access token from the header
         if (!empty($headers)) {
@@ -403,7 +466,7 @@ if (!function_exists('set_history')) {
             $model->response = json_encode($response, JSON_UNESCAPED_UNICODE);
             if (!$model->save()) {
                 Yii::warning($model->errors);
-                _send_error('helpers set_history model error', json_encode($model->errors,JSON_UNESCAPED_UNICODE));
+                _send_error('helpers set_history model error', json_encode($model->errors, JSON_UNESCAPED_UNICODE));
             }
             $model->save();
         } catch (\Exception $e) {
@@ -429,11 +492,11 @@ if (!function_exists('sendTelegramData')) {
      * @param array $params
      * @param string $method
      */
-    function sendTelegramData($route = '', $params= [], $bot_token=BOT_TOKENT_SALE, $method='POST')
+    function sendTelegramData($route = '', $params = [], $bot_token = BOT_TOKENT_SALE, $method = 'POST')
     {
-        $base_url = 'https://api.telegram.org/bot' . $bot_token . '/'.$route;
+        $base_url = 'https://api.telegram.org/bot' . $bot_token . '/' . $route;
 
-//        set_history($base_url, [], $method.'_before_send',$params);
+        //        set_history($base_url, [], $method.'_before_send',$params);
 
         $client = new Client(['baseUrl' => $base_url]);
 
@@ -456,9 +519,8 @@ if (!function_exists('sendTelegramData')) {
                 Yii::warning($response->data);
             }
         }
-//        set_history($request, $response->data, $method.'_after_send', $params);
+        //        set_history($request, $response->data, $method.'_after_send', $params);
         return $response->data;
-
     }
 }
 
@@ -501,7 +563,7 @@ if (!function_exists('_sendNewPolisInfo')) {
                 'chat_id' => $chat_id,
                 'text' => $text,
                 'parse_mode' => 'HTML'
-            ],$bot_token,'POLIS_'.$contoller_name.'_'.$product_code.'_'.$chat_id);
+            ], $bot_token, 'POLIS_' . $contoller_name . '_' . $product_code . '_' . $chat_id);
         }
     }
 }
@@ -512,9 +574,10 @@ if (!function_exists('my_mb_ucfirst')) {
      * @param $str
      * @return string
      */
-    function my_mb_ucfirst($str) {
+    function my_mb_ucfirst($str)
+    {
         $fc = mb_strtoupper(mb_substr($str, 0, 1));
-        return $fc.mb_substr($str, 1);
+        return $fc . mb_substr($str, 1);
     }
 }
 
@@ -524,15 +587,17 @@ if (!function_exists('my_tag_decoder')) {
      * @param $str
      * @return array|null
      */
-    function my_tag_decoder($str) {
-        $fc = explode(',',$str);
+    function my_tag_decoder($str)
+    {
+        $fc = explode(',', $str);
         return $fc;
     }
 }
 
 if (!function_exists('is_front')) {
 
-    function is_front() {
+    function is_front()
+    {
         return (Yii::$app->controller->id == 'site' && Yii::$app->controller->action->id == 'index');
     }
 }
@@ -543,7 +608,8 @@ if (!function_exists('_slug_generate')) {
      * @param $string
      * @return string
      */
-    function _slug_generate($string) {
+    function _slug_generate($string)
+    {
         $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '_', $string)));
         return $slug;
     }
@@ -559,13 +625,13 @@ if (!function_exists('randomString')) {
     function randomString($length = 5)
     {
         // Set the chars
-        $chars='123456789ABCDEFGHIJKLMNPQRSTUVWXYZ';
+        $chars = '123456789ABCDEFGHIJKLMNPQRSTUVWXYZ';
 
         // Count the total chars
         $totalChars = strlen($chars);
 
         // Get the total repeat
-        $totalRepeat = ceil($length/$totalChars);
+        $totalRepeat = ceil($length / $totalChars);
 
         // Repeat the string
         $repeatString = str_repeat($chars, $totalRepeat);
@@ -574,7 +640,7 @@ if (!function_exists('randomString')) {
         $shuffleString = str_shuffle($repeatString);
 
         // get the result random string
-        return substr($shuffleString,1,$length);
+        return substr($shuffleString, 1, $length);
     }
 }
 
@@ -607,15 +673,15 @@ if (!function_exists('_model_encrypt')) {
     /**
      * Returns an encrypted & utf8-encoded
      */
-    function _model_encrypt($model = null, $params = null) {
+    function _model_encrypt($model = null, $params = null)
+    {
         if (!empty($model)) {
-            $hashStr = $model->id .'|'.$model->formName();
+            $hashStr = $model->id . '|' . $model->formName();
         } else {
             $hashStr = $params['id'] . '|' . $params['formName'];
         }
         return encrypt_decrypt($hashStr);
     }
-
 }
 
 if (!function_exists('_model_decrypt')) {
@@ -623,15 +689,15 @@ if (!function_exists('_model_decrypt')) {
     /**
      * Returns an encrypted & utf8-encoded
      */
-    function _model_decrypt($string) {
+    function _model_decrypt($string)
+    {
         $string = encrypt_decrypt($string, 'decrypt');
-        $result = explode('|',$string);
+        $result = explode('|', $string);
         return [
             'id' => $result[0] ?: null,
             'formName' => !empty($result[1]) ? $result[1] : null,
         ];
     }
-
 }
 
 if (!function_exists('_getFileType')) {
@@ -640,7 +706,8 @@ if (!function_exists('_getFileType')) {
      * @param $extension
      * @return int|string
      */
-    function _getFileType($extension) {
+    function _getFileType($extension)
+    {
         $type = 'other';
         $files = [
             'image' => [
@@ -701,12 +768,11 @@ if (!function_exists('_getFileType')) {
             ]
         ];
         foreach ($files as $type => $formats) {
-            if (in_array($extension,$formats))
+            if (in_array($extension, $formats))
                 return $type;
         }
         return $type;
     }
-
 }
 
 if (!function_exists('_uploadFile')) {
@@ -729,15 +795,15 @@ if (!function_exists('_uploadFile')) {
             'extension' => null,
             'type' => null,
         ];
-        $prefix = '/'.$module.'/'.$type;
-        $directory = Yii::getAlias('@uploads'.$prefix) . DIRECTORY_SEPARATOR ;
+        $prefix = '/' . $module . '/' . $type;
+        $directory = Yii::getAlias('@uploads' . $prefix) . DIRECTORY_SEPARATOR;
         if (!is_dir($directory)) {
             \yii\helpers\FileHelper::createDirectory($directory);
         }
         $path = null;
         if ($file) {
             $uid = uniqid();
-            $order_prefix = !empty($order) ? $order.'_' : '';
+            $order_prefix = !empty($order) ? $order . '_' : '';
             $fileName = $order_prefix . $uid . '.' . $file->extension;
             $filePath = $directory . $fileName;
             $fileSize = $file->size;
@@ -753,33 +819,32 @@ if (!function_exists('_uploadFile')) {
                     $orig_height = $size->getHeight();
                     $delimer = 2;
                     $delimer_min = 3;
-                    if ($orig_width>1000 && $orig_width<2000) {
+                    if ($orig_width > 1000 && $orig_width < 2000) {
                         $delimer = 3;
                         $delimer_min = 4;
-                    } elseif ($orig_width>=2000 && $orig_width<4000) {
+                    } elseif ($orig_width >= 2000 && $orig_width < 4000) {
                         $delimer = 4;
                         $delimer_min = 5;
-                    } elseif ($orig_width<1000) {
+                    } elseif ($orig_width < 1000) {
                         $delimer = 1;
                         $delimer_min = 1.5;
                     }
 
-                    $width = intval($orig_width/$delimer);
-                    $height = intval($orig_height/$delimer);
-                    $f1 = "m_".$fileName;
-                    $f2 = "o_".$fileName;
-                    $mini_width = intval($orig_width/$delimer_min);
-                    $mini_height = intval($orig_height/$delimer_min);
+                    $width = intval($orig_width / $delimer);
+                    $height = intval($orig_height / $delimer);
+                    $f1 = "m_" . $fileName;
+                    $f2 = "o_" . $fileName;
+                    $mini_width = intval($orig_width / $delimer_min);
+                    $mini_height = intval($orig_height / $delimer_min);
 
-//                \yii\imagine\Image::thumbnail("@webroot{$path}", $orig_width, $orig_height)
-//                    ->save($directory.$f2, ['quality' => 90]);
+                    //                \yii\imagine\Image::thumbnail("@webroot{$path}", $orig_width, $orig_height)
+                    //                    ->save($directory.$f2, ['quality' => 90]);
 
                     \yii\imagine\Image::thumbnail("@uploads{$path}", $width, $height)
-                        ->save($directory.$fileName, ['quality' => 90]);
+                        ->save($directory . $fileName, ['quality' => 90]);
 
                     \yii\imagine\Image::thumbnail("@uploads{$path}", $mini_width, $mini_height)
-                        ->save($directory.$f1, ['quality' => 90]);
-
+                        ->save($directory . $f1, ['quality' => 90]);
                 }
                 $_file['name'] = $fileName;
                 $_file['path'] = $path;
@@ -791,7 +856,6 @@ if (!function_exists('_uploadFile')) {
         }
 
         return $_file;
-
     }
 }
 
@@ -801,12 +865,13 @@ if (!function_exists('deleteFile')) {
      * @param $path
      * @return bool
      */
-    function deleteFile ($path) {
+    function deleteFile($path)
+    {
         $deleted = false;
 
-        $directory = Yii::getAlias('@uploads') ;
+        $directory = Yii::getAlias('@uploads');
 
-        $file_path = $directory.$path;
+        $file_path = $directory . $path;
         if (file_exists($file_path)) {
             $deleted = unlink($file_path);
         }
@@ -816,7 +881,6 @@ if (!function_exists('deleteFile')) {
             return false;
         }
     }
-
 }
 
 if (!function_exists('is_dir_empty')) {
@@ -825,22 +889,23 @@ if (!function_exists('is_dir_empty')) {
      * @param $dir
      * @return bool
      */
-    function is_dir_empty($dir) {
+    function is_dir_empty($dir)
+    {
         if (!is_readable($dir)) return NULL;
         return (count(scandir($dir)) == 2);
     }
-
 }
 
 
 if (!function_exists('_cache_file')) {
 
-    function _cache_file($force = false) {
+    function _cache_file($force = false)
+    {
         $current = _lang();
-//        $sourcePathes = [
-//            'backend',
-//            'frontend',
-//        ];
+        //        $sourcePathes = [
+        //            'backend',
+        //            'frontend',
+        //        ];
 
         $f = Yii::getAlias("@runtime/cache/lang.txt");
         if (file_exists($f)) {
@@ -854,7 +919,6 @@ if (!function_exists('_cache_file')) {
             fwrite($fp, $current);
         }
     }
-
 }
 
 if (!function_exists('_cache_clear_expired')) {
@@ -863,7 +927,8 @@ if (!function_exists('_cache_clear_expired')) {
      * @param bool $force
      * @throws \yii\base\ErrorException
      */
-    function _cache_clear_expired($force = false) {
+    function _cache_clear_expired($force = false)
+    {
         $sourcePathes = [
             'backend',
             'frontend',
@@ -872,7 +937,7 @@ if (!function_exists('_cache_clear_expired')) {
         $message_tmp = '';
         foreach ($sourcePathes as $sourcePath) {
             $folder = Yii::getAlias("@{$sourcePath}/runtime/cache");
-            $dirs = glob($folder.'/*');
+            $dirs = glob($folder . '/*');
             $dateFormat = "D d M Y H:i:s";
             foreach ($dirs as $dir) {
                 $dir_is_empty = false;
@@ -886,12 +951,12 @@ if (!function_exists('_cache_clear_expired')) {
                                 $atime = fileatime($file_path);
                                 $mtime = filemtime($file_path);
                                 $ctime = filectime($file_path);
-                                $removed_time = $time-2*60*60;
-                                if ($removed_time>$mtime || $force) {
+                                $removed_time = $time - 2 * 60 * 60;
+                                if ($removed_time > $mtime || $force) {
                                     $deleted = unlink($file_path);
-                                    $message = Yii::t('frontend','Cache cleared');
+                                    $message = Yii::t('frontend', 'Cache cleared');
                                 } else {
-                                    $message = Yii::t('frontend','Cache modified: ').date($dateFormat, $mtime);
+                                    $message = Yii::t('frontend', 'Cache modified: ') . date($dateFormat, $mtime);
                                 }
                             }
                         }
@@ -905,7 +970,7 @@ if (!function_exists('_cache_clear_expired')) {
                         $dir_is_empty = true;
                     }
                     if ($dir_is_empty) {
-                        $message = Yii::t('frontend','Cache folders cleared');
+                        $message = Yii::t('frontend', 'Cache folders cleared');
                         $dirRemoved = \yii\helpers\FileHelper::removeDirectory($dir);
                     }
                 }
@@ -921,28 +986,28 @@ if (!function_exists('_cache_clear_expired')) {
         } else {
             $user_info = "<b>Guest</b>\n";
         }
-        $message_all .= $message."\n".$message_tmp;
+        $message_all .= $message . "\n" . $message_tmp;
         $ip = Yii::$app->request->userIP;
         $method = Yii::$app->request->method;
-        $message_all .= "\nUser: ".$user_info."\n";
-        $message_all .= "Method: <code>{$method}</code>"."\n";
-        $message_all .= "Ip: <code>{$ip}</code>"."\n";
-        $message_all .= '<a href="'.$url.'">'.$url.'</a>'."\n";
+        $message_all .= "\nUser: " . $user_info . "\n";
+        $message_all .= "Method: <code>{$method}</code>" . "\n";
+        $message_all .= "Ip: <code>{$ip}</code>" . "\n";
+        $message_all .= '<a href="' . $url . '">' . $url . '</a>' . "\n";
 
-//        sendTelegramData('sendMessage', [
-//            'chat_id' => 127566656,
-//            'text' => $message_all,
-//            'parse_mode' => 'HTML'
-//        ]);
+        //        sendTelegramData('sendMessage', [
+        //            'chat_id' => 127566656,
+        //            'text' => $message_all,
+        //            'parse_mode' => 'HTML'
+        //        ]);
 
         return true;
     }
-
 }
 
 if (!function_exists('_send_error')) {
 
-    function _send_error($title, $message, $exception = [], $app = null) {
+    function _send_error($title, $message, $exception = [], $app = null)
+    {
         $blackWords = ['YandexBot', 'TwitterBot', 'apple-touch-icon', 'e-bazar.uz', '/mp/page/service_center', '/category/95ed', '/frontend/web/uploads/', '/themes/mp/assets/fonts/'];
         $userAgent = ((Yii::$app->id != 'app-console') && !empty(Yii::$app->request->userAgent)) ? Yii::$app->request->userAgent : null;
         $url = ((Yii::$app->id != 'app-console') && !empty(Yii::$app->request->absoluteUrl)) ? Yii::$app->request->absoluteUrl : null;
@@ -951,8 +1016,8 @@ if (!function_exists('_send_error')) {
         foreach ($blackWords as $blackWord) {
             $str_tmp = $array = array($userAgent, $url, $referrer);
             $str_tmp = implode(',', $str_tmp);
-            $blackWord_ar = explode($blackWord,$str_tmp);
-            if (count($blackWord_ar)>=2) {
+            $blackWord_ar = explode($blackWord, $str_tmp);
+            if (count($blackWord_ar) >= 2) {
                 $noNeedError = true;
             }
         }
@@ -971,10 +1036,10 @@ if (!function_exists('_send_error')) {
             $app_name = Yii::$app->name;
             $message_ = "<b>{$app_name}</b>";
             $message_ .= "<b>{$title}</b>: in <b>{$app_id}</b> on <b>{$date}</b>\n";
-            $message_ .= '<a href="'.$url.'">'.$url.'</a>'."\n";
+            $message_ .= '<a href="' . $url . '">' . $url . '</a>' . "\n";
             $message_ .= "<pre>{$message}</pre>\n";
-            $message_ .= '<pre>'.jsonPrettyPrint($exception).'</pre>'."\n";
-            $message_ .= '<pre>'.jsonPrettyPrint($query).'</pre>'."\n";
+            $message_ .= '<pre>' . jsonPrettyPrint($exception) . '</pre>' . "\n";
+            $message_ .= '<pre>' . jsonPrettyPrint($query) . '</pre>' . "\n";
 
             if ((Yii::$app->id != 'app-console') && !empty(Yii::$app->user->identity['id'])) {
                 $user_id = Yii::$app->user->identity['id'];
@@ -983,15 +1048,15 @@ if (!function_exists('_send_error')) {
             } else {
                 $user_info = "<b>Guest</b>\n";
             }
-            $message_ .= "\nUser: ".$user_info;
+            $message_ .= "\nUser: " . $user_info;
             if ($referrer) {
-                $message_ .= "Referrer: ".'<a href="'.$referrer.'">'.$referrer.'</a>'."\n";
+                $message_ .= "Referrer: " . '<a href="' . $referrer . '">' . $referrer . '</a>' . "\n";
             }
-            $message_ .= "Method: <pre>{$method}</pre>"."\n";
-            $message_ .= "userAgent: <pre>{$userAgent}</pre>"."\n";
-            $message_ .= "userIP: <pre>{$userIP}</pre>"."\n";
+            $message_ .= "Method: <pre>{$method}</pre>" . "\n";
+            $message_ .= "userAgent: <pre>{$userAgent}</pre>" . "\n";
+            $message_ .= "userIP: <pre>{$userIP}</pre>" . "\n";
             if ($userHost) {
-                $message_ .= "userHost: <pre>{$userHost}</pre>"."\n";
+                $message_ .= "userHost: <pre>{$userHost}</pre>" . "\n";
             }
 
             sendTelegramData('sendMessage', [
@@ -999,16 +1064,14 @@ if (!function_exists('_send_error')) {
                 'text' => $message_,
                 'parse_mode' => 'HTML'
             ]);
-
         }
     }
-
 }
 
-if (!function_exists('jsonPrettyPrint')){
+if (!function_exists('jsonPrettyPrint')) {
     function jsonPrettyPrint($data = [])
     {
-        return json_encode($data,JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     }
 }
 
@@ -1019,17 +1082,17 @@ if (!function_exists('encrypt_date')) {
      * Custom encrypt function
      * return string;
      */
-    function encrypt_date() {
+    function encrypt_date()
+    {
 
         $year = intval(date('y'));
         $day = date('z');
 
-        $prefix = ($year*1000);
+        $prefix = ($year * 1000);
         $prefix += $day;
 
         return $prefix;
     }
-
 }
 
 if (!function_exists('encrypt_unique_number')) {
@@ -1039,7 +1102,8 @@ if (!function_exists('encrypt_unique_number')) {
      * @param null $b
      * @return mixed|null|string|string[]
      */
-    function encrypt_unique_number($a = 0, $b = null) {
+    function encrypt_unique_number($a = 0, $b = null)
+    {
 
         if (empty($b)) {
             $b = encrypt_date();
@@ -1047,13 +1111,12 @@ if (!function_exists('encrypt_unique_number')) {
         $_1 = ($a + $b);
         $_2 = ($a + $b + 1);
         $_3 = ($_1 * $_2);
-        $_4 = ($_3/2);
+        $_4 = ($_3 / 2);
         $result = $_4 + $b;
-        $base_convert_32 = base_convert($result,10,32);
+        $base_convert_32 = base_convert($result, 10, 32);
         $base_convert_32 = mb_strtoupper($base_convert_32);
         return $base_convert_32;
     }
-
 }
 
 if (!function_exists('encrypt_unique_number')) {
@@ -1062,7 +1125,8 @@ if (!function_exists('encrypt_unique_number')) {
      * @param $number
      * @return array
      */
-    function decrypt_unique_number($number) {
+    function decrypt_unique_number($number)
+    {
 
         $result = [
             'a' => null,
@@ -1070,7 +1134,7 @@ if (!function_exists('encrypt_unique_number')) {
         ];
 
         $base_convert_32 = mb_strtolower($number);
-        $number = base_convert($base_convert_32,32,10);
+        $number = base_convert($base_convert_32, 32, 10);
 
         $_1 = (8 * $number);
         $_2 = sqrt($_1 + 1);
@@ -1153,9 +1217,10 @@ if (!function_exists('_generate_error')) {
      * @param $errors
      * @return array
      */
-    function _generate_error($errors = []) {
+    function _generate_error($errors = [])
+    {
         $flash_errors = null;
-        $index= 0;
+        $index = 0;
         if (is_array($errors)) {
             foreach ($errors as $model_error) {
                 if (is_array($model_error)) {
@@ -1175,7 +1240,8 @@ if (!function_exists('_generate_error')) {
 
 if (!function_exists('str_split_unicode')) {
 
-    function str_split_unicode($str, $l = 0) {
+    function str_split_unicode($str, $l = 0)
+    {
         if ($l > 0) {
             $ret = array();
             $len = mb_strlen($str, "UTF-8");
@@ -1197,16 +1263,16 @@ if (!function_exists('translit')) {
      * @param  string $lang
      * @return string
      */
-    function translit($text, $lang = 'uz') {
+    function translit($text, $lang = 'uz')
+    {
 
-        $rus = array('Ю', 'Я', 'Ч', 'Ш', 'Щ', 'А', 'Б', 'В', 'Г', 'Д', ' Е','Е', 'Ё', 'Ж', 'З', 'И', 'Й', 'К', 'Л', 'М', 'Н', 'О', 'П', 'Р', 'С', 'Т', 'У', 'Ф', 'Х', ' Ц', 'Ц', 'Ъ', 'Ы', 'Ь', 'Э', 'ч', 'ш', 'щ', 'ю', 'я', 'а', 'б', 'в', 'г', 'д', ' е', 'е', 'ё', 'ж', 'з', 'и', 'й', 'к', 'л', 'м', 'н', 'о', 'п', 'р', 'с', 'т', 'у', 'ф', 'х', ' ц', 'ц', 'ъ', 'ы', 'ь', 'э', 'Ҳ', 'ҳ', 'Қ', 'қ', 'Ғ', 'ғ', 'Ў', 'ў');
+        $rus = array('Ю', 'Я', 'Ч', 'Ш', 'Щ', 'А', 'Б', 'В', 'Г', 'Д', ' Е', 'Е', 'Ё', 'Ж', 'З', 'И', 'Й', 'К', 'Л', 'М', 'Н', 'О', 'П', 'Р', 'С', 'Т', 'У', 'Ф', 'Х', ' Ц', 'Ц', 'Ъ', 'Ы', 'Ь', 'Э', 'ч', 'ш', 'щ', 'ю', 'я', 'а', 'б', 'в', 'г', 'д', ' е', 'е', 'ё', 'ж', 'з', 'и', 'й', 'к', 'л', 'м', 'н', 'о', 'п', 'р', 'с', 'т', 'у', 'ф', 'х', ' ц', 'ц', 'ъ', 'ы', 'ь', 'э', 'Ҳ', 'ҳ', 'Қ', 'қ', 'Ғ', 'ғ', 'Ў', 'ў');
 
         $lat = array('Yu', 'Ya', 'Ch', 'Sh', 'Sh', 'A', 'B', 'V', 'G', 'D', ' Ye', 'E', 'Yo', 'J', 'Z', 'I', 'Y', 'K', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'T', 'U', 'F', 'X', ' S', 'Ts', '’', 'I', '', 'E', 'ch', 'sh', 'sch', 'yu', 'ya', 'a', 'b', 'v', 'g', 'd', ' ye', 'e', 'yo', 'j', 'z', 'i', 'y', 'k', 'l', 'm', 'n', 'o', 'p', 'r', 's', 't', 'u', 'f', 'x', ' s', 'ts', '’', 'i', '', 'e', 'H', 'h', 'Q', 'q', 'G’', 'g’', 'O’', 'o’');
 
-        if($lang == 'uz') {
+        if ($lang == 'uz') {
             return str_replace($rus, $lat, $text);
-        }
-        else if($lang == 'ru') {
+        } else if ($lang == 'ru') {
             return str_replace($lat, $rus, $text);
         }
 
@@ -1224,9 +1290,8 @@ if (!function_exists('ceiling_custom')) {
      */
     function ceiling_custom($number, $significance = 1)
     {
-        return ( is_numeric($number) && is_numeric($significance) ) ? (ceil($number/$significance)*$significance) : false;
+        return (is_numeric($number) && is_numeric($significance)) ? (ceil($number / $significance) * $significance) : false;
     }
-
 }
 
 
@@ -1263,7 +1328,6 @@ if (!function_exists('mask_to_phone_format')) {
         }
         return $phoneNumber;
     }
-
 }
 
 
@@ -1273,19 +1337,18 @@ if (!function_exists('_is_target')) {
      * @param $link
      * @return string|null
      */
-    function _is_target($link) {
+    function _is_target($link)
+    {
         $target = null;
-        if (substr( $link, 0, 4 ) === "http") {
+        if (substr($link, 0, 4) === "http") {
             $target = "_blank";
         }
 
         return $target;
     }
-
 }
 
-if (!function_exists('post'))
-{
+if (!function_exists('post')) {
     function post($params = null)
     {
         return !is_null($params) ? Yii::$app->request->post($params) : Yii::$app->request->post();
@@ -1298,7 +1361,8 @@ if (!function_exists('_black_list_phone')) {
      * @param $force
      * @return string[]
      */
-    function _black_list_phone($force = false) {
+    function _black_list_phone($force = false)
+    {
         $black_list_phone = [
             '998111111111',
             '998777777777',
@@ -1321,7 +1385,6 @@ if (!function_exists('_black_list_phone')) {
 
         return $black_list_phone;
     }
-
 }
 
 if (!function_exists('_region_list')) {
@@ -1330,33 +1393,32 @@ if (!function_exists('_region_list')) {
      * @param $force
      * @return string[][]
      */
-    function _region_list($force = false) {
+    function _region_list($force = false)
+    {
         $_region_list = [
             '248' => [
                 '5',
                 '10',
                 '11',
-//                '12',
+                //                '12',
             ],
         ];
 
         return $_region_list;
     }
-
 }
 
 
 
-if (!function_exists('debuggerTelegram'))
-{
-    function debuggerTelegram($debugTitle,$params,$errors)
+if (!function_exists('debuggerTelegram')) {
+    function debuggerTelegram($debugTitle, $params, $errors)
     {
         $text = "\n\n";
         $text .= "$debugTitle\n\n";
         $text .= "Params:\n";
-        $text .= "```\n".jsonPrettyPrint($params)."\n```\n";
+        $text .= "```\n" . jsonPrettyPrint($params) . "\n```\n";
         $text .= "Response:\n";
-        $text .= "```\n".jsonPrettyPrint($errors)."\n```\n";
+        $text .= "```\n" . jsonPrettyPrint($errors) . "\n```\n";
         sendTelegramData('sendMessage', [
             'chat_id' => CHAT_ID_ME,
             'text' => $text,
@@ -1365,25 +1427,153 @@ if (!function_exists('debuggerTelegram'))
     }
 }
 
-if (!function_exists('jsonPrettyPrint')){
+if (!function_exists('jsonPrettyPrint')) {
     function jsonPrettyPrint($data = [])
     {
-        return json_encode($data,JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     }
 }
 
 
-if(!function_exists('getFirstErrorMessage'))
-{
+<<<<<<< Updated upstream
+if (!function_exists('mask_to_phone_format')) {
+
+
+    /**
+     * @param $phoneNumber
+     * @return array|string|string[]|null
+     */
+    function mask_to_phone_format($phoneNumber)
+    {
+        $phoneNumber = clear_phone_full($phoneNumber);
+        $phoneNumber = preg_replace('/[^0-9]/', '', $phoneNumber);
+
+        if (strlen($phoneNumber) > 10) {
+            $countryCode = substr($phoneNumber, 0, strlen($phoneNumber) - 9);
+            $areaCode = substr($phoneNumber, -9, 2);
+            $nextThree = substr($phoneNumber, -7, 3);
+            $lastFour = substr($phoneNumber, -4, 4);
+
+            $phoneNumber = '+' . $countryCode . '(' . $areaCode . ')' . $nextThree . '-' . $lastFour;
+        } else if (strlen($phoneNumber) == 10) {
+            $areaCode = substr($phoneNumber, 0, 3);
+            $nextThree = substr($phoneNumber, 3, 3);
+            $lastFour = substr($phoneNumber, 6, 4);
+
+            $phoneNumber = '(' . $areaCode . ') ' . $nextThree . '-' . $lastFour;
+        } else if (strlen($phoneNumber) == 7) {
+            $nextThree = substr($phoneNumber, 0, 3);
+            $lastFour = substr($phoneNumber, 3, 4);
+
+            $phoneNumber = $nextThree . '-' . $lastFour;
+        }
+        return $phoneNumber;
+    }
+}
+
+
+if (!function_exists('_is_target')) {
+
+    /**
+     * @param $link
+     * @return string|null
+     */
+    function _is_target($link)
+    {
+        $target = null;
+        if (substr($link, 0, 4) === "http") {
+            $target = "_blank";
+        }
+
+        return $target;
+    }
+}
+
+if (!function_exists('isPost')) {
+    function isPost()
+    {
+        return Yii::$app->request->isPost;
+    }
+}
+
+if (!function_exists('post')) {
+    function post($params = null)
+    {
+        return !is_null($params) ? Yii::$app->request->post($params) : Yii::$app->request->post();
+    }
+}
+
+
+if (!function_exists('isGet')) {
+    function isGet()
+    {
+        return Yii::$app->request->isGet;
+    }
+}
+
+if (!function_exists('get')) {
+    function get($params = null)
+    {
+        return !is_null($params) ? Yii::$app->request->get($params) : Yii::$app->request->get();
+    }
+}
+
+if (!function_exists('match_pattern_phone_format')) {
+    function matchPatternPhoneFormat($phone): ?string
+    {
+        if (strlen($phone) !== 12 && !is_numeric($phone)) {
+            return null;
+        } // 998991234567
+        return '+' . substr($phone, 0, 3) . ' (' . substr($phone, 3, 2) . ') ' . substr($phone, 5, 3) . '-' . substr($phone, 8, 2) . '-' . substr($phone, 10, 2);
+    }
+}
+if (!function_exists('checkAndGet')) {
+    function checkAndGet($data, $default = null)
+    {
+        return !empty($data) ? $data : $default;
+    }
+}
+
+if (!function_exists('removeFirstSlash')) {
+    function removeFirstSlash(string $item, $subject = '')
+    {
+        if (empty($item)) {
+            return null;
+        }
+        return preg_replace('/^\//', $subject, $item);
+    }
+}
+
+if (!function_exists('formatDate')) {
+    function formatDate(string $format, $date, bool $unixTimeStamp = false)
+    {
+        if (empty($format)) {
+            return null;
+        }
+        if (!$unixTimeStamp) {
+            return date($format, strtotime($date));
+        }
+        return date($format, $date);
+    }
+}
+
+if (!function_exists('formatSum')) {
+    function formatSum($number): ?string
+    {
+        if (!empty($number))
+            return number_format($number, 0, ' ', ' ');
+        return null;
+    }
+}
+
+if (!function_exists('getFirstErrorMessage')) {
     function getFirstErrorMessage(array $errors)
     {
         $message = '';
         if (empty($errors))
             return '';
-        foreach ($errors as $error)
-        {
-            if (!empty($error[0]))
-            {
+        foreach ($errors as $error) {
+            if (!empty($error[0])) {
                 $message = $error[0];
                 break;
             }
@@ -1392,14 +1582,133 @@ if(!function_exists('getFirstErrorMessage'))
     }
 }
 
-if (!function_exists('stringShorter')){
-    function stringShorter($text,$length = 40)
+if (!function_exists('stringShorter')) {
+    function stringShorter($text, $length = 40)
     {
         if (!is_string($text))
             return $text;
-        if (mb_strlen($text) > $length){
-            return mb_substr($text,0,40).'...';
+        if (mb_strlen($text) > $length) {
+            return mb_substr($text, 0, 40) . '...';
         }
         return $text;
     }
 }
+
+  */
+    function _is_target($link)
+    {
+        $target = null;
+        if (substr($link, 0, 4) === "http") {
+            $target = "_blank";
+        }
+
+        return $target;
+    }
+}
+
+if (!function_exists('isPost')) {
+    function isPost()
+    {
+        return Yii::$app->request->isPost;
+    }
+}
+
+if (!function_exists('post')) {
+    function post($params = null)
+    {
+        return !is_null($params) ? Yii::$app->request->post($params) : Yii::$app->request->post();
+    }
+}
+
+
+if (!function_exists('isGet')) {
+    function isGet()
+    {
+        return Yii::$app->request->isGet;
+    }
+}
+
+if (!function_exists('get')) {
+    function get($params = null)
+    {
+        return !is_null($params) ? Yii::$app->request->get($params) : Yii::$app->request->get();
+    }
+}
+
+if (!function_exists('match_pattern_phone_format')) {
+    function matchPatternPhoneFormat($phone): ?string
+    {
+        if (strlen($phone) !== 12 && !is_numeric($phone)) {
+            return null;
+        } // 998991234567
+        return '+' . substr($phone, 0, 3) . ' (' . substr($phone, 3, 2) . ') ' . substr($phone, 5, 3) . '-' . substr($phone, 8, 2) . '-' . substr($phone, 10, 2);
+    }
+}
+if (!function_exists('checkAndGet')) {
+    function checkAndGet($data, $default = null)
+    {
+        return !empty($data) ? $data : $default;
+    }
+}
+
+if (!function_exists('removeFirstSlash')) {
+    function removeFirstSlash(string $item, $subject = '')
+    {
+        if (empty($item)) {
+            return null;
+        }
+        return preg_replace('/^\//', $subject, $item);
+    }
+}
+
+if (!function_exists('formatDate')) {
+    function formatDate(string $format, $date, bool $unixTimeStamp = false)
+    {
+        if (empty($format)) {
+            return null;
+        }
+        if (!$unixTimeStamp) {
+            return date($format, strtotime($date));
+        }
+        return date($format, $date);
+    }
+}
+
+if (!function_exists('formatSum')) {
+    function formatSum($number): ?string
+    {
+        if (!empty($number))
+            return number_format($number, 0, ' ', ' ');
+        return null;
+    }
+}
+
+if (!function_exists('getFirstErrorMessage')) {
+>>>>>>> Stashed changes
+    function getFirstErrorMessage(array $errors)
+    {
+        $message = '';
+        if (empty($errors))
+            return '';
+        foreach ($errors as $error) {
+            if (!empty($error[0])) {
+                $message = $error[0];
+                break;
+            }
+        }
+        return $message;
+    }
+}
+
+if (!function_exists('stringShorter')) {
+    function stringShorter($text, $length = 40)
+    {
+        if (!is_string($text))
+            return $text;
+        if (mb_strlen($text) > $length) {
+            return mb_substr($text, 0, 40) . '...';
+        }
+        return $text;
+    }
+}
+

@@ -9,12 +9,22 @@ return [
     'language' => 'ru-RU',
     'sourceLanguage' => 'en-GB',
     'timeZone' => 'Asia/Tashkent',
+    'bootstrap' => [
+        'queue'
+    ],
     'components' => [
         'cache' => [
             'class' => 'yii\caching\FileCache',
         ],
         'authManager' => [
             'class' => 'yii\rbac\DbManager',
+        ],
+        'queue' => [
+            'class' => \yii\queue\db\Queue::class,
+            'as log' => \yii\queue\LogBehavior::class,
+            'channel' => 'default',
+            'tableName' => '{{%queue}}',
+            'mutex' => \yii\mutex\PgsqlMutex::class
         ],
         'i18n' => [
             'translations' => [

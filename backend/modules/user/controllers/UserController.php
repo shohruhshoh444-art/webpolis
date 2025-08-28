@@ -271,11 +271,6 @@ class UserController extends Controller
             // 2. Database'dan olish
             $userCards = UserCard::find()->where(['user_id' => $id])->all();
 
-            // 3. Raw SQL bilan ham tekshirish
-            $rawCount = \Yii::$app->db->createCommand("SELECT COUNT(*) FROM user_card WHERE user_id = :user_id")
-                ->bindValue(':user_id', $id)
-                ->queryScalar();
-
             // 4. Kartalarni array'ga o'girish
             foreach ($userCards as $card) {
                 $cardData = [
@@ -288,105 +283,24 @@ class UserController extends Controller
             $existingCards = [];
         }
 
-        // ... qolgan kodlaringiz (products, companies, etc.)
-        $products = InsuranceProduct::find()->where(['status' => InsuranceProduct::STATUS_ACTIVE])->orderBy(['weight' => SORT_ASC])->all();
-        $companies = Company::find()->where(['status' => Company::STATUS_ACTIVE])->orderBy(['weight' => SORT_ASC])->all();
-        $modelItems = null;
-        $oldDataDeleteId = null;
-        $oldData = null;
-        if (!empty($products)) {
-            $oldDataDeleteId = UserProduct::getCurrentUserProductsIdAsArray($id);
-            $oldData = UserProduct::getCurrentUserProductsAsArray($id);
-            foreach ($products as $key => $product) {
-                $modelItems[$key] = UserProduct::find()->where(['user_id' => $id])->andWhere(['product_id' => $product->id])->limit(1)->one() ?: new UserProduct(['product_id' => $product->id, 'agent_percent' => 0]);
-            }
-        }
 
         if ($model->load(Yii::$app->request->post())) {
-            echo "<!-- FORM SUBMITTED -->";
             // POST logic...
             // Kartalar ma'lumotini modelga yuklash
             $model->cards = Yii::$app->request->post('cards', []);
 
             if ($model->updateUserInformation($user)) {
-                echo "<!-- USER UPDATE SUCCESS -->";
                 //LOGOUT MUAMMOSINI HAL QILISH
                 if ($isCurrentUser && $user->auth_key !== $oldAuthKey) {
                     // Agar current user'ning auth key'i o'zgargan bo'lsa, session'ni qayta tiklash
                     Yii::$app->user->login($user, 3600 * 24 * 30); // 30 kun
                     Yii::info("Auth key changed for current user, session refreshed", 'auth-debug');
                 }
-                $modelItems = Model::createMultiple(UserProduct::classname());
-                Model::loadMultiple($modelItems, Yii::$app->request->post());
-                $company_percents = Yii::$app->request->post()['UserProduct'];
-
-                // validate all models
-                $valid = $model->validate();
-                $valid = Model::validateMultiple($modelItems) && $valid;
-
-                if ($valid) {
-                    $title_error = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
-                    $transaction = \Yii::$app->db->beginTransaction();
-                    try {
-                        // Eski kartalarni o'chirish va yangilarini saqlash
-                        UserCard::deleteAll(['user_id' => $user->id]);
-                        $this->saveUserCards($user->id, $model->cards);
-
-                        $flag = true;
-                        foreach ($company_percents as $product_id => $product_data) {
-                            $user_id = $user->id;
-                            if (!empty($product_data['product_id'])) {
-                                foreach ($product_data as $company_id => $agent_data) {
-                                    if (is_numeric($company_id) && !is_null($agent_data['agent_percent'])) {
-                                        $modelItem = new UserProduct([
-                                            'user_id' => $user_id,
-                                            'product_id' => $product_id,
-                                            'company_id' => $company_id,
-                                            'agent_percent' => $agent_data['agent_percent'],
-                                        ]);
-                                        if (!($flag = $modelItem->save(false))) {
-                                            $session->addFlash('error', _generate_error($modelItem->errors));
-                                            $transaction->rollBack();
-                                            break 2;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        if ($flag) {
-                            $transaction->commit();
-                            UserProduct::deleteAll(['id' => $oldDataDeleteId]);
-                            // SUCCESS MESSAGE
-                            if ($isCurrentUser) {
-                                $session->addFlash('success', 'Profil muvaffaqiyatli yangilandi!');
-                            } else {
-                                $session->addFlash('success', 'Foydalanuvchi ma\'lumotlari muvaffaqiyatli yangilandi!');
-                            }
-                            return $this->redirect(['view', 'id' => $user->id], 301);
-                        } else {
-                            $session->addFlash('error', _generate_error($model->errors));
-                            $transaction->rollBack();
-                        }
-                    } catch (Exception $e) {
-                        _send_error($title_error, $e->getMessage());
-                        $session->addFlash('error', $title_error);
-                        $transaction->rollBack();
-                    }
-                } else {
-                    $session->addFlash('error', _generate_error($model->errors));
-                }
-            } else {
-                echo "<!-- USER UPDATE FAILED -->";
             }
         }
 
         return $this->render('update', [
             'model' => $model,
-            'products' => $products,
-            'modelItems' => $modelItems,
-            'companies' => $companies,
-            'oldData' => $oldData,
             'existingCards' => $existingCards, // Muhim!
         ]);
     }

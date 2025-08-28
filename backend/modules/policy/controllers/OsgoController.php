@@ -148,6 +148,7 @@ class OsgoController extends Controller
             ]);
         }
 
+
         return $this->render('index', [
             'modelOsgo' => $modelOsgo,
             'companies' => $companies,
