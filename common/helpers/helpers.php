@@ -7,6 +7,7 @@ define("CAR_NUMBER_PATTERN_FIZ", "/[0-9]{2}[A-Za-z]{1}[0-9]{3}[A-Za-z]{2}/");
 
 define("BASE_URL_INS", "http://api.insonline.uz/");
 define("BASE_URL_DIDOX_API", "https://api.goodsign.biz/");
+define("BASE_URL_CUS_API", "https://extimei.customs.uz/route-imei/get-data-v3/pin/");
 define("EBASE_URL_INS_TOKEN", "5551f321a6a308a4748a11b6c308cdbf");
 define("EBASE_URL_INS_TOKEN_DD", "16adcc517fcab01de8065167471d8f02");
 
@@ -208,6 +209,21 @@ if (!function_exists('explodeUuid')) {
             $data = trim($chars[1]);
         }
         return $data;
+    }
+}
+
+if (!function_exists('explodePassport')) {
+
+    /**
+     * @param $str
+     * @return array
+     */
+    function explodePassport($str)
+    {
+        $letters = substr($str, 0, 2);   // birinchi 2 ta belgisi
+        $numbers = substr($str, 2);      // qolgan raqamlar
+
+        return [$letters, $numbers];
     }
 }
 

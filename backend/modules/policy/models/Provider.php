@@ -440,16 +440,13 @@ class Provider
                 } elseif (!empty($data['inn'])) {
                     $didox_tin = trim($data['inn']);
                 }
-                //                if (!empty($didox_tin)) {
-                //                    $didox_data = self::_getDidoxTinData($didox_tin);
-                //                    if ( (!is_null($data['FY']) && $data['FY'] == 0) && !empty($didox_data['passSeries']) && !empty($didox_data['passNumber'])) {
-                //                        $response['PASSPORT_SERIES'] = trim(mb_strtoupper($didox_data['passSeries']));
-                //                        $response['PASSPORT_NUMBER'] = trim(mb_strtoupper($didox_data['passNumber']));
-                //                        $response['PASSPORT_ISSUED_BY'] = trim(mb_strtoupper($didox_data['passOrg']));
-                //                        $response['PASSPORT_ISSUE_DATE'] = trim(mb_strtoupper($didox_data['passIssueDate']));
-                //                        $response['ADDRESS'] = trim(mb_strtoupper($didox_data['address']));
-                //                    }
-                //                }
+                if (!empty($didox_tin) && mb_strlen($didox_tin) >= 14) {
+                    $didox_data = self::_getDidoxTinData($didox_tin);
+                    if ( (!is_null($data['FY']) && $data['FY'] == 0) && !empty($didox_data['passSeries']) && !empty($didox_data['passNumber'])) {
+                        $response['PASSPORT_SERIES'] = trim(mb_strtoupper($didox_data['passSeries']));
+                        $response['PASSPORT_NUMBER'] = trim(mb_strtoupper($didox_data['passNumber']));
+                    }
+                }
                 if (!empty($response['PINFL']) && !empty($response['PASSPORT_SERIES']) && !empty($response['PASSPORT_NUMBER'])) {
                     $items_pinfl = [
                         'pinfl' => !empty($response['PINFL']) ? trim($response['PINFL']) : '',
@@ -573,6 +570,13 @@ class Provider
                 'vehicle_engine_number' => $myins_vehicle_data->engineNumber,
             ];
 
+            $data['PASSPORT_SERIES'] = null;
+            $data['PASSPORT_NUMBER'] = null;
+            $data['PASSPORT_ISSUED_BY'] = null;
+            $data['PASSPORT_ISSUE_DATE'] = null;
+            $data['BIRTHDAY'] = null;
+            $data['ADDRESS'] = null;
+
             if (!empty($myins_vehicle_data->owner)) {
                 $nameParts = explode(' ', $myins_vehicle_data->owner, 3);
                 $session_osgo_vehicle['owner_last_name'] = $nameParts[0] ?? null;
@@ -582,10 +586,6 @@ class Provider
                 $data['FIRST_NAME'] = $session_osgo_vehicle['owner_first_name'];
                 $data['LAST_NAME'] = $session_osgo_vehicle['owner_last_name'];
                 $data['MIDDLE_NAME'] = $session_osgo_vehicle['owner_middle_name'];
-            }
-
-            if (!empty($myins_vehicle_data->pinfl)) {
-                $session_osgo_vehicle['owner_birthday'] = _getBirthdayFromPinfl($myins_vehicle_data->pinfl);
             }
 
             if (!empty($sessionName)) {
@@ -621,11 +621,6 @@ class Provider
             $data['SEATS'] = $myins_vehicle_data->seats;
             $data['MODEL_ID'] = $myins_vehicle_data->pVehicleId;
             $data['ORGNAME'] = $myins_vehicle_data->owner;
-            $data['PASSPORT_NUMBER'] = null;
-            $data['PASSPORT_ISSUED_BY'] = null;
-            $data['PASSPORT_ISSUE_DATE'] = null;
-            $data['BIRTHDAY'] = null;
-            $data['ADDRESS'] = null;
 
             if (empty($data['VEHICLE_TYPE_ID'])) {
                 $data['VEHICLE_TYPE_ID'] = 1;
@@ -636,7 +631,21 @@ class Provider
                 $data['FY'] = PolicyOsgo::LEGAL_TYPE_FIZ;
             }
             $data['INN'] = $myins_vehicle_data->inn;
-            $data['PASSPORT_SERIES'] = null;
+
+            $didox_tin = null;
+            if (!empty($myins_vehicle_data->pinfl)) {
+                $didox_tin = trim($myins_vehicle_data->pinfl);
+                $session_osgo_vehicle['owner_birthday'] = _getBirthdayFromPinfl($myins_vehicle_data->pinfl);
+            }
+
+            if (!empty($didox_tin) && mb_strlen($didox_tin) >= 14) {
+                $didox_data = self::_getDidoxTinData($didox_tin);
+                if ( (!is_null($data['FY']) && $data['FY'] == 0) && !empty($didox_data['passSeries']) && !empty($didox_data['passNumber'])) {
+                    $data['PASSPORT_SERIES'] = trim(mb_strtoupper($didox_data['passSeries']));
+                    $data['PASSPORT_NUMBER'] = trim(mb_strtoupper($didox_data['passNumber']));
+                }
+            }
+
         } else {
             $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
             $data['ERROR'] = 422;
@@ -966,4 +975,45 @@ class Provider
 
         return $data;
     }
+
+
+    /**
+     * @param $item
+     * @return array|mixed|string|string[]
+     * @throws BadRequestHttpException
+     */
+    public static function _getDidoxTinData($item = null)
+    {
+        $response = [];
+        if (1) {
+            $handBookService = new HandBookIns();
+            $handBookService->setBaseUrl(BASE_URL_CUS_API);
+            $handBookService->setMethod($item);
+
+            $data = $handBookService->sendRequestIns();
+
+            if (!empty($data) && is_array($data) && !empty($data['data']['document'])) {
+                $response = $data['data'];
+                $response['passSeries'] = explodePassport($data['data']['document'])[0];
+                $response['passNumber'] = explodePassport($data['data']['document'])[1];
+            } else {
+                $data = $handBookService->sendRequestIns('');
+                if (!empty($data) && is_array($data) && !empty($data['data']['document'])) {
+                    $response = $data['data'];
+                    $response['passSeries'] = explodePassport($data['data']['document'])[0];
+                    $response['passNumber'] = explodePassport($data['data']['document'])[1];
+                } else {
+                    $data = $handBookService->sendRequestIns('');
+                    if (!empty($data) && is_array($data) && !empty($data['data']['document'])) {
+                        $response = $data['data'];
+                        $response['passSeries'] = explodePassport($data['data']['document'])[0];
+                        $response['passNumber'] = explodePassport($data['data']['document'])[1];
+                    }
+                }
+            }
+        }
+
+        return $response;
+    }
+
 }
