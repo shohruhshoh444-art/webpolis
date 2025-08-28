@@ -45,6 +45,7 @@ class Contact extends \yii\db\ActiveRecord
     const TYPE_CONTACT = 0;
     const TYPE_CLAIM = 1;
     const TYPE_FEEDBACK = 2;
+    const TYPE_FEEDBACK_APP = 8;
     const TYPE_FUEL = 4;
     const TYPE_EVAKUATOR = 5;
     const TYPE_EUROPROTOKOL = 6;
@@ -60,6 +61,7 @@ class Contact extends \yii\db\ActiveRecord
     const SCENARIO_CONTACT = 'contact';
     const SCENARIO_CLAIM = 'claim';
     const SCENARIO_FEEDBACK = 'feedback';
+    const SCENARIO_FEEDBACK_APP = 'feedback_app';
     const SCENARIO_FUEL = 'fuel';
     const SCENARIO_EVAKUATOR = 'evakuator';
     const SCENARIO_EUROPROTOKOL = 'europrotokol';

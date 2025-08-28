@@ -59,6 +59,9 @@ class Company extends \yii\db\ActiveRecord
     const COMPANY_KAFOLAT = 6;
     const COMPANY_SEMURG = 7;
 
+    const COMPANY_INGO = 0;
+    const COMPANY_GROSS = 0;
+
     /**
      * {@inheritdoc}
      */
@@ -218,7 +221,7 @@ class Company extends \yii\db\ActiveRecord
         return $this->hasOne(CompanyPayment::className(), ['company_id' => 'id'])->andOnCondition(['status' => CompanyPayment::STATUS_ACTIVE, 'type' => CompanyPayment::PAYMENT_TYPE_PAYNET]);
     }
 
-    public static function getCompanyList($use_territory_id = PolicyOsgo::USE_TERRITORY_REGION_CITY, $driver_limit = PolicyOsgo::DRIVER_UNLIMITED)
+    public static function getCompanyList($use_territory_id = PolicyOsgo::USE_TERRITORY_REGION_OTHER, $driver_limit = PolicyOsgo::DRIVER_UNLIMITED)
     {
         $query = Company::find()->where(['status' => Company::STATUS_ACTIVE]);
 

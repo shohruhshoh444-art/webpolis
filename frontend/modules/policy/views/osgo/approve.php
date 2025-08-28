@@ -321,7 +321,7 @@ $model->_ins_plus_amount = PolicyOsgo::INSURANCE_PLUS_SUM;
                     </div>
 
                     <?php
-                    $isAgent = Yii::$app->user->can('agent') || Yii::$app->user->can('subagent');
+                    $isAgent = (!Yii::$app->user->isGuest);
                     $this->registerJsVar('isAgent', $isAgent);
                     ?>
 

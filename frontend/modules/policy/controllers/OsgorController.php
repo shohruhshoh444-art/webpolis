@@ -172,7 +172,7 @@ class OsgorController extends Controller
             $model->source = Yii::$app->session->get('source_id');
         }
 
-        $model->calculatePremPriceOsgor();
+        $model->_calculatePrepPriceOsgorAlskom();
 
         if (!empty($model->app_birthday)) {
             $model->app_birthday = date('d.m.Y', strtotime($model->app_birthday));
@@ -184,7 +184,7 @@ class OsgorController extends Controller
         }
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
             $model->product_type = PolicyOsgo::PRODUCT_TYPE_OSGOR;
-            $model->calculatePremPriceOsgor();
+            $model->_calculatePrepPriceOsgorAlskom();
 
             // validate all models
             $valid = $model->validate();

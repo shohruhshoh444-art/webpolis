@@ -209,7 +209,7 @@ $gridColumns = [
         'label' => Yii::t('policy', 'Download Policy'),
         'format' => 'raw',
         'value' => function (PolicyOsgo $model) {
-            $policy_pdf_link = ($model->downloadPolicyFondUrlView) ? $model->downloadPolicyFondUrlView : null;
+            $policy_pdf_link = ['/policy/check/downloadp', 'h' => $model->uuid_fond];
             return $policy_pdf_link ? Html::a(
                 Yii::t('policy', 'Download'),
                 $policy_pdf_link,

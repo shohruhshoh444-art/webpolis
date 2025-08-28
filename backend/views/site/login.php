@@ -52,7 +52,7 @@ $companies = Company::find()->where(['status' => 1])->all();
                 <a href="https://www.instagram.com/webpolis.uz" target="_blank" class="text-danger"><?=Yii::t('frontend','Instagram')?></a>
                 <a href="tel:+998781200007" class="text-success">+998 (78) 120-00-07</a>
             </div>
-            <div class="company-logos">
+            <div class="company-logos d-none">
                 <div id="companyCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="2000">
                     <div class="carousel-inner">
                         <?php

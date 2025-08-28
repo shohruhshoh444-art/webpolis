@@ -24,6 +24,7 @@ use yii\behaviors\TimestampBehavior;
  * @property string $status
  * @property string $error_code
  * @property string $error_description
+ * @property string $schedule_at
  * @property string $created_at
  * @property string $updated_at
  * @property int $created_by
