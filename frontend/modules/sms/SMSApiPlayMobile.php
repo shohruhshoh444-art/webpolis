@@ -63,7 +63,6 @@ class SMSApiPlayMobile
         foreach ($data as $index => $item) {
             if (is_array($item)) {
                 $modelSms = $this->performSMS($item);
-                dd($modelSms);
                 $state_params[$index] = [
                     'recipient' => $modelSms->recipient,
                     'message-id' => $modelSms->message_id,
