@@ -98,7 +98,7 @@ class Notification extends \yii\db\ActiveRecord
             'topics' => Yii::t('backend', 'Topics'),
             'from_user_id' => Yii::t('backend', 'From User ID'),
             'created_at' => Yii::t('backend', 'Created At'),
-            'update_at' => Yii::t('backend', 'Update At'),
+            'updated_at' => Yii::t('backend', 'Update At'),
         ];
     }
 
