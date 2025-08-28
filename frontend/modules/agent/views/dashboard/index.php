@@ -80,7 +80,6 @@ echo "<!-- DEBUG: CompanyAverages: " . json_encode($companyAverages ?? []) . " -
 
 // Register modern CSS
 $css = <<<CSS
-    /* Variables */
     :root {
         --primary-color: #3b82f6;
         --secondary-color: #8b5cf6;
@@ -181,11 +180,11 @@ $css = <<<CSS
     }
 
     /* Chart titles removed - Site/index da yo'q */
-.stat-card .stat-label {
-    color: #64748b;
-    font-size: 0.875rem;
-    font-weight: 500;
-}
+    .stat-card .stat-label {
+        color: #64748b;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
 
     /* Filter section */
     .filter-section {
@@ -642,7 +641,7 @@ $css = <<<CSS
             font-size: 0.75rem;
         }
     }
-    CSS;
+CSS;
 
 $this->registerCss($css);
 
@@ -738,15 +737,15 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
         </div>
     </div>
 
-        <!-- Filter Section -->
-        <div class="filter-section">
-            <div class="row align-items-end">
-                <div class="col-lg-4 col-md-6">
-                    <?php $form = ActiveForm::begin([
-                        'id' => 'date-range-form',
-                        'action' => Url::to(['index']),
-                        'method' => 'GET',
-                    ]); ?>
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <div class="row align-items-end">
+            <div class="col-lg-4 col-md-6">
+                <?php $form = ActiveForm::begin([
+                    'id' => 'date-range-form',
+                    'action' => Url::to(['index']),
+                    'method' => 'GET',
+                ]); ?>
 
                 <div class="date-range-container">
                     <?php foreach ($params as $key => $value) {
@@ -758,7 +757,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                     } ?>
 
                     <?= $form->field($searchModel, 'dateRange', [
-                        'addon' => ['prepend' => ['content' => '<i class="bx bx-calendar bx-sm"></i>']],
+                        'addon' => ['prepend' => ['content' => '<i class=bx bx-calendar bx-sm></i>']],
                         'options' => ['class' => 'drp-container']
                     ])->widget(DateRangePicker::class, [
                         'convertFormat' => true,
@@ -766,305 +765,282 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                             'locale' => [
                                 'format' => 'd.m.Y',
                                 'separator' => ' dan ',
-                                'applyLabel' => "Qo'llash",
+                                'applyLabel' => 'Qo\'llash',
                                 'cancelLabel' => 'Bekor qilish',
                             ],
                             'opens' => 'left',
                             'drops' => 'down',
                         ],
                         'pluginEvents' => [
-                            'apply.daterangepicker' => "function() { \$('#date-range-form').submit(); }",
-                            'cancel.daterangepicker' => "function() { 
-                                \$('#policyordersearch-daterange').val('');
-                                \$('#date-range-form').submit();
-                        <?= $form->field($searchModel, 'dateRange', [
-                            'addon' => ['prepend' => ['content' => '<i class="bx bx-calendar bx-sm"></i>']],
-                            'options' => ['class' => 'drp-container']
-                        ])->widget(DateRangePicker::class, [
-                            'convertFormat' => true,
-                            'pluginOptions' => [
-                                'locale' => [
-                                    'format' => 'd.m.Y',
-                                    'separator' => ' dan ',
-                                    'applyLabel' => 'Qo\'llash',
-                                    'cancelLabel' => 'Bekor qilish',
-                                ],
-                                'opens' => 'left',
-                                'drops' => 'down',
-                            ],
-                            'pluginEvents' => [
-                                "apply.daterangepicker" => "function() { $('#date-range-form').submit(); }",
-                                "cancel.daterangepicker" => "function() { 
-                                $('#policyordersearch-daterange').val('');
-                                $('#date-range-form').submit();
-                            }",
+                            'apply.daterangepicker' => "function() { $('#date-range-form').submit(); }",
+                            "cancel.daterangepicker" => "function() { $('#policyordersearch-daterange').val(''); $('#date-range-form').submit(); }",
                         ],
                     ])->label(Yii::t('app', 'Davr tanlash')) ?>
                 </div>
-                            ],
-                        ])->label(Yii::t('app', 'Davr tanlash')) ?>
-                    </div>
-
-                <?php ActiveForm::end(); ?>
+                ],
+                ])->label(Yii::t('app', 'Davr tanlash')) ?>
             </div>
 
-            <div class="col-lg-8 col-md-6 text-end">
-                <!-- Export section -->
-                <div class="export-section mb-3">
-                    <!-- Export buttons -->
-                </div>
+            <?php ActiveForm::end(); ?>
+        </div>
+
+        <div class="col-lg-8 col-md-6 text-end">
+            <!-- Export section -->
+            <div class="export-section mb-3">
+                <!-- Export buttons -->
             </div>
         </div>
     </div>
+</div>
 
-    <!-- Table Section -->
-    <div class="table-container">
-        <div class="table-responsive">
-            <table class="table modern-table">
-                <thead>
+<!-- Table Section -->
+<div class="table-container">
+    <div class="table-responsive">
+        <table class="table modern-table">
+            <thead>
                 <div class="col-lg-8 col-md-6 text-end">
                     <div class="export-section mb-3">
                         <!-- Export buttons -->
                     </div>
                 </div>
-            </div>
-        </div>
-        <!-- Table Section -->
-        <div class="table-container">
-            <div class="table-responsive">
-                <table class="table modern-table">
-                    <thead>
-                    <tr>
-                        <th width="60">№</th>
-                        <th class="sticky-column"><?= Yii::t('policy', "Sug'urta turi") ?></th>
-                        <th class="text-right"><?= Yii::t('policy', "Sug'urta premyasi") ?></th>
-                        <th class="text-right"><?= Yii::t('policy', 'Daromad') ?></th>
+    </div>
+</div>
+<!-- Table Section -->
+<div class="table-container">
+    <div class="table-responsive">
+        <table class="table modern-table">
+            <thead>
+                <tr>
+                    <th width="60">№</th>
+                    <th class="sticky-column"><?= Yii::t('policy', "Sug'urta turi") ?></th>
+                    <th class="text-right"><?= Yii::t('policy', "Sug'urta premyasi") ?></th>
+                    <th class="text-right"><?= Yii::t('policy', 'Daromad') ?></th>
 
-                        <!-- 🔧 DINAMIK: Har kampaniya uchun alohida ustun -->
-                        <?php foreach ($companies as $company): ?>
-                            <th class="text-center company-column" width="120">
-                                <div class="company-header">
-                                    <div class="company-name company"><?= Html::encode($company->name) ?></div>
-                                </div>
-                            </th>
-                        <?php endforeach; ?>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php $product_list = []; ?>
-                    <?php $total_sold = 0; ?>
-                    <?php $total_agent_earning = 0; ?>
-                    <?php $table_index = 1; ?>
-
-
-                    <!-- ===== YANGI: 4 ta FIXED OSGO QATORLARI ===== -->
-                    <?php
-                    $fixedOsgoTypes = [
-                        'osgo' => 'osgo',
-                        'osgo_limit' => 'osgo_limit',
-                        'osgo' => 'osgo',
-                        'osgo_limit' => 'osgo_limit',
-                    ];
-
-                    // Agent sotgan type'larni mapping qilish
-                    $soldTypes = [];
-                    foreach ($data_agent as $agent) {
-                        $soldTypes[$agent['type_group']] = $agent;
-                        $total_sold += $agent['total_sold'];
-                        $total_agent_earning += $agent['total_agent_earning'];
-                    }
-                    ?>
-
-                    <?php foreach ($fixedOsgoTypes as $type => $slug): ?>
-                        <?php $agentData = $soldTypes[$type] ?? null; ?>
-                        <tr <?= $agentData ? '' : 'class="zero-product"' ?>>
-                            <td><?= ($table_index++) ?></td>
-                            <td class="sticky-column">
-                                <div class="d-flex align-items-center">
-                                    <i class="bx <?= $agentData ? 'bx-check-circle text-success' : 'bx-minus-circle text-muted' ?> me-2"></i>
-                                    <span class="product-name <?= $agentData ? '' : 'text-muted' ?>"><?= $productTitles[$slug] ?? ucfirst($type) ?></span>
-                                </div>
-                            </td>
-                            <td class="text-right <?= $agentData ? '' : 'text-muted' ?>">
-                                <?= number_format($agentData['total_sold'] ?? 0, 0, '.', ' ') ?>
-                            </td>
-                            <td class="text-right <?= $agentData ? '' : 'text-muted' ?>">
-                                <?= number_format($agentData['total_agent_earning'] ?? 0, 0, '.', ' ') ?>
-                            </td>
-
-                            <?php foreach ($companies as $company): ?>
-                                <?php
-                                $companyDataForThisCompany = $companyData[$company->id] ?? [];
-                                $productData = $companyDataForThisCompany[$type] ?? null;
-                                ?>
-                                <td class="text-center company-cell">
-                                    <?php if ($productData && $productData['policy_count'] > 0): ?>
-                                        <div class="company-percent success">
-                                            <small class="policy-count"><?= number_format($productData['total_sold'], 0, '.', ' ') ?> so'm</small>
-                                            <small class="agent-earning"><?= number_format($productData['total_earning'], 0, '.', ' ') ?> so'm</small>
-                                            <small class="policy-count">(<?= $productData['policy_count'] ?> ta)</small>
-                                        </div>
-                                    <?php else: ?>
-                                        <div class="company-percent empty">
-                                            <small class="text-muted">0 so'm</small>
-                                            <small class="text-muted">0 so'm</small>
-                                            <small class="text-muted">(0 ta)</small>
-                                        </div>
-                                    <?php endif; ?>
-                                </td>
-                            <?php endforeach; ?>
-                        </tr>
+                    <!-- 🔧 DINAMIK: Har kampaniya uchun alohida ustun -->
+                    <?php foreach ($companies as $company): ?>
+                        <th class="text-center company-column" width="120">
+                            <div class="company-header">
+                                <div class="company-name company"><?= Html::encode($company->name) ?></div>
+                            </div>
+                        </th>
                     <?php endforeach; ?>
-                    <!-- 🔧 DINAMIK: Active products'dan yo'q bo'lganlarni ko'rsatish -->
-                    <?php if (!empty($activeProducts) && ($tableConfig['show_zero_products'] ?? true)): ?>
-                        <?php
-                        $usedProductTypes = [];
-                        foreach ($data_agent as $agent) {
-                            $type = $agent['type_group'];
-                            if ($type === 'osgo_all') {
-                                $usedProductTypes[] = 'osgo';
-                            } else {
-                                $usedProductTypes[] = $type;
-                            }
-                        }
-                        ?>
+                </tr>
+            </thead>
+            <tbody>
+                <?php $product_list = []; ?>
+                <?php $total_sold = 0; ?>
+                <?php $total_agent_earning = 0; ?>
+                <?php $table_index = 1; ?>
 
-                        <?php foreach ($activeProducts as $product): ?>
-                            <?php
-                            $productSlug = $product->slug;
 
-//                            if (in_array($productSlug, ['osgo_other', 'osgo_limit_city', 'osgo_limit_other'])) {
-//                                continue;
-//                            }
-                            if (in_array($productSlug, ['osgo','osgo_limit'])) {
-                                continue;
-                            }
+                <!-- ===== YANGI: 4 ta FIXED OSGO QATORLARI ===== -->
+                <?php
+                $fixedOsgoTypes = [
+                    'osgo' => 'osgo',
+                    'osgo_limit' => 'osgo_limit',
+                    'osgo' => 'osgo',
+                    'osgo_limit' => 'osgo_limit',
+                ];
 
-                            if (!in_array($productSlug, $usedProductTypes)):
-                            ?>
-                                <tr class="zero-product">
-                                    <td><?= ($table_index++) ?></td>
-                                    <td class="sticky-column">
-                                        <div class="d-flex align-items-center">
-                                            <i class="bx bx-minus-circle text-muted me-2"></i>
-                                            <span class="product-name text-muted"><?= Html::encode($product->subtitle ?: $product->title) ?></span>
-                                        </div>
-                                    </td>
-                                    <td class="text-right number-format text-muted">0</td>
-                                    <td class="text-right number-format text-muted">0</td>
+                // Agent sotgan type'larni mapping qilish
+                $soldTypes = [];
+                foreach ($data_agent as $agent) {
+                    $soldTypes[$agent['type_group']] = $agent;
+                    $total_sold += $agent['total_sold'];
+                    $total_agent_earning += $agent['total_agent_earning'];
+                }
+                ?>
 
-                                    <?php foreach ($companies as $company): ?>
-                                        <?php
-                                        $companyDataForThisCompany = $companyData[$company->id] ?? [];
-                                        $productData = $companyDataForThisCompany[$productSlug] ?? null;
-                                        ?>
-                                        <td class="text-center company-cell" data-company="<?= $company->id ?>"
-                                            data-product="<?= $productSlug ?>">
-                                            <?php if ($productData && $productData['policy_count'] > 0): ?>
-                                                <div class="company-percent success">
-                                                    <small class="policy-count"><?= number_format($productData['total_sold'], 0, '.', ' ') ?> so'm</small>
-                                                    <small class="agent-earning"><?= number_format($productData['total_earning'], 0, '.', ' ') ?> so'm</small>
-                                                    <small class="policy-count">(<?= $productData['policy_count'] ?>
-                                                        ta)</small>
-                                                </div>
-                                            <?php else: ?>
-                                                <div class="company-percent empty">
-                                                    <small class="text-muted">0 so'm</small>
-                                                    <small class="text-muted">0 so'm</small>
-                                                    <small class="text-muted">(0 ta)</small>
-                                                </div>
-                                            <?php endif; ?>
-                                        </td>
-                                    <?php endforeach; ?>
-                                </tr>
-                            <?php endif; ?>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
-
-                </tbody>
-                <tfoot>
-                    <tr class="table-summary">
-                        <td colspan="2" class="font-bold sticky-column">
-                            <i class="bx bx-calculator me-2"></i>
-                            <?= Yii::t('policy', 'Jami') ?>:
+                <?php foreach ($fixedOsgoTypes as $type => $slug): ?>
+                    <?php $agentData = $soldTypes[$type] ?? null; ?>
+                    <tr <?= $agentData ? '' : 'class="zero-product"' ?>>
+                        <td><?= ($table_index++) ?></td>
+                        <td class="sticky-column">
+                            <div class="d-flex align-items-center">
+                                <i class="bx <?= $agentData ? 'bx-check-circle text-success' : 'bx-minus-circle text-muted' ?> me-2"></i>
+                                <span class="product-name <?= $agentData ? '' : 'text-muted' ?>"><?= $productTitles[$slug] ?? ucfirst($type) ?></span>
+                            </div>
                         </td>
-                        <td class="text-right font-bold number-format"><?= number_format($totalSold, 0, '.', ' ') ?></td>
-                        <td class="text-right font-bold number-format"><?= number_format($totalAgentEarning, 0, '.', ' ') ?></td>
-<!--                        <td class="text-right font-bold">-->
-<!--                            --><?php //= $totalSold > 0 ? round(($totalAgentEarning / $totalSold) * 100, 1) : 0 ?><!--%-->
-<!--                        </td>-->
+                        <td class="text-right <?= $agentData ? '' : 'text-muted' ?>">
+                            <?= number_format($agentData['total_sold'] ?? 0, 0, '.', ' ') ?>
+                        </td>
+                        <td class="text-right <?= $agentData ? '' : 'text-muted' ?>">
+                            <?= number_format($agentData['total_agent_earning'] ?? 0, 0, '.', ' ') ?>
+                        </td>
 
-                        <!-- 🔧 DINAMIK: Har kampaniya uchun jami -->
                         <?php foreach ($companies as $company): ?>
                             <?php
-                            $companyDataForCompany = $companyData[$company->id] ?? [];
-                            $totalEarning = 0;
-                            $totalSoldForCompany = 0;
-                            $totalPolicies = 0;
-
-                            foreach ($companyDataForCompany as $productData) {
-                                $totalEarning += $productData['total_earning'] ?? 0;
-                                $totalSoldForCompany += $productData['total_sold'] ?? 0;
-                                $totalPolicies += $productData['policy_count'] ?? 0;
-                            }
-
-                            $avgPercent = $totalSoldForCompany > 0 ? round(($totalEarning / $totalSoldForCompany) * 100, 1) : 0;
+                            $companyDataForThisCompany = $companyData[$company->id] ?? [];
+                            $productData = $companyDataForThisCompany[$type] ?? null;
                             ?>
-                            <td class="text-center font-bold company-total" data-company="<?= $company->id ?>">
-                                <?php if ($totalPolicies > 0): ?>
+                            <td class="text-center company-cell">
+                                <?php if ($productData && $productData['policy_count'] > 0): ?>
                                     <div class="company-percent success">
-                                        <small><?= number_format($totalSoldForCompany, 0, '.', ' ') ?> so'm</small>
-                                        <small><?= number_format($totalEarning, 0, '.', ' ') ?> so'm</small>
-                                        <small>(<?= $totalPolicies ?> ta)</small>
+                                        <small class="policy-count"><?= number_format($productData['total_sold'], 0, '.', ' ') ?> so'm</small>
+                                        <small class="agent-earning"><?= number_format($productData['total_earning'], 0, '.', ' ') ?> so'm</small>
+                                        <small class="policy-count">(<?= $productData['policy_count'] ?> ta)</small>
                                     </div>
                                 <?php else: ?>
                                     <div class="company-percent empty">
-                                        <span>0</span>
-                                        <span>0</span>
-                                        <small>(0 ta)</small>
+                                        <small class="text-muted">0 so'm</small>
+                                        <small class="text-muted">0 so'm</small>
+                                        <small class="text-muted">(0 ta)</small>
                                     </div>
                                 <?php endif; ?>
                             </td>
                         <?php endforeach; ?>
                     </tr>
-                </tfoot>
-            </table>
-        </div>
-    </div>
+                <?php endforeach; ?>
+                <!-- 🔧 DINAMIK: Active products'dan yo'q bo'lganlarni ko'rsatish -->
+                <?php if (!empty($activeProducts) && ($tableConfig['show_zero_products'] ?? true)): ?>
+                    <?php
+                    $usedProductTypes = [];
+                    foreach ($data_agent as $agent) {
+                        $type = $agent['type_group'];
+                        if ($type === 'osgo_all') {
+                            $usedProductTypes[] = 'osgo';
+                        } else {
+                            $usedProductTypes[] = $type;
+                        }
+                    }
+                    ?>
 
-    <!-- Granularity selector - Site/index dan nusxa -->
-    <?php
-    echo Html::beginForm(['index'], 'get', ['class' => 'd-inline-block mb-2']);
-    echo Html::hiddenInput('range', $range);
-    echo Html::dropDownList(
-        'granularity',
-        $granularity,
-        ['day' => Yii::t('backend', 'Day'), 'week' => Yii::t('backend', 'Week'), 'month' => Yii::t('backend', 'Month')],
-        ['class' => 'form-select form-select-sm', 'onchange' => 'this.form.submit()']
-    );
-    echo Html::endForm();
-    ?>
+                    <?php foreach ($activeProducts as $product): ?>
+                        <?php
+                        $productSlug = $product->slug;
 
-    <!-- Charts Section - Site/index dan aynan nusxa -->
-    <div class="row">
-        <div class="col-lg-8 col-12">
-            <div class="card rounded-4 p-3" style="max-height: 400px">
-                <canvas id="chart1" width="800" height="400"></canvas>
-            </div>
-        </div>
-        <div class="col-lg-4 col-12">
-            <div class="card rounded-4 p-3" style="height: 400px">
-                <canvas id="chartPie" width="800" height="400"></canvas>
-            </div>
+                        //                            if (in_array($productSlug, ['osgo_other', 'osgo_limit_city', 'osgo_limit_other'])) {
+                        //                                continue;
+                        //                            }
+                        if (in_array($productSlug, ['osgo', 'osgo_limit'])) {
+                            continue;
+                        }
+
+                        if (!in_array($productSlug, $usedProductTypes)):
+                        ?>
+                            <tr class="zero-product">
+                                <td><?= ($table_index++) ?></td>
+                                <td class="sticky-column">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bx bx-minus-circle text-muted me-2"></i>
+                                        <span class="product-name text-muted"><?= Html::encode($product->subtitle ?: $product->title) ?></span>
+                                    </div>
+                                </td>
+                                <td class="text-right number-format text-muted">0</td>
+                                <td class="text-right number-format text-muted">0</td>
+
+                                <?php foreach ($companies as $company): ?>
+                                    <?php
+                                    $companyDataForThisCompany = $companyData[$company->id] ?? [];
+                                    $productData = $companyDataForThisCompany[$productSlug] ?? null;
+                                    ?>
+                                    <td class="text-center company-cell" data-company="<?= $company->id ?>"
+                                        data-product="<?= $productSlug ?>">
+                                        <?php if ($productData && $productData['policy_count'] > 0): ?>
+                                            <div class="company-percent success">
+                                                <small class="policy-count"><?= number_format($productData['total_sold'], 0, '.', ' ') ?> so'm</small>
+                                                <small class="agent-earning"><?= number_format($productData['total_earning'], 0, '.', ' ') ?> so'm</small>
+                                                <small class="policy-count">(<?= $productData['policy_count'] ?>
+                                                    ta)</small>
+                                            </div>
+                                        <?php else: ?>
+                                            <div class="company-percent empty">
+                                                <small class="text-muted">0 so'm</small>
+                                                <small class="text-muted">0 so'm</small>
+                                                <small class="text-muted">(0 ta)</small>
+                                            </div>
+                                        <?php endif; ?>
+                                    </td>
+                                <?php endforeach; ?>
+                            </tr>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+
+            </tbody>
+            <tfoot>
+                <tr class="table-summary">
+                    <td colspan="2" class="font-bold sticky-column">
+                        <i class="bx bx-calculator me-2"></i>
+                        <?= Yii::t('policy', 'Jami') ?>:
+                    </td>
+                    <td class="text-right font-bold number-format"><?= number_format($totalSold, 0, '.', ' ') ?></td>
+                    <td class="text-right font-bold number-format"><?= number_format($totalAgentEarning, 0, '.', ' ') ?></td>
+                    <!--                        <td class="text-right font-bold">-->
+                    <!--                            --><?php //= $totalSold > 0 ? round(($totalAgentEarning / $totalSold) * 100, 1) : 0 
+                                                        ?><!--%-->
+                    <!--                        </td>-->
+
+                    <!-- 🔧 DINAMIK: Har kampaniya uchun jami -->
+                    <?php foreach ($companies as $company): ?>
+                        <?php
+                        $companyDataForCompany = $companyData[$company->id] ?? [];
+                        $totalEarning = 0;
+                        $totalSoldForCompany = 0;
+                        $totalPolicies = 0;
+
+                        foreach ($companyDataForCompany as $productData) {
+                            $totalEarning += $productData['total_earning'] ?? 0;
+                            $totalSoldForCompany += $productData['total_sold'] ?? 0;
+                            $totalPolicies += $productData['policy_count'] ?? 0;
+                        }
+
+                        $avgPercent = $totalSoldForCompany > 0 ? round(($totalEarning / $totalSoldForCompany) * 100, 1) : 0;
+                        ?>
+                        <td class="text-center font-bold company-total" data-company="<?= $company->id ?>">
+                            <?php if ($totalPolicies > 0): ?>
+                                <div class="company-percent success">
+                                    <small><?= number_format($totalSoldForCompany, 0, '.', ' ') ?> so'm</small>
+                                    <small><?= number_format($totalEarning, 0, '.', ' ') ?> so'm</small>
+                                    <small>(<?= $totalPolicies ?> ta)</small>
+                                </div>
+                            <?php else: ?>
+                                <div class="company-percent empty">
+                                    <span>0</span>
+                                    <span>0</span>
+                                    <small>(0 ta)</small>
+                                </div>
+                            <?php endif; ?>
+                        </td>
+                    <?php endforeach; ?>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- Granularity selector - Site/index dan nusxa -->
+<?php
+echo Html::beginForm(['index'], 'get', ['class' => 'd-inline-block mb-2']);
+echo Html::dropDownList(
+    'granularity',
+    $granularity,
+    ['day' => Yii::t('backend', 'Day'), 'week' => Yii::t('backend', 'Week'), 'month' => Yii::t('backend', 'Month')],
+    ['class' => 'form-select form-select-sm', 'onchange' => 'this.form.submit()']
+);
+echo Html::endForm();
+?>
+
+<!-- Charts Section - Site/index dan aynan nusxa -->
+<div class="row">
+    <div class="col-lg-8 col-12">
+        <div class="card rounded-4 p-3" style="max-height: 400px">
+            <canvas id="chart1" width="800" height="400"></canvas>
         </div>
     </div>
-    <div class="row mt-4">
-        <div class="col-12">
-            <div class="card rounded-4 p-3" style="max-height: 400px;">
-                <canvas id="chartBar" width="800" height="400"></canvas>
-            </div>
+    <div class="col-lg-4 col-12">
+        <div class="card rounded-4 p-3" style="height: 400px">
+            <canvas id="chartPie" width="800" height="400"></canvas>
         </div>
     </div>
+</div>
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card rounded-4 p-3" style="max-height: 400px;">
+            <canvas id="chartBar" width="800" height="400"></canvas>
+        </div>
+    </div>
+</div>
 </div>
 
 <!-- Charts Section -->
@@ -1102,40 +1078,40 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
 <?php endif; ?>
 </div>
 
-        <!-- Charts Section -->
-        <?php if (!empty($chartData['pie']['labels']) || !empty($chartData['bar']['labels'])): ?>
-            <div class="charts-container">
-                <?php if (!empty($chartData['pie']['labels'])): ?>
-                    <div class="chart-card">
-                        <h3>
-                            <i class="bx bx-pie-chart-alt-2 me-2"></i>
-                            <?= Yii::t('frontend', 'Sug\'urta turlari bo\'yicha taqsimot') ?>
-                        </h3>
-                        <div class="chart-wrapper">
-                            <canvas id="pieChart"></canvas>
-                        </div>
-                    </div>
-                <?php endif; ?>
-
-                <?php if (!empty($chartData['bar']['labels'])): ?>
-                    <div class="chart-card">
-                        <h3>
-                            <i class="bx bx-bar-chart-alt-2 me-2"></i>
-                            <?= Yii::t('frontend', '6 oylik dinamika') ?>
-                        </h3>
-                        <div class="chart-wrapper">
-                            <canvas id="barChart"></canvas>
-                        </div>
-                    </div>
-                <?php endif; ?>
+<!-- Charts Section -->
+<?php if (!empty($chartData['pie']['labels']) || !empty($chartData['bar']['labels'])): ?>
+    <div class="charts-container">
+        <?php if (!empty($chartData['pie']['labels'])): ?>
+            <div class="chart-card">
+                <h3>
+                    <i class="bx bx-pie-chart-alt-2 me-2"></i>
+                    <?= Yii::t('frontend', 'Sug\'urta turlari bo\'yicha taqsimot') ?>
+                </h3>
+                <div class="chart-wrapper">
+                    <canvas id="pieChart"></canvas>
+                </div>
             </div>
-        <?php else: ?>
-            <div class="empty-state">
-                <i class="bx bx-chart"></i>
-                <p>Chart ma'lumotlari yo'q</p>
+        <?php endif; ?>
+
+        <?php if (!empty($chartData['bar']['labels'])): ?>
+            <div class="chart-card">
+                <h3>
+                    <i class="bx bx-bar-chart-alt-2 me-2"></i>
+                    <?= Yii::t('frontend', '6 oylik dinamika') ?>
+                </h3>
+                <div class="chart-wrapper">
+                    <canvas id="barChart"></canvas>
+                </div>
             </div>
         <?php endif; ?>
     </div>
+<?php else: ?>
+    <div class="empty-state">
+        <i class="bx bx-chart"></i>
+        <p>Chart ma'lumotlari yo'q</p>
+    </div>
+<?php endif; ?>
+</div>
 <?php
 // Faqat Chart.js register qilish
 $this->registerJsFile('https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js', [
@@ -1147,7 +1123,6 @@ $chartDataJson = Json::encode($chartData);
 // SHU QATORLARNI QO'SHING:
 $this->registerCssFile('https://code.jquery.com/ui/1.13.2/themes/ui-lightness/jquery-ui.css');
 $this->registerJsFile('https://code.jquery.com/ui/1.13.2/jquery-ui.min.js', [
-    'depends' => [\yii\web\JqueryAsset::class]
     'depends' => [\yii\web\JqueryAsset::class]
 ]);
 
@@ -1271,7 +1246,7 @@ function initializeCharts() {
                         callbacks: {
                             label: function(context) {
                                 const value = context.parsed.y || 0;
-                                return 'Daromad: ' + value.toLocaleString() + ' so\\'m';
+                                return 'Daromad: ' + value.toLocaleString() + ' so\'m';
                             }
                         }
                     }

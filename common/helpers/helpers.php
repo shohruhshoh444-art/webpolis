@@ -108,8 +108,6 @@ if (!function_exists('_blackWords')) {
     }
 }
 
-<<<<<<< Updated upstream
-||||||| Stash base
 if (!function_exists('_check_user_agent')) {
 
     /**
@@ -136,7 +134,6 @@ if (!function_exists('_check_user_agent')) {
 }
 
 
-=======
 if (!function_exists('_check_user_agent')) {
 
     /**
@@ -161,8 +158,6 @@ if (!function_exists('_check_user_agent')) {
     }
 }
 
-
->>>>>>> Stashed changes
 
 if (!function_exists('_response_out')) {
 
@@ -1434,8 +1429,6 @@ if (!function_exists('jsonPrettyPrint')) {
     }
 }
 
-
-<<<<<<< Updated upstream
 if (!function_exists('mask_to_phone_format')) {
 
 
@@ -1518,15 +1511,7 @@ if (!function_exists('get')) {
     }
 }
 
-if (!function_exists('match_pattern_phone_format')) {
-    function matchPatternPhoneFormat($phone): ?string
-    {
-        if (strlen($phone) !== 12 && !is_numeric($phone)) {
-            return null;
-        } // 998991234567
-        return '+' . substr($phone, 0, 3) . ' (' . substr($phone, 3, 2) . ') ' . substr($phone, 5, 3) . '-' . substr($phone, 8, 2) . '-' . substr($phone, 10, 2);
-    }
-}
+
 if (!function_exists('checkAndGet')) {
     function checkAndGet($data, $default = null)
     {
@@ -1594,7 +1579,6 @@ if (!function_exists('stringShorter')) {
     }
 }
 
-  */
     function _is_target($link)
     {
         $target = null;
@@ -1604,7 +1588,6 @@ if (!function_exists('stringShorter')) {
 
         return $target;
     }
-}
 
 if (!function_exists('isPost')) {
     function isPost()
@@ -1684,8 +1667,7 @@ if (!function_exists('formatSum')) {
 }
 
 if (!function_exists('getFirstErrorMessage')) {
->>>>>>> Stashed changes
-    function getFirstErrorMessage(array $errors)
+function getFirstErrorMessage(array $errors)
     {
         $message = '';
         if (empty($errors))

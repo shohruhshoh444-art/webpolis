@@ -1,4 +1,5 @@
 <?php
+
 namespace common\models;
 
 use backend\models\post\Posts;
@@ -22,6 +23,8 @@ use yii\web\Cookie;
 use yii\web\IdentityInterface;
 use yii\web\UnauthorizedHttpException;
 use common\models\AuthAssignment;
+use Exception;
+use common\models\Notification;
 
 /**
  * User model
@@ -559,7 +562,6 @@ class User extends ActiveRecord implements IdentityInterface
                 ->from('user')
                 ->where(['id' => $user_id])
                 ->column();
-
         } else {
             $query = (new Query())
                 ->select(['id'])
@@ -753,15 +755,15 @@ class User extends ActiveRecord implements IdentityInterface
             $prefix = mb_substr($code, 0, 2);
             $code = mb_substr($code, 2);
         }
-//        Yii::warning("\n\n\nINS AGENT counterSource\n\n\n");
-//        Yii::warning("\n\n$prefix\n\n");
-//        Yii::warning("\n\n$code\n\n");
+        //        Yii::warning("\n\n\nINS AGENT counterSource\n\n\n");
+        //        Yii::warning("\n\n$prefix\n\n");
+        //        Yii::warning("\n\n$code\n\n");
         $code_ar = explode('p-', $code);
         if (!empty($code_ar[1]) && is_numeric(trim($code_ar[1]))) {
             $code = trim($code_ar[1]);
         }
-//        Yii::warning("\n\n\nINS AGENT counterSource CODE\n\n\n");
-//        Yii::warning("\n\n$code\n\n");
+        //        Yii::warning("\n\n\nINS AGENT counterSource CODE\n\n\n");
+        //        Yii::warning("\n\n$code\n\n");
         $column_name = 'referral_count';
         $url = '/policy/osgo/calculate';
         if (!empty($prefix)) {
@@ -860,7 +862,7 @@ class User extends ActiveRecord implements IdentityInterface
     public static function getAgentsByCurator($curatorId): array
     {
         return User::find()
-            ->joinWith(['authAssignments' => function($query) {
+            ->joinWith(['authAssignments' => function ($query) {
                 $query->where(['item_name' => self::USER_ROLE_AGENT]);
             }])
             ->where(['user_id' => $curatorId])
@@ -902,7 +904,6 @@ class User extends ActiveRecord implements IdentityInterface
             }
 
             return $result;
-
         } catch (Exception $e) {
             Yii::error("User::getContestParticipants xatolik: " . $e->getMessage(), 'contest-participants');
             return [];
@@ -938,7 +939,6 @@ class User extends ActiveRecord implements IdentityInterface
         ")->bindValue(':user_id', $this->id)->queryScalar();
 
             return $role ?: 'user';
-
         } catch (Exception $e) {
             return 'user';
         }
@@ -955,5 +955,18 @@ class User extends ActiveRecord implements IdentityInterface
         // Faqat "Agent" yozish - role check kerak emas
         return $displayName . ' (Agent)';
     }
-    
+    public function getNotifications($onlyUnread = false, $limit = null)
+    {
+        $query = Notification::find()->where(['to_user_id' => $this->id]);
+
+        if ($onlyUnread) {
+            $query->andWhere(['is_read' => false]);
+        }
+
+        if ($limit) {
+            $query->limit($limit);
+        }
+
+        return $query->orderBy(['created_at' => SORT_DESC])->all();
+    }
 }
