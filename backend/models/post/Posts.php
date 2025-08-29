@@ -11,6 +11,7 @@ use yii\db\ActiveRecord;
 use backend\behaviors\SlugBehavior;
 use yii\behaviors\TimestampBehavior;
 use backend\behaviors\MetaTitleBehavior;
+use Exception;
 use himiklab\sitemap\behaviors\SitemapBehavior;
 use yii\imagine\Image;
 
@@ -51,7 +52,7 @@ use yii\imagine\Image;
  * @property string|null $created_at
  * @property string|null $updated_at
  * @property string|null $deleted_at
- *
+ * @property bool|null $send_sms
  * @property string $category_key
  *
  * @property User $createdBy
@@ -68,9 +69,9 @@ class Posts extends ActiveRecord
     const MAX_IMAGE_SIZE = 2; // MB
 
     // ⭐ KONKURS TURLARI CONSTANTLARI
-//    const CONTEST_TYPE_AGENT = 'agent';
-//    const CONTEST_TYPE_CURATOR = 'curator';
-//    const CONTEST_TYPE_ALL = 'all';
+    //    const CONTEST_TYPE_AGENT = 'agent';
+    //    const CONTEST_TYPE_CURATOR = 'curator';
+    //    const CONTEST_TYPE_ALL = 'all';
 
     public $category_key; // for validation
 
@@ -135,69 +136,72 @@ class Posts extends ActiveRecord
     public function rules()
     {
         $visible_field_in_types = (Yii::$app->user->can('administrator')) ? [] : Posts::_getVisibilityFields();
-        $this_key = $this->category_key;
 
         return [
-            [['category_id', 'slug', 'title', ], 'required'],
+            [['category_id', 'slug', 'title',], 'required'],
             [['category_id', 'views', 'weight', 'status', 'created_at', 'updated_at'], 'integer'],
             [['summary', 'body', 'meta_description', 'svg_code'], 'string'],
-            [['file', 'image',  'category_key','video_url'], 'safe'],
+            [['file', 'image',  'category_key', 'video_url'], 'safe'],
             [['url', 'source_link', 'published_date', 'end_date', 'address', 'work_position', 'work_phone', 'work_email', 'work_telegram', 'work_days', 'work_time', 'work_days', 'type',], 'string'],
             [['slug', 'title', 'image', 'meta_title', 'meta_keywords'], 'string', 'max' => 255],
             [['slug'], 'unique'],
+            [['send_sms'], 'boolean'],
             [['latitude', 'longitude'], 'number'],
             [['views'], 'default', 'value' => 0],
             [['status'], 'default', 'value' => self::STATUS_ACTIVE],
             [['category_id'], 'exist', 'skipOnError' => true, 'targetClass' => PostCategories::className(), 'targetAttribute' => ['category_id' => 'id']],
             [['regions'], 'each', 'rule' => ['integer']],
 
-            [['image'], 'required', 'when' => function($model) use ($visible_field_in_types){
-                return (in_array($model->category_key,$visible_field_in_types['image']));
+            [['image'], 'required', 'when' => function ($model) use ($visible_field_in_types) {
+                return (in_array($model->category_key, $visible_field_in_types['image']));
             }],
-            [['file'], 'required', 'when' => function($model) use ($visible_field_in_types){
-                return (in_array($model->category_key,$visible_field_in_types['file']));
+            [['file'], 'required', 'when' => function ($model) use ($visible_field_in_types) {
+                return (in_array($model->category_key, $visible_field_in_types['file']));
             }],
-            [['summary'], 'required', 'when' => function($model) use ($visible_field_in_types){
-                return (in_array($model->category_key,$visible_field_in_types['summary']));
+            [['summary'], 'required', 'when' => function ($model) use ($visible_field_in_types) {
+                return (in_array($model->category_key, $visible_field_in_types['summary']));
             }],
-            [['body'], 'required', 'when' => function($model) use ($visible_field_in_types){
-                return (in_array($model->category_key,$visible_field_in_types['body']));
+            [['body'], 'required', 'when' => function ($model) use ($visible_field_in_types) {
+                return (in_array($model->category_key, $visible_field_in_types['body']));
             }],
-            [['address'], 'required', 'when' => function($model) use ($visible_field_in_types){
-                return (in_array($model->category_key,$visible_field_in_types['address']));
+            [['address'], 'required', 'when' => function ($model) use ($visible_field_in_types) {
+                return (in_array($model->category_key, $visible_field_in_types['address']));
             }],
-            [['latitude'], 'required', 'when' => function($model) use ($visible_field_in_types){
-                return (in_array($model->category_key,$visible_field_in_types['latitude']));
+            [['latitude'], 'required', 'when' => function ($model) use ($visible_field_in_types) {
+                return (in_array($model->category_key, $visible_field_in_types['latitude']));
             }],
-            [['longitude'], 'required', 'when' => function($model) use ($visible_field_in_types){
-                return (in_array($model->category_key,$visible_field_in_types['longitude']));
+            [['longitude'], 'required', 'when' => function ($model) use ($visible_field_in_types) {
+                return (in_array($model->category_key, $visible_field_in_types['longitude']));
             }],
-            [['work_days'], 'required', 'when' => function($model) use ($visible_field_in_types){
-                return (in_array($model->category_key,$visible_field_in_types['work_days']));
+            [['work_days'], 'required', 'when' => function ($model) use ($visible_field_in_types) {
+                return (in_array($model->category_key, $visible_field_in_types['work_days']));
             }],
-            [['work_time'], 'required', 'when' => function($model) use ($visible_field_in_types){
-                return (in_array($model->category_key,$visible_field_in_types['work_time']));
+            [['work_time'], 'required', 'when' => function ($model) use ($visible_field_in_types) {
+                return (in_array($model->category_key, $visible_field_in_types['work_time']));
             }],
-            [['work_phone'], 'required', 'when' => function($model) use ($visible_field_in_types){
-                return (in_array($model->category_key,$visible_field_in_types['work_phone']));
+            [['work_phone'], 'required', 'when' => function ($model) use ($visible_field_in_types) {
+                return (in_array($model->category_key, $visible_field_in_types['work_phone']));
             }],
-            [['work_email'], 'required', 'when' => function($model) use ($visible_field_in_types){
-                return (in_array($model->category_key,$visible_field_in_types['work_email']));
+            [['work_email'], 'required', 'when' => function ($model) use ($visible_field_in_types) {
+                return (in_array($model->category_key, $visible_field_in_types['work_email']));
             }],
-            [['work_telegram'], 'required', 'when' => function($model) use ($visible_field_in_types){
-                return (in_array($model->category_key,$visible_field_in_types['work_telegram']));
+            [['work_telegram'], 'required', 'when' => function ($model) use ($visible_field_in_types) {
+                return (in_array($model->category_key, $visible_field_in_types['work_telegram']));
             }],
-            [['published_date'], 'required', 'when' => function($model) use ($visible_field_in_types){
-                return in_array($model->category_key,$visible_field_in_types['published_date']);
+            [['published_date'], 'required', 'when' => function ($model) use ($visible_field_in_types) {
+                return in_array($model->category_key, $visible_field_in_types['published_date']);
             }],
-//            [['meta_title'], 'required', 'when' => function($model) use ($visible_field_in_types){
-//                return in_array($model->category_key,$visible_field_in_types['meta_title']);
-//            }],
+            [['send_sms'], 'required', 'when' => function ($model) use ($visible_field_in_types) {
+                return in_array($model->category_key, $visible_field_in_types['send_sms']);
+            }],
+            //            [['meta_title'], 'required', 'when' => function($model) use ($visible_field_in_types){
+            //                return in_array($model->category_key,$visible_field_in_types['meta_title']);
+            //            }],
 
-            [['uploaded_images', 'deleted_images', 'sorted_images', ], 'string'],
-//            [['_images'], 'file', 'skipOnEmpty' => false, 'extensions' => 'png, jpg, jpeg', 'maxFiles' => 6, 'maxSize' => self::MAX_IMAGE_SIZE*1024*1024],
-            [['_images'], 'required', 'when' => function($model) use ($visible_field_in_types){
-                return (in_array($model->category_key,$visible_field_in_types['images']));
+            [['uploaded_images', 'deleted_images', 'sorted_images',], 'string'],
+            //            [['_images'], 'file', 'skipOnEmpty' => false, 'extensions' => 'png, jpg, jpeg', 'maxFiles' => 6, 'maxSize' => self::MAX_IMAGE_SIZE*1024*1024],
+            [['_images'], 'required', 'when' => function ($model) use ($visible_field_in_types) {
+                return (in_array($model->category_key, $visible_field_in_types['images']));
             }],
 
             [['deleted_at'], 'safe'],
@@ -205,20 +209,20 @@ class Posts extends ActiveRecord
             [['deleted_by'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['deleted_by' => 'id']],
             [['updated_by'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['updated_by' => 'id']],
             // Konkurs uchun majburiy fieldlar (konkurs kategoriyasida)
-            [['published_date', 'end_date'], 'required', 'when' => function($model) {
+            [['published_date', 'end_date'], 'required', 'when' => function ($model) {
                 return $model->category && $model->category->key === 'konkurs';
             }],
             // End date validation - boshlanish sanasidan keyin bo'lishi kerak
-            [['end_date'], 'compare', 'compareAttribute' => 'published_date', 'operator' => '>', 'when' => function($model) {
+            [['end_date'], 'compare', 'compareAttribute' => 'published_date', 'operator' => '>', 'when' => function ($model) {
                 return $model->category && $model->category->key === 'konkurs';
             }],
-//            [['contest_type'], 'string', 'max' => 20],
-//            [['contest_type'], 'validateContestType'],
-//            [['contest_type'], 'in', 'range' => self::getValidContestTypes()],
-//            [['contest_type'], 'required', 'when' => function($model) {
-//                return $model->category && $model->category->key === 'konkurs';
-//            }],
-            ];
+            //            [['contest_type'], 'string', 'max' => 20],
+            //            [['contest_type'], 'validateContestType'],
+            //            [['contest_type'], 'in', 'range' => self::getValidContestTypes()],
+            //            [['contest_type'], 'required', 'when' => function($model) {
+            //                return $model->category && $model->category->key === 'konkurs';
+            //            }],
+        ];
     }
 
     /**
@@ -259,6 +263,7 @@ class Posts extends ActiveRecord
             'status' => Yii::t('model', 'Status'),
             'created_at' => Yii::t('model', 'Created At'),
             'updated_at' => Yii::t('model', 'Updated At'),
+            'send_sms' => Yii::t('model', 'Send Sms')
         ];
     }
 
@@ -268,7 +273,7 @@ class Posts extends ActiveRecord
         $data = [];
         foreach ($this->_images as $file) {
             $folder = '/post/images/';
-            $directory = Yii::getAlias('@uploadsPath'.$folder);
+            $directory = Yii::getAlias('@uploadsPath' . $folder);
             if (!is_dir($directory)) {
                 \yii\helpers\FileHelper::createDirectory($directory);
             }
@@ -422,13 +427,13 @@ class Posts extends ActiveRecord
                 PostCategories::KEY_PARTNERS,
                 PostCategories::KEY_INFORMER,
                 PostCategories::KEY_KONKURS,
-                ],
+            ],
             'slug' => [
                 PostCategories::KEY_PRESS_CENTER,
                 PostCategories::KEY_TENDERS,
                 PostCategories::KEY_VACANCY,
                 PostCategories::KEY_GALLERY,
-                ],
+            ],
             'summary' => [
                 PostCategories::KEY_HEAD,
                 PostCategories::KEY_WHY_CHOOSE_US,
@@ -447,25 +452,24 @@ class Posts extends ActiveRecord
                 PostCategories::KEY_INFORMER,
                 PostCategories::KEY_HOW_SERVICE,
                 PostCategories::KEY_KONKURS,
-                ],
-            'icon' => [
-                ],
+            ],
+            'icon' => [],
             'title' => [
                 PostCategories::KEY_KONKURS,
             ],
-            'svg_code' => [
-                ],
+            'svg_code' => [],
             'file' => [
                 PostCategories::KEY_FILES,
-                ],
+            ],
             'video_url' => [
                 PostCategories::KEY_VIDEO_FOR_AGENT,
                 PostCategories::KEY_FILES,
             ],
-            'url' => [
-                ],
-            'source_link' => [
-                ],
+            'send_sms' => [
+                PostCategories::KEY_ANNOUNCEMENT
+            ],
+            'url' => [],
+            'source_link' => [],
             'published_date' => [
                 PostCategories::KEY_FILES,
                 PostCategories::KEY_KONKURS, // ← BU QATOR QO'SHILADI
@@ -474,59 +478,56 @@ class Posts extends ActiveRecord
             ],
             'address' => [
                 PostCategories::KEY_BRANCHES,
-                ],
+            ],
             'regions' => [
                 PostCategories::KEY_ANNOUNCEMENT,
                 PostCategories::KEY_KONKURS, // ← BU QATOR QO'SHILADI
             ],
             'work_position' => [
                 PostCategories::KEY_HEAD,
-                ],
+            ],
             'work_phone' => [
                 PostCategories::KEY_HEAD,
                 PostCategories::KEY_BRANCHES,
-                ],
+            ],
             'work_email' => [
                 PostCategories::KEY_HEAD,
-                ],
+            ],
             'work_telegram' => [
-//                PostCategories::KEY_HEAD,
-                ],
+                //                PostCategories::KEY_HEAD,
+            ],
             'work_days' => [
                 PostCategories::KEY_HEAD,
-//                PostCategories::KEY_BRANCHES,
-                ],
+                //                PostCategories::KEY_BRANCHES,
+            ],
             'work_time' => [
-//                PostCategories::KEY_BRANCHES,
-                ],
+                //                PostCategories::KEY_BRANCHES,
+            ],
             'latitude' => [
-//                PostCategories::KEY_BRANCHES,
-                ],
+                //                PostCategories::KEY_BRANCHES,
+            ],
             'longitude' => [
-//                PostCategories::KEY_BRANCHES,
-                ],
+                //                PostCategories::KEY_BRANCHES,
+            ],
             'type' => [
                 PostCategories::KEY_TENDERS,
-                ],
+            ],
             'meta_title' => [
-//                PostCategories::KEY_PRESS_CENTER,
-//                PostCategories::KEY_VACANCY,
-//                PostCategories::KEY_GALLERY,
-                ],
-            'views' => [
-                ],
-            'weight' => [
-                ],
-            'status' => [
-                ],
+                //                PostCategories::KEY_PRESS_CENTER,
+                //                PostCategories::KEY_VACANCY,
+                //                PostCategories::KEY_GALLERY,
+            ],
+            'views' => [],
+            'weight' => [],
+            'status' => [],
             'files' => [
                 PostCategories::KEY_GALLERY,
                 PostCategories::KEY_FILES,
                 PostCategories::KEY_KONKURS,
-                ],
+            ],
             'images' => [
                 PostCategories::KEY_GALLERY,
-                ],
+            ],
             'created_at' => [
                 PostCategories::KEY_HEAD,
                 PostCategories::KEY_PRESS_CENTER,
@@ -537,10 +538,9 @@ class Posts extends ActiveRecord
                 PostCategories::KEY_PARTNERS,
                 PostCategories::KEY_CLIENTS,
                 PostCategories::KEY_FAQ,
-                ],
-            'updated_at' => [
-                ],
-            'end_date'=>[
+            ],
+            'updated_at' => [],
+            'end_date' => [
                 PostCategories::KEY_FILES,
                 PostCategories::KEY_KONKURS, // ← BU QATOR QO'SHILADI
                 PostCategories::KEY_ANNOUNCEMENT,
@@ -572,49 +572,56 @@ class Posts extends ActiveRecord
     /**
      * @inheritdoc
      */
-//    public function afterSave($insert, $changedAttributes)
-//    {
-//        parent::afterSave($insert, $changedAttributes);
-//
-//        if (!empty($uploadedImages = json_decode($this->uploaded_images))) {
-//            if (empty($position = PostFile::find()->where(['post_id' => $this->id])->max('position'))) $position = 0;
-//            foreach ($uploadedImages as $file) {
-//                $image = new PostFile();
-//                $image->post_id = $this->id;
-//                $image->generate_name = $file->generate_name;
-//                $image->name = $file->name;
-//                $image->path = $file->path;
-//                $image->position = $position;
-//                $image->save();
-//                $position++;
-//            }
-//        }
-//
-//        if (!empty($deletedImages = json_decode($this->deleted_images))) {
-//            foreach ($deletedImages as $generate_name) {
-//                if (!empty($image = PostFile::findOne(['generate_name' => $generate_name]))) {
-//                    $basePath = str_replace("backend", "", Yii::$app->basePath);
-//                    if ($image->delete()) unlink($basePath . $image->path);
-//                }
-//            }
-//        }
-//
-//        if (!empty($sortedImages = json_decode($this->sorted_images))) {
-//            $position = 0;
-//            foreach ($sortedImages as $item) {
-//                if (!empty($image = PostFile::findOne(['generate_name' => $item->key]))) {
-//                    $image->position = $position;
-//                    $image->save();
-//                    $position++;
-//                }
-//            }
-//        }
-//    }
+    //    public function afterSave($insert, $changedAttributes)
+    //    {
+    //        parent::afterSave($insert, $changedAttributes);
+    //
+    //        if (!empty($uploadedImages = json_decode($this->uploaded_images))) {
+    //            if (empty($position = PostFile::find()->where(['post_id' => $this->id])->max('position'))) $position = 0;
+    //            foreach ($uploadedImages as $file) {
+    //                $image = new PostFile();
+    //                $image->post_id = $this->id;
+    //                $image->generate_name = $file->generate_name;
+    //                $image->name = $file->name;
+    //                $image->path = $file->path;
+    //                $image->position = $position;
+    //                $image->save();
+    //                $position++;
+    //            }
+    //        }
+    //
+    //        if (!empty($deletedImages = json_decode($this->deleted_images))) {
+    //            foreach ($deletedImages as $generate_name) {
+    //                if (!empty($image = PostFile::findOne(['generate_name' => $generate_name]))) {
+    //                    $basePath = str_replace("backend", "", Yii::$app->basePath);
+    //                    if ($image->delete()) unlink($basePath . $image->path);
+    //                }
+    //            }
+    //        }
+    //
+    //        if (!empty($sortedImages = json_decode($this->sorted_images))) {
+    //            $position = 0;
+    //            foreach ($sortedImages as $item) {
+    //                if (!empty($image = PostFile::findOne(['generate_name' => $item->key]))) {
+    //                    $image->position = $position;
+    //                    $image->save();
+    //                    $position++;
+    //                }
+    //            }
+    //        }
+    //    }
 
     public function afterSave($insert, $changedAttributes)
     {
         parent::afterSave($insert, $changedAttributes);
 
+        if ($insert && !empty($this->category) && $this->category->key == PostCategories::KEY_ANNOUNCEMENT && $this->send_sms) {
+            Yii::$app->queue->push(new \console\jobs\SendAnnouncementSmsJob([
+                'postId' => $this->id,
+            ]));
+        }
+
+        // ✅ TO'G'RILANGAN - Upload qilingan rasmlar
         // 1. Yangi rasmlar
         if (!empty($uploadedImages = json_decode($this->uploaded_images))) {
             foreach ($uploadedImages as $file) {
@@ -863,33 +870,33 @@ class Posts extends ActiveRecord
         return $contests;
     }
 
-//    /**
-//     * Database dan mavjud rollarni olish va contest types yaratish
-//     * @return array
-//     */
-//    public static function getContestTypeArray($type = null)
-//    {
-//        // Database dan mavjud rollarni olish
-//        $availableRoles = self::getAvailableRoles();
-//
-//        $array = [];
-//
-//        // Dynamic ravishda array yaratish
-//        if (in_array('agent', $availableRoles)) {
-//            $array['agent'] = 'Agentlar o\'rtasida';
-//        }
-//
-//        if (in_array('curator', $availableRoles)) {
-//            $array['curator'] = 'Kuratorlar o\'rtasida';
-//        }
-//
-//        // Agent va curator ikkalasi ham bor bo'lsa - "all" variant qo'shish
-//        if (in_array('agent', $availableRoles) && in_array('curator', $availableRoles)) {
-//            $array['all'] = 'Barcha ishtirokchilar (Agent + Kurator)';
-//        }
-//
-//        return $type === null ? $array : ($array[$type] ?? 'Noma\'lum');
-//    }
+    //    /**
+    //     * Database dan mavjud rollarni olish va contest types yaratish
+    //     * @return array
+    //     */
+    //    public static function getContestTypeArray($type = null)
+    //    {
+    //        // Database dan mavjud rollarni olish
+    //        $availableRoles = self::getAvailableRoles();
+    //
+    //        $array = [];
+    //
+    //        // Dynamic ravishda array yaratish
+    //        if (in_array('agent', $availableRoles)) {
+    //            $array['agent'] = 'Agentlar o\'rtasida';
+    //        }
+    //
+    //        if (in_array('curator', $availableRoles)) {
+    //            $array['curator'] = 'Kuratorlar o\'rtasida';
+    //        }
+    //
+    //        // Agent va curator ikkalasi ham bor bo'lsa - "all" variant qo'shish
+    //        if (in_array('agent', $availableRoles) && in_array('curator', $availableRoles)) {
+    //            $array['all'] = 'Barcha ishtirokchilar (Agent + Kurator)';
+    //        }
+    //
+    //        return $type === null ? $array : ($array[$type] ?? 'Noma\'lum');
+    //    }
     /**
      * Database dan mavjud rollarni olish
      * @return array
@@ -945,7 +952,4 @@ class Posts extends ActiveRecord
             }
         );
     }
-
-
-
 }
