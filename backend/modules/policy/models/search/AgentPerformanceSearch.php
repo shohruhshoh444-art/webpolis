@@ -63,7 +63,7 @@ class AgentPerformanceSearch extends Model
             ->where('user_id = u.id')
             ->andWhere(['type' => 'rent'])
             ->andWhere(['!=', 'status', PaymentTransaction::STATUS_PAYMENT_PAID])
-            ->andWhere(['between', 'created_at', strftime($startDate), strtotime($endDate)]);
+            ->andWhere(['between', 'created_at', strtotime($startDate), strtotime($endDate)]);
     }
 
     private function getPoliciesQuery($startDate, $endDate)
