@@ -12,7 +12,7 @@ class SMSApiPlayMobile
     const RESPONSE_SUCCESS = 1;
     const RESPONSE_UN_SUCCESS = 0;
 
-    const IS_TEST = true;
+    const IS_TEST = false;
     const AUTO_CAPTURE = true;
     const TRANSACTION_PREFIX = "webpolis_test_";
 
@@ -27,7 +27,7 @@ class SMSApiPlayMobile
 
     public function __construct($token = null)
     {
-        $login = !empty(Yii::$app->params['sms_login']) ? Yii::$app->params['sms_login'] :'login';
+        $login = !empty(Yii::$app->params['sms_login']) ? Yii::$app->params['sms_login'] : 'login';
         $password = !empty(Yii::$app->params['sms_password']) ? Yii::$app->params['sms_password'] : 'password';
         $this->login = $login;
         $this->password = $password;
@@ -78,7 +78,38 @@ class SMSApiPlayMobile
 
         $content = $state_params;
         $this->setParams($content);
+    }
 
+    public function sendSmsRaw(string $phone, string $text, string $messageId = null): bool
+    {
+        $messageId = $messageId ?: uniqid('raw_');
+        $payload = [
+            'messages' => [
+                [
+                    'recipient'   => $phone,
+                    'message-id'  => $messageId,
+                    'sms' => [
+                        'originator' => '3700',
+                        'content'    => ['text' => $text],
+                    ],
+                ],
+            ],
+        ];
+
+        $client = new Client(['baseUrl' => $this->baseUrl]);
+        $response = $client->createRequest()
+            ->setMethod('POST')
+            ->addHeaders([
+                'Authorization' => 'Basic ' . base64_encode($this->login . ':' . $this->password),
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+            ])
+            ->setFormat(Client::FORMAT_JSON)
+            ->setData($payload)
+            ->send();
+
+
+        return $response->isOk;
     }
 
     /**
@@ -107,20 +138,20 @@ class SMSApiPlayMobile
         // Set Request history
         try {
             $response = $request->send();
-            if (LOG_DEBUG_SITE) {
-                set_history($request, $response->data,'SMSPlayMobile_try_'.$this->method, $this->params);
-            }
+
             if ($response->statusCode == 200) {
                 $message = [
-                    Yii::t('slug','Код подтверждения отправлено указанный номер '),
+                    Yii::t('slug', 'Код подтверждения отправлено указанный номер '),
                 ];
-                Yii::$app->session->setFlash('success', $message);
+
+                if (!is_console()) Yii::$app->session->setFlash('success', $message);
+
                 return $response->statusCode;
             }
             return [
                 'success' => self::RESPONSE_UN_SUCCESS,
-                'code' => isset($response->data['error']['code']) ? $response->data['error']['code'] : -999,
-                'message' => isset($response->data['error']['message']) ? $response->data['error']['message'] : $response->data
+                'code' => $response->statusCode,
+                'message' => $response->content
             ];
         } catch (\Exception $e) {
 
@@ -131,16 +162,17 @@ class SMSApiPlayMobile
             _send_error($title, $message, $e);
 
             $message = [
-                Yii::t('slug','Пожалуйста попробуйте позже'),
+                Yii::t('slug', 'Пожалуйста попробуйте позже'),
             ];
-            Yii::$app->session->setFlash('error', $message);
+
+            if (!is_console()) Yii::$app->session->setFlash('error', $message);
+
             return [
                 'success' => self::RESPONSE_UN_SUCCESS,
-                'code' => isset($response->data['error']['code']) ? $response->data['error']['code'] : -999,
+                'code' => $response->statusCode,
                 'message' => $response->getContent()
             ];
         }
-
     }
 
     /**
@@ -167,7 +199,7 @@ class SMSApiPlayMobile
             _send_error($title, $message, $e);
             $message = [
                 $title,
-                Yii::t('slug','Пожалуйста попробуйте позже'),
+                Yii::t('slug', 'Пожалуйста попробуйте позже'),
             ];
             Yii::$app->session->setFlash('error', $message);
         }
@@ -198,7 +230,7 @@ class SMSApiPlayMobile
             _send_error($title, $message, $e);
             $message = [
                 $title,
-                Yii::t('slug','Пожалуйста попробуйте позже'),
+                Yii::t('slug', 'Пожалуйста попробуйте позже'),
             ];
             Yii::$app->session->setFlash('error', $message);
         }
@@ -238,7 +270,7 @@ class SMSApiPlayMobile
                 $model->code = empty($content['text']) ? $code : null;
                 $model->type = $this->type;
                 $model->status = !empty($content['status']) ? $content['status'] : Sms::STATUS_NOT_VERIFIED;
-                $model->text = !empty($content['text']) ? $content['text'] : Yii::t('app','{code} - Your verification code for {appName}', [
+                $model->text = !empty($content['text']) ? $content['text'] : Yii::t('app', '{code} - Your verification code for {appName}', [
                     'code' => $code,
                     'appName' => Yii::$app->name,
                 ]);
@@ -257,9 +289,9 @@ class SMSApiPlayMobile
             _send_error($title, $message, $e);
             $message = [
                 $title,
-                Yii::t('slug','Пожалуйста попробуйте позже'),
+                Yii::t('slug', 'Пожалуйста попробуйте позже'),
             ];
-            Yii::$app->session->setFlash('error', $message);
+            if (!is_console()) Yii::$app->session->setFlash('error', $message);
         }
     }
 
@@ -286,5 +318,4 @@ class SMSApiPlayMobile
         }
         return $message_id;
     }
-
 }

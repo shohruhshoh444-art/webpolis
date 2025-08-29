@@ -583,105 +583,155 @@ $this->registerCss($css);
 /* @var $range string */
 $this->registerJsFile('@web/js/chart.min.js', ['position' => \yii\web\View::POS_HEAD, 'type' => 'module']);
 $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::POS_HEAD]);
+
+$user = Yii::$app->user->identity;
+$notifications = $user->getNotifications(false, 8);
+$unreadCount = count($user->getNotifications(true));
 ?>
 
-    <!-- Page Header -->
-    <div class="mt-md-4 mt-2">
-        <div class="report-header">
+<!-- Page Header -->
+<div class="mt-md-4 mt-2">
+    <div class="report-header d-flex justify-content-between">
+        <div>
             <h1><?= Html::encode($this->title) ?></h1>
             <p><?= Yii::t('frontend', 'Agent daromadlari va statistika') ?></p>
         </div>
-    </div>
 
-    <div class=""><!--container-->
-        <!-- Statistics Cards -->
-        <div class="stats-container">
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="bx bx-trending-up"></i>
-                </div>
-                <div class="stat-value number-format"><?= number_format($totalSold, 0, '.', ' ') ?></div>
-                <div class="stat-label"><?= Yii::t('policy', 'Umumiy sug\'urta premyasi') ?></div>
-            </div>
 
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="bx bx-wallet"></i>
+        <div class="dropdown">
+            <a href="#" data-bs-toggle="dropdown" class="btn btn-light btn-lg" id="notification-bell">
+                <i class="bx bx-bell"></i>
+                <?php if ($unreadCount > 0): ?>
+                    <span class="badge bg-danger rounded-pill notification-count"><?= $unreadCount ?></span>
+                <?php endif; ?>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end p-0" style="min-width: 450px">
+                <div class="d-flex justify-content-between align-items-center p-3" style="border-bottom: 1px solid #dee2e6;">
+                    <h6 class="mb-0"><?= Yii::t('frontend', 'Notifications') ?></h6>
+                    <div>
+                        <a href="<?= Url::to(['/notification/mark-all-as-read']) ?>" class="text-muted me-3"><?= Yii::t('frontend', 'Mark all as read') ?></a>
+                        <a href="<?= Url::to(['/notification/index']) ?>" class="text-muted"><?= Yii::t('frontend', 'View all') ?></a>
+                    </div>
                 </div>
-                <div class="stat-value number-format"><?= number_format($totalAgentEarning, 0, '.', ' ') ?></div>
-                <div class="stat-label"><?= Yii::t('policy', 'Umumiy daromad') ?></div>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="bx bx-file"></i>
+                <div class="accordion accordion-flush" id="notification-accordion">
+                    <?php if (empty($notifications)): ?>
+                        <div class="p-3 text-center text-muted">
+                            <?= Yii::t('frontend', 'No new notifications') ?>
+                        </div>
+                    <?php else: ?>
+                        <?php foreach ($notifications as $i => $notification): ?>
+                            <div class="accordion-item <?= !$notification->is_read ? 'notification-unread' : '' ?>" id="notification-item-<?= $notification->id ?>">
+                                <h2 class="accordion-header" id="heading-<?= $i ?>">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-<?= $i ?>" aria-expanded="false" aria-controls="collapse-<?= $i ?>" data-notification-id="<?= $notification->id ?>" data-is-read="<?= $notification->is_read ? 1 : 0 ?>" onclick="event.stopPropagation()">
+                                        <div class="d-flex w-100 justify-content-between">
+                                            <span class="<?= !$notification->is_read ? 'fw-bold' : '' ?>"><?= Html::encode($notification->title) ?></span>
+                                            <small class="text-muted ms-3"><?= Yii::$app->formatter->asRelativeTime($notification->created_at) ?></small>
+                                        </div>
+                                    </button>
+                                </h2>
+                                <div id="collapse-<?= $i ?>" class="accordion-collapse collapse" aria-labelledby="heading-<?= $i ?>" data-bs-parent="#notification-accordion">
+                                    <div class="accordion-body">
+                                        <?= Html::encode($notification->payload) ?>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </div>
-                <div class="stat-value"><?= count($data_agent) ?></div>
-                <div class="stat-label"><?= Yii::t('policy', 'Sug\'urta turlari') ?></div>
             </div>
         </div>
+    </div>
+</div>
 
-        <!-- Filter Section -->
-        <div class="filter-section">
-            <div class="row align-items-end">
-                <div class="col-lg-4 col-md-6">
-                    <?php $form = ActiveForm::begin([
-                            'id' => 'date-range-form',
-                            'action' => Url::to(['index']),
-                            'method' => 'GET',
-                    ]); ?>
+<div class=""><!--container-->
+    <!-- Statistics Cards -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bx bx-trending-up"></i>
+            </div>
+            <div class="stat-value number-format"><?= number_format($totalSold, 0, '.', ' ') ?></div>
+            <div class="stat-label"><?= Yii::t('policy', 'Umumiy sug\'urta premyasi') ?></div>
+        </div>
 
-                    <div class="date-range-container">
-                        <?php foreach ($params as $key => $value) {
-                            if (is_array($value)) {
-                                foreach ($value as $paramKey => $paramValue) {
-                                    echo Html::hiddenInput($key . '[' . $paramKey . ']', $paramValue);
-                                }
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bx bx-wallet"></i>
+            </div>
+            <div class="stat-value number-format"><?= number_format($totalAgentEarning, 0, '.', ' ') ?></div>
+            <div class="stat-label"><?= Yii::t('policy', 'Umumiy daromad') ?></div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bx bx-file"></i>
+            </div>
+            <div class="stat-value"><?= count($data_agent) ?></div>
+            <div class="stat-label"><?= Yii::t('policy', 'Sug\'urta turlari') ?></div>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <div class="row align-items-end">
+            <div class="col-lg-4 col-md-6">
+                <?php $form = ActiveForm::begin([
+                    'id' => 'date-range-form',
+                    'action' => Url::to(['index']),
+                    'method' => 'GET',
+                ]); ?>
+
+                <div class="date-range-container">
+                    <?php foreach ($params as $key => $value) {
+                        if (is_array($value)) {
+                            foreach ($value as $paramKey => $paramValue) {
+                                echo Html::hiddenInput($key . '[' . $paramKey . ']', $paramValue);
                             }
-                        } ?>
+                        }
+                    } ?>
 
-                        <?= $form->field($searchModel, 'dateRange', [
-                                'addon' => ['prepend' => ['content' => '<i class="bx bx-calendar bx-sm"></i>']],
-                                'options' => ['class' => 'drp-container']
-                        ])->widget(DateRangePicker::class, [
-                                'convertFormat' => true,
-                                'pluginOptions' => [
-                                        'locale' => [
-                                                'format' => 'd.m.Y',
-                                                'separator' => ' dan ',
-                                                'applyLabel' => 'Qo\'llash',
-                                                'cancelLabel' => 'Bekor qilish',
-                                        ],
-                                        'opens' => 'left',
-                                        'drops' => 'down',
-                                ],
-                                'pluginEvents' => [
-                                        "apply.daterangepicker" => "function() { $('#date-range-form').submit(); }",
-                                        "cancel.daterangepicker" => "function() { 
+                    <?= $form->field($searchModel, 'dateRange', [
+                        'addon' => ['prepend' => ['content' => '<i class="bx bx-calendar bx-sm"></i>']],
+                        'options' => ['class' => 'drp-container']
+                    ])->widget(DateRangePicker::class, [
+                        'convertFormat' => true,
+                        'pluginOptions' => [
+                            'locale' => [
+                                'format' => 'd.m.Y',
+                                'separator' => ' dan ',
+                                'applyLabel' => 'Qo\'llash',
+                                'cancelLabel' => 'Bekor qilish',
+                            ],
+                            'opens' => 'left',
+                            'drops' => 'down',
+                        ],
+                        'pluginEvents' => [
+                            "apply.daterangepicker" => "function() { $('#date-range-form').submit(); }",
+                            "cancel.daterangepicker" => "function() { 
                                 $('#policyordersearch-daterange').val('');
                                 $('#date-range-form').submit();
                             }",
-                                ],
-                        ])->label(Yii::t('app', 'Davr tanlash')) ?>
-                    </div>
-
-                    <?php ActiveForm::end(); ?>
+                        ],
+                    ])->label(Yii::t('app', 'Davr tanlash')) ?>
                 </div>
 
-                <div class="col-lg-8 col-md-6 text-end">
-                    <!-- Export section -->
-                    <div class="export-section mb-3">
-                        <!-- Export buttons -->
-                    </div>
+                <?php ActiveForm::end(); ?>
+            </div>
+
+            <div class="col-lg-8 col-md-6 text-end">
+                <!-- Export section -->
+                <div class="export-section mb-3">
+                    <!-- Export buttons -->
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- Table Section -->
-        <div class="table-container">
-            <div class="table-responsive">
-                <table class="table modern-table">
-                    <thead>
+    <!-- Table Section -->
+    <div class="table-container">
+        <div class="table-responsive">
+            <table class="table modern-table">
+                <thead>
                     <tr>
                         <th width="60">№</th>
                         <th class="sticky-column"><?= Yii::t('policy', 'Sug\'urta turi') ?></th>
@@ -697,8 +747,8 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                             </th>
                         <?php endforeach; ?>
                     </tr>
-                    </thead>
-                    <tbody>
+                </thead>
+                <tbody>
                     <?php $product_list = []; ?>
                     <?php $total_sold = 0; ?>
                     <?php $total_agent_earning = 0; ?>
@@ -707,8 +757,8 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                     <!-- ===== YANGI: 4 ta FIXED OSGO QATORLARI ===== -->
                     <?php
                     $fixedOsgoTypes = [
-                            'osgo' => 'osgo',
-                            'osgo_limit' => 'osgo_limit',
+                        'osgo' => 'osgo',
+                        'osgo_limit' => 'osgo_limit',
                     ];
 
                     // Agent sotgan type'larni mapping qilish
@@ -785,7 +835,7 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                             }
 
                             if (!in_array($productSlug, $usedProductTypes)):
-                                ?>
+                            ?>
                                 <tr class="zero-product">
                                     <td><?= ($table_index++) ?></td>
                                     <td class="sticky-column">
@@ -827,8 +877,8 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                         <?php endforeach; ?>
                     <?php endif; ?>
 
-                    </tbody>
-                    <tfoot>
+                </tbody>
+                <tfoot>
                     <tr class="table-summary">
                         <td colspan="2" class="font-bold sticky-column">
                             <i class="bx bx-calculator me-2"></i>
@@ -870,54 +920,54 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                             </td>
                         <?php endforeach; ?>
                     </tr>
-                    </tfoot>
-                </table>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- Granularity selector - Site/index dan nusxa -->
+    <?php echo Html::beginForm(['index'], 'get', ['class' => 'd-inline-block mb-2']);
+    echo Html::hiddenInput('range', $range);
+    echo Html::dropDownList(
+        'granularity',
+        $granularity,
+        ['day' => Yii::t('backend', 'Day'), 'week' => Yii::t('backend', 'Week'), 'month' => Yii::t('backend', 'Month')],
+        ['class' => 'form-select form-select-sm', 'onchange' => 'this.form.submit()']
+    );
+    echo Html::endForm();
+    ?>
+
+    <!-- Charts Section - Site/index dan aynan nusxa -->
+    <div class="row">
+        <div class="col-lg-8 col-12">
+            <div class="card rounded-4 p-3" style="max-height: 400px">
+                <canvas id="chart1" width="800" height="400"></canvas>
             </div>
         </div>
-
-        <!-- Granularity selector - Site/index dan nusxa -->
-        <?php echo Html::beginForm(['index'], 'get', ['class' => 'd-inline-block mb-2']);
-        echo Html::hiddenInput('range', $range);
-        echo Html::dropDownList(
-                'granularity',
-                $granularity,
-                ['day' => Yii::t('backend', 'Day'), 'week' => Yii::t('backend', 'Week'), 'month' => Yii::t('backend', 'Month')],
-                ['class' => 'form-select form-select-sm', 'onchange' => 'this.form.submit()']
-        );
-        echo Html::endForm();
-        ?>
-
-        <!-- Charts Section - Site/index dan aynan nusxa -->
-        <div class="row">
-            <div class="col-lg-8 col-12">
-                <div class="card rounded-4 p-3" style="max-height: 400px">
-                    <canvas id="chart1" width="800" height="400"></canvas>
-                </div>
-            </div>
-            <div class="col-lg-4 col-12">
-                <div class="card rounded-4 p-3" style="height: 400px">
-                    <canvas id="chartPie" width="800" height="400"></canvas>
-                </div>
-            </div>
-        </div>
-        <div class="row mt-4">
-            <div class="col-12">
-                <div class="card rounded-4 p-3" style="max-height: 400px;">
-                    <canvas id="chartBar" width="800" height="400"></canvas>
-                </div>
+        <div class="col-lg-4 col-12">
+            <div class="card rounded-4 p-3" style="height: 400px">
+                <canvas id="chartPie" width="800" height="400"></canvas>
             </div>
         </div>
     </div>
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card rounded-4 p-3" style="max-height: 400px;">
+                <canvas id="chartBar" width="800" height="400"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
 
 <?php
 
 // CSS va JavaScript fayllarni yuklash
 $this->registerCssFile('https://code.jquery.com/ui/1.13.2/themes/ui-lightness/jquery-ui.css');
 $this->registerJsFile('https://code.jquery.com/ui/1.13.2/jquery-ui.min.js', [
-        'depends' => [\yii\web\JqueryAsset::class]
+    'depends' => [\yii\web\JqueryAsset::class]
 ]);
 $this->registerJsFile('https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js', [
-        'depends' => [\yii\web\JqueryAsset::class]
+    'depends' => [\yii\web\JqueryAsset::class]
 ]);
 
 // JavaScript blok - CDN Chart.js uchun
@@ -1168,6 +1218,47 @@ function showMobileSwipeHint() {
             hint.parentNode.removeChild(hint);
         }
     }, 3000);
+}
+
+// notification
+const accordion = document.getElementById('notification-accordion');
+if (accordion) {
+    accordion.addEventListener('show.bs.collapse', function (e) {
+        const btn  = e.target.previousElementSibling?.querySelector('button');
+        if (!btn) return;
+
+        const id     = btn.dataset.notificationId;
+        const isRead = btn.dataset.isRead;
+
+        if (isRead === '0') {
+            fetch('" . \yii\helpers\Url::to(['/notification/mark-as-read']) . "?id=' + id, {
+                method: 'POST',
+                headers: { 'X-CSRF-Token': '" . \Yii::$app->request->csrfToken . "' }
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    btn.dataset.isRead = '1';
+                    const item = document.getElementById('notification-item-' + id);
+                    if (item) {
+                        item.classList.remove('notification-unread');
+                        const title = item.querySelector('.fw-bold');
+                        if (title) title.classList.remove('fw-bold');
+                    }
+
+                    const countEl = document.querySelector('#notification-bell .notification-count');
+                    if (countEl) {
+                        let cnt = parseInt(countEl.textContent, 10) - 1;
+                        if (cnt <= 0) {
+                            countEl.style.display = 'none';
+                        } else {
+                            countEl.textContent = cnt;
+                        }
+                    }
+                }
+            });
+        }
+    });
 }
 ", \yii\web\View::POS_READY);
 ?>

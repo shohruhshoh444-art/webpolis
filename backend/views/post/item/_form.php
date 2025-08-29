@@ -55,6 +55,13 @@ $isKonkurs = ($model->category_key === 'konkurs' || ($modelCategory && $modelCat
             </div>
         <?php endif; ?>
 
+<?php if (in_array($model->category_key, $visible_field_in_types['send_sms']) || Yii::$app->user->can('administrator')): ?>
+            <div class="col-lg-6 col-md-10">
+
+                <?= $form->field($model, 'send_sms')->checkbox() ?>
+            </div>
+        <?php endif; ?>
+
         <?php if (in_array($model->category_key, $visible_field_in_types['image']) || Yii::$app->user->can('administrator')): ?>
             <div class="col-lg-6 col-md-10">
 

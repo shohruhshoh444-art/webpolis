@@ -29,6 +29,7 @@ return [
                 'backend\modules\handbook\migrations',
                 'backend\modules\policy\migrations',
                 'backend\modules\telegram\migrations',
+                'frontend\modules\sms\migrations'
             ],
         ],
     ],
@@ -37,7 +38,7 @@ return [
             'targets' => [
                 [
                     'class' => 'yii\log\FileTarget',
-                    'levels' => ['error', 'warning'],
+                    'levels' => ['error', 'warning', 'info'],
                 ],
             ],
         ],
