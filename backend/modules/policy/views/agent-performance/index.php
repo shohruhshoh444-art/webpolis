@@ -56,6 +56,20 @@ $gridColumns = [
         },
     ],
     [
+        'attribute' => 'current_earnings',
+        'label' => Yii::t('backend', 'Pure Profit'),
+    ],
+    [
+        'attribute' => 'rents_amount',
+        'label' => Yii::t('backend', 'Rents Amount'),
+    ],
+    [
+        'label' => Yii::t('backend', 'Leftover Money'),
+        'value' => function ($model) {
+            return $model['current_earnings'] - $model['rents_amount'];
+        },
+    ],
+    [
         'label' => Yii::t('backend', 'Progress'),
         'value' => function ($model) {
             $prev = (int)($model['previous_policies'] ?? 0);

@@ -6,6 +6,7 @@ use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use common\models\User;
 use backend\modules\policy\models\PolicyOrder;
+use common\library\payment\models\PaymentTransaction;
 
 class AgentPerformanceSearch extends Model
 {
@@ -50,9 +51,19 @@ class AgentPerformanceSearch extends Model
             'previous_policies' => $this->getPoliciesQuery(date('Y-m-d', strtotime($startDate . ' -1 month')), date('Y-m-d', strtotime($endDate . ' -1 month'))),
             'current_earnings' => $this->getEarningsQuery($startDate, $endDate),
             'previous_earnings' => $this->getEarningsQuery(date('Y-m-d', strtotime($startDate . ' -1 month')), date('Y-m-d', strtotime($endDate . ' -1 month'))),
+            'rents_amount' => $this->getRentsAmount($startDate, $endDate)
         ]);
 
         return $dataProvider;
+    }
+    public function getRentsAmount($startDate, $endDate)
+    {
+        return PolicyOrder::find()
+            ->select('SUM(total_amount)')
+            ->where('user_id = u.id')
+            ->andWhere(['type' => 'rent'])
+            ->andWhere(['!=', 'status', PaymentTransaction::STATUS_PAYMENT_PAID])
+            ->andWhere(['between', 'created_at', strftime($startDate), strtotime($endDate)]);
     }
 
     private function getPoliciesQuery($startDate, $endDate)
@@ -68,6 +79,8 @@ class AgentPerformanceSearch extends Model
         return PolicyOrder::find()
             ->select('SUM(total_amount)')
             ->where('user_id = u.id')
-            ->andWhere(['between', 'created_at', strtotime($startDate), strtotime($endDate)]);
+            ->andWhere(['between', 'created_at', strtotime($startDate), strtotime($endDate)])
+            ->andWhere(['<>', 'type', 'rent']);
     }
 }
+
