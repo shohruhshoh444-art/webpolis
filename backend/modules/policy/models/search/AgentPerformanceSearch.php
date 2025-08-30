@@ -6,6 +6,7 @@ use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use common\models\User;
 use backend\modules\policy\models\PolicyOrder;
+use common\library\payment\models\PaymentTransaction;
 
 class AgentPerformanceSearch extends Model
 {
@@ -54,15 +55,6 @@ class AgentPerformanceSearch extends Model
 
         return $dataProvider;
     }
-
-    private function getPoliciesQuery($startDate, $endDate)
-    {
-        return PolicyOrder::find()
-            ->select('COUNT(*)')
-            ->where('user_id = u.id')
-            ->andWhere(['between', 'created_at', strtotime($startDate), strtotime($endDate)]);
-    }
-
     private function getEarningsQuery($startDate, $endDate)
     {
         return PolicyOrder::find()
@@ -71,3 +63,4 @@ class AgentPerformanceSearch extends Model
             ->andWhere(['between', 'created_at', strtotime($startDate), strtotime($endDate)]);
     }
 }
+

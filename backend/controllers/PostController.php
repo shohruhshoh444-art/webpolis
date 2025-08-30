@@ -23,8 +23,11 @@ use backend\models\post\PostCategoriesSearch;
 use yii\web\Response;
 use yii\web\UploadedFile;
 use backend\models\post\ContestWinner;
+use common\models\MessageTemplate;
+use common\models\MessageTemplatePayload;
+use common\models\Notification;
 use common\models\User;
-
+use Faker\Container\NotInContainerException;
 
 /**
  * PostController implements the CRUD actions for PostCategories model.
@@ -46,7 +49,7 @@ class PostController extends Controller
             ],
         ];
     }
-// ========== POST CATEGORIES ACTIONS ==========
+    // ========== POST CATEGORIES ACTIONS ==========
 
     public function actions(): array
     {
@@ -70,22 +73,22 @@ class PostController extends Controller
             'dataProvider' => $dataProvider,
         ]);
     }
-//    /**
-//     * Lists all PostCategories models.
-//     * @return mixed
-//     */
-//    public function actionIndex()
-//    {
-//        $searchModel = new PostCategoriesSearch();
-//        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-//        $model = new PostCategories();
-//
-//        return $this->render('index', [
-//            'searchModel' => $searchModel,
-//            'dataProvider' => $dataProvider,
-//            'model' => $model,
-//        ]);
-//    }
+    //    /**
+    //     * Lists all PostCategories models.
+    //     * @return mixed
+    //     */
+    //    public function actionIndex()
+    //    {
+    //        $searchModel = new PostCategoriesSearch();
+    //        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+    //        $model = new PostCategories();
+    //
+    //        return $this->render('index', [
+    //            'searchModel' => $searchModel,
+    //            'dataProvider' => $dataProvider,
+    //            'model' => $model,
+    //        ]);
+    //    }
 
     /**
      * Displays a single PostCategories model.
@@ -314,6 +317,34 @@ class PostController extends Controller
 
         if ($model->load(Yii::$app->request->post())) {
             if ($model->save()) {
+
+                $target_user = User::findOne($model->user_id);
+                $rank = $model->weight;
+                $prize = $model->prize_text;
+
+                $notification = new Notification();
+
+                $payload = MessageTemplate::createPayloadInstance();
+                $payload->load([
+                    'MessageTemplatePayload' => [
+                        'first_name' => $target_user->first_name,
+                        'last_name' => $target_user->last_name,
+                        'middle_name' => $target_user->middle_name,
+                        'full_name' => $target_user->getFullName(),
+                        'rank' => $rank,
+                        'prize' => $prize
+                    ]
+                ]);
+
+                $notification->loadFromTemplate($payload);
+                $notification->to_user_id = $target_user->id;
+                $notification->from_user_id = Yii::$app->user->id;
+                $notification->revision_model_id = $model->id;
+
+                if (!$notification->save()) {
+                    Yii::warning("Notification did not get saved. Error was: $notification->errors");
+                }
+
                 Yii::$app->session->addFlash('success', Yii::t('views', "G'olib belgilandi"));
                 return $this->redirect(['view-item', 'id' => $modelPost->id]);
             } else {
@@ -352,7 +383,6 @@ class PostController extends Controller
         $model->delete();
 
         return $this->redirect(['view-item', 'id' => $parent_id]);
-
     }
 
     /**
@@ -368,7 +398,6 @@ class PostController extends Controller
         $model->delete();
 
         return $this->redirect(['view', 'id' => $categoryId]);
-
     }
 
     /**
@@ -461,7 +490,7 @@ class PostController extends Controller
     }
 
 
-// ========== UPLOAD ACTIONS ==========
+    // ========== UPLOAD ACTIONS ==========
 
     /**
      * Upload Post Image.
@@ -570,7 +599,6 @@ class PostController extends Controller
             }
 
             return ['results' => $results];
-
         } catch (Exception $e) {
             Yii::error("Search contests error: " . $e->getMessage(), 'contest-search');
             return ['results' => []];
@@ -656,9 +684,8 @@ class PostController extends Controller
                     'active_users_count' => $activeUsers,
                     'status_active_constant' => \common\models\User::STATUS_ACTIVE
                 ],
-                'results' => $results];
-
-
+                'results' => $results
+            ];
         } catch (Exception $e) {
             Yii::error("Search agents error: " . $e->getMessage(), 'agent-search');
             return ['results' => []];
@@ -752,7 +779,6 @@ class PostController extends Controller
                     'message' => 'Ma\'lumotlar to\'liq emas'
                 ];
             }
-
         } catch (\Exception $exception) {
             Yii::error('Set winner error: ' . $exception->getMessage(), 'winner');
 
@@ -805,7 +831,6 @@ class PostController extends Controller
             return $this->renderPartial('_winners_list', [
                 'winners' => $winners
             ]);
-
         } catch (\Exception $e) {
             return '<div class="alert alert-danger">Xatolik: ' . $e->getMessage() . '</div>';
         }
@@ -813,38 +838,38 @@ class PostController extends Controller
 
     // ========== KONKURS SPECIFIC ACTIONS ==========
 
-//    /**
-//     * Konkurs sahifasi - Posts model'lari + Winner form
-//     * URL: /post/konkurs
-//     */
-//    public function actionKonkurs()
-//    {
-//        // Konkurs kategoriyasini olish
-//        $model = PostCategories::findOne(['key' => 'konkurs']);
-//
-//        if (!$model) {
-//            throw new NotFoundHttpException('Konkurs kategoriyasi topilmadi');
-//        }
-//
-//        // Posts search model
-//        $searchModel = new PostsSearch();
-//
-//        // Faqat konkurs postlarini olish
-//        $queryParams = Yii::$app->request->queryParams;
-//        $queryParams['PostsSearch']['category_id'] = $model->id;
-//
-//        $dataProvider = $searchModel->search($queryParams);
-//
-//        // Winner form uchun model
-//        $winnerModel = new ContestWinner();
-//
-//        return $this->render('konkurs', [
-//            'searchModel' => $searchModel,
-//            'dataProvider' => $dataProvider,
-//            'model' => $model,
-//            'winnerModel' => $winnerModel,
-//        ]);
-//    }
+    //    /**
+    //     * Konkurs sahifasi - Posts model'lari + Winner form
+    //     * URL: /post/konkurs
+    //     */
+    //    public function actionKonkurs()
+    //    {
+    //        // Konkurs kategoriyasini olish
+    //        $model = PostCategories::findOne(['key' => 'konkurs']);
+    //
+    //        if (!$model) {
+    //            throw new NotFoundHttpException('Konkurs kategoriyasi topilmadi');
+    //        }
+    //
+    //        // Posts search model
+    //        $searchModel = new PostsSearch();
+    //
+    //        // Faqat konkurs postlarini olish
+    //        $queryParams = Yii::$app->request->queryParams;
+    //        $queryParams['PostsSearch']['category_id'] = $model->id;
+    //
+    //        $dataProvider = $searchModel->search($queryParams);
+    //
+    //        // Winner form uchun model
+    //        $winnerModel = new ContestWinner();
+    //
+    //        return $this->render('konkurs', [
+    //            'searchModel' => $searchModel,
+    //            'dataProvider' => $dataProvider,
+    //            'model' => $model,
+    //            'winnerModel' => $winnerModel,
+    //        ]);
+    //    }
 
     /**
      * G'olibni o'chirish
@@ -961,7 +986,6 @@ class PostController extends Controller
                     'debug' => compact('postId', 'agentIds', 'prizeText')
                 ];
             }
-
         } catch (\Exception $e) {
             // ✅ DEBUG - catch any exception
             Yii::error('SaveWinners Exception: ' . $e->getMessage() . ' | Trace: ' . $e->getTraceAsString(), 'debug');
@@ -1032,7 +1056,6 @@ class PostController extends Controller
                     'audit_logged' => false
                 ];
             }
-
         } catch (\Exception $e) {
             Yii::error('Remove winner error: ' . $e->getMessage(), 'winners-error');
             return [
@@ -1093,7 +1116,6 @@ class PostController extends Controller
                 'timeline' => $timeline,
                 'total_records' => count($timeline)
             ];
-
         } catch (\Exception $e) {
             Yii::error('Winner audit trail error: ' . $e->getMessage(), 'audit-error');
             return [
@@ -1102,5 +1124,4 @@ class PostController extends Controller
             ];
         }
     }
-
 }
