@@ -974,16 +974,4 @@ class User extends ActiveRecord implements IdentityInterface
 
         return $query->orderBy(['created_at' => SORT_DESC])->all();
     }
-
-    public function getRentsAmount()
-    {
-        return (new Query())
-            ->from('policy_order')
-            ->where([
-                'user_id' => $this->id,
-                'type' => 'rent',
-                'payment_status' => 2,
-            ])
-            ->sum('total_amount');
-    }
 }

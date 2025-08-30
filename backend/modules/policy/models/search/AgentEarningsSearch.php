@@ -66,7 +66,8 @@ class AgentEarningsSearch extends Model
                 END) AS total_agent_earning"
             ])
             ->from('policy_order po')
-            ->where(['po.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
+            ->where(['po.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID])
+            ->andWhere(['<>', 'po.type', 'rent']);
 
         $currentUser = Yii::$app->user->identity;
         $role = $currentUser->getRoleName();
@@ -111,6 +112,17 @@ class AgentEarningsSearch extends Model
 
         $query->groupBy(['po.parent_user_id', 'po.company_id', 'po.type']);
         $data = $query->all();
+
+        foreach ($data as $key => $row) {
+            $data[$key]['rents_amount'] = (new Query())
+                ->from('policy_order')
+                ->where([
+                    'user_id' => $row['agent_id'],
+                    'type' => 'rent',
+                    'payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID,
+                ])
+                ->sum('total_amount');
+        }
 
         return new ArrayDataProvider([
             'allModels' => $data,
