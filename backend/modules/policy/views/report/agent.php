@@ -125,12 +125,6 @@ $this->params['breadcrumbs'][] = $this->title;
                 'footerOptions' => ['style' => 'font-weight:bold'],
             ],
             [
-                'attribute' => 'total_agent_earning',
-                'label' => Yii::t('backend', 'Pure Profit'),
-                'format' => ['decimal', 2],
-                'footer' => Yii::$app->formatter->asDecimal(array_sum(array_column($dataProvider->models, 'total_agent_earning')), 2),
-            ],
-            [
                 'attribute' => 'rents_amount',
                 'label' => Yii::t('backend', 'Rents Amount'),
                 'format' => ['decimal', 2],
