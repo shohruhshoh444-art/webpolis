@@ -81,6 +81,19 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                             </div>
                                         </div>
                                     </div>
+                                    <div id="vehicle-issue-year" class="col-md-12 col-12 <?php echo (!empty($model->vehicle_issue_year)) ? 'd-none' : ''?>">
+                                        <div class="row ">
+                                            <div class="col-md-12 col-12 modal__field-full-col">
+                                                <?php $label = $model->getAttributeLabel('vehicle_issue_year'); ?>
+                                                <?= $form->field($model, 'vehicle_issue_year', ['options' => ['class' => 'form-group']])->textInput([
+                                                    'maxlength' => 4,
+                                                    'class' => 'field__input form-control only_number',
+                                                    'placeholder' => Yii::t('policy', '{label}ни киритинг',
+                                                        ['label' => $label]),
+                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
+                                            </div>
+                                        </div>
+                                    </div>
                                     <div class="col-md-12 col-12 pinfl-block <?= (empty($model->owner_pinfl)) ? 'd-none' : '' ?>">
                                         <div class="row">
                                             <div class="col-md-6 col-12">
@@ -115,7 +128,6 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                         echo Html::hiddenInput('owner_first_name', $model->app_first_name, ['id' => 'owner_first_name']);
                                                         echo Html::hiddenInput('owner_middle_name', $model->app_middle_name, ['id' => 'owner_middle_name']);
                                                         echo Html::hiddenInput('owner_address', $model->app_address, ['id' => 'owner_address']);
-                                                        echo Html::hiddenInput('owner_inn', $model->owner_inn, ['id' => 'owner_inn']);
                                                         echo Html::hiddenInput('owner_fy', $model->owner_fy, ['id' => 'owner_fy']);
                                                         ?>
                                                     </div>
@@ -151,7 +163,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-12 col-12 inn-block  <?= (empty($model->owner_inn) || $model->owner_fy == PolicyOsgo::LEGAL_TYPE_FIZ) ? 'd-none' : '' ?>">
+                                    <div class="col-md-12 col-12 inn-block  <?= ($model->owner_fy == PolicyOsgo::LEGAL_TYPE_FIZ) ? 'd-none' : '' ?>">
                                         <div class="row">
                                             <div class="col-md-6 col-12">
                                                 <?php $label = $model->getAttributeLabel('owner_inn'); ?>
@@ -187,7 +199,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                             </div>
                                         </div>
                                     </div>
-                                    <?php if (count($model->_getPeriodListByCompany($model->company_id))>1):?>
+                                    <?php if (!empty($model->company_id) && count($model->_getPeriodListByCompany($model->company_id))>1):?>
                                         <div class="col-md-12 col-12">
                                             <div class="row">
                                                 <div class="col-12 mt-2">

@@ -184,7 +184,15 @@ class OsgoController extends Controller
         if ($session->has('osgo_manual_mode') && $session->get('osgo_manual_mode')) {
             $model = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_SITE_STEP_FORM]);
             $model->_loadDefaultValues();
-            $model->vehicle_owner_type = PolicyOsgo::VEHICLE_OWNER_TYPE_LBG_SP;
+
+            if ($session->has('model_osgo_calc')) {
+                $session_model = $session->get('model_osgo_calc');
+                if (!empty($session_model)) {
+                    $attrs = ($session_model);
+                    $model->attributes = (array)$attrs;
+                }
+            }
+
             $session->remove('osgo_manual_mode'); // Clear the flag
             $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id]);
 
@@ -268,7 +276,7 @@ class OsgoController extends Controller
                     $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                     $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                     $model->setAppPhone();
-                    $model->owner_is_driver = ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED);
+                    $model->owner_is_driver = 0;
 
                     $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id]);
                 }
@@ -303,8 +311,6 @@ class OsgoController extends Controller
 
         }
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
-
-            $model->calculatePremPrice();
 
             if (!$model->isNewRecord) {
                 if (empty($modelDrivers)) {
@@ -343,6 +349,21 @@ class OsgoController extends Controller
                 $model->updated_at = time(); // yangi vaqt
                 $model->status = PolicyOsgo::STATUS_NEW;
             }
+
+            Yii::warning($modelDrivers);
+            $driver_items = [];
+            if (!empty($modelDrivers)) {
+                foreach ($modelDrivers as $driver) {
+                    if (!empty($driver['pinfl'])) {
+                        $driver_items[] = [
+                            'pinfl' => ($driver['pinfl']),
+                        ];
+                    }
+                }
+            }
+            Yii::warning("\n\ndriver_items\n");
+            Yii::warning($driver_items);
+            $model->calculatePremPrice($driver_items);
 
             // validate all models
             $valid = $model->validate();
@@ -581,9 +602,28 @@ class OsgoController extends Controller
         $model = new PolicyOsgo();
         $model->_loadDefaultValues();
         if ($model->load(Yii::$app->request->post())) {
+            $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM,'driver_limit' => $model->driver_limit_id]);
+
+            $modelDrivers = Model::createMultiple(PolicyOsgoDriver::classname());
+            Model::loadMultiple($modelDrivers, Yii::$app->request->post());
+
             $post = Yii::$app->request->post()['PolicyOsgo'];
             $model->region_id = !empty($post['region_id']) ? $post['region_id'] : $model->region_id;
-            $out = $model->calculatePremPrice();
+
+            Yii::warning($modelDrivers);
+            $driver_items = [];
+            if (!empty($modelDrivers)) {
+                foreach ($modelDrivers as $driver) {
+                    if (!empty($driver['pinfl'])) {
+                        $driver_items[] = [
+                            'pinfl' => ($driver['pinfl']),
+                        ];
+                    }
+                }
+            }
+            Yii::warning("\n\ndriver_items\n");
+            Yii::warning($driver_items);
+            $out = $model->calculatePremPrice($driver_items);
         }
         return $out;
     }
@@ -614,7 +654,10 @@ class OsgoController extends Controller
                 }
             }
 
-            $out = Provider::_getTechPassData($items, $model);
+            $out = null;
+            if ($model->checkVehicleDataAuto()) {
+                $out = Provider::_getTechPassData($items, $model);
+            }
             if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
 
                 $session = Yii::$app->session;
