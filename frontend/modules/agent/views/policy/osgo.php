@@ -211,7 +211,7 @@ $gridColumns = [
         'value' => function (PolicyOsgo $model) {
             $policy_pdf_link = ['/policy/check/downloadp', 'h' => $model->uuid_fond];
             return $policy_pdf_link ? Html::a(
-                Yii::t('policy', 'Download').'&nbsp<i class="bx bx-download"></i> ' ,
+                '<i class="bx bx-download"></i>&nbsp'.Yii::t('policy', 'Download') ,
                 $policy_pdf_link,
                 [
                     'class' => 'btn btn-sm text-white d-flex align-items-center justify-content-center',
@@ -228,7 +228,7 @@ $gridColumns = [
         'format' => 'raw',
         'value' => function (PolicyOsgo $model) {
             return Html::a(
-                Yii::t('frontend', 'Update').'&nbsp<i class="bx bx-edit-alt me-1"></i>',
+                '<i class="bx bx-edit-alt me-1"></i>&nbsp'.Yii::t('frontend', 'Update'),
                 ['/policy/osgo/form', 'h' => _model_encrypt($model)],
                 [
                     'class' => 'cursor-pointer btn btn-sm btn-secondary run-loader d-flex align-items-center justify-content-center',

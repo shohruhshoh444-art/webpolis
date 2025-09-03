@@ -760,7 +760,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                 <?php DynamicFormWidget::end(); ?>
                             </div>
 
-                            <div id="period-info">
+                            <div class="px-0" id="period-info">
                                 <div class="row mb-3 bg-white rounded-4 mt-2 w-100 mx-auto py-3">
                                     <div class="col-sm-6 col-12">
                                         <?php $label = $model->getAttributeLabel('start_date'); ?>
