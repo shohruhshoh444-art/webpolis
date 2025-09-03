@@ -758,31 +758,32 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                     </div>
                                 <?php endif; ?>
                                 <?php DynamicFormWidget::end(); ?>
-                                <div>
-                                    <div class="row mb-3 bg-white rounded-4 mt-2 w-100 mx-auto py-3">
-                                        <div class="col-sm-6 col-12">
-                                            <?php $label = $model->getAttributeLabel('start_date'); ?>
-                                            <?= $form->field($model, 'start_date', ['options' => ['class' => 'form-group']])
-                                                ->textInput(['type' => 'text',
-                                                    'maxlength' => 10,
-                                                    'autocomplete' => 'off',
-                                                    'class' => 'field__input form-control mask-date',
-                                                    'min' => date('Y-m-d'),
-                                                    'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
-                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
-                                        </div>
-                                        <div class="col-sm-6 col-12">
-                                            <?php $label = $model->getAttributeLabel('end_date'); ?>
-                                            <?= $form->field($model, 'end_date', ['options' => ['class' => 'form-group']])
-                                                ->textInput(['type' => 'text',
-                                                    'maxlength' => 10,
-                                                    'autocomplete' => 'off',
-                                                    'readonly' => true,
-                                                    'disabled' => true,
-                                                    'class' => 'field__input  form-control mask-date disabled readonly',
-                                                    'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
-                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
-                                        </div>
+                            </div>
+
+                            <div id="period-info">
+                                <div class="row mb-3 bg-white rounded-4 mt-2 w-100 mx-auto py-3">
+                                    <div class="col-sm-6 col-12">
+                                        <?php $label = $model->getAttributeLabel('start_date'); ?>
+                                        <?= $form->field($model, 'start_date', ['options' => ['class' => 'form-group']])
+                                            ->textInput(['type' => 'text',
+                                                'maxlength' => 10,
+                                                'autocomplete' => 'off',
+                                                'class' => 'field__input form-control mask-date',
+                                                'min' => date('Y-m-d'),
+                                                'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
+                                            ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
+                                    </div>
+                                    <div class="col-sm-6 col-12">
+                                        <?php $label = $model->getAttributeLabel('end_date'); ?>
+                                        <?= $form->field($model, 'end_date', ['options' => ['class' => 'form-group']])
+                                            ->textInput(['type' => 'text',
+                                                'maxlength' => 10,
+                                                'autocomplete' => 'off',
+                                                'readonly' => true,
+                                                'disabled' => true,
+                                                'class' => 'field__input  form-control mask-date disabled readonly',
+                                                'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
+                                            ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
                                     </div>
                                 </div>
                             </div>
