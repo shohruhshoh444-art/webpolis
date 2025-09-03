@@ -124,6 +124,21 @@ $this->params['breadcrumbs'][] = $this->title;
                 'footer' => Yii::$app->formatter->asDecimal((array_sum(array_column($dataProvider->models, 'total_earning')) - array_sum(array_column($dataProvider->models, 'total_agent_earning'))), 2),
                 'footerOptions' => ['style' => 'font-weight:bold'],
             ],
+            [
+                'attribute' => 'rents_amount',
+                'label' => Yii::t('backend', 'Rents Amount'),
+                'format' => ['decimal', 2],
+                'footer' => Yii::$app->formatter->asDecimal(array_sum(array_column($dataProvider->models, 'rents_amount')), 2),
+            ],
+            [
+                'label' => Yii::t('backend', 'Leftover Money'),
+                'value' => function ($model) {
+                    return $model['total_agent_earning'] - $model['rents_amount'];
+                },
+                'format' => ['decimal', 2],
+                'footer' => Yii::$app->formatter->asDecimal((array_sum(array_column($dataProvider->models, 'total_agent_earning')) - array_sum(array_column($dataProvider->models, 'rents_amount'))), 2),
+                'footerOptions' => ['style' => 'font-weight:bold'],
+            ],
         ],
     ]); ?>
 </div>

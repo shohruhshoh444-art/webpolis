@@ -124,15 +124,7 @@ class OsgoController extends Controller
                 if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
                     $result['osgo'] = $modelOsgo->calculatePremPrice();
                 } else {
-                    $session->set('osgo_manual_mode', true);
-                    $result['osgo'] = 0;
-
-                    return $this->renderAjax('index', [
-                        'modelOsgo' => $modelOsgo,
-                        'companies' => $companies,
-                        'result' => $result,
-                        'type' => $type,
-                    ]);
+                    $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
                 }
             } else {
                 $result['osgo'] = $modelOsgo->calculatePremPrice();

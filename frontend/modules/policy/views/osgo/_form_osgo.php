@@ -127,6 +127,11 @@ $isShow = !empty($result['osgo']['prem']);
                         </div>
                     </div>
                 </div>
+                <div class="col-12">
+                    <div class="d-flex justify-content-end align-items-end">
+                        <a href="https://imei.customs.uz/form-tpo" class="link-primary" target="_blank"><?= Yii::t('policy', "JSHSHIR orqali pasport malumotlarini qidirish")?></a>
+                    </div>
+                </div>
             </div>
 
             <!-- Results Section -->

@@ -127,7 +127,7 @@ class CheckController extends Controller
 
             $model = PolicyOsgo::findOne(['uuid_fond' => $h]);
             if (($path = $model->getDownloadPolicyPdf())) {
-                return Yii::$app->response->sendFile($path, $model->fullPolicyNumber.'.pdf');
+                return Yii::$app->response->sendFile($path, $model->fullFileName.'.pdf');
             } else {
                 throw new \yii\web\NotFoundHttpException(Yii::t('policy','Policy is not found!'));
             }

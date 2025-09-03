@@ -10,7 +10,7 @@ return [
     'id' => 'app-backend',
     'basePath' => dirname(__DIR__),
     'controllerNamespace' => 'backend\controllers',
-    'language' => 'ru-RU',
+    'language' => 'uz-UZ',
     'bootstrap' => [
         'log',
         'languagepicker',

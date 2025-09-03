@@ -1,8 +1,5 @@
 <?php
 
-use backend\models\insurance\InsuranceProduct;
-use backend\modules\policy\models\Company;
-use backend\modules\user\models\UserProduct;
 use common\models\User;
 use kartik\daterange\DateRangePicker;
 use yii\helpers\Html;
@@ -14,11 +11,6 @@ use yii\helpers\Url;
 /* @var $this yii\web\View */
 /* @var $model common\models\User */
 /* @var $form yii\widgets\ActiveForm */
-/* @var $products InsuranceProduct */
-/* @var $product InsuranceProduct */
-/* @var $modelItems UserProduct */
-/* @var $companies Company */
-/* @var $company Company */
 /* @var $oldData array */
 /* @var $existingCards array */ // BU QATORNI QO'SHING
 

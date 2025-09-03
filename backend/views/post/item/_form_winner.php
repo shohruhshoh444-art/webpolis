@@ -76,14 +76,6 @@ use mihaildev\elfinder\InputFile;
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-md-2 col-sm-4 col-xs-6">
-            <?php if (Yii::$app->user->can('administrator')):?>
-                <?= $form->field($model, 'status')->dropDownList($model->getStatusArray()) ?>
-            <?php endif; ?>
-        </div>
-    </div>
-
 
     <div class="form-group">
         <?= Html::submitButton($model->isNewRecord ? Yii::t('views', 'Save') : Yii::t('views', 'Update'), ['class' => 'btn btn-success']) ?>

@@ -145,31 +145,7 @@ class SiteController extends Controller
                     if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
                         $result['osgo'] = $modelOsgo->calculatePremPrice();
                     } else {
-                        $session['osgo_manual_mode'] = true;
-                        $result['osgo'] = 0;
-
-                        return $this->renderAjax('index', [
-                            'title' => Settings::getSettingValue(Settings::KEY_SITE_NAME),
-                            'logo' => Yii::$app->request->hostInfo . Settings::getLogoValue(),
-                            'metaKeywords' => $this->getSettingValue('home_page_meta_keywords'),
-                            'metaDescription' => $this->getSettingValue('home_page_meta_description'),
-                            'footerText' => $this->getSettingValue('home_page_footer_text'),
-                            'slider' => Sliders::findOne(['key' => 'home_main_slider', 'status' => Sliders::STATUS_ACTIVE]),
-                            'home_about_us_part' => HtmlParts::getItemByKey(HtmlParts::HOME_ABOUT_US_PART),
-                            'why_choose_us' => PostCategories::getItemByKey(PostCategories::KEY_WHY_CHOOSE_US),
-                            'informer' => PostCategories::getItemByKey(PostCategories::KEY_INFORMER),
-                            'companies_served' => PostCategories::getItemByKey(PostCategories::KEY_COMPANIES_SERVED),
-                            'partners' => PostCategories::getItemByKey(PostCategories::KEY_PARTNERS),
-                            'comments' => Comments::_getHomeCommentItems(),
-                            'latest_news' => PostCategories::getItemByKey(PostCategories::KEY_NEWS),
-                            'how_services' => PostCategories::getItemByKey(PostCategories::KEY_HOW_SERVICE),
-                            'modelOsgo' => $modelOsgo,
-                            'companies' => $companies,
-                            'result' => $result,
-                            'type' => $type,
-                            'product_list_online' => InsuranceProduct::_getOnlineItems(),
-                            'videos' => $videos,
-                        ]);
+                        $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
                     }
                 } else {
                     $result['osgo'] = $modelOsgo->calculatePremPrice();
@@ -609,4 +585,3 @@ class SiteController extends Controller
         return $this->render('maintenance');
     }
 }
-

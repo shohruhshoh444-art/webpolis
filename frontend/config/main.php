@@ -12,7 +12,7 @@ $params = array_merge(
 return [
     'id' => 'app-frontend',
     'basePath' => dirname(__DIR__),
-    'language' => 'ru-RU',
+    'language' => 'uz-UZ',
     'bootstrap' => [
         'log',
         'languagepicker',
@@ -86,7 +86,7 @@ return [
     ],
     'components' => [
         'request' => [
-//            'hostInfo' => 'https://webpolis.uz',
+            //            'hostInfo' => 'https://webpolis.uz',
             'csrfParam' => '_csrf-frontend',
             'baseUrl' => '',
         ],
@@ -99,7 +99,7 @@ return [
         'session' => [
             // this is the name of the session cookie used for login on the frontend
             'name' => 'advanced-frontend',
-            'timeout' => 3600*24*7, //session expire 7 days
+            'timeout' => 3600 * 24 * 7, //session expire 7 days
         ],
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
@@ -168,7 +168,7 @@ return [
                         'assets/styles/bootstrap.min.css'
                     ],
                     'js' => [
-//                        'assets/script/bootstrap.bundle.min.js'
+                        //                        'assets/script/bootstrap.bundle.min.js'
                     ],
                 ],
                 'yii\bootstrap4\BootstrapAsset' => [

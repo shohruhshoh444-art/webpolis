@@ -13,7 +13,7 @@ function statCard(string $title, $total, array $breakdown, string $icon, string 
     foreach ($breakdown as $_) {
         $colors[] = 'text-bg-' . $palette[count($colors) % count($palette)];
     }
-?>
+    ?>
     <div class="col-md-3 mb-4">
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-body">
@@ -38,7 +38,7 @@ function statCard(string $title, $total, array $breakdown, string $icon, string 
             </div>
         </div>
     </div>
-<?php
+    <?php
 }
 /* @var $this yii\web\View */
 /* @var $chartData array */
@@ -122,7 +122,16 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
 </div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    function contrast(hex) {
+        // luminance calculation
+        const r = parseInt(hex.slice(1, 3), 16);
+        const g = parseInt(hex.slice(3, 5), 16);
+        const b = parseInt(hex.slice(5, 7), 16);
+        const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+        return yiq >= 128 ? '#000' : '#fff';
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
         /* linechart */
         const ctxLine = document.getElementById('chart1').getContext('2d');
         const lineData = <?= Json::encode($charts['line']) ?>;
@@ -179,12 +188,12 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                         display: false
                     },
                     tooltip: {
-                        enabled: false,
                     },
                     datalabels: {
                         anchor: 'end',
                         align: 'top',
-                        formatter: v => v ,
+                        formatter: v => v + ' %',
+                        color: 'black'
                     },
                 },
                 scales: {
@@ -210,11 +219,10 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
                 maintainAspectRatio: false,
                 plugins: {
                     tooltip: {
-                        callbacks: {
-                            enabled: false,
-                        },
                         datalabels: {
-                            formatter: v=>v + ' %',
+                            formatter: v => v + ' %',
+                            font: { weight: 'bold' },
+                            color: ctx => contrast(ctx.dataset.backgroundColor[ctx.dataIndex])
                         }
                     }
                 }
@@ -222,3 +230,4 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
         });
     });
 </script>
+

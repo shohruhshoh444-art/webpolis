@@ -127,7 +127,7 @@ class OsgopController extends Controller
             $model = $modelClassName::findOne($id_model['id']);
             /* @var $model PolicyOsgo */
             if (!empty($model) && empty($model->ins_anketa_id)) {
-                $model->scenario = PolicyOsgo::SCENARIO_SITE_STEP_FORM;
+                $model->scenario = PolicyOsgo::SCENARIO_SITE_STEP_OSGOP_FORM;
                 $model->product_type = PolicyOsgo::PRODUCT_TYPE_OSGOP;
                 $model->start_date = date('d.m.Y', strtotime($model->start_date));
                 $model->end_date = date('d.m.Y', strtotime($model->end_date));
@@ -135,7 +135,7 @@ class OsgopController extends Controller
         }
 
         if (empty($model)) {
-            $model = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_SITE_STEP_FORM, 'product_type' => PolicyOsgo::PRODUCT_TYPE_OSGOP]);
+            $model = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_SITE_STEP_OSGOP_FORM, 'product_type' => PolicyOsgo::PRODUCT_TYPE_OSGOP]);
             if ($session->has('model_osgop_calc')) {
                 $session_model = $session->get('model_osgop_calc');
                 if (!empty($session_model)) {
@@ -172,7 +172,7 @@ class OsgopController extends Controller
             $model->source = Yii::$app->session->get('source_id');
         }
 
-        $model->calculatePremPriceOsgop();
+        $model->calculatePremPriceOsgopAlskom();
 
         if (!empty($model->app_birthday)) {
             $model->app_birthday = date('d.m.Y', strtotime($model->app_birthday));
@@ -184,7 +184,7 @@ class OsgopController extends Controller
         }
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
             $model->product_type = PolicyOsgo::PRODUCT_TYPE_OSGOP;
-            $model->calculatePremPriceOsgop();
+            $model->calculatePremPriceOsgopAlskom();
             if ($session->has('model_osgop_vehicle') && !empty($session['model_osgop_vehicle'])) {
                 $tmp_is_pensioner = $model->owner_is_pensioner;
                 $model->attributes = $session['model_osgop_vehicle'];
@@ -201,6 +201,7 @@ class OsgopController extends Controller
                     $model->owner_birthday = !empty($model->owner_birthday) ? date('Y-m-d', strtotime($model->owner_birthday)) : null;
                     $model->start_date = date('Y-m-d', strtotime($model->start_date));
                     $model->app_phone = clear_phone_full($model->app_phone);
+                    $model->app_address = ($model->owner_address);
                     if ($model->owner_is_applicant && $model->owner_fy == PolicyOsgo::LEGAL_TYPE_FIZ) {
                         $model->app_first_name = mb_strtoupper($model->owner_first_name);
                         $model->app_last_name = mb_strtoupper($model->owner_last_name);
@@ -330,7 +331,7 @@ class OsgopController extends Controller
             $model->product_type = PolicyOsgo::PRODUCT_TYPE_OSGOP;
             $post = Yii::$app->request->post()['PolicyOsgo'];
             $model->region_id = !empty($post['region_id']) ? $post['region_id'] : $model->region_id;
-            $out = $model->calculatePremPriceOsgop();
+            $out = $model->calculatePremPriceOsgopAlskom();
         }
         return $out;
 

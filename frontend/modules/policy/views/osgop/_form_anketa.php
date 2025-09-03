@@ -350,18 +350,16 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                                             </div>
                                         </div>
                                         <div class="col-md-12 col-12">
-                                            <div class="row custom-row--sm">
+                                            <div class="row">
                                                 <div class="col-md-12 col-12">
-                                                    <?php $label = $model->getAttributeLabel('app_address'); ?>
-
-
-                                                    <?= $form->field($model, 'app_address', ['options' => ['class' => 'form-group']])
+                                                    <?php $label = $model->getAttributeLabel('owner_address'); ?>
+                                                    <?= $form->field($model, 'owner_address', ['options' => ['class' => 'form-group']])
                                                         ->textInput(['type' => 'text',
                                                             'autocomplete' => 'off',
                                                             'class' => 'field__input form-control',
                                                             'oninput' => 'this.value = this.value.toUpperCase()',
-                                                            'placeholder' => Yii::t('policy', 'app_address')
-                                                        ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                                            'placeholder' => Yii::t('policy', '')
+                                                        ])->label($label, ['class' => 'control-label main-form-label my-2']) ?>
                                                 </div>
                                             </div>
                                         </div>
@@ -390,6 +388,66 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                                                 </div>
                                             </div>
                                         </div>
+
+                                        <div class="col-12">
+                                            <div class="row">
+                                                <div class="col-md-6 col-12 ">
+                                                    <?php $label = $model->getAttributeLabel('license_seria'); ?>
+                                                    <?= $form->field($model, 'license_seria', ['options' => ['class' => 'form-group']])->textInput([
+                                                        'maxlength' => 30,
+                                                        'readonly' => !empty($model->license_seria),
+                                                        'class' => 'field__input form-control latin_letters_and_number',
+                                                        'oninput' => 'this.value = this.value.toUpperCase()',
+                                                        'placeholder' => Yii::t('policy', '{label}ни киритинг',
+                                                            ['label' => $label]),
+                                                    ])->label($label, ['class' => 'control-label main-form-label my-2']) ?>
+                                                </div>
+                                                <div class="col-md-6 col-12 ">
+                                                    <?php $label = $model->getAttributeLabel('license_number'); ?>
+                                                    <?= $form->field($model, 'license_number', ['options' => ['class' => 'form-group']])->textInput([
+                                                        'maxlength' => 20,
+                                                        'readonly' => !empty($model->license_number),
+                                                        'class' => 'field__input form-control latin_letters_and_number',
+                                                        'placeholder' => Yii::t('policy', '{label}ни киритинг',
+                                                            ['label' => $label]),
+                                                    ])->label($label, ['class' => 'control-label main-form-label my-2']) ?>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <div class="row">
+                                                <div class="col-md-4 col-12 ">
+                                                    <?php $label = $model->getAttributeLabel('license_begindate'); ?>
+                                                    <?= $form->field($model, 'license_begindate', ['options' => ['class' => 'form-group']])->textInput([
+                                                        'maxlength' => 10,
+                                                        'class' => 'field__input form-control mask-date',
+                                                        'max' => date('Y-m-d'),
+                                                        'placeholder' => Yii::t('policy', 'dd.mm.yyyy'),
+                                                    ])->label($label, ['class' => 'control-label main-form-label my-2']) ?>
+                                                </div>
+                                                <div class="col-md-4 col-12 ">
+                                                    <?php $label = $model->getAttributeLabel('license_enddate'); ?>
+                                                    <?= $form->field($model, 'license_enddate', ['options' => ['class' => 'form-group']])->textInput([
+                                                        'maxlength' => 10,
+                                                        'class' => 'field__input form-control mask-date',
+                                                        'min' => date('Y-m-d'),
+                                                        'placeholder' => Yii::t('policy', 'dd.mm.yyyy'),
+                                                    ])->label($label, ['class' => 'control-label main-form-label my-2']) ?>
+                                                </div>
+                                                <div class="col-md-4 col-12 ">
+                                                    <?php $label = $model->getAttributeLabel('license_typecode'); ?>
+                                                    <?= $form->field($model, 'license_typecode', ['options' => ['class' => 'form-group']])->textInput([
+                                                        'maxlength' => 20,
+                                                        'readonly' => !empty($model->license_typecode),
+                                                        'class' => 'field__input form-control latin_letters_and_number',
+                                                        'placeholder' => Yii::t('policy', '{label}ни киритинг',
+                                                            ['label' => $label]),
+                                                    ])->label($label, ['class' => 'control-label main-form-label my-2']) ?>
+                                                </div>
+                                            </div>
+                                        </div>
+
                                         <div class="col-md-12 col-12 owner-is-app <?= ($model->owner_fy == PolicyOsgo::LEGAL_TYPE_YUR) ? 'd-none' : '' ?>">
                                             <div class="row custom-row--sm">
                                                 <div class="col-md-6 col-12">
