@@ -1,5 +1,6 @@
 <?php
 
+use backend\modules\policy\models\PolicyOsgo;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Html;
 use yii\helpers\Url;
@@ -50,7 +51,7 @@ $isShow = !empty($result['osgo']['prem']);
                     'options' => [
                         'data-pjax' => true,
                         'enableAjaxValidation' => true,
-                        'class' => 'd-md-flex mb-4',
+                        'class' => 'osgo-form',
                     ]
                 ]); ?>
 
@@ -58,59 +59,80 @@ $isShow = !empty($result['osgo']['prem']);
                     <?= Html::activeHiddenInput($model, "id"); ?>
                 <?php endif; ?>
 
-                <!-- Car Number -->
-                <div class="d-flex mb-4 mb-md-0 align-items-center align-items-md-start flex-column form-style">
-                    <label for="vehicle_gov_number" class="form-label fw-medium ms-1">
-                        <?= $model->getAttributeLabel('vehicle_gov_number') ?> <span>*</span>
-                    </label>
-                    <div class="input-wrapper d-flex flex-column position-relative">
-                        <?= $form->field($model, 'vehicle_gov_number')->textInput([
-                            'maxlength' => 9,
-                            'autocomplete' => 'off',
-                            'class' => 'form-control kalkulator-number latin_letters_and_number form-style on-change-vehicle change-driver_limit',
-                            'oninput' => 'this.value = this.value.toUpperCase()',
-                            'placeholder' => Yii::t('policy', '01A001AA'),
-                        ])->label(false) ?>
-                    </div>
-                </div>
+                <!-- Calculate Button -->
+                <div class="col-12 d-none">
 
-                <!-- Tech Passport -->
-                <div class="ms-md-4 me-md-4 mb-4 mb-md-0 d-flex align-items-center align-items-md-start flex-column form-style">
-                    <label class="form-label fw-medium ms-1">
-                        <?= Yii::t('policy', 'Texnik pasport seriyasi va raqami') ?> <span>*</span>
-                    </label>
-                    <div class="kalkulator-input d-flex">
-                        <div class="d-flex flex-column">
-                            <?= $form->field($model, 'tech_pass_series')->textInput([
-                                'maxlength' => 3,
+                    <div class="field modal__field col-12 mb-2">
+                        <?php $label = $model->getAttributeLabel('vehicle_owner_type');?>
+                        <?= $form->field($model, 'vehicle_owner_type')->radioList(PolicyOsgo::getVehicleOwnerTypeList(), [
+                            'class' => 'field__input form-control ',
+                            'item' => function ($index, $label, $name, $checked, $value) {
+                                $checked = $checked ? 'checked' : '';
+                                return "<label class='checkbox ms-1 me-3'><input type='radio' {$checked} name='{$name}' value='{$value}'><i class='ml-05'></i>{$label}</label>";
+                            }
+                        ])->label($label, ['class' => 'control-label fs-7 fw-bold text-black my-2']) ?>
+                    </div>
+
+                </div>
+                <div class="col-12 d-md-flex mb-4">
+                    <!-- Car Number -->
+                    <div class="d-flex mb-4 mb-md-0 align-items-center align-items-md-start flex-column form-style">
+                        <label for="vehicle_gov_number" class="form-label fw-medium ms-1">
+                            <?= $model->getAttributeLabel('vehicle_gov_number') ?> <span>*</span>
+                        </label>
+                        <div class="input-wrapper d-flex flex-column position-relative">
+                            <?= $form->field($model, 'vehicle_gov_number')->textInput([
+                                'minlength' => PolicyOsgo::VEHICLE_GOV_NUMBER_LENGTH_MIN,
+                                'maxlength' => PolicyOsgo::VEHICLE_GOV_NUMBER_LENGTH_MAX,
                                 'autocomplete' => 'off',
-                                'class' => 'form-control form-aag form-style on-change-vehicle change-driver_limit',
+                                'class' => 'form-control kalkulator-number latin_letters_and_number form-style on-change-vehicle change-driver_limit',
                                 'oninput' => 'this.value = this.value.toUpperCase()',
-                                'placeholder' => Yii::t('policy', 'AAF'),
-                            ])->label(false) ?>
-                        </div>
-                        <div class="d-flex flex-column position-relative input-wrapper">
-                            <?= $form->field($model, 'tech_pass_number')->textInput([
-                                'maxlength' => 7,
-                                'autocomplete' => 'off',
-                                'class' => 'form-control pasport-namber kalkulator-number form-style on-change-vehicle change-driver_limit',
-                                'placeholder' => Yii::t('policy', '0000000'),
-                                'onkeypress' => 'return (event.charCode >= 48 && event.charCode <= 57)',
+                                'placeholder' => Yii::t('policy', '01A001AA'),
                             ])->label(false) ?>
                         </div>
                     </div>
-                </div>
 
-                <!-- Driver Limit Dropdown -->
-                <div class="input-wrapper kalkulator-dropown d-flex align-items-center align-items-md-start flex-column">
-                    <div class="custom-select-wrapper">
-                        <?= $form->field($model, 'driver_limit_id', [
-                            'options' => ['class' => 'form-group w-100'],
-                        ])->dropDownList(
-                            $model->_getDriverLimitList(),
-                            ['class' => 'form-control get-calc-ajax custom-dropdown-select on-change-vehicle change-driver_limit',]
-                        )->label($model->getAttributeLabel('driver_limit_id'), ['class' => 'form-label fw-medium ms-1']) ?>
+                    <!-- Tech Passport -->
+                    <div class="ms-md-4 me-md-4 mb-4 mb-md-0 d-flex align-items-center align-items-md-start flex-column form-style">
+                        <label class="form-label fw-medium ms-1">
+                            <?= Yii::t('policy', 'Texnik pasport seriyasi va raqami') ?> <span>*</span>
+                        </label>
+                        <div class="kalkulator-input d-flex">
+                            <div class="d-flex flex-column">
+                                <?= $form->field($model, 'tech_pass_series')->textInput([
+                                    'minlength' => PolicyOsgo::TECH_PASS_SERIES_LENGTH_MIN,
+                                    'maxlength' => PolicyOsgo::TECH_PASS_SERIES_LENGTH_MAX,
+                                    'autocomplete' => 'off',
+                                    'class' => 'form-control form-aag form-style on-change-vehicle change-driver_limit',
+                                    'oninput' => 'this.value = this.value.toUpperCase()',
+                                    'placeholder' => Yii::t('policy', 'AAF'),
+                                ])->label(false) ?>
+                            </div>
+                            <div class="d-flex flex-column position-relative input-wrapper">
+                                <?= $form->field($model, 'tech_pass_number')->textInput([
+                                    'minlength' => PolicyOsgo::TECH_PASS_NUMBER_LENGTH_MIN,
+                                    'maxlength' => PolicyOsgo::TECH_PASS_NUMBER_LENGTH_MAX,
+                                    'autocomplete' => 'off',
+                                    'class' => 'form-control pasport-namber kalkulator-number form-style on-change-vehicle change-driver_limit',
+                                    'placeholder' => Yii::t('policy', '0000000'),
+                                    'onkeypress' => 'return (event.charCode >= 48 && event.charCode <= 57)',
+                                ])->label(false) ?>
+                            </div>
+                        </div>
                     </div>
+
+                    <!-- Driver Limit Dropdown -->
+                    <div class="input-wrapper kalkulator-dropown d-flex align-items-center align-items-md-start flex-column">
+                        <div class="custom-select-wrapper">
+                            <?= $form->field($model, 'driver_limit_id', [
+                                'options' => ['class' => 'form-group w-100'],
+                            ])->dropDownList(
+                                $model->_getDriverLimitList(),
+                                ['class' => 'form-control get-calc-ajax custom-dropdown-select on-change-vehicle change-driver_limit',]
+                            )->label($model->getAttributeLabel('driver_limit_id'), ['class' => 'form-label fw-medium ms-1']) ?>
+                        </div>
+                    </div>
+
                 </div>
 
                 <?php ActiveForm::end(); ?>

@@ -388,7 +388,7 @@ $(function () {
                 $('.add-item-driver').trigger('click');
             }
 
-            jQuery("#policyosgo-owner_is_driver").prop("checked", true);
+            // jQuery("#policyosgo-owner_is_driver").prop("checked", true);
             if ($('#policyosgo-owner_is_driver').is(':checked')) {
                 jQuery("#policyosgo-owner_is_driver").prop("checked", true);
                 jQuery("#policyosgo-owner_is_driver").trigger("change");
@@ -780,6 +780,8 @@ $(function () {
                             }
                         }
 
+                        _getCalc();
+
                     }
                 },
                 error: function () {
@@ -832,6 +834,7 @@ $(function () {
                     } else if ((response.ERROR == 0) && response) {
                         data = response;
                         if (driver_id == null) {
+
                             $(".app-name-address-info").removeClass('d-none');
                             $("#driver-info").removeClass('d-none');
                             $("#submit-button").removeClass('d-none');
@@ -886,6 +889,7 @@ $(function () {
                                 $('#policyosgodriver-' + driver_id + '-relationship_id').focus();
                             }
                         }
+                        _getCalc();
 
                     }
                 },
@@ -944,9 +948,12 @@ $(function () {
 
     $(document).off('keyup', '.on-change-vehicle').on('keyup', '.on-change-vehicle', function (e) {
         let vehicle_gov_number = $('#policyosgo-vehicle_gov_number');
+        let maxLength_gov_num = vehicle_gov_number.attr('maxlength');
         let tech_pass_series = $('#policyosgo-tech_pass_series');
+        let maxLength_tech_pass_series = tech_pass_series.attr('maxlength');
         let tech_pass_number = $('#policyosgo-tech_pass_number');
-        if (vehicle_gov_number.val().length >= 8 && tech_pass_series.val().length >= 3 && tech_pass_number.val().length >= 7) {
+        let maxLength_tech_pass_number = tech_pass_number.attr('maxlength');
+        if (vehicle_gov_number.val().length >= maxLength_gov_num && tech_pass_series.val().length >= maxLength_tech_pass_series && tech_pass_number.val().length >= maxLength_tech_pass_number) {
             $(this).trigger('change');
             _getTechPassData(tech_pass_series.val(), tech_pass_number.val(), vehicle_gov_number.val());
         } else {

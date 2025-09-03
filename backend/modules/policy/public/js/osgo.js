@@ -387,7 +387,7 @@ $(function () {
                 $('.add-item-driver').trigger('click');
             }
 
-            jQuery("#policyosgo-owner_is_driver").prop("checked", true);
+            // jQuery("#policyosgo-owner_is_driver").prop("checked", true);
             if ($('#policyosgo-owner_is_driver').is(':checked')) {
                 jQuery("#policyosgo-owner_is_driver").prop("checked", true);
                 jQuery("#policyosgo-owner_is_driver").trigger("change");

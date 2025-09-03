@@ -237,7 +237,7 @@ class OsgoController extends Controller
                     $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                     $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                     $model->setAppPhone();
-                    $model->owner_is_driver = ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED);
+                    $model->owner_is_driver = 0;
 
                     $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id]);
                     $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id]);

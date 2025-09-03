@@ -224,6 +224,21 @@ $gridColumns = [
     ],
 
     [
+        'label' => Yii::t('policy', 'Yangilash'),
+        'format' => 'raw',
+        'value' => function (PolicyOsgo $model) {
+            return Html::a(
+                Yii::t('frontend', 'Update'),
+                ['/policy/osgo/form', 'h' => _model_encrypt($model)],
+                [
+                    'class' => 'cursor-pointer btn btn-secondary mt-md-2 w-100 mt-2 run-loader',
+                    'data-pjax' => '0',
+                ]
+            );
+        },
+        'visible' => in_array($productType, [PolicyOsgo::PRODUCT_TYPE_OSGO]),
+    ],
+    [
         'format' => 'raw',
         'filter' => PolicyOsgo::getStatusArray(),
         'value' => function (PolicyOsgo $model) {
