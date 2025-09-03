@@ -393,7 +393,7 @@ class Provider
                         'vehicle_marka_id' => !empty($data['marka_id']) ? $data['marka_id'] : null,
                         'vehicle_model_id' => !empty($data['model_id']) ? $data['model_id'] : null,
                         'vehicle_type_id' => !empty($data['vehicle_type_id']) ? $data['vehicle_type_id'] : null,
-                        'vehicle_issue_year' => !empty($data['issue_year']) ? $data['issue_year'] : null,
+                        'vehicle_issue_year' => !empty($data['issue_year']) ? $data['issue_year'] : 0,
                         'vehicle_body_number' => !empty($data['body_number']) ? $data['body_number'] : null,
                         'vehicle_engine_number' => !empty($data['engine_number']) ? $data['engine_number'] : null,
                     ];
