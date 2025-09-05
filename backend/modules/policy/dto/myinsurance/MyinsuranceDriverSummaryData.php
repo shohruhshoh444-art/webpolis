@@ -90,7 +90,7 @@ class MyinsuranceDriverSummaryData extends MyinsuranceResponse
 
         return true;
     }
-}
+
 
     public function load(array $data): void
     {

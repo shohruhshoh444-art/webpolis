@@ -37,11 +37,11 @@ class Provider
 
     public static function tryApiChain(array $functions, array $args = [])
     {
+        $last_result = [];
         foreach ($functions as $function) {
             if (!is_callable($function)) {
                 continue;
             }
-
 
             try {
                 $result = call_user_func_array($function, $args);
@@ -51,13 +51,14 @@ class Provider
             }
 
             if (is_array($result) && isset($result['ERROR']) && $result['ERROR'] != 0) {
+                $last_result = $result;
                 continue;
             }
 
             return $result;
         }
 
-        return null;
+        return $last_result;
     }
 
     /**
