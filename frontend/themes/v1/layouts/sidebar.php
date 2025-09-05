@@ -112,7 +112,7 @@ $menusItems = !empty($menus) ? $menus->getMenuItemsByCondition(['parent_id' => n
                         <i class="bx bx-log-out fs-5"></i>
                     </div>
                     <div class="flex-grow-1 text-start">
-                        <div class="fw-semibold">' . (Yii::$app->user->identity->first_name) . '</div>
+                        <div class="fw-semibold">' . (Yii::$app->user->identity['username']) . '</div>
                         <small class="text-muted">' . Yii::t('frontend', 'Sozlamalar') . '</small>
                     </div>
                     <i class="bx bx-dots-vertical-rounded fs-6"></i>

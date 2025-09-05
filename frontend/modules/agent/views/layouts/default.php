@@ -82,7 +82,7 @@ $phone = Settings::getValueByKey(Settings::KEY_MAIN_PHONE);
                             <i class="bx bx-user fs-5 lh-1 me-1 d-sm-block"></i>
                             <span class="d-lg-block d-md-none d-none">
                                 <?php echo Yii::t('frontend', "Xush kelibsiz <b>{username}</b>",[
-                                    'username' => Yii::$app->user->identity['first_name']. ' '. Yii::$app->user->identity['last_name'],
+                                    'username' => Yii::$app->user->getFullName(),
                                 ]); ?>
                             </span>
                         </a>
