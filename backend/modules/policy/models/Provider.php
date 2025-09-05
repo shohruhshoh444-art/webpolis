@@ -172,23 +172,21 @@ class Provider
         $response = $handBookService->sendRequestIns();
         $myins_pensioner_data = new MyinsurancePensionerData();
         $myins_pensioner_data->load($response);
-        $data['ERROR'] = $myins_pensioner_data->error;
-        $data['ERROR_MESSAGE'] = $myins_pensioner_data->errorMessage;
-
-        if (!$myins_pensioner_data->errorMessage) {
-            $data['ERROR_MESSAGE'] = Yii::t('policy', 'Data not found by pinfl');
-        }
 
         if ($myins_pensioner_data->isOk()) {
             $data['ISPENSIONER'] = $myins_pensioner_data->isPensioner;
+            $data['ERROR'] = 0;
         } else {
-            $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
-            _send_error("_getIsPensioner - " . $title, json_encode($data, JSON_UNESCAPED_UNICODE));
-            $response['ERROR'] = 422;
-            $response['ERROR_MESSAGE'] = $title;
+            $data['ERROR'] = $myins_pensioner_data->error;
+            $data['ERROR_MESSAGE'] = $myins_pensioner_data->errorMessage;
+
+            if (!$myins_pensioner_data->errorMessage) {
+                $data['ERROR_MESSAGE'] = Yii::t('policy', 'Data not found by pinfl');
+            }
+            _send_error("myins_pensioner_data - " . $data['ERROR_MESSAGE'], json_encode($response, JSON_UNESCAPED_UNICODE));
         }
 
-        return $response;
+        return $data;
     }
 
     public static function _getPassBirthdayDataKSV2($items = null): ?array
@@ -298,6 +296,11 @@ class Provider
                     $data['ISSUE_DATE'] = trim(mb_strtoupper($driver_data['ISSUE_DATE']));
                 }
             }
+        } else {
+            $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+            _send_error("_getPassBirthdayDataMyInsurance - " . $title, json_encode($response, JSON_UNESCAPED_UNICODE));
+            $data['ERROR'] = 422;
+            $data['ERROR_MESSAGE'] = $title;
         }
         return $data;
     }
@@ -504,50 +507,34 @@ class Provider
             'govNumber' => Utils::safe_get($items, 'vehicle_gov_number', ''),
         ]);
 
-        $car_number_prefix = _getCarAutoNumberPrefix($items['vehicle_gov_number']);
-        $region_list_info = HandbookFondRegion::_getAllModelsList();
-
-        $_use_territory_id_by_car_number = null;
-        $_region_name = null;
-        if (!empty($model->region_id) || PolicyOsgo::CALC_TYPE_SECOND || 1) {
-            //                if ($model->_isEnabledOsgoLimited()) {
-            //                    return [
-            //                        'ERROR' => HandBookIns::FOND_ERROR_503,
-            //                        'ERROR_MESSAGE' => HandBookIns::getFondError(HandBookIns::FOND_ERROR_503),
-            //                    ];
-            //                }
-            foreach ($region_list_info as $_key => $region) {
-                if (in_array($car_number_prefix, explode(',', $region->car_number_prefixes))) {
-
-                    $_use_territory_id_by_car_number = $region->territory_id;
-                    if (!empty($model->region_id) && PolicyOsgo::CALC_TYPE_SECOND) {
-                        $model->region_id = $region->territory_id; /*Setting region id by car number*/
-                    }
-                    $_region_name = $region->shortName;
-
-                    break;
-                }
-            }
-
-            //                if (!empty($model->region_id) && !in_array($_use_territory_id_by_car_number, _checkRegionByUseTerritory($model->region_id))) {
-            //                    return [
-            //                        'ERROR' => HandBookIns::FOND_ERROR_422,
-            //                        'ERROR_MESSAGE' => HandBookIns::getFondError(HandBookIns::FOND_ERROR_422),
-            //                    ];
-            //                }
-        }
-        $data['USE_TERRITORY'] = $_use_territory_id_by_car_number;
         $response = $handBookService->sendRequestIns();
-
         $myins_vehicle_data = new MyinsuranceVehicleData();
         $myins_vehicle_data->load($response);
 
-        if (empty($myins_vehicle_data->vehicleTypeId)) {
-            throw new Exception('Vehicle Type Id is not available');
-        }
+        $data['ERROR'] = $myins_vehicle_data->error;
+        $data['ERROR_MESSAGE'] = $myins_vehicle_data->errorMessage;
 
-        $session_osgo_vehicle = [];
         if ($myins_vehicle_data->isOk()) {
+            $car_number_prefix = _getCarAutoNumberPrefix($items['vehicle_gov_number']);
+            $region_list_info = HandbookFondRegion::_getAllModelsList();
+
+            $_use_territory_id_by_car_number = null;
+            $_region_name = null;
+            if (!empty($model->region_id) || PolicyOsgo::CALC_TYPE_SECOND || 1) {
+                foreach ($region_list_info as $_key => $region) {
+                    if (in_array($car_number_prefix, explode(',', $region->car_number_prefixes))) {
+                        $_use_territory_id_by_car_number = $region->territory_id;
+                        if (!empty($model->region_id) && PolicyOsgo::CALC_TYPE_SECOND) {
+                            $model->region_id = $region->territory_id; /*Setting region id by car number*/
+                        }
+                        $_region_name = $region->shortName;
+                        break;
+                    }
+                }
+            }
+            $data['USE_TERRITORY'] = $_use_territory_id_by_car_number;
+
+            $session_osgo_vehicle = [];
             $session_osgo_vehicle = [
                 'region_id' => null,
                 'owner_orgname' => null,
@@ -648,6 +635,7 @@ class Provider
 
         } else {
             $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+            _send_error("_getTechPassDataMyInsurance - " . $title, json_encode($response, JSON_UNESCAPED_UNICODE));
             $data['ERROR'] = 422;
             $data['ERROR_MESSAGE'] = $title;
         }
@@ -853,12 +841,17 @@ class Provider
         $myins_driver_license_data->load($response);
 
         $data['ERROR'] = $myins_driver_license_data->error;
-        $data['ERROR_MESSAGE'] = $myins_driver_license_data->error;
+        $data['ERROR_MESSAGE'] = $myins_driver_license_data->errorMessage;
 
         if ($myins_driver_license_data->isOk()) {
             $data['LICENSE_SERIA'] = $myins_driver_license_data->licenseSeria;
             $data['LICENSE_NUMBER'] = $myins_driver_license_data->licenseNumber;
             $data['ISSUE_DATE'] = $myins_driver_license_data->getIssueDate();
+        } else {
+            $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+            _send_error("_getDriverLicenseDataMyInsurance - " . $title, json_encode($response, JSON_UNESCAPED_UNICODE));
+            $data['ERROR'] = 422;
+            $data['ERROR_MESSAGE'] = $title;
         }
 
         return $data;
@@ -968,7 +961,7 @@ class Provider
             }
         } else {
             $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
-            _send_error("_getDriverSummaryData - " . $title, json_encode($data, JSON_UNESCAPED_UNICODE));
+            _send_error("_getDriverSummaryData - " . $title, json_encode($response, JSON_UNESCAPED_UNICODE));
             $data['ERROR'] = 422;
             $data['ERROR_MESSAGE'] = $title;
         }

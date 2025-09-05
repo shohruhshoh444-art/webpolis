@@ -35,4 +35,17 @@ class MyinsuranceVehicleData extends MyinsuranceResponse
     {
         return date('Y-m-d', strtotime($this->techPassportIssueDate));
     }
+
+    public function isOk(): bool
+    {
+        if (!parent::isOk()) {
+            return false;
+        }
+
+        if (empty($this->vehicleTypeId) || empty($this->pVehicleId)) {
+            return false;
+        }
+
+        return true;
+    }
 }
