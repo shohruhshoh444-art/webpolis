@@ -9,4 +9,16 @@ class MyinsurancePensionerData extends MyinsuranceResponse {
     use ChildLoadableDtoTrait;
     public ?int $isPensioner = null;
 
+    public function isOk(): bool
+    {
+        if (!parent::isOk()) {
+            return false;
+        }
+
+        if (!isset($this->isPensioner)) {
+            return false;
+        }
+
+        return true;
+    }
 }
