@@ -99,6 +99,15 @@ return [
                 'path' => '/', // faqat frontend uchun
             ],
             'loginUrl' => ['/customer/login'], // Set your custom login URL here
+            'on afterLogin' => function ($event) {
+                Yii::warning("User #{$event->identity->id} login qildi", 'auth');
+                Yii::$app->session->regenerateID(true); // eski sessiyani buzadi
+            },
+            'on afterLogout' => function ($event) {
+                // eski sessiyani butunlay yo‘qotish
+                Yii::warning("User #{$event->identity->id} logout qildi", 'auth');
+                Yii::$app->session->destroy();
+            },
         ],
         'session' => [
             // this is the name of the session cookie used for login on the frontend
