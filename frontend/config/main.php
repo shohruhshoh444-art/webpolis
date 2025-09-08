@@ -95,13 +95,18 @@ return [
             'enableAutoLogin' => true,
             'identityCookie' => [
                 'name' => '_identity-frontend',
-                'httpOnly' => true
+                'httpOnly' => true,
+                'path' => '/', // faqat frontend uchun
             ],
             'loginUrl' => ['/customer/login'], // Set your custom login URL here
         ],
         'session' => [
             // this is the name of the session cookie used for login on the frontend
             'name' => 'advanced-frontend',
+            'cookieParams' => [
+                'httpOnly' => true,
+                'path' => '/', // frontend sessiya cookie faqat shu yo‘lda ishlasin
+            ],
             'timeout' => 3600 * 24 * 1, //session expire 7 days
         ],
         'cache' => [
