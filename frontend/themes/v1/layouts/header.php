@@ -134,13 +134,12 @@ $marqueeText = $latestPost ? $latestPost->title : '';
                 </button>
             <?php else: ?>
                 <a href="<?= Url::to(['/agent/dashboard']) ?>"
-                   class="bg-transparent fw-medium me-sm-4 me-2 d-flex align-items-center justify-content-center"
-                   style=""
+                   class="bg-transparent fw-medium me-sm-4 me-2 d-flex align-items-center justify-content-center text-danger"
                    rel="noopener">
                     <i class="bx bx-user fs-5 lh-1 me-1 d-sm-block"></i>
                     <span class="d-lg-block">
                                 <?php echo Yii::t('frontend', "<b>{username}</b>",[
-                                    'username' => Yii::$app->user->identity->getFullName(),
+                                    'username' => Yii::$app->user->identity->getFullNameShort(),
                                 ]); ?>
                             </span>
                 </a>

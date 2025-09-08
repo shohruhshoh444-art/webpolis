@@ -476,6 +476,16 @@ class User extends ActiveRecord implements IdentityInterface
         return implode(' ', $parts);
     }
 
+    public function getFullNameShort()
+    {
+        $parts = array_filter([
+            $this->last_name,
+            $this->first_name
+        ]);
+
+        return implode(' ', $parts);
+    }
+
     public function getFullNameId()
     {
         $parts = array_filter([
