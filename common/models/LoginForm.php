@@ -105,8 +105,12 @@ class LoginForm extends Model
      */
     protected function getUser()
     {
+        Yii::warning("\n\nUSER_LOGIN_GET_USER\n\n");
+        Yii::warning($this->attributes);
         if ($this->_user === null) {
             $this->_user = User::findByUsername($this->username);
+            Yii::warning("\n\nUSER_LOGIN_GET_USER_user\n\n");
+            Yii::warning($this->_user->attributes);
         }
 
         return $this->_user;
