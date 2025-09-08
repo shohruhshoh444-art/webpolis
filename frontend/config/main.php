@@ -87,14 +87,14 @@ return [
     'components' => [
         'request' => [
             'hostInfo' => 'https://webpolis.uz',
-            'csrfParam' => '_csrf-frontend',
+            'csrfParam' => '_csrf-frontend-web',
             'baseUrl' => '',
         ],
         'user' => [
             'identityClass' => 'common\models\User',
             'enableAutoLogin' => true,
             'identityCookie' => [
-                'name' => '_identity-frontend',
+                'name' => '_identity-frontend-web',
                 'httpOnly' => true,
                 'path' => '/', // faqat frontend uchun
             ],
@@ -102,7 +102,7 @@ return [
         ],
         'session' => [
             // this is the name of the session cookie used for login on the frontend
-            'name' => 'advanced-frontend',
+            'name' => 'advanced-frontend-web',
             'cookieParams' => [
                 'httpOnly' => true,
                 'path' => '/', // frontend sessiya cookie faqat shu yo‘lda ishlasin
@@ -111,7 +111,7 @@ return [
         ],
         'cache' => [
             'class' => 'yii\caching\FileCache',
-            'keyPrefix' => 'advanced_frontend_cache', // qo‘shib qo‘yish kerak
+            'keyPrefix' => 'advanced_frontend_web_cache', // qo‘shib qo‘yish kerak
         ],
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
