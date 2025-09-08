@@ -86,20 +86,27 @@ return [
     ],
     'components' => [
         'request' => [
-            //            'hostInfo' => 'https://webpolis.uz',
+            'hostInfo' => 'https://webpolis.uz',
             'csrfParam' => '_csrf-frontend',
             'baseUrl' => '',
         ],
         'user' => [
             'identityClass' => 'common\models\User',
             'enableAutoLogin' => true,
-            'identityCookie' => ['name' => '_identity-frontend', 'httpOnly' => true],
+            'identityCookie' => [
+                'name' => '_identity-frontend',
+                'httpOnly' => true
+            ],
             'loginUrl' => ['/customer/login'], // Set your custom login URL here
         ],
         'session' => [
             // this is the name of the session cookie used for login on the frontend
             'name' => 'advanced-frontend',
-            'timeout' => 3600 * 24 * 7, //session expire 7 days
+            'timeout' => 3600 * 24 * 1, //session expire 7 days
+        ],
+        'cache' => [
+            'class' => 'yii\caching\FileCache',
+            'keyPrefix' => 'advanced_frontend_cache', // qo‘shib qo‘yish kerak
         ],
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,

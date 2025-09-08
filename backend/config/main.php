@@ -70,6 +70,11 @@ return [
         'session' => [
             // this is the name of the session cookie used for login on the backend
             'name' => 'advanced-backend',
+            'timeout' => 3600 * 24 * 7, //session expire 7 days
+        ],
+        'cache' => [
+            'class' => 'yii\caching\FileCache',
+            'keyPrefix' => 'advanced_backend_cache', // qo‘shib qo‘yish kerak
         ],
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
