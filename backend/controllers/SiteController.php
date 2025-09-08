@@ -460,6 +460,10 @@ class SiteController extends Controller
     public function actionFlushAll()
     {
         $flushCache = Yii::$app->cache->flush();
-        $logOut = User::updateAll(['auth_key' => Yii::$app->security->generateRandomString(64)]);
+        $users = User::find()->all();
+        foreach ($users as $user) {
+            $user->auth_key = Yii::$app->security->generateRandomString(64);
+            $user->save(false, ['auth_key']);
+        }
     }
 }
