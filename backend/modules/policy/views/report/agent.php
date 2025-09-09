@@ -83,8 +83,8 @@ $this->params['breadcrumbs'][] = $this->title;
         ],
     ];
 
-    if (Yii::$app->user->can('admin')) {
-        $columns[] = [
+    $columns = array_merge($columns, [
+        [
             'label' => Yii::t('backend', 'Curator'),
             'value' => function ($model) {
                 if (empty($model['curator_id'])) {
@@ -93,10 +93,8 @@ $this->params['breadcrumbs'][] = $this->title;
                 $user = User::findOne($model['curator_id']);
                 return $user ? $user->getFullName() : null;
             },
-        ];
-    }
-
-    $columns = array_merge($columns, [
+            'visible' => Yii::$app->user->can('accessAdmin')
+        ],
         [
             'attribute' => 'company_id',
             'value' => function ($model) {
@@ -133,6 +131,7 @@ $this->params['breadcrumbs'][] = $this->title;
             'label' => Yii::t('model', 'Jami agentlik ulishi (so`m)'),
             'format' => ['decimal', 2],
             'footer' => Yii::$app->formatter->asDecimal(array_sum(array_column($dataProvider->models, 'total_earning')), 2),
+            'visible' => Yii::$app->user->can('accessAdmin')
         ],
         [
             'label' => Yii::t('model', 'Foyda (so`m)'),
@@ -142,6 +141,7 @@ $this->params['breadcrumbs'][] = $this->title;
             'format' => ['decimal', 2],
             'footer' => Yii::$app->formatter->asDecimal((array_sum(array_column($dataProvider->models, 'total_earning')) - array_sum(array_column($dataProvider->models, 'total_agent_earning'))), 2),
             'footerOptions' => ['style' => 'font-weight:bold'],
+            'visible' => Yii::$app->user->can('accessAdmin')
         ],
         [
             'attribute' => 'rents_amount',
