@@ -117,7 +117,7 @@ $marqueeText = $latestPost ? $latestPost->title : '';
                 ['class' => 'd-flex align-items-center column-gap-2']) ?>
         </div>
                     <?= $this->render('inc/menu-top-main') ?>
-        <a href="https://t.me/+Bb1AbILVmmM0Yzgy" target="_blank">
+        <a href="https://t.me/+Bb1AbILVmmM0Yzgy" target="_blank" class="d-none d-lg-block">
             <button class="header-navbar-button fw-medium me-4" data-bs-toggle="modal"
                     data-bs-target="#SendmessageModal" data-bs-whatever="@fat">
                 <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/teligram-logo.svg" class="me-2" alt="">
@@ -134,13 +134,14 @@ $marqueeText = $latestPost ? $latestPost->title : '';
                 </button>
             <?php else: ?>
                 <a href="<?= Url::to(['/agent/dashboard']) ?>"
-                   class="header-exit-button bg-transparent fw-medium me-sm-4 me-2 d-flex align-items-center justify-content-center"
-                   style=""
+                   class="bg-transparent fw-medium me-sm-4 me-2 d-flex align-items-center justify-content-center text-danger"
                    rel="noopener">
                     <i class="bx bx-user fs-5 lh-1 me-1 d-sm-block"></i>
-                    <span class="d-lg-block d-md-block d-sm-none d-none">
-                        <?= Yii::t('frontend', "Agent"); ?>
-                    </span>
+                    <span class="d-lg-block">
+                                <?php echo Yii::t('frontend', "<b>{username}</b>",[
+                                    'username' => Yii::$app->user->identity->getFullNameShort(),
+                                ]); ?>
+                            </span>
                 </a>
 
             <?php endif; ?>

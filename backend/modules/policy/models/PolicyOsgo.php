@@ -665,20 +665,20 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $this->owner_is_driver = 0;
 
         $phone_def = '+998';
-        if (!empty(Yii::$app->session->get('b_u_id'))) {
-            $bot_user_id = Yii::$app->session->get('b_u_id');
-            $botModel = BotUser::findOne($bot_user_id);
-            if (!empty($botModel->ref_user_id)) {
-                $this->created_by = $botModel->ref_user_id;
-                $this->ref_user_id = $botModel->ref_user_id;
-            } elseif (!empty($botModel->phone)) {
-                //                $phone_def = '+'.clear_phone_full($botModel->phone);
-                $user = User::find()->where(['username' => clear_phone_full($botModel->phone)])->limit(1)->one();
-                if (!empty($user->id)) {
-                    $this->created_by = $user->id;
-                }
-            }
-        }
+//        if (!empty(Yii::$app->session->get('b_u_id'))) {
+//            $bot_user_id = Yii::$app->session->get('b_u_id');
+//            $botModel = BotUser::findOne($bot_user_id);
+//            if (!empty($botModel->ref_user_id)) {
+//                $this->created_by = $botModel->ref_user_id;
+//                $this->ref_user_id = $botModel->ref_user_id;
+//            } elseif (!empty($botModel->phone)) {
+//                //                $phone_def = '+'.clear_phone_full($botModel->phone);
+//                $user = User::find()->where(['username' => clear_phone_full($botModel->phone)])->limit(1)->one();
+//                if (!empty($user->id)) {
+//                    $this->created_by = $user->id;
+//                }
+//            }
+//        }
         //        $this->app_phone = (!Yii::$app->user->isGuest && is_numeric(clear_phone_full(Yii::$app->user->identity['username']))) ? Yii::$app->user->identity['username'] : $phone_def;
         $this->app_phone = $phone_def;
         $this->vehicle_gov_number = LOCAL_DOMAIN ? '50N902LA' : null;
