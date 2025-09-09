@@ -29,6 +29,8 @@ class m250731_142128_new_rules_for_report extends Migration
     public function safeDown()
     {
         $this->delete('{{%auth_item_child}}', ['parent' => 'accessAdmin', 'child' => '/policy/agent-performance/index']);
+        $this->delete('{{%auth_item_child}}', ['parent' => 'accessAdmin', 'child' => '/policy/agent-performance']);
+
         $this->delete('{{%auth_item}}', ['name' => '/policy/agent-performance/index']);
     }
 }
