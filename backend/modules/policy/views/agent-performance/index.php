@@ -71,6 +71,20 @@ $gridColumns = [
     ],
 ];
 
+if (Yii::$app->user->can('admin')) {
+    $curatorColumn = [
+        'label' => Yii::t('backend', 'Curator'),
+        'value' => function ($model) {
+            if (!empty($model['user_id'])) {
+                $curator = \common\models\User::findOne($model['user_id']);
+                return $curator ? $curator->getFullName() : Yii::t('backend', 'Not Set');
+            }
+            return Yii::t('backend', 'Not Set');
+        }
+    ];
+    array_splice($gridColumns, 2, 0, [$curatorColumn]); // Insert after 'Phone'
+}
+
 ?>
 
 <div class="agent-performance-index">
