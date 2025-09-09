@@ -32,6 +32,11 @@ class AgentPerformanceSearch extends Model
 
         $this->load($params);
 
+        $currentUser = \Yii::$app->user->identity;
+        if ($currentUser->getRoleName() == 'curator') {
+            $query->andWhere(['u.user_id' => $currentUser->id]);
+        }
+
         if (empty($this->date_range)) {
             $this->date_range = date('d.m.Y', strtotime('-10 days')) . ' dan ' . date('d.m.Y');
         }
