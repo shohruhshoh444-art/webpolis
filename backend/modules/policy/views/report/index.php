@@ -176,7 +176,7 @@ $gridColumns = [
                 </div>
             </div>
         </div>
-        <div>
+        <div class="table-responsive">
             <?= GridView::widget([
                 'dataProvider' => $dataProvider,
                 'filterModel' => $searchModel,

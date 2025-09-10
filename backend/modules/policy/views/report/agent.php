@@ -161,10 +161,12 @@ $this->params['breadcrumbs'][] = $this->title;
     ]);
     ?>
 
-    <?= GridView::widget([
-        'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
-        'showFooter' => true, // Footer faollashtiriladi
-        'columns' => $columns,
-    ]); ?>
+    <div class="table-responsive">
+        <?= GridView::widget([
+            'dataProvider' => $dataProvider,
+            'filterModel' => $searchModel,
+            'showFooter' => false, // Footer faollashtiriladi
+            'columns' => $columns,
+        ]); ?>
+    </div>
 </div>
