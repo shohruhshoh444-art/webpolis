@@ -3191,6 +3191,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $handBookService->setMethod(HandBookIns::METHOD_OSGO_ALSKOM_POST_CREATE_ANKETA);
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
         if (!empty($data)) {
+            dd($handBookService);
             $handBookService->setParams($data);
             $data = $handBookService->sendRequestIns();
             if (empty($data['data']['contractId']) && empty($data['data']['uuid'])) {
