@@ -611,6 +611,7 @@ class User extends ActiveRecord implements IdentityInterface
             $subAgents = User::find()
                 ->where(['id' => $agentIds])
                 ->andWhere(['user_id' => $user_id])
+                ->orderBy(['last_name' => SORT_ASC, 'first_name' => SORT_ASC, 'middle_name' => SORT_ASC])
                 ->all();
         } elseif ($role_name == User::USER_ROLE_AGENT) {
 
@@ -626,6 +627,7 @@ class User extends ActiveRecord implements IdentityInterface
             $subAgents = User::find()
                 ->where(['id' => $agentIds])
                 ->andWhere(['user_id' => $user_id])
+                ->orderBy(['last_name' => SORT_ASC, 'first_name' => SORT_ASC, 'middle_name' => SORT_ASC])
                 ->all();
         } else {
             // 1. Agentlarni olish (faqat self::self::USER_ROLE_AGENT roliga ega userlar)
@@ -638,6 +640,7 @@ class User extends ActiveRecord implements IdentityInterface
             // Barcha sub/agentlarini qaytarish
             $subAgents = User::find()
                 ->where(['id' => $agentIds])
+                ->orderBy(['last_name' => SORT_ASC, 'first_name' => SORT_ASC, 'middle_name' => SORT_ASC])
                 ->all();
         }
 
@@ -689,6 +692,7 @@ class User extends ActiveRecord implements IdentityInterface
             // Faqat o‘zining subagentlarini qaytarish
             $subAgents = User::find()
                 ->where(['user_id' => $user_id])
+                ->orderBy(['last_name' => SORT_ASC, 'first_name' => SORT_ASC, 'middle_name' => SORT_ASC])
                 ->all();
             if (!empty($subAgents)) {
                 /* @var User $agent */
