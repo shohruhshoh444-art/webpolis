@@ -348,8 +348,9 @@ class UserController extends Controller
                     }
 
                     foreach ($modelsToSave as $model) {
-                        if (!$model->save(false)) {
-                            throw new \Exception('Failed to save user product.');
+                        if (!$model->save()) {
+                            $errors = $model->getFirstErrors();
+                            throw new \Exception(implode("\n", $errors));
                         }
                     }
 
@@ -360,6 +361,8 @@ class UserController extends Controller
                     $transaction->rollBack();
                     Yii::$app->session->addFlash('error', $e->getMessage());
                 }
+            } else {
+                Yii::$app->session->addFlash('error', 'Please correct the errors below.');
             }
         }
 
