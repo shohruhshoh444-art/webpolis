@@ -28,6 +28,31 @@ class AgentPerformanceSearch extends Model
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
+            'sort'=> [
+                'defaultOrder' => [
+                    'last_name' => SORT_ASC,
+                    'first_name' => SORT_ASC,
+                    'middle_name' => SORT_ASC,
+                ],
+                'attributes' => [
+                    'last_name' => [
+                        'asc' => ['u.last_name' => SORT_ASC],
+                        'desc' => ['u.last_name' => SORT_DESC],
+                    ],
+                    'first_name' => [
+                        'asc' => ['u.first_name' => SORT_ASC],
+                        'desc' => ['u.first_name' => SORT_DESC],
+                    ],
+                    'middle_name' => [
+                        'asc' => ['u.middle_name' => SORT_ASC],
+                        'desc' => ['u.middle_name' => SORT_DESC],
+                    ],
+                    'phone' => [
+                        'asc' => ['u.phone' => SORT_ASC],
+                        'desc' => ['u.phone' => SORT_DESC],
+                    ],
+                ],
+            ],
         ]);
 
         $this->load($params);
