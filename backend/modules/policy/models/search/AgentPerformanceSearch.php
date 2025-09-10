@@ -93,7 +93,7 @@ class AgentPerformanceSearch extends Model
             ->select('SUM(total_amount)')
             ->where('user_id = u.id')
             ->andWhere(['type' => 'rent'])
-            ->andWhere(['!=', 'status', PaymentTransaction::STATUS_PAYMENT_PAID])
+            ->andWhere(['!=', 'payment_status', PaymentTransaction::STATUS_PAYMENT_PAID])
             ->andWhere(['between', 'created_at', strtotime($startDate), strtotime($endDate)]);
     }
 
@@ -103,7 +103,7 @@ class AgentPerformanceSearch extends Model
             ->select('SUM(total_amount)')
             ->where('user_id = u.id')
             ->andWhere(['<>', 'type', 'rent'])
-            ->andWhere(['=', 'status', PaymentTransaction::STATUS_PAYMENT_PAID])
+            ->andWhere(['=', 'payment_status', PaymentTransaction::STATUS_PAYMENT_PAID])
             ->andWhere(['between', 'created_at', strtotime($startDate), strtotime($endDate)]);
     }
 
@@ -113,7 +113,7 @@ class AgentPerformanceSearch extends Model
             ->select('COUNT(*)')
             ->where('user_id = u.id')
             ->andWhere(['<>', 'type', 'rent'])
-            ->andWhere(['=', 'status', PaymentTransaction::STATUS_PAYMENT_PAID])
+            ->andWhere(['=', 'payment_status', PaymentTransaction::STATUS_PAYMENT_PAID])
             ->andWhere(['between', 'created_at', strtotime($startDate), strtotime($endDate)]);
     }
 }
