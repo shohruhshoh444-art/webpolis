@@ -89,6 +89,7 @@ class AgentPerformanceSearch extends Model
 
     public function getRentsAmount($startDate, $endDate)
     {
+        $endDate .= ' 23:59:59';
         return PolicyOrder::find()
             ->select('SUM(total_amount)')
             ->where('user_id = u.id')
@@ -99,6 +100,7 @@ class AgentPerformanceSearch extends Model
 
     private function getEarningsQuery($startDate, $endDate)
     {
+        $endDate .= ' 23:59:59';
         return PolicyOrder::find()
             ->select('SUM(total_amount)')
             ->where('user_id = u.id')
@@ -109,6 +111,7 @@ class AgentPerformanceSearch extends Model
 
     private function getPoliciesQuery($startDate, $endDate)
     {
+        $endDate .= ' 23:59:59';
         return PolicyOrder::find()
             ->select('COUNT(*)')
             ->where('user_id = u.id')
