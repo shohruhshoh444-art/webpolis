@@ -75,7 +75,7 @@ class AgentPerformanceSearch extends Model
     private function getEarningsQuery($startDate, $endDate)
     {
         return PolicyOrder::find()
-            ->select('SUM(total_amount)')
+            ->select('SUM(total_amount * agent_percent / 100)')
             ->where('user_id = u.id')
             ->andWhere(['between', 'created_at', strtotime($startDate), strtotime($endDate)])
             ->andWhere(['<>', 'type', 'rent']);
