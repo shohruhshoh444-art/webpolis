@@ -3509,6 +3509,13 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     const STATUS_ACTIVE = 1;
     const STATUS_GIVEN = 2;
     const STATUS_BRACKED = 3;
+    const STATUS_LOST = 4;
+    const STATUS_DUPLICATE = 5;
+    const STATUS_CONFIRMED = 6;
+    const STATUS_NOT_CONFIRMED = 7;
+    const STATUS_DISCONTINUED = 8;
+    const STATUS_REPLACEMENT = 9;
+    const STATUS_CANCELED = 10;
 
     /**
      * Status Array
@@ -5259,5 +5266,101 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      * @param $item
      * @return int|mixed|null
      */
+
+
+    public function getDownloadLink(): ?string
+    {
+        $policy_number = !empty($this->fullPolicyNumber) ? $this->fullPolicyNumber : '<b>'.Yii::t('policy', 'Polis nomer topilmadi.').'</b>';
+        if (!empty($this->uuid_fond)){
+            return '<a target="_blank" href="'.$this->getDownloadUrl().'">'.$policy_number.'</a>';
+        }
+        return null;
+    }
+
+    public function getDownloadUrl(): ?string
+    {
+        if (!empty($this->uuid_fond)){
+            return ($this->updated_at < strtotime('2025-04-01' . ' 00:00:00')) ? 'http://polis.e-osgo.uz/site/export-to-pdf?id='.$this->uuid_fond : 'https://ersp.e-osgo.uz/site/export-to-pdf?id='.$this->uuid_fond;
+        }
+        return null;
+    }
+
+    public function getPayLink(): string
+    {
+        $h = _model_encrypt($this);
+        return '/policy/osgo/approve?h='.$h;
+    }
+
+    public static function cancelledPolicyStatusList(): array
+    {
+        return [
+            self::STATUS_DISCONTINUED,
+            self::STATUS_CANCELED,
+            self::STATUS_BRACKED,
+            self::STATUS_NOT_CONFIRMED
+        ];
+    }
+
+    public static function activePolicyStatus(): array
+    {
+        return [
+            self::STATUS_GIVEN,
+            self::STATUS_CONFIRMED,
+            self::STATUS_REPLACEMENT
+        ];
+    }
+
+    public function isActiveSaveButton()
+    {
+        return $this->owner_pass_sery && $this->owner_pass_num && $this->owner_pinfl;
+    }
+
+    public function isPolicyActive(): bool
+    {
+        if (!empty($this->end_date))
+        {
+            return (strtotime($this->end_date) > time() && $this->status == self::STATUS_GIVEN);
+        }
+        return false;
+    }
+
+    public function isPolicyPeriodActive(): bool
+    {
+        if (!empty($this->end_date))
+        {
+            return (strtotime($this->end_date) > time() );
+        }
+        return false;
+    }
+
+    public function getCarNumberWithoutRegionNumber(): ?string
+    {
+        if (empty($this->vehicle_gov_number))
+            return null;
+        $number = mb_substr(str_replace(' ', '', $this->vehicle_gov_number), -6);
+        $letters = str_split($number);
+        if (!is_numeric($letters[0]))
+        {
+            return mb_substr($number,0,1).' '.mb_substr($number,1,3).' '.mb_substr($number,-2);
+        } else {
+            return mb_substr($number,0,3). ' ' . mb_substr($number,-3);
+        }
+    }
+
+    public function getPolicyLeftDay()
+    {
+        return (!empty($this->end_date) && ($leftDay = strtotime($this->end_date) - time()) > 0) ? round($leftDay / (60 * 60 * 24)) : 0;
+    }
+
+    public function getCarRegionPrefix(): string
+    {
+        return mb_substr(str_replace(' ','',$this->vehicle_gov_number),0,2);
+    }
+
+    public function getLinkForPay(): string
+    {
+        return Url::to(['policy/osgo/pay','d' => _data_encrypt($this->id)]);
+    }
+
 
 }

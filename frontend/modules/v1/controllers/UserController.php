@@ -2,14 +2,17 @@
 
 namespace frontend\modules\v1\controllers;
 
+use backend\modules\policy\models\CarPolicy;
 use backend\modules\policy\models\HandBookIns;
 use backend\modules\policy\models\PolicyAddedCar;
 use backend\modules\policy\models\PolicyKasko;
+use backend\modules\policy\models\PolicyKaskoTariff;
 use backend\modules\policy\models\PolicyOrder;
 use backend\modules\policy\models\PolicyOsgo;
 use backend\modules\policy\models\PolicyTravel;
 use backend\modules\policy\models\Provider;
 use backend\modules\policy\models\Warranty;
+use common\components\notifications\FirebaseHandler;
 use common\library\payment\models\PaymentTransaction;
 use common\models\User;
 use frontend\modules\payment\controllers\ClickController;
@@ -72,7 +75,7 @@ class UserController extends ActiveController
         ];
         $behaviors['authenticator'] = [
             'class' => HttpBearerAuth::className(),
-            'except' => ['sign-in','sign-up','confirm-account','resend-sms','forgot-password','reset-password',],
+            'except' => ['check-auth','sign-in','sign-up','confirm-account','resend-sms','forgot-password','reset-password',],
         ];
 
         return $behaviors;
@@ -105,63 +108,6 @@ class UserController extends ActiveController
             $response = Yii::$app->user->identity;
         }
         return _response_out('Profile',$response);
-    }
-
-    /**
-     * @return array
-     */
-    public function actionMyPolicy()
-    {
-        $response = null;
-        if (!Yii::$app->user->isGuest) {
-            $user_id = Yii::$app->user->id;
-            $policy_travel = PolicyOsgo::find()
-                ->where(['not', ['policy_number' => null]])
-                ->andWhere(['created_by' => $user_id])
-                ->innerJoinWith([
-                    'policyOrder' => function ($query) {
-                        $query->andWhere(['policy_order.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
-                    },
-                ])
-                ->orderBy(['policy_series' => SORT_DESC, 'policy_number' => SORT_DESC])
-                ->asArray()
-                ->all();
-
-            if (!empty($policy_travel)) {
-                $modelPolicy = new PolicyOsgo();
-                $countries_list = $modelPolicy->getCountriesList();
-                $programs_list = $modelPolicy->getProgramsList([217]);
-                foreach ($policy_travel as $policy) {
-                    $uuid = $policy['id'];
-                    $hash = _model_encrypt(null,['id' => $uuid, 'formName' => 'PolicyOsgo']);
-                    $countries = null;
-                    $name_field = 'name';
-                    if (_lang() != 'ru') {
-                        $name_field .= '_'._lang();
-                    }
-                    if (!empty($policy['country_ids'])) {
-                        $country_ids = json_decode($policy['country_ids']);
-                        foreach ($country_ids as $country) {
-                            $countries[] = $countries_list[$country];
-                        }
-                    }
-                    $response[] = [
-                        'type' => 'osgo',
-                        'links' => Yii::$app->urlManager->createAbsoluteUrl(['/policy/default/download','hash' => $hash]),
-                        'policy_number' => $policy['policy_series'].' '.$policy['policy_number'],
-                        'startDate' => date('d.m.Y',strtotime($policy['start_date'])),
-                        'endDate' => date('d.m.Y',strtotime($policy['end_date'])),
-                        'payment' => $policy['amount_uzs'],
-                        'gowNumber' => null,
-                        'model' => null,
-                        'program' => (!empty($programs_list[$policy['program_id']])) ? mb_strtoupper($programs_list[$policy['program_id']]) : null,
-                        'countries' => (!empty($countries)) ? implode(',', $countries) : null,
-                    ];
-                }
-            }
-
-        }
-        return _response_out('My Policy',$response);
     }
 
     /**
@@ -483,28 +429,28 @@ class UserController extends ActiveController
     {
         /** @var PolicyOsgo $policy */
         $user_id = Yii::$app->user->id;
-        if ($className == PolicyKasko::class)
+        if (0 && $className == PolicyKasko::class)
         {
-            /** @var PolicyKasko $policy */
+//            /** @var PolicyKasko $policy */
             $orderId = $params['anketa_id'];
-            if($params['policy_type'] == HandBookIns::TYPE_KASKO)
-            {
-                $policy = PolicyKasko::find()->alias('p')->andWhere(['p.created_by' => $user_id,'ins_anketa_id' => $orderId])->innerJoinWith([
-                    'policyOrder' => function ($query) use ($paymentStatus) {
-                        return $query->andWhere(['policy_order.payment_status' => $paymentStatus]);
-                    }
-                ])->limit(1)->one();
-            }else{
-                $policy = PolicyKasko::find()->alias('p')->andWhere(['p.created_by'=>$user_id])->innerJoinWith([
-                    'policyOrder' => function ($query) use ($orderId, $paymentStatus) {
-                        return $query->andWhere(['policy_order.payment_status' => $paymentStatus,'policy_order.id' => $orderId]);
-                    }
-                ])->limit(1)->one();
-            }
-            if ($policy instanceof PolicyKasko)
-            {
-                $policy->scenario = PolicyKasko::SCENARIO_API;
-            }
+//            if($params['policy_type'] == HandBookIns::TYPE_KASKO)
+//            {
+//                $policy = PolicyKasko::find()->alias('p')->andWhere(['p.created_by' => $user_id,'ins_anketa_id' => $orderId])->innerJoinWith([
+//                    'policyOrder' => function ($query) use ($paymentStatus) {
+//                        return $query->andWhere(['policy_order.payment_status' => $paymentStatus]);
+//                    }
+//                ])->limit(1)->one();
+//            }else{
+//                $policy = PolicyKasko::find()->alias('p')->andWhere(['p.created_by'=>$user_id])->innerJoinWith([
+//                    'policyOrder' => function ($query) use ($orderId, $paymentStatus) {
+//                        return $query->andWhere(['policy_order.payment_status' => $paymentStatus,'policy_order.id' => $orderId]);
+//                    }
+//                ])->limit(1)->one();
+//            }
+//            if ($policy instanceof PolicyKasko)
+//            {
+//                $policy->scenario = PolicyKasko::SCENARIO_API;
+//            }
         }else{
             /** @var PolicyOsgo $policy */
             $policy = $className::find()->alias('p')->andWhere(['p.created_by'=>$user_id,'p.ins_anketa_id'=>$params['anketa_id']])->innerJoinWith([
@@ -515,12 +461,12 @@ class UserController extends ActiveController
         }
         if(!empty($policy))
         {
-            if ($policy instanceof PolicyKasko)
-            {
-                $policy->start_date = date('Y-m-d',strtotime("+1 day",time()));
-            }else{
+//            if ($policy instanceof PolicyKasko)
+//            {
+//                $policy->start_date = date('Y-m-d',strtotime("+1 day",time()));
+//            }else{
                 $policy->start_date = date('Y-m-d',time());
-            }
+//            }
             if (method_exists($policy,'setEndDate')){
                 $policy->setEndDate();
             }
@@ -531,9 +477,9 @@ class UserController extends ActiveController
                     $policy->accident_id = null;
                     $policy->start_date = date('d.m.Y',strtotime($policy->start_date));
                     break;
-                case $policy instanceof PolicyKasko:
-                    /** @var PolicyKasko $policy */
-                    $policy->app_birthday = date('d.m.Y',strtotime($policy->app_birthday));
+//                case $policy instanceof PolicyKasko:
+//                    /** @var PolicyKasko $policy */
+//                    $policy->app_birthday = date('d.m.Y',strtotime($policy->app_birthday));
                 case $policy instanceof PolicyTravel:
                     /** @var PolicyTravel $policy */
                     $policy->app_birthday = date('d.m.Y',strtotime($policy->app_birthday));
@@ -568,6 +514,277 @@ class UserController extends ActiveController
             return ['error' => 404, 'error_message' => 'Bu polis ushbu userga tegishli emas !!!!'];
         }
         return $response;
+    }
+
+    /**
+     *
+     *  Get new Policy that created_at in the current day.
+     * @return array
+     * @throws BadRequestHttpException|BadRequestHttpException
+     */
+    public function actionMyPolicy(): array
+    {
+        $startCurrDate = strtotime(date('Y-m-d 00:00:00'));
+        $endCurrDate = strtotime(date('Y-m-d 21:59:59'));
+        $response = [];
+//        FirebaseHandler::handleFbToken();
+        if (!Yii::$app->user->isGuest) {
+            $user_id = Yii::$app->user->id;
+            $policyOsgo = PolicyOsgo::find()->alias('po')
+                ->andWhere(['po.created_by' => $user_id])
+                ->andWhere(['>=','po.created_at',$startCurrDate])
+                ->andWhere(['<=','po.created_at',$endCurrDate])
+                ->innerJoinWith([
+                    'policyOrder' => function ($query) {
+                        return $query->where(['policy_order.payment_status'=> PolicyOrder::PAYMENT_STATUS_UNPAID]);
+                    },
+                    'company'
+                ])
+                ->orderBy(['po.policy_series' => SORT_DESC, 'po.policy_number' => SORT_DESC])
+                ->all();
+            if(!empty($policyOsgo))
+            {
+                foreach ($policyOsgo as $policy)
+                {
+                    $response[] = $this->loadPolicyOsgoData($policy,1);
+                }
+            }
+
+            $policyTravel = PolicyTravel::find()->alias('pt')
+                ->with('policyTravelToCountries')
+                ->andWhere(['pt.created_by' => $user_id])
+                ->andWhere(['>=','pt.created_at',$startCurrDate])
+                ->andWhere(['<=','pt.created_at',$endCurrDate])
+                ->innerJoinWith([
+                    'policyOrder' => function ($query)use ($user_id) {
+                        return $query->where(['policy_order.payment_status'=> PolicyOrder::PAYMENT_STATUS_UNPAID]);
+                    },
+                    'company'
+                ])
+                ->orderBy(['pt.policy_series' => SORT_DESC, 'pt.policy_number' => SORT_DESC])
+                ->all();
+            if (!empty($policyTravel)) {
+                $modelPolicy = new PolicyTravel();
+//                $countries_list = $modelPolicy->getCountriesList();
+                $programs_list = $modelPolicy->getProgramsList([217]);
+                foreach ($policyTravel as $policy) {
+                    $countries = null;
+                    $name_field = 'name';
+                    $name_field .=  _lang() == 'ru' ? '_uz' : '_' . _lang();
+                    if (!empty($policy->policyTravelToCountries)) {
+                        foreach ($policy->policyTravelToCountries as $country) {
+                            $countries[] = $country->country->{$name_field};
+                        }
+                    }
+                    $response[] = $this->loadPolicyTravelData($policy,1,$countries,$programs_list);
+                }
+            }
+
+
+            /** Status 2  */
+            $policyOsgo = PolicyOsgo::find()->alias('po')->andWhere(['not', ['po.policy_number' => null]])
+                ->andWhere(['po.created_by' => $user_id,])
+                ->andWhere(['in','po.status',PolicyOsgo::activePolicyStatus()])
+                ->andWhere(['>=','po.end_date',date('Y-m-d')])
+                ->innerJoinWith([
+                    'policyOrder' => function ($query) {
+                        return $query->where(['policy_order.payment_status'=> PolicyOrder::PAYMENT_STATUS_PAID]);
+                    },
+                ])
+                ->orderBy(['po.policy_series' => SORT_DESC, 'po.policy_number' => SORT_DESC])
+                ->all();
+
+            if(!empty($policyOsgo))
+            {
+                foreach ($policyOsgo as $policy)
+                {
+                    $response[] = $this->loadPolicyOsgoData($policy,2);
+                }
+            }
+//            $carPolicies = CarPolicy::getAllPolicyByUserGovNumber($user_id);
+//            if(!empty($carPolicies))
+//            {
+//                foreach ($carPolicies as $policy)
+//                {
+//                    $response[] = $policy->loadPolicyOsgoData($policy,2);
+//                }
+//            }
+
+//            $policyTravel = PolicyTravel::find()->alias('pt')
+//                ->with('policyTravelToCountries')
+//                ->andWhere(['not', ['pt.policy_number' => null]])
+//                ->andWhere(['pt.created_by' => $user_id])
+//                ->andWhere(['in','pt.status',PolicyTravel::activePolicyStatus()])
+//                ->andWhere(['<=','pt.start_date',_date_current(true)])
+//                ->andWhere(['>=','pt.end_date',_date_current(true)])
+//                ->innerJoinWith([
+//                    'policyOrder' => function ($query) {
+//                        return $query->where(['policy_order.payment_status'=> PolicyOrder::PAYMENT_STATUS_PAID]);
+//                    },
+//                    'company'
+//                ])
+//                ->orderBy(['pt.policy_series' => SORT_DESC, 'pt.policy_number' => SORT_DESC])
+//                ->all();
+
+            if (!empty($policyTravel)) {
+                $modelPolicy = new PolicyTravel();
+//                $countries_list = $modelPolicy->getCountriesList();
+                $programs_list = $modelPolicy->getProgramsList([217]);
+                foreach ($policyTravel as $policy) {
+                    $countries = null;
+                    $name_field = 'name';
+                    $name_field .=  _lang() == 'ru' ? '_uz' : '_' . _lang();
+                    if (!empty($policy->policyTravelToCountries)) {
+                        foreach ($policy->policyTravelToCountries as $country) {
+                            $countries[] = $country->country->{$name_field};
+                        }
+                    }
+                    $response[] = $this->loadPolicyTravelData($policy,2,$countries,$programs_list);
+                }
+            }
+
+
+            /** status 3 */
+            $policyOsgo = PolicyOsgo::find()->alias('po')->andWhere(['not', ['po.policy_number' => null]])
+                ->andWhere(['po.created_by' => $user_id])
+                ->andWhere(['or',['<','po.end_date',date('Y-m-d')],['in','po.status',PolicyOsgo::cancelledPolicyStatusList()]])
+                ->innerJoinWith([
+                    'policyOrder' => function ($query) {
+                        return $query->where(['policy_order.payment_status'=> PolicyOrder::PAYMENT_STATUS_PAID]);
+                    },
+                    'company'
+                ])
+                ->orderBy(['po.policy_series' => SORT_DESC, 'po.policy_number' => SORT_DESC])
+                ->all();
+            if(!empty($policyOsgo))
+            {
+                foreach ($policyOsgo as $policy)
+                {
+                    $response[] = $this->loadPolicyOsgoData($policy,3);
+                }
+            }
+
+            $policyTravel = PolicyTravel::find()->alias('pt')
+                ->with('policyTravelToCountries')
+                ->andWhere(['not', ['pt.policy_number' => null]])
+                ->andWhere(['pt.created_by' => $user_id])
+                ->andWhere(['or',['<','pt.end_date',_date_current(true)],['in','pt.status',PolicyTravel::cancelledPolicyStatusList()]])
+                ->innerJoinWith([
+                    'policyOrder' => function ($query) {
+                        return $query->where(['policy_order.payment_status'=> PolicyOrder::PAYMENT_STATUS_PAID]);
+                    },
+                    'company'
+                ])
+                ->orderBy(['pt.policy_series' => SORT_DESC, 'pt.policy_number' => SORT_DESC])
+                ->all();
+
+            if (!empty($policyTravel)) {
+                $modelPolicy = new PolicyTravel();
+//                $countries_list = $modelPolicy->getCountriesList();
+                $programs_list = $modelPolicy->getProgramsList([217]);
+                foreach ($policyTravel as $policy) {
+                    $countries = null;
+                    $name_field = 'name';
+                    $name_field .=  _lang() == 'ru' ? '_uz' : '_' . _lang();
+                    if (!empty($policy->policyTravelToCountries)) {
+                        foreach ($policy->policyTravelToCountries as $country) {
+                            $countries[] = $country->country->{$name_field};
+                        }
+                    }
+                    $response[] = $this->loadPolicyTravelData($policy,3,$countries,$programs_list);
+                }
+            }
+
+
+        }
+
+        return _response_out('My Policy',$response);
+    }
+
+
+    /**
+     * landing
+     * @return array
+     * @throws \yii\base\Exception
+     * @throws \yii\base\InvalidConfigException
+     */
+    public function actionCheckAuth(): array
+    {
+        $params = json_decode(Yii::$app->request->getRawBody(), true);
+        $username = clear_phone_full($params['phone']);
+        $user = User::findOne(['username' => $username,'status' => User::STATUS_ACTIVE]);
+//        FirebaseHandler::handleFbToken();
+        if (!empty($user)) {
+            return _response_out(Yii::t('user','Success login'), true);
+        } else {
+            return _response_out(Yii::t('user','Unauthorized user'), false);
+        }
+
+    }
+
+    /**
+     * landing
+     * @return array
+     * @throws \yii\base\Exception
+     * @throws \yii\base\InvalidConfigException
+     */
+    public function actionTogglePolicyShow(): array
+    {
+        $params = json_decode(Yii::$app->request->getRawBody(), true);
+        $order_id = clear_phone_full($params['anketa_id']);
+        $response = [];
+        if (!Yii::$app->user->isGuest) {
+            $user_id = Yii::$app->user->id;
+            switch ($params['type']) {
+                case HandBookIns::TYPE_OSGO:
+                    /** @var PolicyOsgo $model */
+                    $model = PolicyOsgo::find()->alias('po')
+                        ->andWhere(['po.created_by' => $user_id,'ins_anketa_id' => $params['anketa_id']])
+                        ->orderBy(['po.policy_series' => SORT_DESC, 'po.policy_number' => SORT_DESC])
+                        ->one();
+                    if (!empty($model)) {
+                        $model->is_show_home = ($model->is_show_home) ? false : true;
+                        if (!$model->save(false)) {
+                            return _response_out(getFirstErrorMessage($model->errors),$model->errors,false,422);
+                        }
+                    }
+                    break;
+                case HandBookIns::TYPE_TRAVEL:
+                    /** @var PolicyTravel $model */
+                    $model = PolicyTravel::find()->alias('pt')
+                        ->andWhere(['pt.created_by' => $user_id,'ins_anketa_id' => $params['anketa_id']])
+                        ->orderBy(['pt.policy_series' => SORT_DESC, 'pt.policy_number' => SORT_DESC])
+                        ->one();
+                    if (!empty($model)) {
+                        $model->is_show_home = ($model->is_show_home) ? false : true;
+                        if (!$model->save(false)) {
+                            return _response_out(getFirstErrorMessage($model->errors),$model->errors,false,422);
+                        }
+                    }
+                    break;
+
+                case HandBookIns::TYPE_KASKO:
+                    /** @var  $model PolicyKasko */
+                    $model = PolicyKasko::find()->alias('pk')
+                        ->andWhere(['pk.created_by' => $user_id,'pk.type' => PolicyKasko::TYPE_CASCO])
+                        ->andWhere(['ins_anketa_id' => $params['anketa_id']])
+                        ->orderBy(['pk.policy_series' => SORT_DESC, 'pk.policy_number' => SORT_DESC])
+                        ->one();
+                    if (!empty($model)) {
+                        $model->is_show_home = ($model->is_show_home) ? false : true;
+                        if (!$model->save(false)) {
+                            return _response_out(getFirstErrorMessage($model->errors),$model->errors,false,422);
+                        }
+                    }
+                    break;
+
+                default:
+                    return _response_out(Yii::t('policy','Required Parameter Type'),[],false,422);
+            }
+            return _response_out('Success',[]);
+        }
+        return _response_out('UNAUTHORIZED',$response,false,401);
+
     }
 
 
