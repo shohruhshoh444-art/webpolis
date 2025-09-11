@@ -3,6 +3,7 @@
 namespace backend\modules\translatemanager\models;
 
 use Yii;
+use yii\db\ActiveQuery;
 use yii\db\ActiveRecord;
 
 /**
@@ -15,6 +16,10 @@ use yii\db\ActiveRecord;
  * @property string $translation
  * @property LanguageTranslate $languageTranslate0
  * @property LanguageTranslate $languageTranslate
+ * @property LanguageTranslate $languageTranslateByLang
+ * @property LanguageTranslate $languageTranslateByUz
+ * @property LanguageTranslate $languageTranslateByRu
+ * @property LanguageTranslate $languageTranslates
  * @property Language[] $languages
  */
 class LanguageSource extends ActiveRecord
@@ -139,6 +144,31 @@ class LanguageSource extends ActiveRecord
     public function getLanguageTranslate()
     {
         return $this->hasOne(LanguageTranslate::className(), ['id' => 'id']);
+    }
+
+    /**
+     * @return ActiveQuery
+     */
+    public function getLanguageTranslateByLang(): ActiveQuery
+    {
+        $lang = Yii::$app->language;
+        return $this->hasOne(LanguageTranslate::class, ['id' => 'id'])->andWhere(['language_translate.language' => $lang]);
+    }
+
+    /**
+     * @return ActiveQuery
+     */
+    public function getLanguageTranslateByUz(): ActiveQuery
+    {
+        return $this->hasOne(LanguageTranslate::class, ['id' => 'id'])->andWhere(['language_translate.language' => 'uz-UZ']);
+    }
+
+    /**
+     * @return ActiveQuery
+     */
+    public function getLanguageTranslateByRu(): ActiveQuery
+    {
+        return $this->hasOne(LanguageTranslate::class, ['id' => 'id'])->andWhere(['language_translate.language' => 'ru-RU']);
     }
 
     /**
