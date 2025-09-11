@@ -5258,25 +5258,5 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      * @param $item
      * @return int|mixed|null
      */
-    public function getUseTerritoryIdByGovNum($item = null)
-    {
-        if ($this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_FOREIGN) {
-            return $this->region_id;
-        }
-        $car_number_prefix = (!empty($item) && $this->vehicle_owner_type != self::VEHICLE_OWNER_TYPE_FOREIGN) ? _getCarAutoNumberPrefix($item) : 0;
-        $region_list_info = HandbookFondRegion::_getAllModelsList();
 
-        $_use_territory_id_by_car_number = null;
-        if (PolicyOsgo::CALC_TYPE_SECOND) {
-            foreach ($region_list_info as $_key => $region) {
-                if (in_array($car_number_prefix, explode(',', $region->car_number_prefixes))) {
-                    $_use_territory_id_by_car_number = $region->territory_id;
-                    break;
-                }
-            }
-        }
-
-        return $_use_territory_id_by_car_number ?? $this->region_id;
-
-    }
 }
