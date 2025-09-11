@@ -144,6 +144,9 @@ class PolicyOrder extends \yii\db\ActiveRecord
     const STATUS_DELETED = -1;
     const STATUS_FALSE = -10;
 
+    const PAYMENT_STATUS_UNPAID = 1;
+    const PAYMENT_STATUS_PAID = 2;
+
     /**
      * @return \yii\db\ActiveQuery
      */
