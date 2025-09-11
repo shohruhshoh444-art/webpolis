@@ -1066,6 +1066,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 if (!empty($data['insurance_premium'])) {
                     $response = $data;
                     $response['prem'] = $data['insurance_premium'];
+                    $prem = $data['insurance_premium'];
                     $this->_policy_price_uzs = !empty($data['insurance_premium']) ? $data['insurance_premium'] : 0;
                     $this->amount_uzs = !empty($data['insurance_premium']) ? $data['insurance_premium'] : 0;
                     $this->_policy_price_usd = !empty($data['response']['fullprice']['price']) ? $data['response']['fullprice']['price'] : 0;
