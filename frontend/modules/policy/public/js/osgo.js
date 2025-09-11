@@ -302,7 +302,7 @@ $(function () {
     });
 
 
-    $(document).on('change', '#policyosgo-owner_is_applicant', function (event) {
+    $(document).on('change', '#policyosgo-owner_is_applicant', function () {
         let owner_fy = parseInt($('#owner_fy').val());
         $('#policyosgo-owner_is_pensioner').val('1').trigger('change');
         $('#policyosgo-owner_is_pensioner').attr('readonly', true);
@@ -321,7 +321,7 @@ $(function () {
                 let owner_middle_name = $('#owner_middle_name').val();
                 let owner_address = $('#owner_address').val();
 
-                if (owner_fy == 0 && owner_birthday) {
+                if (owner_birthday) {
                     $('#policyosgo-app_birthday').val(owner_birthday).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                     $('#policyosgo-app_pass_sery').val(owner_pass_sery).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                     $('#policyosgo-app_pass_num').val(owner_pass_num).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
@@ -342,11 +342,15 @@ $(function () {
                 $('#policyosgo-app_address').val('').removeAttr('readonly');
             }
         } else {
-            $("#applicant-info").addClass('d-none');
-            $("#driver-info").addClass('d-none');
-            $(this).prop('checked', true);
+            if ($(this).is(':checked')) {
+                $("#applicant-info").addClass('d-none');
+                $("#driver-info").addClass('d-none');
+                $(this).prop('checked', true);
+            } else {
+                $("#applicant-info").removeClass('d-none');
+            }
         }
-    })
+    });
 
     $(document).on('change', '.change-driver_limit', function (event) {
         let add_driver_label = $(this).data('add_driver_label');
@@ -978,7 +982,7 @@ $(function () {
     $(document).on('keyup', '#policyosgo-owner_pass_num', function (e) {
         let maxLength = $(this).attr('maxlength');
         if ($(this).val().length >= maxLength) {
-            $('#policyosgo-app_phone').focus();
+            $('#policyosgo-owner_pinfl').focus();
         }
     })
 
