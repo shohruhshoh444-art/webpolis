@@ -132,6 +132,7 @@ use yii\web\NotFoundHttpException;
  * @property string $bot_group_chat_id
  * @property int $vehicle_owner_type
  * @property int $ref_user_id
+ * @property int|null $useTerritoryIdByGovNum
  *
  * @property int $_use_territory_id
  * @property int $_policy_price_uzs
@@ -187,8 +188,14 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     const INSURANCE_SUM_COVERAGE_HEALTH = 65; // %
     const INSURANCE_SUM_COVERAGE_PROPERTY = 35; // %
 
-    const VEHICLE_GOV_NUMBER_LENGTH_MAX = 9;
     const VEHICLE_GOV_NUMBER_LENGTH_MIN = 4;
+    const VEHICLE_GOV_NUMBER_LENGTH_MAX = 9;
+
+    const TECH_PASS_SERIES_LENGTH_MIN = 3;
+    const TECH_PASS_SERIES_LENGTH_MAX = 6;
+
+    const TECH_PASS_NUMBER_LENGTH_MIN = 5;
+    const TECH_PASS_NUMBER_LENGTH_MAX = 7;
 
     const LEGAL_TYPE_FIZ = 0;
     const LEGAL_TYPE_YUR = 1;
@@ -537,6 +544,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
         if ($this->checkVehicleDataAuto()) {
             $message = $providerOut['ERROR_MESSAGE'] ?? Yii::t('frontend', 'Проверьте еще раз');
+            if ($attribute == 'vehicle_gov_number') {
+                $this->addError($attribute, $message);
+            } else {
+                $this->addError($attribute, Yii::t('frontend','Проверьте еще раз'));
+            }
         }
     }
 
@@ -555,6 +567,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'amount_uzs' => Yii::t('policy', "Sug'urta mukofoti"),
             'amount_usd' => Yii::t('policy', 'Amount Usd'),
             '_use_territory_id' => Yii::t('policy', 'Регион регистрации транспортного средства'),
+            'owner_fy' => Yii::t('policy', 'Transport vositasi egasi Yuridik tashkilot'),
             'region_id' => Yii::t('policy', 'Region'),
             'period_id' => Yii::t('policy', 'Период страхования'),
             'period' => Yii::t('policy', 'Period'),
@@ -621,7 +634,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'updated_by' => Yii::t('policy', 'Updated By'),
             'created_at' => Yii::t('policy', 'Yaratilgan sana'),
             'updated_at' => Yii::t('policy', "Tahrirlangan sana"),
-            'vehicle_owner_type' => Yii::t('policy', 'Avtotransport vositasi tegishlilik darajasi'),
+            'vehicle_owner_type' => Yii::t('policy', 'Transport vositasi turi'),
             'license' => Yii::t('policy', 'License'),
             'license_seria' => Yii::t('policy', 'License seria'),
             'license_number' => Yii::t('policy', 'License number osgop'),
@@ -649,22 +662,23 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
         $this->owner_is_applicant = self::DEFAULT_OWNER_IS_APPLICANT;
         $this->owner_is_pensioner = self::DEFAULT_OWNER_IS_PENSIONER;
+        $this->owner_is_driver = 0;
 
         $phone_def = '+998';
-        if (!empty(Yii::$app->session->get('b_u_id'))) {
-            $bot_user_id = Yii::$app->session->get('b_u_id');
-            $botModel = BotUser::findOne($bot_user_id);
-            if (!empty($botModel->ref_user_id)) {
-                $this->created_by = $botModel->ref_user_id;
-                $this->ref_user_id = $botModel->ref_user_id;
-            } elseif (!empty($botModel->phone)) {
-                //                $phone_def = '+'.clear_phone_full($botModel->phone);
-                $user = User::find()->where(['username' => clear_phone_full($botModel->phone)])->limit(1)->one();
-                if (!empty($user->id)) {
-                    $this->created_by = $user->id;
-                }
-            }
-        }
+//        if (!empty(Yii::$app->session->get('b_u_id'))) {
+//            $bot_user_id = Yii::$app->session->get('b_u_id');
+//            $botModel = BotUser::findOne($bot_user_id);
+//            if (!empty($botModel->ref_user_id)) {
+//                $this->created_by = $botModel->ref_user_id;
+//                $this->ref_user_id = $botModel->ref_user_id;
+//            } elseif (!empty($botModel->phone)) {
+//                //                $phone_def = '+'.clear_phone_full($botModel->phone);
+//                $user = User::find()->where(['username' => clear_phone_full($botModel->phone)])->limit(1)->one();
+//                if (!empty($user->id)) {
+//                    $this->created_by = $user->id;
+//                }
+//            }
+//        }
         //        $this->app_phone = (!Yii::$app->user->isGuest && is_numeric(clear_phone_full(Yii::$app->user->identity['username']))) ? Yii::$app->user->identity['username'] : $phone_def;
         $this->app_phone = $phone_def;
         $this->vehicle_gov_number = LOCAL_DOMAIN ? '50N902LA' : null;
@@ -1003,43 +1017,57 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
     public function checkVehicleDataAuto()
     {
-        return (empty($this->vehicle_owner_type) || $this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_LBG_SP || 1);
+        return (empty($this->vehicle_owner_type) || $this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_LBG_SP);
     }
 
     public function checkVehicleOwnerDataManual()
     {
-        return (!empty($this->vehicle_owner_type) && ($this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_LBG_SP || $this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_FOREIGN));
+        return (!empty($this->vehicle_owner_type) && ($this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_LBG_SP || $this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_FOREIGN || $this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_SPECIAL));
     }
 
     /**
      * @return array|mixed
      * @throws BadRequestHttpException
      */
-    public function calculatePremPrice()
+    public function calculatePremPrice($driver_items= [])
     {
         $response = [];
+        $prem = $this->amount_uzs ?? 0;
         $company = Company::findOne(['id' => Company::COMPANY_KS]);
-        if ((self::ENABLE_CALCULATE_INS || !empty($company)) && $this->checkVehicleDataAuto()) {
+        if ((self::ENABLE_CALCULATE_INS || !empty($company))) {
             $handBookService = new HandBookIns();
             $handBookService->setBaseUrl(EBASE_URL_INS_V2);
             $handBookService->setLogin($company->login);
             $handBookService->setPassword($company->password);
             $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
-            $handBookService->setMethod(HandBookIns::METHOD_OSGO_POST_CALC_PREM_KS_V1);
+            $handBookService->setMethod(HandBookIns::METHOD_OSGO_POST_CALC_PREM_KS_V2);
+            if (!empty($this->vehicle_owner_type) && $this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_SPECIAL) {
+                $this->vehicle_type_id = self::VEHICLE_TYPE_TRAMS;
+            }
             //            Yii::warning($this->attributes);
-            if (!empty($this->vehicle_type_id) && !empty($this->region_id) && !is_null($this->driver_limit_id) && !empty($this->period_id)) {
-                $handBookService->setParams([
-                    'vehicle' => $this->vehicle_type_id,
-                    'use_territory' => $this->region_id,
+            if (!empty($this->vehicle_type_id) && !empty($this->useTerritoryIdByGovNum) && !is_null($this->driver_limit_id) && !empty($this->period_id)) {
+                $params = [
+                    'vehicle' => [
+                        'vehicle' => $this->vehicle_type_id,
+                        'renumber' => mb_strtoupper($this->vehicle_gov_number),
+                        'foreignVehicle' => ($this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_FOREIGN),
+                    ],
                     'period' => $this->period_id,
+                    'use_territory' => $this->useTerritoryIdByGovNum,
                     'driver_limit' => $this->driver_limit_id,
                     'discount' => $this->discount_id,
-                ]);
+                    'owner' => [
+                        'owner_pinfl' => $this->owner_pinfl ?? '30101995750028',
+                    ],
+                    'drivers' => $driver_items,
+                ];
+                $handBookService->setParams($params);
                 $data = $handBookService->sendRequestIns();
-                if (!empty($data['prem'])) {
+                if (!empty($data['insurance_premium'])) {
                     $response = $data;
-                    $this->_policy_price_uzs = !empty($data['prem']) ? $data['prem'] : 0;
-                    $this->amount_uzs = !empty($data['prem']) ? $data['prem'] : 0;
+                    $response['prem'] = $data['insurance_premium'];
+                    $this->_policy_price_uzs = !empty($data['insurance_premium']) ? $data['insurance_premium'] : 0;
+                    $this->amount_uzs = !empty($data['insurance_premium']) ? $data['insurance_premium'] : 0;
                     $this->_policy_price_usd = !empty($data['response']['fullprice']['price']) ? $data['response']['fullprice']['price'] : 0;
                 } else {
                     $this->_policy_price_usd = 0;
@@ -1059,8 +1087,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 //            _send_error($title, $title);
                 //            throw new BadRequestHttpException($title);
             }
-            $this->setEndDate();
-            $response['end_date'] = date('d.m.Y', strtotime($this->end_date));
         } else {
             $vehicle_type_coeff = is_numeric($this->_getVehicleTypesCoeffList($this->vehicle_type_id)) ? $this->_getVehicleTypesCoeffList($this->vehicle_type_id) : 1;
             $use_territory_coeff = is_numeric($this->_getUseTerritoryCoeffList($this->region_id)) ? $this->_getUseTerritoryCoeffList($this->region_id) : 1;
@@ -1088,10 +1114,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             $this->_ins_amount = self::INSURANCE_SUM;
             $this->_ins_plus_amount = self::INSURANCE_PLUS_SUM;
             $this->_ins_docs_amount = self::INSURANCE_DOCS_SUM;
-            $response['prem'] = $prem;
-            $this->setEndDate();
-            $response['end_date'] = date('d.m.Y', strtotime($this->end_date));
         }
+        $response['prem'] = $prem;
+        $this->setEndDate();
+        $response['end_date'] = date('d.m.Y', strtotime($this->end_date));
         $response['period_name'] = $this->_getPeriodList($this->period_id);
 
         return $response;
@@ -3166,6 +3192,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $handBookService->setMethod(HandBookIns::METHOD_OSGO_ALSKOM_POST_CREATE_ANKETA);
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
         if (!empty($data)) {
+//            dd($handBookService);
             $handBookService->setParams($data);
             $data = $handBookService->sendRequestIns();
             if (empty($data['data']['contractId']) && empty($data['data']['uuid'])) {
@@ -4752,6 +4779,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
     const VEHICLE_OWNER_TYPE_LBG_SP = 1;
     const VEHICLE_OWNER_TYPE_FOREIGN = 2;
+    const VEHICLE_OWNER_TYPE_SPECIAL = 3;
 
     /**
      * @param $type
@@ -4760,6 +4788,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public static function getVehicleOwnerTypeList($type = null)
     {
         $data = [
+            self::VEHICLE_OWNER_TYPE_SPECIAL => Yii::t('policy', "Maxsus texnika"),
             self::VEHICLE_OWNER_TYPE_LBG_SP => Yii::t('policy', "СП, ЛБП, ИП ёки посольство"),
             self::VEHICLE_OWNER_TYPE_FOREIGN => Yii::t('policy', "чет эл ёки мудофа"),
         ];
@@ -4778,6 +4807,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public function getVehicleOwnerTypeName($type = null)
     {
         $data = [
+            self::VEHICLE_OWNER_TYPE_SPECIAL => Yii::t('policy', "Maxsus texnika"),
             self::VEHICLE_OWNER_TYPE_LBG_SP => Yii::t('policy', "СП, ЛБП, ИП ёки посольство"),
             self::VEHICLE_OWNER_TYPE_FOREIGN => Yii::t('policy', "чет эл ёки мудофа"),
         ];
@@ -5193,5 +5223,34 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 'error_code' => 'drivers',
             ];
         }
+    }
+
+    /**
+     * @param $item
+     * @return int|mixed|null
+     */
+    public function getUseTerritoryIdByGovNum($item = null)
+    {
+        if ($this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_FOREIGN) {
+            return $this->region_id;
+        }
+        if (empty($item)) {
+            $item = $this->vehicle_gov_number;
+        }
+        $car_number_prefix = (!empty($item) && $this->vehicle_owner_type != self::VEHICLE_OWNER_TYPE_FOREIGN) ? _getCarAutoNumberPrefix($item) : 0;
+        $region_list_info = HandbookFondRegion::_getAllModelsList();
+
+        $_use_territory_id_by_car_number = null;
+        if (PolicyOsgo::CALC_TYPE_SECOND) {
+            foreach ($region_list_info as $_key => $region) {
+                if (in_array($car_number_prefix, explode(',', $region->car_number_prefixes))) {
+                    $_use_territory_id_by_car_number = $region->territory_id;
+                    break;
+                }
+            }
+        }
+
+        return $_use_territory_id_by_car_number ?? $this->region_id;
+
     }
 }
