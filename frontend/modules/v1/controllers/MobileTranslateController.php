@@ -87,8 +87,8 @@ class MobileTranslateController extends ActiveController
         }
         $response = [
             'text_version' => (int)$textVersion,
-            'text_uz' => $text_uz ?? null,
-            'text_ru' => $text_ru ?? null,
+            'text_uz' => !empty($text_uz) ? $text_uz : null,
+            'text_ru' => !empty($text_ru) ? $text_ru : null,
         ];
         return _response_out(Yii::t('policy','Get All Text'),$response);
     }
