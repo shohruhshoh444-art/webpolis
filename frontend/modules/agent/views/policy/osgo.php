@@ -211,10 +211,10 @@ $gridColumns = [
         'value' => function (PolicyOsgo $model) {
             $policy_pdf_link = ['/policy/check/downloadp', 'h' => $model->uuid_fond];
             return $policy_pdf_link ? Html::a(
-                Yii::t('policy', 'Download'),
+                '<i class="bx bx-download"></i>&nbsp'.Yii::t('policy', 'Download') ,
                 $policy_pdf_link,
                 [
-                    'class' => 'btn btn-sm text-white',
+                    'class' => 'btn btn-sm text-white d-flex align-items-center justify-content-center',
                     'target' => '_blank',
                     'data-pjax' => '0',
                     'style' => 'background-color: rgba(182, 55, 52, 1); color: white',
@@ -223,6 +223,21 @@ $gridColumns = [
         },
     ],
 
+    [
+        'label' => Yii::t('policy', 'Yangilash'),
+        'format' => 'raw',
+        'value' => function (PolicyOsgo $model) {
+            return Html::a(
+                '<i class="bx bx-edit-alt me-1"></i>&nbsp'.Yii::t('frontend', 'Update'),
+                ['/policy/osgo/form', 'h' => _model_encrypt($model)],
+                [
+                    'class' => 'cursor-pointer btn btn-sm btn-secondary run-loader d-flex align-items-center justify-content-center',
+                    'data-pjax' => '0',
+                ]
+            );
+        },
+        'visible' => in_array($productType, [PolicyOsgo::PRODUCT_TYPE_OSGO]),
+    ],
     [
         'format' => 'raw',
         'filter' => PolicyOsgo::getStatusArray(),

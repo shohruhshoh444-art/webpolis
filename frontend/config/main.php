@@ -12,7 +12,7 @@ $params = array_merge(
 return [
     'id' => 'app-frontend',
     'basePath' => dirname(__DIR__),
-    'language' => 'ru-RU',
+    'language' => 'uz-UZ',
     'bootstrap' => [
         'log',
         'languagepicker',
@@ -86,20 +86,41 @@ return [
     ],
     'components' => [
         'request' => [
-            //            'hostInfo' => 'https://webpolis.uz',
-            'csrfParam' => '_csrf-frontend',
+            'hostInfo' => 'https://webpolis.uz',
+            'csrfParam' => '_csrf-frontend-web',
             'baseUrl' => '',
         ],
         'user' => [
             'identityClass' => 'common\models\User',
             'enableAutoLogin' => true,
-            'identityCookie' => ['name' => '_identity-frontend', 'httpOnly' => true],
+            'identityCookie' => [
+                'name' => '_identity-frontend-web',
+                'httpOnly' => true,
+                'path' => '/', // faqat frontend uchun
+            ],
             'loginUrl' => ['/customer/login'], // Set your custom login URL here
+            'on afterLogin' => function ($event) {
+                Yii::warning("User #{$event->identity->id} login qildi", 'auth');
+                Yii::$app->session->regenerateID(true); // eski sessiyani buzadi
+            },
+            'on afterLogout' => function ($event) {
+                // eski sessiyani butunlay yo‘qotish
+                Yii::warning("User #{$event->identity->id} logout qildi", 'auth');
+                Yii::$app->session->destroy();
+            },
         ],
         'session' => [
             // this is the name of the session cookie used for login on the frontend
-            'name' => 'advanced-frontend',
-            'timeout' => 3600 * 24 * 7, //session expire 7 days
+            'name' => 'advanced-frontend-web',
+            'cookieParams' => [
+                'httpOnly' => true,
+                'path' => '/', // frontend sessiya cookie faqat shu yo‘lda ishlasin
+            ],
+            'timeout' => 3600 * 24 * 1, //session expire 7 days
+        ],
+        'cache' => [
+            'class' => 'yii\caching\FileCache',
+            'keyPrefix' => 'advanced_frontend_web_cache', // qo‘shib qo‘yish kerak
         ],
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,

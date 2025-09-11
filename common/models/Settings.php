@@ -41,6 +41,17 @@ class Settings extends ActiveRecord
     const KEY_OSGO_COUNT_ORDER = 'OSGO_COUNT_ORDER';
     const KEY_OSGO_FILTER_ORDER = 'OSGO_FILTER_ORDER';
 
+    const KEY_APPLE_MOBILE_LINK = 'apple_mobile_link';
+    const KEY_ANDROID_MOBILE_LINK = 'android_mobile_link';
+    const KEY_SIMPLE_CAR_INSURANCE_LIMITED_INGO = 'simple_car_insurance_ingo_limited';
+    const KEY_SIMPLE_CAR_INSURANCE_LIMITED_KS = 'simple_car_insurance_ks_limited';
+
+    const KEY_EMERGENCY_CALL_CENTER = 'call_center';
+    const KEY_MOBILE_TEXT_VERSION = 'mobile_text_version';
+    const KEY_ANDROID_VERSION = 'android_version';
+    const KEY_IPHONE_VERSION = 'iphone_version';
+    const SCENARIO_MOBILE_TRANSLATION = 'mobile_translation';
+
     /**
      * @inheritdoc
      */

@@ -80,9 +80,9 @@ $phone = Settings::getValueByKey(Settings::KEY_MAIN_PHONE);
                            class="btn btn-primary py-sm-2 px-sm-3 py-1 px-2 d-flex justify-content-center align-items-center"
                            rel="noopener">
                             <i class="bx bx-user fs-5 lh-1 me-1 d-sm-block"></i>
-                            <span class="d-lg-block d-md-none d-none">
+                            <span class="d-lg-block">
                                 <?php echo Yii::t('frontend', "Xush kelibsiz <b>{username}</b>",[
-                                    'username' => Yii::$app->user->identity['first_name']. ' '. Yii::$app->user->identity['last_name'],
+                                    'username' => Yii::$app->user->getFullName(),
                                 ]); ?>
                             </span>
                         </a>

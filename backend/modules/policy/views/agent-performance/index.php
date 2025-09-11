@@ -10,6 +10,17 @@ $this->params['breadcrumbs'][] = $this->title;
 
 $gridColumns = [
     [
+        'label' => Yii::t('backend', 'Curator'),
+        'value' => function ($model) {
+            if (!empty($model['user_id'])) {
+                $curator = \common\models\User::findOne($model['user_id']);
+                return $curator ? $curator->getFullName() : Yii::t('backend', 'Not Set');
+            }
+            return Yii::t('backend', 'Not Set');
+        },
+        'visible' => Yii::$app->user->can('accessAdmin')
+    ],
+    [
         'label' => Yii::t('backend', 'Agent'),
         'value' => function ($model) {
             $parts = array_filter([
@@ -62,15 +73,14 @@ $gridColumns = [
             $curr = (int)($model['current_policies']  ?? 0);
 
             if ($prev === 0) {
-                return $curr > 0 ? '100.00%' : '0.00%';
+                return $curr > 0 ? '100.00' : '0.00';
             }
 
             $progress = (($curr - $prev) / $prev) * 100;
-            return sprintf('%.2f%%', $progress);
+            return sprintf('%.2f', $progress);
         },
     ],
 ];
-
 ?>
 
 <div class="agent-performance-index">

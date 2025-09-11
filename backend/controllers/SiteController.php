@@ -65,6 +65,7 @@ class SiteController extends Controller
         Yii::$app->session->addFlash('error', "You have no access to login as another user");
         return $this->redirect($referrer ?: Yii::$app->homeUrl);
     }
+
     /**
      * {@inheritdoc}
      */
@@ -454,5 +455,15 @@ class SiteController extends Controller
             $model->sendNewContactMessage();
         }
         return $this->redirect(['/site/feedback'], 301);
+    }
+
+    public function actionFlushAll()
+    {
+        $flushCache = Yii::$app->cache->flush();
+        $users = User::find()->all();
+        foreach ($users as $user) {
+            $user->auth_key = Yii::$app->security->generateRandomString(64);
+            $user->save(false, ['auth_key']);
+        }
     }
 }

@@ -80,7 +80,6 @@ class CustomerController extends Controller
 
         $session = Yii::$app->session;
         if (!$session->isActive) $session->open();
-        $sessionId = $session->id;
         $model = new LoginForm();
 
         if ($model->load(Yii::$app->request->post()) && $model->login()) {

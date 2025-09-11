@@ -38,17 +38,20 @@ class MyinsuranceResponse
 
     public function isOk(): bool
     {
-        $isOk = true;
-
         if ($this->error !== 0 || $this->code === 'Unauthorized' || $this->data === null || empty($this->data)) {
-            $isOk = false;
+            return false;
         }
 
+        if (Utils::safe_get($this->data, 'code') == 'Unauthorized') {
+            return false;
+        }
 
+        // Ensure that if there is no error, the result key exists and is not empty.
+        if (!isset($this->data['result']) || empty($this->data['result'])) {
+            return false;
+        }
 
-        if (!empty($this->data) && Utils::safe_get($this->data, 'code') == 'Unauthorized') $isOk = false;
-
-        return $isOk;
+        return true;
     }
 
     public function isValid(): bool
