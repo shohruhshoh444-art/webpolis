@@ -5,6 +5,7 @@ namespace frontend\modules\v1\controllers;
 use backend\models\post\PostCategories;
 use backend\models\review\Contact;
 use backend\modules\policy\models\CheckPolicy;
+use backend\modules\policy\models\Company;
 use backend\modules\policy\models\HandBookIns;
 use Yii;
 use yii\filters\auth\HttpBearerAuth;
@@ -66,6 +67,36 @@ class ReferencesController extends ActiveController
             'check-policy' => ['POST'],
             'online-support' => ['POST'],
         ];
+    }
+
+    /**
+     *  Payment Company Lists
+     * @return array
+     */
+    public function actionCompanyList(): array
+    {
+        $response = [];
+        $params = json_decode(Yii::$app->request->getRawBody(), true); // policy types
+        $policyTypes = !empty($params['policy_type']) ? $params['policy_type'] : '';
+        switch ($policyTypes){
+            case HandBookIns::TYPE_OSGO:
+                $company = Company::find()->andWhere(['status'=>Company::STATUS_ACTIVE,'status_m' => Company::STATUS_ACTIVE])->orderBy(['id' => SORT_ASC])->all();
+                $response = $this->prepareCompanyInformationForProducts($company);
+                break;
+            case HandBookIns::TYPE_KASKO:
+                $company = Company::find()->andWhere(['status'=>Company::STATUS_ACTIVE,'status_k' => Company::STATUS_ACTIVE])->orderBy(['id' => SORT_ASC])->all();
+                $response = $this->prepareCompanyInformationForProducts($company);
+                break;
+            case HandBookIns::TYPE_TRAVEL:
+                $company = Company::find()->andWhere(['status'=>Company::STATUS_ACTIVE,'status_t' => Company::STATUS_ACTIVE])->orderBy(['id' => SORT_ASC])->all();
+                $response = $this->prepareCompanyInformationForProducts($company);
+                break;
+        }
+        if (!empty($response))
+        {
+            return _response_out('Company list',$response);
+        }
+        return _response_out(Yii::t('policy','No Company Found'),$response);
     }
 
 
@@ -176,5 +207,38 @@ class ReferencesController extends ActiveController
             return _response_out(Yii::t('user','Validation error'), $model->firstErrors, false, 422);
         }
     }
+
+    protected function prepareCompanyInformationForProducts($company = []): array
+    {
+        $response = [];
+        foreach ($company as $item)
+        {
+            $response[] =[
+                'id' => $item['id'],
+                'logo' => removeFirstSlash($item['logo']),
+                'short_name' => $item['name'],
+                'full_name' => $item['full_name'],
+            ];
+        }
+        return $response;
+    }
+
+//    public function actionCheckReferral()
+//    {
+//        /**@var $data ReferralCode */
+//        $params = json_decode(Yii::$app->request->getRawBody(), true);
+//        if(!empty($params['code'])){
+//            $code = trim($params['code']);
+//            $data = ReferralCode::find()
+//                ->where(['=', new \yii\db\Expression('UPPER(code)'), mb_strtoupper($code)])
+//                ->one();
+//            if (!empty($data->id)) {
+//                return _response_out($data->name,['id' => $data->id]);
+//            } else {
+//                return _response_out(Yii::t('frontend','Code is incorrect'), ['code' => Yii::t('frontend','Code is incorrect')], false, 404);
+//            }
+//        }
+//        return _response_out(Yii::t('frontend','Code is incorrect'), ['code' => Yii::t('frontend','Code is incorrect')], false, 404);
+//    }
 
 }

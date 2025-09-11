@@ -2,19 +2,29 @@
 
 namespace frontend\modules\v1\controllers;
 
+use backend\modules\policy\models\HandBookIns;
+use backend\modules\policy\models\PolicyAddedCar;
+use backend\modules\policy\models\PolicyKasko;
+use backend\modules\policy\models\PolicyOrder;
 use backend\modules\policy\models\PolicyOsgo;
+use backend\modules\policy\models\PolicyTravel;
 use backend\modules\policy\models\Provider;
+use backend\modules\policy\models\Warranty;
 use common\library\payment\models\PaymentTransaction;
 use common\models\User;
+use frontend\modules\payment\controllers\ClickController;
+use frontend\modules\payment\controllers\PaymeController;
 use frontend\modules\sms\models\Sms;
 use frontend\modules\v1\models\LoginFormApi;
 use frontend\modules\v1\models\ResetPasswordFormApi;
 use frontend\modules\v1\models\SignupFormApi;
 use Yii;
+use yii\db\StaleObjectException;
 use yii\rest\ActiveController;
 use yii\filters\auth\HttpBearerAuth;
 
 use yii\filters\Cors;
+use yii\web\BadRequestHttpException;
 use yii\web\Response;
 
 
@@ -361,5 +371,204 @@ class UserController extends ActiveController
         }
 
     }
+
+    /**
+     * @throws StaleObjectException
+     * @throws \Throwable
+     */
+    public function actionPaymentMyPolicy(): array
+    {
+        /** @var PolicyOsgo $policyOsgo */
+        $response = [];
+        $user_id = Yii::$app->user->id;
+        $params = json_decode(Yii::$app->request->getRawBody(),true); // anketa_id, user_id, policy_type
+        switch ($params['policy_type']){
+            case HandBookIns::TYPE_OSGO:
+                $response = $this->updatePolicy(PolicyOsgo::class,$params);
+                break;
+            case HandBookIns::TYPE_TRAVEL:
+                $response = $this->updatePolicy(PolicyTravel::class,$params);
+                break;
+            case HandBookIns::TYPE_KASKO:
+                $response = $this->updatePolicy(PolicyKasko::class,$params);
+                break;
+            default:
+                return _response_out(Yii::t('policy','Xech qanday polis turiga mos kelmadi'),[],false,404);
+        }
+        if (!empty($response['error']) && !empty($response['error_message']))
+        {
+            return _response_out($response['error_message'],$response,false,$response['error']);
+        }
+        return _response_out('Policy payment uchun link',$response);
+    }
+
+
+
+    /**
+     *
+     *
+     *  Add new Policy
+     * @return array
+     *
+     * @throws BadRequestHttpException
+     */
+    public function actionAddMyPolicy(): array
+    {
+        $response = [];
+        $user_id = Yii::$app->user->id;
+        $params = json_decode(Yii::$app->request->getRawBody(),true); // anketa_id, user_id, policy_type
+        switch ($params['policy_type']){
+            case HandBookIns::TYPE_OSGO:
+                $model = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_SITE_STEP_CALC_FRONT]);
+                $model->start_date = date('Y-m-d',time());
+                $model->setEndDate();
+                $model->company_id = $params['company_id'] ?: 1;
+                $model->status = PolicyOsgo::STATUS_NEW;
+                $model->policy_series = $params['policy_series'];
+                $model->tech_pass_series = $params['tech_pass_series'] ?: 'null';
+                $model->tech_pass_number = $params['tech_pass_number'] ?: 'null';
+                $model->driver_limit_id = $params['driver_limit_id'] ?: 1;
+                $model->policy_number = $params['policy_number'];
+                $model->vehicle_gov_number = $params['vehicle_gov_number'];
+                if ($model->save())
+                {
+                    $model->refresh();
+                    $response['start_date'] = $model->start_date;
+                    $response['end_date'] = $model->end_date;
+                }else{
+                    $response['error'] = -100;
+                    $response['error_message'] = $model->errors;
+                    $response['attributes'] = $model->attributes;
+                }
+                break;
+            case HandBookIns::TYPE_TRAVEL:
+                $response['message'] = 'travel';
+                break;
+            case HandBookIns::TYPE_KASKO:
+                $response['message'] = 'kasko';
+                break;
+            default:
+                return _response_out('Policy Type Not Found',[],false,404);
+        }
+        return _response_out('Added New Policy',$response);
+    }
+
+
+    /**
+     * @throws \Throwable
+     * @throws StaleObjectException
+     */
+    public function actionGetAllPolicy(): array
+    {
+        $count = 0;
+        $user_id = Yii::$app->user->id ?? null;
+        if (!empty($user_id)) {
+            $count = PolicyAddedCar::_getAllPolicyByGovNumber($user_id, true);
+        }
+        return _response_out(Yii::t('policy','{count} ta polis yangilandi!', ['count' => $count]),[]);
+    }
+
+
+
+    /**
+     *
+     *
+     *  Payment Archive Policy
+     * @param $className
+     * @param null $params
+     * @param int $paymentStatus
+     * @return array
+     */
+    protected function updatePolicy($className, $params = null, int $paymentStatus = PaymentTransaction::STATUS_PAYMENT_WAIT): array
+    {
+        /** @var PolicyOsgo $policy */
+        $user_id = Yii::$app->user->id;
+        if ($className == PolicyKasko::class)
+        {
+            /** @var PolicyKasko $policy */
+            $orderId = $params['anketa_id'];
+            if($params['policy_type'] == HandBookIns::TYPE_KASKO)
+            {
+                $policy = PolicyKasko::find()->alias('p')->andWhere(['p.created_by' => $user_id,'ins_anketa_id' => $orderId])->innerJoinWith([
+                    'policyOrder' => function ($query) use ($paymentStatus) {
+                        return $query->andWhere(['policy_order.payment_status' => $paymentStatus]);
+                    }
+                ])->limit(1)->one();
+            }else{
+                $policy = PolicyKasko::find()->alias('p')->andWhere(['p.created_by'=>$user_id])->innerJoinWith([
+                    'policyOrder' => function ($query) use ($orderId, $paymentStatus) {
+                        return $query->andWhere(['policy_order.payment_status' => $paymentStatus,'policy_order.id' => $orderId]);
+                    }
+                ])->limit(1)->one();
+            }
+            if ($policy instanceof PolicyKasko)
+            {
+                $policy->scenario = PolicyKasko::SCENARIO_API;
+            }
+        }else{
+            /** @var PolicyOsgo $policy */
+            $policy = $className::find()->alias('p')->andWhere(['p.created_by'=>$user_id,'p.ins_anketa_id'=>$params['anketa_id']])->innerJoinWith([
+                'policyOrder' => function ($query) use ($paymentStatus) {
+                    return $query->andWhere(['policy_order.payment_status' => $paymentStatus]);
+                }
+            ])->limit(1)->one();
+        }
+        if(!empty($policy))
+        {
+            if ($policy instanceof PolicyKasko)
+            {
+                $policy->start_date = date('Y-m-d',strtotime("+1 day",time()));
+            }else{
+                $policy->start_date = date('Y-m-d',time());
+            }
+            if (method_exists($policy,'setEndDate')){
+                $policy->setEndDate();
+            }
+            switch (true){
+                case $policy instanceof PolicyOsgo:
+                    /** @var PolicyOsgo  $policy */
+                    $policy->owner_is_applicant = intval($policy->owner_is_applicant);
+                    $policy->accident_id = null;
+                    $policy->start_date = date('d.m.Y',strtotime($policy->start_date));
+                    break;
+                case $policy instanceof PolicyKasko:
+                    /** @var PolicyKasko $policy */
+                    $policy->app_birthday = date('d.m.Y',strtotime($policy->app_birthday));
+                case $policy instanceof PolicyTravel:
+                    /** @var PolicyTravel $policy */
+                    $policy->app_birthday = date('d.m.Y',strtotime($policy->app_birthday));
+                    $policy->start_date = date('d.m.Y',strtotime($policy->start_date));
+            }
+            if(!$policy->validate())
+            {
+                return ['error' => 422, 'error_message' => $policy->errors];
+            }
+            $policy->start_date = date('Y-m-d',strtotime($policy->start_date));
+            if (!empty($policy->app_birthday)) {
+                $policy->app_birthday = date('Y-m-d',strtotime($policy->app_birthday));
+            }
+            if ($className == PolicyTravel::class){
+                /** @var PolicyTravel $policy */
+                $policy->setEndDateBeforeSave();
+            }
+            if ($policy->save(false)) {
+                $response = [
+                    'payme_generate_link' =>PaymeController::generatePayLink(_model_encrypt($policy)),
+                    'click_generate_link' => ClickController::generatePayLink(_model_encrypt($policy)),
+                    'payment_summa' => intval($policy->policyOrder->totalAmountPolicy),
+                    'order_id' => (int)$policy->ins_anketa_id,
+                ];
+            } else {
+                $response = [
+                    'error' => 422,
+                    'error_message' => $policy->errors
+                ];
+            }
+        }else{
+            return ['error' => 404, 'error_message' => 'Bu polis ushbu userga tegishli emas !!!!'];
+        }
+        return $response;
+    }
+
 
 }
