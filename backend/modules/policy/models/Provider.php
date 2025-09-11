@@ -446,7 +446,7 @@ class Provider
                 }
                 if (!empty($didox_tin) && mb_strlen($didox_tin) >= 14) {
                     $didox_data = self::_getDidoxTinData($didox_tin);
-                    if ( (!is_null($data['FY']) && $data['FY'] == 0) && !empty($didox_data['passSeries']) && !empty($didox_data['passNumber'])) {
+                    if ( (!is_null($data['fy']) && $data['fy'] == 0) && !empty($didox_data['passSeries']) && !empty($didox_data['passNumber'])) {
                         $response['PASSPORT_SERIES'] = trim(mb_strtoupper($didox_data['passSeries']));
                         $response['PASSPORT_NUMBER'] = trim(mb_strtoupper($didox_data['passNumber']));
                     }
@@ -982,6 +982,7 @@ class Provider
         if (1) {
             $handBookService = new HandBookIns();
             $handBookService->setBaseUrl(BASE_URL_CUS_API);
+            $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
             $handBookService->setMethod($item);
 
             $data = $handBookService->sendRequestIns();
