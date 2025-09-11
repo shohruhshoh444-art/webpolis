@@ -61,16 +61,23 @@ $isShow = !empty($result['osgo']['prem']);
 
                 <!-- Calculate Button -->
                 <div class="col-12 d-none">
-
-                    <div class="field modal__field col-12 mb-2">
-                        <?php $label = $model->getAttributeLabel('vehicle_owner_type');?>
-                        <?= $form->field($model, 'vehicle_owner_type')->radioList(PolicyOsgo::getVehicleOwnerTypeList(), [
-                            'class' => 'field__input form-control ',
-                            'item' => function ($index, $label, $name, $checked, $value) {
-                                $checked = $checked ? 'checked' : '';
-                                return "<label class='checkbox ms-1 me-3'><input type='radio' {$checked} name='{$name}' value='{$value}'><i class='ml-05'></i>{$label}</label>";
-                            }
-                        ])->label($label, ['class' => 'control-label fs-7 fw-bold text-black my-2']) ?>
+                    <div class="field modal__field col-12 mb-4">
+                        <?php $label = $model->getAttributeLabel('vehicle_owner_type'); ?>
+                        <?= $form->field($model, 'vehicle_owner_type')->radioList(
+                            PolicyOsgo::getVehicleOwnerTypeList(),
+                            [
+                                'class' => 'd-flex flex-wrap gap-3',
+                                'item' => function ($index, $label, $name, $checked, $value) {
+                                    $checked = $checked ? 'checked' : '';
+                                    return "
+        <label class='d-flex align-items-center border rounded px-3 py-2 shadow-sm cursor-pointer'>
+            <input type='radio' {$checked} name='{$name}' value='{$value}' class='form-check-input me-2' style='width:15px; height:15px; margin: 0'>
+            <span>{$label}</span>
+        </label>
+    ";
+                                }
+                            ]
+                        )->label($label, ['class' => 'control-label fs-7 fw-bold text-black my-2']) ?>
                     </div>
 
                 </div>

@@ -53,7 +53,7 @@ if (!empty($product_list_online)) {
             </div>
 
             <!-- Nav Tabs - Asl maket dizayni -->
-            <div class="kalkulator-button mb-4">
+            <div class="kalkulator-button mb-3">
                 <?php foreach ($activeOnlineProducts as $key => $item): ?>
                     <?php
                     $isOsago = ($item->slug === 'osgo');
@@ -111,7 +111,7 @@ if (!empty($product_list_online)) {
             </div>
 
             <!-- Tab Content -->
-            <div class="tab-content mt-4" id="insuranceProductTabsContent">
+            <div class="tab-content" id="insuranceProductTabsContent">
                 <?php if ($osgoProduct): ?>
                     <div class="tab-pane fade show active"
                          id="osgo-tab-pane"

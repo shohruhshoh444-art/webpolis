@@ -1032,6 +1032,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public function calculatePremPrice($driver_items= [])
     {
         $response = [];
+        $prem = $this->amount_uzs ?? 0;
         $company = Company::findOne(['id' => Company::COMPANY_KS]);
         if ((self::ENABLE_CALCULATE_INS || !empty($company))) {
             $handBookService = new HandBookIns();
@@ -1113,8 +1114,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             $this->_ins_amount = self::INSURANCE_SUM;
             $this->_ins_plus_amount = self::INSURANCE_PLUS_SUM;
             $this->_ins_docs_amount = self::INSURANCE_DOCS_SUM;
-            $response['prem'] = $prem;
         }
+        $response['prem'] = $prem;
         $this->setEndDate();
         $response['end_date'] = date('d.m.Y', strtotime($this->end_date));
         $response['period_name'] = $this->_getPeriodList($this->period_id);
@@ -3191,7 +3192,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $handBookService->setMethod(HandBookIns::METHOD_OSGO_ALSKOM_POST_CREATE_ANKETA);
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
         if (!empty($data)) {
-            dd($handBookService);
+//            dd($handBookService);
             $handBookService->setParams($data);
             $data = $handBookService->sendRequestIns();
             if (empty($data['data']['contractId']) && empty($data['data']['uuid'])) {
@@ -5233,6 +5234,9 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         if ($this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_FOREIGN) {
             return $this->region_id;
         }
+        if (empty($item)) {
+            $item = $this->vehicle_gov_number;
+        }
         $car_number_prefix = (!empty($item) && $this->vehicle_owner_type != self::VEHICLE_OWNER_TYPE_FOREIGN) ? _getCarAutoNumberPrefix($item) : 0;
         $region_list_info = HandbookFondRegion::_getAllModelsList();
 
@@ -5249,4 +5253,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         return $_use_territory_id_by_car_number ?? $this->region_id;
 
     }
+
+    /**
+     * @param $item
+     * @return int|mixed|null
+     */
+
 }
