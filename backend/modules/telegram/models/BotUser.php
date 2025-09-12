@@ -284,16 +284,16 @@ class BotUser extends \yii\db\ActiveRecord
                 ['text' => self::PREFIX_ICON_ABOUT.' '.Yii::t('telegram', 'About')],
                 ['text' => self::PREFIX_ICON_NEW_POLICY.' '.Yii::t('telegram', 'New policy')],
             ],
-            [
-                ['text' => self::PREFIX_ICON_SETTINGS.' '.Yii::t('telegram', 'Settings')],
-                ['text' => self::PREFIX_ICON_MY_POLICY.' '.Yii::t('telegram', 'My policy')],
-            ],
-            [
-                ['text' => self::PREFIX_ICON_CONTACT.' '.Yii::t('telegram', 'Contact')],
-                ['text' => self::PREFIX_ICON_CLAIM.' '.Yii::t('telegram', 'In claim')],
-            ],
+//            [
+//                ['text' => self::PREFIX_ICON_SETTINGS.' '.Yii::t('telegram', 'Settings')],
+//                ['text' => self::PREFIX_ICON_MY_POLICY.' '.Yii::t('telegram', 'My policy')],
+//            ],
+//            [
+//                ['text' => self::PREFIX_ICON_CONTACT.' '.Yii::t('telegram', 'Contact')],
+//                ['text' => self::PREFIX_ICON_CLAIM.' '.Yii::t('telegram', 'In claim')],
+//            ],
         ];
-        if ($is_agent) {
+        if ($is_agent && 0) {
             $menu[] = [
                 ['text' => self::PREFIX_ICON_MY_REFERRAL.' '.Yii::t('policy', 'Referral havola')],
             ];
