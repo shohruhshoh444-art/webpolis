@@ -330,12 +330,12 @@ class BotUser extends \yii\db\ActiveRecord
     {
         $array = [
             self::PRODUCT_TYPE_OSGO => Yii::t('policy', 'OSAGO'),
-            self::PRODUCT_TYPE_OSGOP => Yii::t('policy', 'TFJMSQ (OSGOP)'),
-            self::PRODUCT_TYPE_OSGOR => Yii::t('policy', 'IBFJMSQ (OSGOR)'),
-            self::PRODUCT_TYPE_TRAVEL => Yii::t('policy', 'TRAVEL'),
-            self::PRODUCT_TYPE_ACCIDENT => Yii::t('policy', 'Baxtsiz hodisalardan sug\'urta qilish'),
-//            self::PRODUCT_TYPE_DOCUMENT => Yii::t('policy', 'Shahsiy hujjatlarni sug\'urtalash'),
-            self::PRODUCT_TYPE_SPORT => Yii::t('policy', 'Sportchilarni sug\'urtalash'),
+//            self::PRODUCT_TYPE_OSGOP => Yii::t('policy', 'TFJMSQ (OSGOP)'),
+//            self::PRODUCT_TYPE_OSGOR => Yii::t('policy', 'IBFJMSQ (OSGOR)'),
+//            self::PRODUCT_TYPE_TRAVEL => Yii::t('policy', 'TRAVEL'),
+//            self::PRODUCT_TYPE_ACCIDENT => Yii::t('policy', 'Baxtsiz hodisalardan sug\'urta qilish'),
+////            self::PRODUCT_TYPE_DOCUMENT => Yii::t('policy', 'Shahsiy hujjatlarni sug\'urtalash'),
+//            self::PRODUCT_TYPE_SPORT => Yii::t('policy', 'Sportchilarni sug\'urtalash'),
         ];
 
         return $status === null ? $array : $array[$status];
