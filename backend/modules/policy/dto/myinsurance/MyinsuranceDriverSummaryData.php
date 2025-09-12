@@ -74,7 +74,23 @@ class MyinsuranceDriverSummaryData extends MyinsuranceResponse
     public MyinsurancePersonInfoDto $DriverPersonInfo;
     public DriverInfoDto $DriverInfo;
     public DiscountInfoDto $DiscountInfo;
-    public int $coefficient;
+    public function isOk(): bool
+    {
+        if (!parent::isOk()) {
+            return false;
+        }
+
+        if (!isset($this->DriverPersonInfo) || empty($this->DriverPersonInfo->currentPinfl)) {
+            return false;
+        }
+
+        if (!isset($this->DriverInfo) || !$this->DriverInfo->isOk()) {
+            return false;
+        }
+
+        return true;
+    }
+
 
     public function load(array $data): void
     {

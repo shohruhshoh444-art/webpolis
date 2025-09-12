@@ -282,7 +282,7 @@ class User extends ActiveRecord implements IdentityInterface
      */
     public function generateAuthKey()
     {
-        $this->auth_key = Yii::$app->security->generateRandomString();
+        $this->auth_key = Yii::$app->security->generateRandomString(64);
     }
 
     /**
@@ -471,6 +471,16 @@ class User extends ActiveRecord implements IdentityInterface
             $this->last_name,
             $this->first_name,
             $this->middle_name
+        ]);
+
+        return implode(' ', $parts);
+    }
+
+    public function getFullNameShort()
+    {
+        $parts = array_filter([
+            $this->last_name,
+            $this->first_name
         ]);
 
         return implode(' ', $parts);

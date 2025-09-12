@@ -100,6 +100,19 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
 
                                 <div class="col-12">
                                     <div class="row">
+                                        <div class="col-12 mb-2">
+                                            <?php
+                                            $label = $model->getAttributeLabel('owner_fy');
+                                            $template = '{input}{error}{hint}';
+                                            echo $form->field($model, 'owner_fy', [
+                                                'template' => $template
+                                            ])->checkbox([
+                                                'class' => 'primary-accent-color',
+                                            ])->label(false);
+                                            ?>
+                                        </div>
+                                    </div>
+                                    <div class="row">
                                         <div class="col-md-6 col-12 ">
                                             <?php $label = $model->getAttributeLabel('vehicle_model_name'); ?>
                                             <?= $form->field($model, 'vehicle_model_name', ['options' => ['class' => 'form-group']])->textInput([

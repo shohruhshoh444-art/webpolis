@@ -129,14 +129,16 @@ class PolicyOsgoSearch extends PolicyOsgo
                 ]);
 
                 // Agar `sub_agent` filteri ham tanlangan bo‘lsa, faqat shu sub_agent ma’lumotlarini olib kelamiz
-                if ($this->sub_agent) {
-                    $query->andWhere(['policy_osgo.created_by' => $this->sub_agent]);
+                if ($this->sub_agent && ($user_sub_agent = User::findOne(['username' => $this->sub_agent]))) {
+                    $query->andWhere(['policy_osgo.created_by' => $user_sub_agent->id]);
                 }
             } else {
                 // Agar user agent bo‘lmasa, faqat `created_by` bo‘yicha filtr
                 $query->andWhere(['policy_osgo.created_by' => $this->created_by]);
             }
-        }
+        } elseif ($this->sub_agent && ($user_sub_agent = User::findOne(['username' => $this->sub_agent]))) {
+                $query->andWhere(['policy_osgo.created_by' => $user_sub_agent->id]);
+            }
 
         if (!empty($this->dateRange)) {
             list($this->pickerStartDate, $this->pickerEndDate) = explode(Yii::t('app', ' dan '), $this->dateRange);
