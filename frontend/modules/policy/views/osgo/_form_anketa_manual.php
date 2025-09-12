@@ -100,19 +100,6 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
 
                                 <div class="col-12">
                                     <div class="row">
-                                        <div class="col-12 mb-2">
-                                            <?php
-                                            $label = $model->getAttributeLabel('owner_fy');
-                                            $template = '{input}{error}{hint}';
-                                            echo $form->field($model, 'owner_fy', [
-                                                'template' => $template
-                                            ])->checkbox([
-                                                'class' => 'primary-accent-color',
-                                            ])->label(false);
-                                            ?>
-                                        </div>
-                                    </div>
-                                    <div class="row">
                                         <div class="col-md-6 col-12 ">
                                             <?php $label = $model->getAttributeLabel('vehicle_model_name'); ?>
                                             <?= $form->field($model, 'vehicle_model_name', ['options' => ['class' => 'form-group']])->textInput([
@@ -906,7 +893,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                 <?php if(!($model->owner_fy == PolicyOsgo::LEGAL_TYPE_YUR && $model->driver_limit_id == PolicyOsgo::DEFAULT_DRIVER_LIMIT)): ?>
                                     <div class="pull-right- page-footer-button mb-3 mt-4">
                                         <button type="button"
-                                                class="add-item-driver btn btn-primary py-2 px-3">
+                                                class="add-item-driver btn btn-danger py-2 px-3">
                                             <?= ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED) ? Yii::t('policy', 'Добавить водителя') : Yii::t('policy', 'Добавить родственник') ?>
                                         </button>
                                     </div>
@@ -955,7 +942,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                             <div class="">
                                 <div class="page-footer-button">
                                     <div class="form-group d-flex justify-content-start">
-                                        <?= Html::submitButton(Yii::t('policy', 'Перейти к просмотру'), ['class' => 'text-white fs-7 btn btn-primary rounded-3 py-2 px-3 run-loader submitForm w-100Mb']) ?>
+                                        <?= Html::submitButton(Yii::t('policy', 'Перейти к просмотру'), ['class' => 'text-white fs-7 btn btn-danger rounded-3 py-2 px-3 run-loader submitForm w-100Mb']) ?>
                                     </div>
                                 </div>
                             </div>
