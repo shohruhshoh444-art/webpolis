@@ -145,20 +145,20 @@ $isShow = !empty($result['osgo']['prem']);
                 <?php ActiveForm::end(); ?>
 
                 <!-- Calculate Button -->
-                <div class="col-lg-2 col-md-6 col-sm-6 col-12">
+                <div class="col-lg-2 col-md-6 col-sm-6 col-12 mb-5 d-flex justify-content-center">
                     <div class="h-100">
                         <label class="control-label d-block w-100 invisible fs-7 fw-bold text-black my-2"></label>
                         <div class="cursor-responsive-calculate-js <?= (!empty($result['osgo']['prem'])) ? 'cursor-not-allowed' : '' ?>">
                             <button type="submit"
-                                    class="border-0 mb-5 kalkulator-akkardion fw-medium calculate-result-js scrollButton-js fs-7 fw-bold w-100 <?= (!empty($result['osgo']['prem'])) ? 'disabled' : '' ?>">
+                                    class="border-0 kalkulator-akkardion fw-medium calculate-result-js scrollButton-js fs-7 fw-bold <?= (!empty($result['osgo']['prem'])) ? 'disabled' : '' ?>">
                                 <?= Yii::t('frontend', 'Hisoblash') ?>
                             </button>
                         </div>
                     </div>
                 </div>
-                <div class="col-12">
+                <div class="col-12 pb-2">
                     <div class="d-flex justify-content-end align-items-end">
-                        <a href="https://imei.customs.uz/form-tpo" class="link-primary" target="_blank"><?= Yii::t('policy', "JSHSHIR orqali pasport malumotlarini qidirish")?></a>
+                        <a href="https://imei.customs.uz/form-tpo" class="link-primary text-center" target="_blank"><?= Yii::t('policy', "JSHSHIR orqali pasport malumotlarini qidirish")?></a>
                     </div>
                 </div>
             </div>
