@@ -17,7 +17,10 @@ $isShow = !empty($result['osgo']['prem']);
 
 ?>
 <?php if (!empty($companies) || 1): ?>
-    <?php Pjax::begin(['id' => 'pjax_policy_osgo_calc_result', 'enablePushState' => false,]); ?>
+    <?php Pjax::begin([
+        'id' => 'pjax_policy_osgo_calc_result',
+        'enablePushState' => false,
+    ]); ?>
 
     <!--==================== OSAGO CALCULATOR FORM ====================-->
     <div class="container-lg container-fluid ps-0 pe-0 d-flex justify-content-center position-relative">
@@ -38,7 +41,7 @@ $isShow = !empty($result['osgo']['prem']);
             <?php if (is_front()): ?>
 
             <?php else: ?>
-            <div class="kalkulator-title pt-5 mb-4">
+            <div class="kalkulator-title pt-md-5 pt-3 mb-md-4 mb-2">
                 <h1 class="fw-bold"><?= Yii::t('frontend', 'Kalkulyator') ?></h1>
             </div>
             <?php endif; ?>
@@ -56,7 +59,7 @@ $isShow = !empty($result['osgo']['prem']);
                 ]); ?>
 
                 <?php if (!$model->isNewRecord): ?>
-                    <?= Html::activeHiddenInput($model, "id"); ?>
+                    <?= Html::activeHiddenInput($model, 'id'); ?>
                 <?php endif; ?>
 
                 <!-- Calculate Button -->
@@ -82,6 +85,9 @@ $isShow = !empty($result['osgo']['prem']);
 
                 </div>
                 <div class="col-12 d-md-flex mb-4">
+                    <div class="kalkulator-inputs-blog px-md-3 d-md-flex">
+
+                    
                     <!-- Car Number -->
                     <div class="d-flex mb-4 mb-md-0 align-items-center align-items-md-start flex-column form-style">
                         <label for="vehicle_gov_number" class="form-label fw-medium ms-1">
@@ -135,17 +141,20 @@ $isShow = !empty($result['osgo']['prem']);
                                 'options' => ['class' => 'form-group w-100'],
                             ])->dropDownList(
                                 $model->_getDriverLimitList(),
-                                ['class' => 'form-control get-calc-ajax custom-dropdown-select on-change-vehicle change-driver_limit',]
+                                [
+                                    'class' => 'form-control get-calc-ajax custom-dropdown-select on-change-vehicle change-driver_limit',
+                                ]
                             )->label($model->getAttributeLabel('driver_limit_id'), ['class' => 'form-label fw-medium ms-1']) ?>
                         </div>
                     </div>
 
+                    </div>
                 </div>
 
                 <?php ActiveForm::end(); ?>
 
                 <!-- Calculate Button -->
-                <div class="col-lg-2 col-md-6 col-sm-6 col-12 mb-5 d-flex justify-content-center">
+                <div class="col-lg-2 col-md-6 col-sm-6 col-12 mb-md-5 mb-3 d-flex justify-content-center">
                     <div class="h-100">
                         <label class="control-label d-block w-100 invisible fs-7 fw-bold text-black my-2"></label>
                         <div class="cursor-responsive-calculate-js <?= (!empty($result['osgo']['prem'])) ? 'cursor-not-allowed' : '' ?>">
@@ -156,27 +165,27 @@ $isShow = !empty($result['osgo']['prem']);
                         </div>
                     </div>
                 </div>
-                <div class="col-12 pb-2">
+                <div class="col-12 pb-3">
                     <div class="d-flex justify-content-end align-items-end">
-                        <a href="https://imei.customs.uz/form-tpo" class="link-primary text-center" target="_blank"><?= Yii::t('policy', "JSHSHIR orqali pasport malumotlarini qidirish")?></a>
+                        <a href="https://imei.customs.uz/form-tpo" class="link-primary text-center" target="_blank"><?= Yii::t('policy', 'JSHSHIR orqali pasport malumotlarini qidirish') ?></a>
                     </div>
                 </div>
             </div>
 
             <!-- Results Section -->
-            <div class="collapse mb-5 <?= $result ? 'show' : '' ?>" id="collapseExample">
+            <div class="collapse mb-md-5 mb-4 <?= $result ? 'show' : '' ?>" id="collapseExample">
                 <?php if (!empty($companies)): ?>
                     <div class="insurance-company d-flex flex-column align-items-center">
                         <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/company-line.svg"
                              class="company-line" alt="">
                         <div class="kalkulator-title pt-4 mb-4">
-                            <h1 class="fw-bold text-center"><?= Yii::t('frontend', 'Sug\'urta kompaniyalari') ?></h1>
+                            <h1 class="fw-bold text-center"><?= Yii::t('frontend', "Sug'urta kompaniyalari") ?></h1>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-12 col-sm-6 col-12 mb-4">
+                        <div class="row px-md-5 px-3 gy-4">
+                            <div class="col-md-12 col-sm-6 d-none d-md-flex col-12">
                                 <div class="kalkulator-sugurta d-flex flex-column align-items-center">
-                                    <div class="header-row d-none d-md-flex align-items-center justify-content-between">
+                                    <div class="header-row d-flex align-items-center justify-content-between">
                                         <div class="column-insurance fw-semibold"><?= Yii::t('frontend', 'Kompaniyalar') ?></div>
                                         <div class="column-term fw-semibold"><?= Yii::t('frontend', 'Muddati') ?></div>
                                         <div class="column-price fw-semibold"><?= Yii::t('frontend', 'Narxi') ?></div>
@@ -185,7 +194,7 @@ $isShow = !empty($result['osgo']['prem']);
                             </div>
 
                             <?php foreach ($companies as $company): ?>
-                                <div class="col-md-12 col-sm-6 col-12 mb-4">
+                                <div class="col-md-12 col-sm-6 col-12">
                                     <div class="kalkulator-sugurta d-flex flex-column align-items-center">
                                         <div class="content-row d-md-flex align-items-center justify-content-between">
                                             <div class="kalkulator-image-insurace mb-3 mb-md-0 ps-0">
