@@ -38,6 +38,7 @@ define("HEADER_APP_PARAM", "MobileAgent");
 define("LOG_DEBUG_SITE", true);
 
 use backend\modules\policy\models\HandBookIns;
+use backend\modules\telegram\models\BotUser;
 use common\library\request_logger\models\RequestHistory;
 use common\models\User;
 use yii\httpclient\Client;
@@ -407,8 +408,17 @@ if (!function_exists('is_mobile_app')) {
                 if (!empty($headers) && $headers->get('Authorization')) {
                     $user = User::find()->where(['access_token' => getBearerToken($headers->get('Authorization'))])->andWhere(['status' => User::STATUS_ACTIVE])->one();
                     if (!empty($user)) {
-                        Yii::$app->user->login($user, 1 ? 3600 * 24 * 30 : 0);
+                        Yii::$app->user->login($user, 1 ? 3600 * 24 * 1 : 0);
                         $session->set('mobile_app_user_id', $user->id);
+                    }
+                } elseif ($session->get('b_u_id')) {
+                    $botUserModel = BotUser::findOne($session->get('b_u_id'));
+                    if (!empty($botUserModel->phone)) {
+                        $user = User::find()->where(['username' => clear_phone_full($botUserModel->phone)])->andWhere(['status' => User::STATUS_ACTIVE])->one();
+                        if (!empty($user)) {
+                            Yii::$app->user->login($user, 1 ? 3600 * 24 * 1 : 0);
+                            $session->set('mobile_app_user_id', $user->id);
+                        }
                     }
                 }
             }
