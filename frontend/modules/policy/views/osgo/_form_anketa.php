@@ -232,6 +232,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                     echo Html::activeHiddenInput($model, "app_pinfl");
                                                     echo Html::activeHiddenInput($model, "app_region");
                                                     echo Html::activeHiddenInput($model, "app_district");
+                                                    echo Html::activeHiddenInput($model, "vehicle_type_id");
                                                     ?>
 
                                                 </div>
