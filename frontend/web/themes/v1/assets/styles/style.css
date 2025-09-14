@@ -358,8 +358,8 @@ a {
     box-shadow: var(--shadow-card);
 }
 
-.kalkulator-input .form-aag {
-    width: 120px;
+.kalkulator-number {
+    width: 232px;
 }
 
 .kalkulator-input .kalkulator-input .form-aag {
@@ -369,13 +369,13 @@ a {
     border-bottom-left-radius: 16px;
 }
 
+.kalkulator-input .form-aag {
+    width: 80px !important;
+}
+
 .kalkulator-input .kalkulator-input input {
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
-}
-
-.kalkulator-number {
-    width: 252px;
 }
 
 .kalkulator-dropown button {
@@ -396,7 +396,7 @@ a {
     padding-left: 24px;
     padding-right: 24px;
     height: 60px;
-    width: 250px;
+    width: 100%;
 }
 
 .btn-option.active {
@@ -428,7 +428,7 @@ a {
 }
 
 .column-price {
-    width: 365px;
+    width: 290px;
 }
 
 .header-row div {
@@ -443,8 +443,7 @@ a {
     color: rgba(20, 24, 62, 1);
 }
 
-.insurance-company .header-row,
-.insurance-company .content-row {
+.insurance-company .header-row {
     width: 925px;
 }
 
@@ -454,6 +453,7 @@ a {
     background: var(--white);
     box-shadow: var(--shadow-card);
     padding: 0 24px;
+    width: 100%;
 }
 
 .content-row button {
@@ -850,6 +850,7 @@ a {
     0% {
         transform: translateX(0);
     }
+
     100% {
         transform: translateX(-50%);
     }
@@ -1059,6 +1060,10 @@ a {
     .all-description {
         width: 350px;
     }
+
+    .column-price {
+        width: 365px;
+    }
 }
 
 @media screen and (max-width: 992px) {
@@ -1090,7 +1095,6 @@ a {
 
     .kalkulator-input input {
         height: 50px;
-        width: 160px;
         font-size: 18px;
         text-transform: uppercase;
     }
@@ -1106,9 +1110,7 @@ a {
         width: 200px;
     }
 
-    .kalkulator-input .form-aag {
-        width: 80px;
-    }
+
 
     .online-polisi-right img {
         display: none;
@@ -1131,6 +1133,8 @@ a {
         font-size: 25px;
     }
 }
+
+@media screen and (min-width:992) {}
 
 @media screen and (max-width: 930px) {
 
@@ -1180,7 +1184,11 @@ a {
     }
 
     .kalkulator-polis {
-        transform: translateY(-200px);
+        transform: translateY(-50px);
+    }
+
+    .kalkulator-input input {
+        width: 160px !important;
     }
 }
 
@@ -1192,6 +1200,7 @@ a {
     .all-insurance-card {
         position: relative;
     }
+
 }
 
 @media screen and (max-width: 768px) {
@@ -1236,7 +1245,7 @@ a {
 
     .insurance-company .content-row {
         height: auto;
-        width: auto;
+        width: 100%;
         padding: 15px;
     }
 
@@ -1269,6 +1278,20 @@ a {
     .value__accordion-item {
         margin: auto 0;
     }
+
+    .kalkulator-inputs-blog,
+    .custom-select-wrapper,
+    .kalkulator-input .kalkulator-akkardion {
+        width: 300px !important;
+    }
+
+    .kalkulator-number {
+        width: 200px;
+    }
+
+    .kalkulator-input input {
+        width: 100% !important;
+    }
 }
 
 @media screen and (max-width: 767px) {
@@ -1284,13 +1307,16 @@ a {
         font-size: 12px;
     }
 
-    .nav-item, .nav-group-toggle {
+    .nav-item,
+    .nav-group-toggle {
         padding: 8px 10px !important;
     }
 }
 
 @media screen and (max-width: 577px) {
-    .nav-item, .nav-group-toggle {
+
+    .nav-item,
+    .nav-group-toggle {
         padding: 8px 10px !important;
     }
 
@@ -1348,6 +1374,7 @@ a {
     .kalkulator-button button {
         width: 140px;
     }
+
 }
 
 @media screen and (max-width: 575px) {
@@ -1375,7 +1402,8 @@ a {
         font-size: 13px;
     }
 
-    .nav-item, .nav-group-toggle {
+    .nav-item,
+    .nav-group-toggle {
         padding: 6px 8px !important;
     }
 
@@ -1405,7 +1433,8 @@ a {
         font-size: 12px;
     }
 
-    .nav-item, .nav-group-toggle {
+    .nav-item,
+    .nav-group-toggle {
         padding: 6px 8px;
     }
 
@@ -1446,12 +1475,19 @@ a {
         font-size: 8px;
     }
 
-    .nav-item, .nav-group-toggle {
+    .nav-item,
+    .nav-group-toggle {
         font-size: 14px;
         padding: 6px 8px;
     }
 
     .dropdown-header.px-md-3.px-1.py-2 {
         font-size: 10px;
+    }
+
+    .kalkulator-inputs-blog,
+    .custom-select-wrapper,
+    .kalkulator-input .kalkulator-akkardion {
+        width: 200px !important;
     }
 }
