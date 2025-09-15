@@ -2493,7 +2493,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $session->addFlash('error', $title);
                 //                    throw new BadRequestHttpException($title);
 
-            } elseif (empty($data['error']) && !empty($data['message'])) {
+            } elseif (!empty($data['result']) && !empty($data['result_message'])) {
                 $this->ins_log = json_encode($data);
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
@@ -2504,7 +2504,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                         $session->addFlash('error', _generate_error($this->errors));
                     }
                 }
-                $title = $data['message'];
+                $title = $data['result_message'];
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik error_message bor');
                 $this->_tmp_message = $title;
                 //                    _send_error($titleLog, json_encode($data,JSON_UNESCAPED_UNICODE));
