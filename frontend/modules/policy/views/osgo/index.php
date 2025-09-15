@@ -13,7 +13,7 @@ use yii\widgets\Pjax;
 /* @var $services string */
 
 ?>
-<?php if (!empty($companies)): ?>
+<?php if (!empty($companies) || 1): ?>
     <!--==================== CALCULATOR | Shohrux ====================-->
     <section class="calculator-section py-lg-5" id="purchase">
         <div class="container">
@@ -24,7 +24,7 @@ use yii\widgets\Pjax;
                     <div class="tab-content mt-0" id="myTabContent">
                         <div class="tab-pane fade <?= ($type == 'osgo') ? 'show active' : '' ?>" id="profile-tab-pane"
                              role="tabpanel" aria-labelledby="profile-tab" tabindex="0">
-                            <?php if (!empty($companies)): ?>
+                            <?php if (!empty($companies) || 1): ?>
                                 <!--SECTION LATEST NEWS-->
                                 <?= $this->render('_form_osgo', [
                                     'model' => $modelOsgo,
@@ -47,7 +47,7 @@ use yii\widgets\Pjax;
 <section class="calculator-section py-5" id="purchase">
     <div class="container">
         <div class="calculator-box p-5 mx-auto">
-            <h4 class="text-black fw-bold fs-3 text-center"><?= Yii::t('policy', 'Mavjud sug`urta kompaniyasi topilmadi!') ?></h4>
+            <h4 class="text-black fw-bold fs-3 text-center"><?= Yii::t('policy', 'Yuqoridagi shartlarga mos sug`urta kompaniyasi topilmadi!') ?></h4>
         </div>
     </div>
 </section>

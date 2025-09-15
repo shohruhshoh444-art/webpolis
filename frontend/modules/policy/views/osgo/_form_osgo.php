@@ -219,6 +219,14 @@ $isShow = !empty($result['osgo']['prem']);
                             <?php endforeach; ?>
                         </div>
                     </div>
+                <?php elseif (!empty($result)): ?>
+                    <section class="calculator-section py-1" id="purchase">
+                        <div class="container">
+                            <div class="calculator-box p-5 mx-auto">
+                                <h5 class="text-black fw-bold fs-3 text-center"><?= Yii::t('policy', 'Yuqoridagi shartlarga mos sug`urta kompaniyasi topilmadi!') ?></h5>
+                            </div>
+                        </div>
+                    </section>
                 <?php endif; ?>
             </div>
 
