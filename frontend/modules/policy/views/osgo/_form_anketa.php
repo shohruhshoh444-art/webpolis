@@ -198,6 +198,18 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                 ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
                                             </div>
                                         </div>
+                                        <div class="row">
+                                            <div class="col-12 mt-2">
+                                                <?php $label = $model->getAttributeLabel('owner_address');?>
+                                                <?= $form->field($model, 'owner_address', ['options' => ['class' => 'form-group']])
+                                                    ->textInput(['type' => 'text',
+                                                        'maxlength' => true,
+                                                        'autocomplete' => 'off',
+                                                        'class' => 'field__input form-control',
+                                                        'oninput' => 'this.value = this.value.toUpperCase()',
+                                                    ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
+                                            </div>
+                                        </div>
                                     </div>
                                     <?php if (!empty($model->company_id) && count($model->_getPeriodListByCompany($model->company_id))>1):?>
                                         <div class="col-md-12 col-12">

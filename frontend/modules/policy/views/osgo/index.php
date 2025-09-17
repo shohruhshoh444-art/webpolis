@@ -56,8 +56,17 @@ use yii\widgets\Pjax;
 <?php
 $progressValue = 0;
 
+$is_tg_bot = is_mobile_app() ? 1 : 0;
+
 $JS = <<<JS
 
+    $(document).ready(function() { 
+        
+        if ($is_tg_bot) {
+            window.Telegram.WebApp.expand();
+        }
+    
+    })
         var error_message = \$('#error_message').val();
 
         let isLoading = false;
@@ -83,7 +92,7 @@ $JS = <<<JS
             }
         });
         
-    JS;
+JS;
 
 $this->registerJs($JS);
 
@@ -128,7 +137,7 @@ $CSS = <<<CSS
         border: 1px solid #aaa !important;
         padding: 12px 16px !important;
     }
-    CSS;
+CSS;
 
 $this->registerCss($CSS);
 ?>

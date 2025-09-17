@@ -548,6 +548,7 @@ $(function () {
                             $(".pinfl-block").addClass('d-none');
                             $(".owner-is-app").addClass('d-none');
                             $("#submit-button").removeClass('d-none');
+                            $('#policyosgo-app_address').val(data.ADDRESS);
 
                         } else {
                             $(".add-item-driver").removeClass('d-none');
