@@ -392,7 +392,7 @@ class OsgoController extends Controller
                         $model->app_birthday = date('Y-m-d', strtotime($model->owner_birthday));
                         $model->app_region = ($model->owner_region);
                         $model->app_district = ($model->owner_district);
-                        $model->app_address = ($model->owner_address);
+                        $model->app_address = !empty($model->owner_address) ? $model->owner_address : $model->app_address;
                     } else {
                         $model->app_first_name = mb_strtoupper($model->app_first_name);
                         $model->app_last_name = mb_strtoupper($model->app_last_name);
@@ -705,6 +705,9 @@ class OsgoController extends Controller
                 }
                 if (!empty($out['DISTRICT_ID'])) {
                     $session_osgo_vehicle['owner_district'] = $out['DISTRICT_ID'];
+                }
+                if (!empty($out['ADDRESS'])) {
+                    $session_osgo_vehicle['owner_address'] = $out['ADDRESS'];
                 }
                 $session['model_osgo_vehicle'] = $session_osgo_vehicle;
             }

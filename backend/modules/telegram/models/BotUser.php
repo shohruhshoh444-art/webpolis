@@ -281,8 +281,8 @@ class BotUser extends \yii\db\ActiveRecord
     {
         $menu = [
             [
-                ['text' => self::PREFIX_ICON_ABOUT.' '.Yii::t('telegram', 'About')],
                 ['text' => self::PREFIX_ICON_NEW_POLICY.' '.Yii::t('telegram', 'New policy')],
+                ['text' => self::PREFIX_ICON_ABOUT.' '.Yii::t('telegram', 'About')],
             ],
 //            [
 //                ['text' => self::PREFIX_ICON_SETTINGS.' '.Yii::t('telegram', 'Settings')],

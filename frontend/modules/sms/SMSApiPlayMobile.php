@@ -12,7 +12,7 @@ class SMSApiPlayMobile
     const RESPONSE_SUCCESS = 1;
     const RESPONSE_UN_SUCCESS = 0;
 
-    const IS_TEST = false;
+    const IS_TEST = true;
     const AUTO_CAPTURE = true;
     const TRANSACTION_PREFIX = "webpolis_test_";
 

@@ -193,14 +193,19 @@ class UserController extends ActiveController
     public function actionSignUp()
     {
         $params = json_decode(Yii::$app->request->getRawBody(), true);
-
         Yii::warning($params);
-        $model = new SignupFormApi(['scenario' => 'step_first']);
+        $model = new SignupFormApi(['scenario' => 'step_first', 'source' => _check_user_agent()]);
+        $fullName = explode(' ',$params['full_name']);
+        $model->last_name = !empty($fullName[0]) ? $fullName[0] : null;
+        $model->first_name = !empty($fullName[1]) ? $fullName[1] : null;
+        $model->middle_name = !empty($fullName[2]) ? $fullName[2]. (!empty($fullName[3]) ? ' '.$fullName[3] : '' ) : null;
+        $model->full_name = $params['full_name'];
         if ($model->load($params, '') && $model->validate()) {
             $user = User::findOne(['username' => clear_phone_full($params['phone'])]);
             if ($user && $user->status == User::STATUS_ACTIVE) {
                 return _response_out(Yii::t('user','This phone already registered'),null, false, 422);
             } elseif ($user && $model->updateUser()) {
+//                FirebaseHandler::handleFbToken();
                 if (Sms::sendSMS($model->phone)) {
                     return _response_out(Yii::t('user','Sms verification send to {phone}',['phone' => clear_phone_full($model->phone)]));
                 } else {
@@ -550,19 +555,19 @@ class UserController extends ActiveController
                 }
             }
 
-            $policyTravel = PolicyTravel::find()->alias('pt')
-                ->with('policyTravelToCountries')
-                ->andWhere(['pt.created_by' => $user_id])
-                ->andWhere(['>=','pt.created_at',$startCurrDate])
-                ->andWhere(['<=','pt.created_at',$endCurrDate])
-                ->innerJoinWith([
-                    'policyOrder' => function ($query)use ($user_id) {
-                        return $query->where(['policy_order.payment_status'=> PolicyOrder::PAYMENT_STATUS_UNPAID]);
-                    },
-                    'company'
-                ])
-                ->orderBy(['pt.policy_series' => SORT_DESC, 'pt.policy_number' => SORT_DESC])
-                ->all();
+//            $policyTravel = PolicyTravel::find()->alias('pt')
+//                ->with('policyTravelToCountries')
+//                ->andWhere(['pt.created_by' => $user_id])
+//                ->andWhere(['>=','pt.created_at',$startCurrDate])
+//                ->andWhere(['<=','pt.created_at',$endCurrDate])
+//                ->innerJoinWith([
+//                    'policyOrder' => function ($query)use ($user_id) {
+//                        return $query->where(['policy_order.payment_status'=> PolicyOrder::PAYMENT_STATUS_UNPAID]);
+//                    },
+//                    'company'
+//                ])
+//                ->orderBy(['pt.policy_series' => SORT_DESC, 'pt.policy_number' => SORT_DESC])
+//                ->all();
             if (!empty($policyTravel)) {
                 $modelPolicy = new PolicyTravel();
 //                $countries_list = $modelPolicy->getCountriesList();
@@ -664,19 +669,19 @@ class UserController extends ActiveController
                 }
             }
 
-            $policyTravel = PolicyTravel::find()->alias('pt')
-                ->with('policyTravelToCountries')
-                ->andWhere(['not', ['pt.policy_number' => null]])
-                ->andWhere(['pt.created_by' => $user_id])
-                ->andWhere(['or',['<','pt.end_date',_date_current(true)],['in','pt.status',PolicyTravel::cancelledPolicyStatusList()]])
-                ->innerJoinWith([
-                    'policyOrder' => function ($query) {
-                        return $query->where(['policy_order.payment_status'=> PolicyOrder::PAYMENT_STATUS_PAID]);
-                    },
-                    'company'
-                ])
-                ->orderBy(['pt.policy_series' => SORT_DESC, 'pt.policy_number' => SORT_DESC])
-                ->all();
+//            $policyTravel = PolicyTravel::find()->alias('pt')
+//                ->with('policyTravelToCountries')
+//                ->andWhere(['not', ['pt.policy_number' => null]])
+//                ->andWhere(['pt.created_by' => $user_id])
+//                ->andWhere(['or',['<','pt.end_date',_date_current(true)],['in','pt.status',PolicyTravel::cancelledPolicyStatusList()]])
+//                ->innerJoinWith([
+//                    'policyOrder' => function ($query) {
+//                        return $query->where(['policy_order.payment_status'=> PolicyOrder::PAYMENT_STATUS_PAID]);
+//                    },
+//                    'company'
+//                ])
+//                ->orderBy(['pt.policy_series' => SORT_DESC, 'pt.policy_number' => SORT_DESC])
+//                ->all();
 
             if (!empty($policyTravel)) {
                 $modelPolicy = new PolicyTravel();

@@ -1696,7 +1696,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      */
     public function confirmPayment()
     {
-        //        $this->sendNewPolicyInfoMessage();
+                $this->sendNewPolicyInfoMessage();
         //        $this->policyAccident->savePolicy();
     }
 
@@ -1716,7 +1716,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $policy_pdf_link = null;
         $policy_number = !empty($this->fullPolicyNumber) ? $this->fullPolicyNumber : '<b>' . Yii::t('policy', 'Polis nomer topilmadi.') . '</b>';
         $policy_link = !empty($this->uuid_fond) ? '<a href="' . $this->downloadPolicyFondUrl . '?id=' . $this->uuid_fond . '">' . $policy_number . '</a>' : '<b>' . $policy_number . '</b>';
-        $policy_link_dw = !empty($this->uuid_fond) ? '<a href="' . $this->downloadPolicyFondUrl . '?id=' . $this->uuid_fond . '"><b>' . Yii::t('policy', 'Download policy') . '</b></a>' : null;
         $text = Yii::t('policy', "🌐 {website}.\n WEBPOLIS{buy_message}.\n Telefon: {phone}.\n Summasi: {amount_uzs} UZS.\n {payment_info}\n Polis: {policy}.\n Vaqti: {time}\n", [
             'website' => Yii::$app->name,
             'buy_message' => $only_bot ? '' : ' ' . Yii::t('policy', 'sotib olindi'),
@@ -1730,15 +1729,15 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         ]);
 
         if (!empty($this->botUser->status)) {
+            $policy_link_dw = !empty($this->uuid_fond) ? '<a href="' . $this->downloadPolicyPdfLocalUrl . '"><b>' . Yii::t('policy', 'Download policy') . '</b></a>' : '<a href="' . $this->downloadPolicyFondUrl . '?id=' . $this->uuid_fond . '"><b>' . Yii::t('policy', 'Download policy') . '</b></a>';
             $text_bot_user = $text;
             $bot_token = !empty(Yii::$app->params['tg.botTokenRobot']) ? Yii::$app->params['tg.botTokenRobot'] : null;
             if (!empty($policy_link_dw)) {
                 $text_bot_user .= "\n💾 {$policy_link_dw}";
             }
             if (!empty($policy_pdf_link)) {
-                $res = sendTelegramData('sendDocument', [
+                $res = sendTelegramData('sendMessage', [
                     'chat_id' => $this->botUser->t_id,
-                    'document' => $policy_pdf_link,
                     'caption' => $text_bot_user,
                     'parse_mode' => 'HTML'
                 ], $bot_token, 'policy_buy_osgo_bot_user');
@@ -2493,7 +2492,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $session->addFlash('error', $title);
                 //                    throw new BadRequestHttpException($title);
 
-            } elseif (empty($data['error']) && !empty($data['message'])) {
+            } elseif (!empty($data['result']) && !empty($data['result_message'])) {
                 $this->ins_log = json_encode($data);
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
@@ -2504,7 +2503,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                         $session->addFlash('error', _generate_error($this->errors));
                     }
                 }
-                $title = $data['message'];
+                $title = $data['result_message'];
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik error_message bor');
                 $this->_tmp_message = $title;
                 //                    _send_error($titleLog, json_encode($data,JSON_UNESCAPED_UNICODE));

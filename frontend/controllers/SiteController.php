@@ -39,6 +39,20 @@ use yii\web\NotFoundHttpException;
 class SiteController extends Controller
 {
     /**
+     * TravelController constructor.
+     * @param $id
+     * @param $module
+     * @param array $config
+     */
+    public function __construct($id, $module, $config = [])
+    {
+        if (is_mobile_app()) {
+            $this->layout = '@frontend/themes/v1/layouts/webview';
+        }
+        parent::__construct($id, $module, $config);
+    }
+
+    /**
      * {@inheritdoc}
      */
     public function behaviors()
