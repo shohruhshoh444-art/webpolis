@@ -21,6 +21,7 @@ use backend\modules\handbook\models\HandbookFondRegion;
 // Import qo'shish kerak
 use kartik\depdrop\DepDrop;
 use backend\modules\user\models\UserCard;
+use yii\helpers\ArrayHelper;
 
 // Import qo'shing
 
@@ -308,15 +309,14 @@ class UserController extends Controller
     public function actionUpdateProducts($id)
     {
         $user = $this->findModel($id);
-        $products = InsuranceProduct::find()->where(['status' => InsuranceProduct::STATUS_ACTIVE])->all();
-        $companies = Company::find()->where(['status' => [Company::STATUS_ACTIVE, Company::STATUS_INACTIVE]])->all();
-        $regions = HandbookFondRegion::getTerritoryList();
 
-        $userProducts = \yii\helpers\ArrayHelper::index($user->userProducts, 'id');
         $modelsForView = $user->userProducts;
 
         if (Yii::$app->request->isPost) {
             $postData = Yii::$app->request->post('UserProduct', []);
+            $postedIds = array_filter(ArrayHelper::getColumn($postData, 'id'));
+            $originalIds = Yii::$app->session->get('userProductIds_' . $user->id, []);
+            $deletedIDs = array_diff($originalIds, $postedIds);
             $modelsToSave = [];
             $keptIds = [];
 
@@ -337,7 +337,6 @@ class UserController extends Controller
             }
 
 
-            $deletedIDs = array_diff(array_keys($userProducts), $keptIds);
             $modelsForView = $modelsToSave;
 
             if (Model::validateMultiple($modelsToSave)) {
@@ -355,6 +354,8 @@ class UserController extends Controller
                     }
 
                     $transaction->commit();
+
+                    Yii::$app->session->remove('userProductIds_' . $user->id);
                     Yii::$app->session->addFlash('success', 'User products updated successfully!');
                     return $this->redirect(['update-products', 'id' => $user->id]);
                 } catch (\Exception $e) {
@@ -365,6 +366,15 @@ class UserController extends Controller
                 Yii::$app->session->addFlash('error', 'Please correct the errors below.');
             }
         }
+        $products = InsuranceProduct::find()->where(['status' => InsuranceProduct::STATUS_ACTIVE])->all();
+        $companies = Company::find()->where(['status' => [Company::STATUS_ACTIVE, Company::STATUS_INACTIVE]])->all();
+        $regions = HandbookFondRegion::getTerritoryList();
+
+        $userProducts = \yii\helpers\ArrayHelper::index($user->userProducts, 'id');
+        $existingIds = array_keys(
+            $userProducts
+        );
+        Yii::$app->session->set('userProductIds_' . $user->id, $existingIds);
 
         return $this->render('update-products', [
             'user' => $user,
