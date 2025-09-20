@@ -78,7 +78,7 @@ return [
                 'httpOnly' => true,
                 'path' => '/mypanel', // mypanel sessiya cookie faqat shu yo‘lda ishlasin
             ],
-            'timeout' => 3600 * 24 * 7, //session expire 7 days
+            'timeout' => 3600 * 24 * 1, //session expire 7 days
         ],
         'cache' => [
             'class' => 'yii\caching\FileCache',

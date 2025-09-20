@@ -457,13 +457,15 @@ class SiteController extends Controller
         return $this->redirect(['/site/feedback'], 301);
     }
 
-    public function actionFlushAll()
+    public function actionFlushAll($force=false)
     {
         $flushCache = Yii::$app->cache->flush();
-        $users = User::find()->all();
-        foreach ($users as $user) {
-            $user->auth_key = Yii::$app->security->generateRandomString(64);
-            $user->save(false, ['auth_key']);
+        if ($force) {
+            $users = User::find()->all();
+            foreach ($users as $user) {
+                $user->auth_key = Yii::$app->security->generateRandomString();
+                $user->save(false, ['auth_key']);
+            }
         }
     }
 }
