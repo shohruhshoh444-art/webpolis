@@ -74,7 +74,7 @@ $isShow = !empty($result['osgo']['prem']);
                                     $checked = $checked ? 'checked' : '';
                                     return "
         <label class='d-flex align-items-center border rounded px-3 py-2 shadow-sm cursor-pointer'>
-            <input type='radio' {$checked} name='{$name}' value='{$value}' class='form-check-input me-2' style='width:15px; height:15px; margin: 0'>
+            <input type='checkbox' {$checked} name='{$name}' value='{$value}' class='form-check-input me-2' style='width:15px !important; height:15px; margin: 0'>
             <span>{$label}</span>
         </label>
     ";
@@ -163,11 +163,6 @@ $isShow = !empty($result['osgo']['prem']);
                                 <?= Yii::t('frontend', 'Hisoblash') ?>
                             </button>
                         </div>
-                    </div>
-                </div>
-                <div class="col-12 pb-3">
-                    <div class="d-flex justify-content-end align-items-end">
-                        <a href="https://imei.customs.uz/form-tpo" class="link-primary text-center" target="_blank"><?= Yii::t('policy', 'JSHSHIR orqali pasport malumotlarini qidirish') ?></a>
                     </div>
                 </div>
             </div>
