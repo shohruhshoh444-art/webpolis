@@ -352,6 +352,15 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                         ['label' => $label]),
                                                 ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
                                             </div>
+                                            <div class="col-md-4 col-12 field">
+                                                <?php $label = $model->getAttributeLabel('app_phone'); ?>
+                                                <?= $form->field($model, 'app_phone', ['options' => ['class' => 'form-group']])->textInput([
+                                                    'type' => 'tel',
+                                                    'maxlength' => true,
+                                                    'class' => 'field__input form-control mask-phone',
+                                                    'placeholder' => Yii::t('policy', '+998XX-XXX-XX-XX'),
+                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
+                                            </div>
                                             <div class="col-md-6 col-12">
                                                 <?php $label = $model->getAttributeLabel('owner_birthday'); ?>
                                                 <?= $form->field($model, 'owner_birthday', ['options' => ['class' => 'form-group']])
@@ -362,15 +371,6 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                         'class' => 'field__input form-control mask-birthday owner_birthday on-change-app-info',
                                                         'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
                                                     ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
-                                            </div>
-                                            <div class="col-md-4 col-12 field">
-                                                <?php $label = $model->getAttributeLabel('app_phone'); ?>
-                                                <?= $form->field($model, 'app_phone', ['options' => ['class' => 'form-group']])->textInput([
-                                                    'type' => 'tel',
-                                                    'maxlength' => true,
-                                                    'class' => 'field__input form-control mask-phone',
-                                                    'placeholder' => Yii::t('policy', '+998XX-XXX-XX-XX'),
-                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
                                             </div>
                                         </div>
                                     </div>
@@ -1145,6 +1145,7 @@ function toggleOwnerFields() {
         $(".field-policyosgo-owner_last_name").hide();
         $(".field-policyosgo-owner_first_name").hide();
         $(".field-policyosgo-owner_middle_name").hide();
+        $(".field-policyosgo-owner_birthday").hide();
 
         $("#check-owner").closest(".series-two-things-right-last-btn").hide();
 
@@ -1158,6 +1159,7 @@ function toggleOwnerFields() {
         $(".field-policyosgo-owner_last_name").show();
         $(".field-policyosgo-owner_first_name").show();
         $(".field-policyosgo-owner_middle_name").show();
+        $(".field-policyosgo-owner_birthday").show();
 
         $("#check-owner").closest(".series-two-things-right-last-btn").show();
     }

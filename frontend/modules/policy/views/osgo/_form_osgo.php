@@ -63,7 +63,7 @@ $isShow = !empty($result['osgo']['prem']);
                 <?php endif; ?>
 
                 <!-- Calculate Button -->
-                <div class="col-12 d-none">
+                <div class="col-12 px-md-3">
                     <div class="field modal__field col-12 mb-4">
                         <?php $label = $model->getAttributeLabel('vehicle_owner_type'); ?>
                         <?= $form->field($model, 'vehicle_owner_type')->radioList(
