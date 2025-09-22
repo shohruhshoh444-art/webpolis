@@ -30,7 +30,12 @@ $this->params['breadcrumbs'][] = $this->title;
                                     <td><?= $model->policy_series ?> <?= $model->policy_number ?></td>
                                 </tr>
                             <?php endif;?>
-                            <?php if (!empty($model->app_phone)):?>
+                            <?php if (!empty($model->vehicle_gov_number)):?>
+                                <tr>
+                                    <th class="text-left"><?= $model->getAttributeLabel('vehicle_gov_number')?></th>
+                                    <td><?= $model->vehicle_gov_number ?></td>
+                                </tr>
+                            <?php elseif (!empty($model->app_phone)):?>
                                 <tr>
                                     <th class="text-left"><?= Yii::t('policy','Phone')?></th>
                                     <td>+<?= $model->app_phone ?></td>
