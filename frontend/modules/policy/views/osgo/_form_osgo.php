@@ -74,7 +74,7 @@ $isShow = !empty($result['osgo']['prem']);
                                     $checked = $checked ? 'checked' : '';
                                     return "
         <label class='d-flex align-items-center border rounded px-3 py-2 shadow-sm cursor-pointer'>
-            <input type='radio' {$checked} name='{$name}' value='{$value}' class='form-check-input me-2' style='width:15px; height:15px; margin: 0'>
+            <input type='checkbox' {$checked} name='{$name}' value='{$value}' class='form-check-input me-2' style='width:15px !important; height:15px; margin: 0'>
             <span>{$label}</span>
         </label>
     ";
