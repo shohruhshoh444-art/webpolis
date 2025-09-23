@@ -264,7 +264,8 @@ class Posts extends ActiveRecord
             'status' => Yii::t('model', 'Status'),
             'created_at' => Yii::t('model', 'Created At'),
             'updated_at' => Yii::t('model', 'Updated At'),
-            'send_sms' => Yii::t('model', 'Send Sms')
+            'send_sms' => Yii::t('model', 'Send Sms'),
+            'regions' => Yii::t('model', 'Regions')
         ];
     }
 
