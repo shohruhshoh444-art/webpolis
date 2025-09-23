@@ -295,7 +295,7 @@ class OsgoController extends ActiveController
     {
         $company = Company::findOne(['id' => Company::COMPANY_KS]);
         $params = json_decode(\Yii::$app->request->getRawBody(),true);
-        $companies = Company::getCompanyList($params['use_territory'], $params['driver_limit']);
+        $companies = Company::getCompanyList(PolicyOsgo::_getUseTerritoryIdStatic($params['use_territory']), $params['driver_limit']);
         $handBookService = new HandBookIns();
         $handBookService->setBaseUrl(EBASE_URL_INS_V2);
         $handBookService->setLogin($company->login);
@@ -316,6 +316,7 @@ class OsgoController extends ActiveController
         }
         return _response_out(Yii::t('policy','Something went wrong'),[],false,500);
     }
+
     protected function prepareCalculateDate(Company $company,$prem,$params): array
     {
         return [
