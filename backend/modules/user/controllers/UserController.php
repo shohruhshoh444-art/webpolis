@@ -22,6 +22,7 @@ use backend\modules\handbook\models\HandbookFondRegion;
 use kartik\depdrop\DepDrop;
 use backend\modules\user\models\UserCard;
 use yii\helpers\ArrayHelper;
+use yii\helpers\Html;
 
 // Import qo'shing
 
@@ -310,49 +311,52 @@ class UserController extends Controller
     {
         $user = $this->findModel($id);
 
-        $modelsForView = $user->userProducts;
+        $userProducts = \yii\helpers\ArrayHelper::index($user->userProducts, 'id');
+        $existingIds = array_keys($userProducts);
+
+        Yii::$app->session->set('userProductIds_' . $user->id, $existingIds);
+
+        $modelsForView = empty($user->userProducts) ? [new UserProduct()] : array_values($user->userProducts);
 
         if (Yii::$app->request->isPost) {
             $postData = Yii::$app->request->post('UserProduct', []);
             $postedIds = array_filter(ArrayHelper::getColumn($postData, 'id'));
             $originalIds = Yii::$app->session->get('userProductIds_' . $user->id, []);
+
             $deletedIDs = array_diff($originalIds, $postedIds);
+
             $modelsToSave = [];
             $keptIds = [];
 
             if (is_array($postData) || is_object($postData)) {
                 foreach ($postData as $item) {
                     $modelId = $item['id'] ?? null;
+
                     if ($modelId && isset($userProducts[$modelId])) {
-                        // existing
                         $model = $userProducts[$modelId];
                         $keptIds[] = $modelId;
                     } else {
-                        // new
                         $model = new UserProduct(['user_id' => $user->id]);
                     }
+
                     $model->load($item, '');
                     $modelsToSave[] = $model;
                 }
             }
 
-
-            $modelsForView = $modelsToSave;
+            if (!empty($deletedIDs)) {
+                UserProduct::deleteAll(['id' => $deletedIDs]);
+            }
 
             if (Model::validateMultiple($modelsToSave)) {
                 $transaction = \Yii::$app->db->beginTransaction();
                 try {
-                    if (!empty($deletedIDs)) {
-                        UserProduct::deleteAll(['id' => $deletedIDs]);
-                    }
-
                     foreach ($modelsToSave as $model) {
                         if (!$model->save()) {
                             $errors = $model->getFirstErrors();
                             throw new \Exception(implode("\n", $errors));
                         }
                     }
-
                     $transaction->commit();
 
                     Yii::$app->session->remove('userProductIds_' . $user->id);
@@ -361,30 +365,33 @@ class UserController extends Controller
                 } catch (\Exception $e) {
                     $transaction->rollBack();
                     Yii::$app->session->addFlash('error', $e->getMessage());
+
+                    $modelsForView = $modelsToSave;
                 }
             } else {
-                Yii::$app->session->addFlash('error', 'Please correct the errors below.');
+                $modelsForView = $modelsToSave;
+                $errorMessages = [];
+                foreach ($modelsToSave as $i => $model) {
+                    if ($model->hasErrors()) {
+                        $errorMessages[] = "Item " . ($i + 1) . ": " . implode(', ', $model->getFirstErrors());
+                    }
+                }
+                Yii::$app->session->addFlash('error', implode('<br>', $errorMessages));
             }
         }
-        $products = InsuranceProduct::find()->where(['status' => InsuranceProduct::STATUS_ACTIVE])->all();
-        $companies = Company::find()->where(['status' => [Company::STATUS_ACTIVE, Company::STATUS_INACTIVE]])->all();
-        $regions = HandbookFondRegion::getTerritoryList();
 
-        $userProducts = \yii\helpers\ArrayHelper::index($user->userProducts, 'id');
-        $existingIds = array_keys(
-            $userProducts
-        );
-        Yii::$app->session->set('userProductIds_' . $user->id, $existingIds);
+        $products = InsuranceProduct::find()->where(['status' => InsuranceProduct::STATUS_ACTIVE])->all();
+        $companies = Company::find()->where(['status' => Company::STATUS_ACTIVE])->all();
+        $regions = HandbookFondRegion::getTerritoryList();
 
         return $this->render('update-products', [
             'user' => $user,
-            'modelsUserProduct' => (empty($modelsForView)) ? [new UserProduct()] : array_values($modelsForView),
+            'modelsUserProduct' => $modelsForView,
             'products' => \yii\helpers\ArrayHelper::map($products, 'id', 'subtitle'),
             'companies' => \yii\helpers\ArrayHelper::map($companies, 'id', 'name'),
             'regions' => $regions,
         ]);
     }
-
     /**
      * Ko'p karta saqlash - oddiy va ishonchli
      */
