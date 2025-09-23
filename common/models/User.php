@@ -123,6 +123,17 @@ class User extends ActiveRecord implements IdentityInterface
             ['status', 'in', 'range' => [self::STATUS_ACTIVE, self::STATUS_INACTIVE, self::STATUS_DELETED]],
         ];
     }
+
+    public function attributeLabels()
+    {
+        return [
+            'first_name' => Yii::t('backend', 'First Name'),
+            'last_name' => Yii::t('backend', 'Last Name'),
+            'phone' => Yii::t('backend', 'Phone'),
+            'status' => Yii::t('backend', 'Status'),
+            'created_at' => Yii::t('backend', 'Created At'),
+        ];
+    }
     public function getUserFiles()
     {
         return $this->hasMany(UserFiles::class, ['user_id' => 'id']);
