@@ -316,6 +316,17 @@ class OsgoController extends ActiveController
         }
         return _response_out(Yii::t('policy','Something went wrong'),[],false,500);
     }
+    protected function prepareCalculateDate(Company $company,$prem,$params): array
+    {
+        return [
+            'prem' => $prem,
+            'id' => $company->id,
+            'logo' => !empty($company->logo) ? removeFirstSlash($company->logo) : '',
+            'short_name' => $company->name ?? '',
+            'full_name' => $company->full_name ?? ''
+        ];
+    }
+
 
     public function actionPassportBirthDate()
     {
