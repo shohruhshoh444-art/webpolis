@@ -16,7 +16,7 @@ OsgoAsset::register($this);
 
 //$this->title = !empty($modelPage->meta_title) ? $modelPage->meta_title : Yii::t('policy','Оформление полиса ОСГОВТС (ОСАГО)');
 $this->title = Yii::t('policy', 'Оформление полиса ОСГОВТС (ОСАГО)');
-$this->params['breadcrumbs'][] = !empty($modelPage->name) ? $modelPage->name : Yii::t('policy', 'Оформление полиса ОСГОВТС (ОСАГО)');
+$this->params['breadcrumbs'][] = Yii::t('policy', 'Оформление полиса ОСГОВТС (ОСАГО)');
 
 $this->params['meta_type'] = 'page';
 $this->params['meta_url'] = Yii::$app->request->hostInfo . \yii\helpers\Url::current();

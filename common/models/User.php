@@ -129,9 +129,18 @@ class User extends ActiveRecord implements IdentityInterface
         return [
             'first_name' => Yii::t('backend', 'First Name'),
             'last_name' => Yii::t('backend', 'Last Name'),
+            'middle_name' => Yii::t('backend', 'Middle Name'),
+            'birthday_date' => Yii::t('backend', 'Birthday Name'),
             'phone' => Yii::t('backend', 'Phone'),
+            'latitude' => Yii::t('backend', 'Latitude'),
+            'longitude' => Yii::t('backend', 'Longitude'),
+            'address' => Yii::t('backend', 'Address'),
+            'pass_series' => Yii::t('backend', 'Pass Series'),
+            'pass_number' => Yii::t('backend', 'Pass Number'),
             'status' => Yii::t('backend', 'Status'),
+            'username' => Yii::t('backend', 'Username'),
             'created_at' => Yii::t('backend', 'Created At'),
+            'updated_at' => Yii::t('backend', 'Updated At'),
         ];
     }
     public function getUserFiles()

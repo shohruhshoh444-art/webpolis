@@ -46,7 +46,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             $full_str = '+' . $model->phone;
                             return mask_to_phone_format($full_str);
                         }
-                        return '<span class="text-muted">Telefon raqami kiritilmagan</span>';
+                        return '<span class="text-muted">'.Yii::t('backend','Telefon raqami kiritilmagan').'</span>';
                     },
                 ],
                 'first_name',
@@ -61,11 +61,13 @@ $this->params['breadcrumbs'][] = $this->title;
                 'username',
                 [
                     'attribute' => 'regionName',
+                    'label' => Yii::t('backend', 'Hudud nomi'),
                     'format' => 'raw',
                     'value' => $model->getRegionName(),
                 ],
                 [
                     'attribute' => 'districtName',
+                    'label' => Yii::t('backend', 'Tuman nomi'),
                     'format' => 'raw',
                     'value' => $model->getDistrictName(),
                 ],
