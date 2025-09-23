@@ -385,7 +385,7 @@ class OsgoController extends ActiveController
                 'pass_number' => $params['passportNumber'],
             ];
 
-            $data2 = Provider::_getPassPersonalIDData($_params2);
+            $data2 = Provider::_getPassPersonalIDDataKSV2($_params2);
             if (empty($data2['ERROR_MESSAGE']) && !($data2['ERROR'] > 0) && !empty($data2['LAST_NAME_LATIN']) && !empty($data2['FIRST_NAME_LATIN']) && !empty($data2['MIDDLE_NAME_LATIN']))
             {
                 $response = array_merge($response,[
@@ -394,7 +394,7 @@ class OsgoController extends ActiveController
                     'ISPENSIONER' => !empty($data2['ISPENSIONER']) ? (string)$data2['ISPENSIONER'] : '',
                     'ADDRESS' => !empty($data2['ADDRESS']) ? $data2['ADDRESS'] : '',
                 ]);
-                $data3 = Provider::_getDriverLicenseData($_params2);
+                $data3 = Provider::_getDriverLicenseDataKSV2($_params2);
                 if (empty($data3['ERROR_MESSAGE']) && !($data3['ERROR'] > 0) && !empty($data3['LICENSE_SERIA']) && !empty($data3['LICENSE_NUMBER']) && !empty($data3['ISSUE_DATE']))
                 {
                     $response = array_merge($response,[
