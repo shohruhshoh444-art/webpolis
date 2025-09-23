@@ -56,7 +56,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 'filter' => User::getStatusArray(),
             ],
             [
-                'label' => 'Agentlar soni',
+                'label' => Yii::t('backend', 'Agentlar soni'),
                 'format' => 'raw',
                 'value' => function (User $data) {
                     // YANGI KOD (TO'G'RI):

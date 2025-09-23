@@ -25,7 +25,7 @@ if ($user && $user->district_id) {
 $latestPost = null;
 
 if ($regionId) {
-    $latestPost = Posts::find()
+    $latestPosts = Posts::find()
         ->joinWith(['postCategory', 'postRegions'])
         ->where(['post_categories.key' => 'elon'])
         ->andWhere(['posts.status' => 1])
@@ -37,12 +37,18 @@ if ($regionId) {
         ])
         ->andWhere(['post_regions.regions' => $regionId])
         ->orderBy(['posts.id' => SORT_DESC])
-        ->one();
+        ->limit(5)
+        ->all();
 }
 
 
 
-$marqueeText = $latestPost ? $latestPost->title : '';
+$marqueeText = '';
+if (!empty($latestPosts)) {
+    $titles = array_map(fn($post) => '<span style="margin-right:30px;">' . Html::encode($post->title) . '</span>', $latestPosts);
+    $marqueeText = implode('', $titles);
+}
+
 ?>
 
 <header class="main-header">
@@ -60,7 +66,7 @@ $marqueeText = $latestPost ? $latestPost->title : '';
         ]) ?>
         <?php if (!empty($marqueeText)): ?>
             <li class="marquee-container" style="flex-grow: 1; display: flex; align-items: center; margin: 0 15px;">
-                <marquee style="color: #fff; font-weight: bold;"><?= Html::encode($marqueeText) ?></marquee>
+                <marquee style="color: #fff; font-weight: bold;"><?= $marqueeText ?></marquee>
             </li>
         <?php endif; ?>
         <div class="navbar-custom-menu">

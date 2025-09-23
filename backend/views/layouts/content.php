@@ -22,5 +22,5 @@ use backend\widgets\AlertGrowl;
 </div>
 
 <footer class="main-footer">
-    <strong>&copy; <?= Yii::$app->name; ?> <?= date('Y') ?>.</strong> All rights reserved.
+    <strong>&copy; <?= Yii::$app->name; ?> <?= date('Y') ?>.</strong> <?=Yii::t('backend','All rights reserved.')?>
 </footer>
