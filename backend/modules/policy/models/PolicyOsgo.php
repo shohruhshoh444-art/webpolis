@@ -457,6 +457,18 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                         return ($('#owner_fy').val() == 0);
                     }"
             ],
+            [
+                'owner_address',
+                'required',
+                'message' => Yii::t('validation', 'Необходимо заполнить'),
+                'on' => self::SCENARIO_SITE_STEP_FORM,
+                'when' => function ($model) {
+                    return $model->owner_fy || $model->owner_is_applicant;
+                },
+                'whenClient' => "function (attribute, value) {
+        return ($('#owner_fy').val() == 1);
+    }"
+            ],
             [['product_type',], 'default', 'value' => self::DEFAULT_PRODUCT_TYPE],
             [
                 ['app_phone'],

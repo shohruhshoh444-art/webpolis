@@ -130,7 +130,7 @@ class User extends ActiveRecord implements IdentityInterface
             'first_name' => Yii::t('backend', 'First Name'),
             'last_name' => Yii::t('backend', 'Last Name'),
             'middle_name' => Yii::t('backend', 'Middle Name'),
-            'birthday_date' => Yii::t('backend', 'Birthday Name'),
+            'birth_date' => Yii::t('backend', 'Birthday Date'),
             'phone' => Yii::t('backend', 'Phone'),
             'latitude' => Yii::t('backend', 'Latitude'),
             'longitude' => Yii::t('backend', 'Longitude'),
