@@ -5152,6 +5152,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'period_id' => PolicyOsgo::PERIOD_12_MONTH,
             'start_date' => !empty($params['contract_begin']) ? date('d.m.Y',strtotime($params['contract_begin'])) : null,
             'opl_type' => $params['opl_type'] ?? null,
+            'discount_id' => $params['discount'] ?? self::DEFAULT_DISCOUNT,
         ];
     }
 
