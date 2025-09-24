@@ -361,7 +361,7 @@ class OsgoController extends ActiveController
             'vehicle_gov_number' => $params['govNumber'],
         ];
         $data = Provider::_getTechPassData($_params);
-        if(empty($data['ERROR_MESSAGE']) && $data['ERROR'] == 0 && $data['MODEL_NAME'])
+        if (!empty($data) && is_array($data) && empty($data['ERROR']))
         {
             foreach ($data as &$value) {
                 $value = (string) $value;
