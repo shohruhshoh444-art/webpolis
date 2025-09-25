@@ -1251,6 +1251,19 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
         return $arr;
     }
+    public function _getCarRegionIdByNumber($auto_number)
+    {
+        $prefix = _getCarAutoNumberPrefix($auto_number);
+
+        foreach (_getRegionInfoList() as $regionId => $info) {
+            if (in_array($prefix, $info['auto_numbers'])) {
+                return $regionId;
+            }
+        }
+
+        return null;
+    }
+
 
     /**
      * @param $item
@@ -2385,12 +2398,14 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         ];
         $data['details'] = $details;
 
+        $regionId = $this->_getCarRegionIdByNumber($this->vehicle_gov_number);
+
         $cost = [
             'discountId' => $this->owner_is_pensioner,
             'discountSum' => ($this->owner_is_pensioner == self::DISCOUNT_TYPE_PENSIONER) ? ($this->amount_uzs / 2) : 0,
             'insurancePremium' => $this->amount_uzs,
             'sumInsured' => PolicyOsgo::INSURANCE_SUM,
-            'useTerritoryId' => $this->_getUseTerritoryId(),
+            'useTerritoryId' => $this->_getUseTerritoryId($regionId),
             'commission' => '10000',
             'insurancePremiumPaidToInsurer' => $this->amount_uzs,
             'contractTermConclusionId' => $this->getTermConclusionIdPeriodNapp(),
