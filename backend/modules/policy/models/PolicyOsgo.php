@@ -3149,13 +3149,14 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'period' => $this->getPeriodAlskom(),
         ];
         $data['details'] = $details;
+        $regionId = $this->_getCarRegionIdByNumber($this->vehicle_gov_number);
 
         $cost = [
             'discountId' => $this->owner_is_pensioner,
             'insurancePremium' => $this->amount_uzs,
             'insuranceLiability' => PolicyOsgo::INSURANCE_SUM,
-            'useTerritoryId' => $this->_getUseTerritoryId(),
-        ];
+            'useTerritoryId' => $this->_getUseTerritoryId($regionId),
+            ];
         $data['cost'] = $cost;
 
         $drivers = [];
