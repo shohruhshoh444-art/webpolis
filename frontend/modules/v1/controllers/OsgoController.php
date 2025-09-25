@@ -100,21 +100,22 @@ class OsgoController extends ActiveController
             $response = [
                 'order_id' => intval($model->ins_anketa_id),
                 'payment_summa' => intval($model->policyOrder->totalAmountPolicy),
-                'payme_generate_link' => PaymeController::generatePayLink(_model_encrypt($model)),
-                'click_generate_link' => ClickController::generatePayLink(_model_encrypt($model))
+                'payme_generate_link' => $model->policyOrder->getPaymentPaymeLink(),
+                'click_generate_link' => $model->policyOrder->getPaymentClickLink(),
+                'paynet_generate_link' => $model->policyOrder->getPaymentPaynetLink(),
+                'uzum_generate_link' => $model->policyOrder->getPaymentUzumLink(),
+                'multicard_generate_link' => '',
             ];
             if (LOG_DEBUG_SITE) {
-                set_history($params, $response,'api_v2_osgo_actionCreate_res_saved');
+                set_history($params, $response,'api_v1_osgo_actionCreate_res_saved');
             }
             $model->refresh();
-            Notification::setNotificationForPolisCreateAnketa('Osgo',$model->id,$model->formName(),$model->ins_anketa_id);
             return _response_out('Create Anketa',$response);
         }else{
             debuggerTelegram("v2 osago create  ".\Yii::$app->name,$params,$err_mess);
             return _response_out(is_array($err_mess) ? getFirstErrorMessage($err_mess) : $err_mess,$err_mess,false,422);
         }
     }
-
     /**
      *
      *
@@ -360,7 +361,7 @@ class OsgoController extends ActiveController
             'vehicle_gov_number' => $params['govNumber'],
         ];
         $data = Provider::_getTechPassData($_params);
-        if(empty($data['ERROR_MESSAGE']) && $data['ERROR'] == 0 && $data['MODEL_NAME'])
+        if (!empty($data) && is_array($data) && empty($data['ERROR']))
         {
             foreach ($data as &$value) {
                 $value = (string) $value;
