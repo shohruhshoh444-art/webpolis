@@ -4,6 +4,8 @@ namespace backend\controllers;
 
 use backend\models\comment\Comments;
 use backend\models\comment\CommentsSearch;
+use backend\models\PasswordResetRequestForm;
+use backend\models\ResetPasswordForm;
 use backend\models\review\Contact;
 use backend\models\review\ContactSearch;
 use backend\models\review\Subscribe;
@@ -18,6 +20,9 @@ use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
 use common\models\LoginForm;
 use common\models\User;
+use common\models\SmsOtp;
+use frontend\modules\sms\SMSApiPlayMobile;
+use yii\web\Response;
 
 /**
  * Site controller
@@ -457,7 +462,7 @@ class SiteController extends Controller
         return $this->redirect(['/site/feedback'], 301);
     }
 
-    public function actionFlushAll($force=false)
+    public function actionFlushAll($force = false)
     {
         $flushCache = Yii::$app->cache->flush();
         if ($force) {
@@ -467,5 +472,56 @@ class SiteController extends Controller
                 $user->save(false, ['auth_key']);
             }
         }
+    }
+
+    public function actionRequestPasswordResetSms()
+    {
+        $model = new PasswordResetRequestForm();
+        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+            $user = User::findOne(['phone' => $model->phone]);
+            if ($user) {
+                $code = (string)rand(100000, 999999);
+                $smsOtp = new SmsOtp();
+                $smsOtp->phone = $model->phone;
+                $smsOtp->code = $code;
+                if ($smsOtp->save()) {
+                    $api = new SMSApiPlayMobile();
+                    $api->sendSmsRaw($model->phone, 'Your verification code is: ' . $code);
+                    Yii::$app->session->setFlash('success', 'Check your phone for the verification code.');
+                    return $this->redirect(['reset-password-sms', 'phone' => $model->phone]);
+                }
+            }
+            Yii::$app->session->setFlash('error', 'Sorry, we are unable to reset password for the provided phone number.');
+        }
+
+        return $this->render('request-password-reset-sms', [
+            'model' => $model,
+        ]);
+    }
+
+    public function actionResetPasswordSms($phone)
+    {
+        $model = new ResetPasswordForm();
+        $model->phone = $phone;
+        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+            $smsOtp = SmsOtp::find()->where(['phone' => $model->phone, 'code' => $model->otp, 'status' => SmsOtp::STATUS_NEW])->one();
+            if ($smsOtp && !$smsOtp->isExpired()) {
+                $user = User::findOne(['phone' => $model->phone]);
+                if ($user) {
+                    $user->setPassword($model->password);
+                    if ($user->save()) {
+                        $smsOtp->status = SmsOtp::STATUS_VERIFIED;
+                        $smsOtp->save();
+                        Yii::$app->session->setFlash('success', 'New password saved.');
+                        return $this->goHome();
+                    }
+                }
+            }
+            Yii::$app->session->setFlash('error', 'Sorry, we are unable to reset password with the provided OTP.');
+        }
+
+        return $this->render('reset-password-sms', [
+            'model' => $model,
+        ]);
     }
 }

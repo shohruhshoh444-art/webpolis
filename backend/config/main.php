@@ -165,6 +165,8 @@ return [
             'site/login',
             'site/logout',
             'site/error',
+            'site/request-password-reset-sms',
+            'site/reset-password-sms',
             'telegram/handler/index',
         ]
     ],
