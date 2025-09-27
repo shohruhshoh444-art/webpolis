@@ -12,7 +12,8 @@ use wbraganca\dynamicform\DynamicFormWidget;
 
 $js = <<<JS
     $('.dynamicform_wrapper').on('afterInsert', function(e, item) {
-        $(item).find('input[type="hidden"][name$="[id]"]').remove();
+        $(item).find('input[name$="[id]"]').val('');
+        $(item).find('.card-header h6').text('Product (New)');
     });
 JS;
 
@@ -34,6 +35,7 @@ $this->registerJs($js);
                 'model' => $modelsUserProduct[0],
                 'formId' => 'dynamic-form',
                 'formFields' => [
+                    'id',
                     'product_id',
                     'company_id',
                     'region_id',
@@ -46,15 +48,23 @@ $this->registerJs($js);
                     <div class="item mb-4">
                         <div class="card border-left-primary">
                             <div class="card-header d-flex justify-content-between align-items-center">
-                                <h6 class="m-0 font-weight-bold text-primary"><?= Yii::t('backend', 'Product') ?></h6>
-                                <button type="button" class="remove-item btn btn-danger btn-sm"><i class="fas fa-minus"></i></button>
+                                <h6 class="m-0 font-weight-bold text-primary">
+                                    <?= Yii::t('backend', 'Product') ?>
+                                    <?php if (!$modelUserProduct->isNewRecord): ?>
+                                        (ID: <?= $modelUserProduct->id ?>)
+                                    <?php else: ?>
+                                        (New) [Index: <?= $i ?>]
+                                    <?php endif; ?>
+                                </h6>
+                                <button type="button" class="remove-item btn btn-danger btn-sm">
+                                    <i class="fas fa-minus"></i>
+                                </button>
                             </div>
                             <div class="card-body">
                                 <?php
-                                if (!$modelUserProduct->isNewRecord) {
-                                    echo Html::activeHiddenInput($modelUserProduct, "[{$i}]id");
-                                }
+                                echo Html::activeHiddenInput($modelUserProduct, "[{$i}]id");
                                 ?>
+
 
                                 <div class="row g-3">
                                     <div class="col-md-6 col-lg-3">
@@ -91,7 +101,6 @@ $this->registerJs($js);
                                         <div class="form-group">
                                             <label class="form-label fw-semibold">
                                                 <?= Yii::t('backend', 'Region') ?>
-
                                             </label>
                                             <?= $form->field($modelUserProduct, "[{$i}]region_id", [
                                                 'template' => '{input}{error}',
@@ -143,5 +152,4 @@ $this->registerJs($js);
 
         <?php ActiveForm::end(); ?>
     </div>
-
 </div>

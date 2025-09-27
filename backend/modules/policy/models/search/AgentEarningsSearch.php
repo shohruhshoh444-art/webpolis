@@ -117,7 +117,7 @@ class AgentEarningsSearch extends Model
 
         return new ArrayDataProvider([
             'allModels' => $data,
-            'pagination' => ['pageSize' => 100],
+            'pagination' => ['pageSize' => 50],
         ]);
     }
 

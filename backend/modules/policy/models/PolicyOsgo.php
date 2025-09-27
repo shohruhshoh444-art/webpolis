@@ -384,7 +384,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         return [
             [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'driver_limit_id',], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC_FRONT, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['vehicle_type_id', '_use_territory_id', 'region_id', 'period_id', 'driver_limit_id', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC, 'message' => Yii::t('validation', 'Необходимо заполнить')],
-            [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'tech_pass_issue_date', 'vehicle_marka_id', 'vehicle_model_name', 'vehicle_issue_year', 'driver_limit_id', 'vehicle_body_number', 'vehicle_engine_number', 'vehicle_type_id', 'region_id', 'owner_fy', 'owner_birthday', 'owner_first_name', 'owner_last_name', 'owner_middle_name', 'owner_region', 'owner_district', 'app_phone', 'company_id', 'amount_uzs', 'start_date'], 'required', 'on' => self::SCENARIO_SITE_API, 'message' => Yii::t('validation', 'Необходимо заполнить')],
+            [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'tech_pass_issue_date',  'vehicle_model_name', 'vehicle_issue_year', 'driver_limit_id', 'vehicle_body_number', 'vehicle_engine_number', 'vehicle_type_id', 'region_id', 'owner_fy', 'owner_birthday', 'owner_first_name', 'owner_last_name', 'owner_middle_name', 'owner_region', 'owner_district', 'app_phone', 'company_id', 'amount_uzs', 'start_date'], 'required', 'on' => self::SCENARIO_SITE_API, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'vehicle_model_name', 'vehicle_type_id', 'region_id', 'vehicle_issue_year', 'app_phone', 'period', 'owner_address', 'owner_orgname', 'vehicle_seats_count', 'start_date', 'end_date', 'license_seria', 'license_number', 'license_begindate', 'license_enddate', 'license_typecode',], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['start_date', 'end_date', 'created_by'], 'safe', 'on' => self::SCENARIO_SITE_STEP_FORM],
             [['owner_inn', 'owner_orgname', 'owner_address', 'owner_region', 'owner_district', 'owner_oked', 'org_okonx', 'org_annual_salary', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOR_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
@@ -457,6 +457,18 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                         return ($('#owner_fy').val() == 0);
                     }"
             ],
+            [
+                'owner_address',
+                'required',
+                'message' => Yii::t('validation', 'Необходимо заполнить'),
+                'on' => self::SCENARIO_SITE_STEP_FORM,
+                'when' => function ($model) {
+                    return $model->owner_fy || $model->owner_is_applicant;
+                },
+                'whenClient' => "function (attribute, value) {
+        return ($('#owner_fy').val() == 1);
+    }"
+            ],
             [['product_type',], 'default', 'value' => self::DEFAULT_PRODUCT_TYPE],
             [
                 ['app_phone'],
@@ -485,12 +497,12 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             [['owner_is_pensioner',], 'default', 'value' => self::DEFAULT_OWNER_IS_PENSIONER],
             [['status',], 'default', 'value' => self::STATUS_NEW],
             [['amount_uzs', 'amount_usd'], 'number'],
-            [['period_id', 'driver_limit_id', 'discount_id', 'citizenship_id', 'legal_type', 'vehicle_marka_id', 'vehicle_model_id', 'vehicle_issue_year', 'ins_anketa_id', 'ins_policy_id', 'status', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
+            [['period_id', 'driver_limit_id', 'discount_id', 'citizenship_id', 'legal_type', 'vehicle_model_id', 'vehicle_issue_year', 'ins_anketa_id', 'ins_policy_id', 'status', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
             [['owner_is_applicant',], 'integer', 'except' => self::SCENARIO_SITE_STEP_OSGOR_FORM],
             [['uuid_fond', 'ins_log'], 'string'],
             [['policy_series', 'policy_number', 'owner_orgname', 'owner_first_name', 'owner_last_name', 'owner_middle_name', 'owner_pinfl', 'owner_inn', 'owner_pass_sery', 'owner_pass_num', 'owner_pass_issued_by', 'app_first_name', 'app_last_name', 'app_middle_name', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_pass_issued_by', 'app_phone', 'app_email', 'app_address', 'app_gender', 'vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'vehicle_model_name', 'vehicle_body_number', 'vehicle_engine_number', 'source'], 'string', 'max' => 255],
 
-            [['region_id', 'created_by', 'accident_id', 'okonx_list', 'product_type', 'owner_address', 'vehicle_seats_count', 'period'], 'safe'],
+            [['region_id', 'created_by', 'accident_id', 'okonx_list', 'product_type', 'owner_address', 'vehicle_seats_count', 'period', 'vehicle_marka_id', ], 'safe'],
 
             ['offer', 'boolean'],
             ['offer', 'required', 'requiredValue' => true, 'message' => Yii::t('validation', 'Это поле обязательно для заполнения.'), 'on' => self::SCENARIO_SITE_STEP_CALC],
@@ -1066,6 +1078,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 if (!empty($data['insurance_premium'])) {
                     $response = $data;
                     $response['prem'] = $data['insurance_premium'];
+                    $prem = $data['insurance_premium'];
                     $this->_policy_price_uzs = !empty($data['insurance_premium']) ? $data['insurance_premium'] : 0;
                     $this->amount_uzs = !empty($data['insurance_premium']) ? $data['insurance_premium'] : 0;
                     $this->_policy_price_usd = !empty($data['response']['fullprice']['price']) ? $data['response']['fullprice']['price'] : 0;
@@ -1231,11 +1244,26 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
         if (!empty($item)) {
             return !empty($arr[$item]) ? $arr[$item] : $item;
-        } else {
+        } elseif (!empty($this->region_id)) {
             return !empty($arr[$this->region_id]) ? $arr[$this->region_id] : $this->region_id;
+        } elseif (!empty($this->owner_region) && ($region = HandbookFondRegion::_getByInsId($this->owner_region))) {
+            return !empty($arr[$region->territory_id]) ? $arr[$region->territory_id] : $this->region_id;
         }
         return $arr;
     }
+    public function _getCarRegionIdByNumber($auto_number)
+    {
+        $prefix = _getCarAutoNumberPrefix($auto_number);
+
+        foreach (_getRegionInfoList() as $regionId => $info) {
+            if (in_array($prefix, $info['auto_numbers'])) {
+                return $regionId;
+            }
+        }
+
+        return null;
+    }
+
 
     /**
      * @param $item
@@ -1695,7 +1723,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      */
     public function confirmPayment()
     {
-        //        $this->sendNewPolicyInfoMessage();
+                $this->sendNewPolicyInfoMessage();
         //        $this->policyAccident->savePolicy();
     }
 
@@ -1715,7 +1743,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $policy_pdf_link = null;
         $policy_number = !empty($this->fullPolicyNumber) ? $this->fullPolicyNumber : '<b>' . Yii::t('policy', 'Polis nomer topilmadi.') . '</b>';
         $policy_link = !empty($this->uuid_fond) ? '<a href="' . $this->downloadPolicyFondUrl . '?id=' . $this->uuid_fond . '">' . $policy_number . '</a>' : '<b>' . $policy_number . '</b>';
-        $policy_link_dw = !empty($this->uuid_fond) ? '<a href="' . $this->downloadPolicyFondUrl . '?id=' . $this->uuid_fond . '"><b>' . Yii::t('policy', 'Download policy') . '</b></a>' : null;
         $text = Yii::t('policy', "🌐 {website}.\n WEBPOLIS{buy_message}.\n Telefon: {phone}.\n Summasi: {amount_uzs} UZS.\n {payment_info}\n Polis: {policy}.\n Vaqti: {time}\n", [
             'website' => Yii::$app->name,
             'buy_message' => $only_bot ? '' : ' ' . Yii::t('policy', 'sotib olindi'),
@@ -1729,15 +1756,15 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         ]);
 
         if (!empty($this->botUser->status)) {
+            $policy_link_dw = !empty($this->uuid_fond) ? '<a href="' . $this->downloadPolicyPdfLocalUrl . '"><b>' . Yii::t('policy', 'Download policy') . '</b></a>' : '<a href="' . $this->downloadPolicyFondUrl . '?id=' . $this->uuid_fond . '"><b>' . Yii::t('policy', 'Download policy') . '</b></a>';
             $text_bot_user = $text;
             $bot_token = !empty(Yii::$app->params['tg.botTokenRobot']) ? Yii::$app->params['tg.botTokenRobot'] : null;
             if (!empty($policy_link_dw)) {
                 $text_bot_user .= "\n💾 {$policy_link_dw}";
             }
             if (!empty($policy_pdf_link)) {
-                $res = sendTelegramData('sendDocument', [
+                $res = sendTelegramData('sendMessage', [
                     'chat_id' => $this->botUser->t_id,
-                    'document' => $policy_pdf_link,
                     'caption' => $text_bot_user,
                     'parse_mode' => 'HTML'
                 ], $bot_token, 'policy_buy_osgo_bot_user');
@@ -2371,12 +2398,14 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         ];
         $data['details'] = $details;
 
+        $regionId = $this->_getCarRegionIdByNumber($this->vehicle_gov_number);
+
         $cost = [
             'discountId' => $this->owner_is_pensioner,
             'discountSum' => ($this->owner_is_pensioner == self::DISCOUNT_TYPE_PENSIONER) ? ($this->amount_uzs / 2) : 0,
             'insurancePremium' => $this->amount_uzs,
             'sumInsured' => PolicyOsgo::INSURANCE_SUM,
-            'useTerritoryId' => $this->_getUseTerritoryId(),
+            'useTerritoryId' => $this->_getUseTerritoryId($regionId),
             'commission' => '10000',
             'insurancePremiumPaidToInsurer' => $this->amount_uzs,
             'contractTermConclusionId' => $this->getTermConclusionIdPeriodNapp(),
@@ -2492,7 +2521,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $session->addFlash('error', $title);
                 //                    throw new BadRequestHttpException($title);
 
-            } elseif (empty($data['error']) && !empty($data['message'])) {
+            } elseif (!empty($data['result']) && !empty($data['result_message'])) {
                 $this->ins_log = json_encode($data);
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
@@ -2503,7 +2532,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                         $session->addFlash('error', _generate_error($this->errors));
                     }
                 }
-                $title = $data['message'];
+                $title = $data['result_message'];
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik error_message bor');
                 $this->_tmp_message = $title;
                 //                    _send_error($titleLog, json_encode($data,JSON_UNESCAPED_UNICODE));
@@ -3120,13 +3149,14 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'period' => $this->getPeriodAlskom(),
         ];
         $data['details'] = $details;
+        $regionId = $this->_getCarRegionIdByNumber($this->vehicle_gov_number);
 
         $cost = [
             'discountId' => $this->owner_is_pensioner,
             'insurancePremium' => $this->amount_uzs,
             'insuranceLiability' => PolicyOsgo::INSURANCE_SUM,
-            'useTerritoryId' => $this->_getUseTerritoryId(),
-        ];
+            'useTerritoryId' => $this->_getUseTerritoryId($regionId),
+            ];
         $data['cost'] = $cost;
 
         $drivers = [];
@@ -3341,6 +3371,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
         $this->vehicle_gov_number = preg_replace('/\s+/', '', $this->vehicle_gov_number);
 
+        if (empty($this->region_id) && !empty($this->owner_region) && ($region = HandbookFondRegion::_getByInsId($this->owner_region))) {
+            $this->region_id = !empty($region->territory_id) ? $region->territory_id : $this->region_id;
+        }
+
+
         if ($insert && empty($this->ref_user_id)) {
 
             // REFERRAL USERNI ANIQLASH
@@ -3508,6 +3543,13 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     const STATUS_ACTIVE = 1;
     const STATUS_GIVEN = 2;
     const STATUS_BRACKED = 3;
+    const STATUS_LOST = 4;
+    const STATUS_DUPLICATE = 5;
+    const STATUS_CONFIRMED = 6;
+    const STATUS_NOT_CONFIRMED = 7;
+    const STATUS_DISCONTINUED = 8;
+    const STATUS_REPLACEMENT = 9;
+    const STATUS_CANCELED = 10;
 
     /**
      * Status Array
@@ -4789,8 +4831,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     {
         $data = [
             self::VEHICLE_OWNER_TYPE_SPECIAL => Yii::t('policy', "Maxsus texnika"),
-            self::VEHICLE_OWNER_TYPE_LBG_SP => Yii::t('policy', "СП, ЛБП, ИП ёки посольство"),
-            self::VEHICLE_OWNER_TYPE_FOREIGN => Yii::t('policy', "чет эл ёки мудофа"),
+//            self::VEHICLE_OWNER_TYPE_LBG_SP => Yii::t('policy', "СП, ЛБП, ИП ёки посольство"),
+//            self::VEHICLE_OWNER_TYPE_FOREIGN => Yii::t('policy', "чет эл ёки мудофа"),
         ];
 
         if (!empty($type)) {
@@ -5138,6 +5180,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'period_id' => PolicyOsgo::PERIOD_12_MONTH,
             'start_date' => !empty($params['contract_begin']) ? date('d.m.Y',strtotime($params['contract_begin'])) : null,
             'opl_type' => $params['opl_type'] ?? null,
+            'discount_id' => $params['discount'] ?? self::DEFAULT_DISCOUNT,
         ];
     }
 
@@ -5258,25 +5301,101 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      * @param $item
      * @return int|mixed|null
      */
-    public function getUseTerritoryIdByGovNum($item = null)
+
+
+    public function getDownloadLink(): ?string
     {
-        if ($this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_FOREIGN) {
-            return $this->region_id;
+        $policy_number = !empty($this->fullPolicyNumber) ? $this->fullPolicyNumber : '<b>'.Yii::t('policy', 'Polis nomer topilmadi.').'</b>';
+        if (!empty($this->uuid_fond)){
+            return '<a target="_blank" href="'.$this->getDownloadUrl().'">'.$policy_number.'</a>';
         }
-        $car_number_prefix = (!empty($item) && $this->vehicle_owner_type != self::VEHICLE_OWNER_TYPE_FOREIGN) ? _getCarAutoNumberPrefix($item) : 0;
-        $region_list_info = HandbookFondRegion::_getAllModelsList();
-
-        $_use_territory_id_by_car_number = null;
-        if (PolicyOsgo::CALC_TYPE_SECOND) {
-            foreach ($region_list_info as $_key => $region) {
-                if (in_array($car_number_prefix, explode(',', $region->car_number_prefixes))) {
-                    $_use_territory_id_by_car_number = $region->territory_id;
-                    break;
-                }
-            }
-        }
-
-        return $_use_territory_id_by_car_number ?? $this->region_id;
-
+        return null;
     }
+
+    public function getDownloadUrl(): ?string
+    {
+        if (!empty($this->uuid_fond)){
+            return ($this->updated_at < strtotime('2025-04-01' . ' 00:00:00')) ? 'http://polis.e-osgo.uz/site/export-to-pdf?id='.$this->uuid_fond : 'https://ersp.e-osgo.uz/site/export-to-pdf?id='.$this->uuid_fond;
+        }
+        return null;
+    }
+
+    public function getPayLink(): string
+    {
+        $h = _model_encrypt($this);
+        return '/policy/osgo/approve?h='.$h;
+    }
+
+    public static function cancelledPolicyStatusList(): array
+    {
+        return [
+            self::STATUS_DISCONTINUED,
+            self::STATUS_CANCELED,
+            self::STATUS_BRACKED,
+            self::STATUS_NOT_CONFIRMED
+        ];
+    }
+
+    public static function activePolicyStatus(): array
+    {
+        return [
+            self::STATUS_GIVEN,
+            self::STATUS_CONFIRMED,
+            self::STATUS_REPLACEMENT
+        ];
+    }
+
+    public function isActiveSaveButton()
+    {
+        return $this->owner_pass_sery && $this->owner_pass_num && $this->owner_pinfl;
+    }
+
+    public function isPolicyActive(): bool
+    {
+        if (!empty($this->end_date))
+        {
+            return (strtotime($this->end_date) > time() && $this->status == self::STATUS_GIVEN);
+        }
+        return false;
+    }
+
+    public function isPolicyPeriodActive(): bool
+    {
+        if (!empty($this->end_date))
+        {
+            return (strtotime($this->end_date) > time() );
+        }
+        return false;
+    }
+
+    public function getCarNumberWithoutRegionNumber(): ?string
+    {
+        if (empty($this->vehicle_gov_number))
+            return null;
+        $number = mb_substr(str_replace(' ', '', $this->vehicle_gov_number), -6);
+        $letters = str_split($number);
+        if (!is_numeric($letters[0]))
+        {
+            return mb_substr($number,0,1).' '.mb_substr($number,1,3).' '.mb_substr($number,-2);
+        } else {
+            return mb_substr($number,0,3). ' ' . mb_substr($number,-3);
+        }
+    }
+
+    public function getPolicyLeftDay()
+    {
+        return (!empty($this->end_date) && ($leftDay = strtotime($this->end_date) - time()) > 0) ? round($leftDay / (60 * 60 * 24)) : 0;
+    }
+
+    public function getCarRegionPrefix(): string
+    {
+        return mb_substr(str_replace(' ','',$this->vehicle_gov_number),0,2);
+    }
+
+    public function getLinkForPay(): string
+    {
+        return Url::to(['policy/osgo/pay','d' => _data_encrypt($this->id)]);
+    }
+
+
 }

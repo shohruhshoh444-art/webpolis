@@ -26,30 +26,36 @@ $companies = Company::find()->where(['status' => 1])->all();
 
             <?php $form = ActiveForm::begin(['id' => 'login-form']); ?>
 
-                <?= $form->field($model, 'username')->textInput([
-                    'autofocus' => true,
-                    'placeholder' => 'Telefon kiriting...',
-                    'class' => 'form-control'
-                ])->label(false) ?>
+            <?= $form->field($model, 'username')->textInput([
+                'autofocus' => true,
+                'placeholder' => 'Telefon kiriting...',
+                'class' => 'form-control'
+            ])->label(false) ?>
 
-                <?= $form->field($model, 'password')->passwordInput([
-                    'placeholder' => 'Parol kiriting...',
-                    'class' => 'form-control'
-                ])->label(false) ?>
+            <?= $form->field($model, 'password')->passwordInput([
+                'placeholder' => 'Parol kiriting...',
+                'class' => 'form-control'
+            ])->label(false) ?>
 
-                <div class="form-check mb-3" style="padding-left: 0">
-                    <?= $form->field($model, 'rememberMe')->checkbox() ?>
-                </div>
+            <div class="form-check mb-3" style="padding-left: 0">
+                <?= $form->field($model, 'rememberMe')->checkbox() ?>
+            </div>
 
-                <div class="form-group d-grid">
-                    <?= Html::submitButton('Kirish', ['class' => 'btn btn-secondary btn-block', 'name' => 'login-button']) ?>
-                </div>
+            <div style="color:#999;margin:1em 0">
+                <?= Yii::t('backend', 'If you forgot your password you can {resetLink}.', [
+                    'resetLink' => Html::a(Yii::t('backend', 'reset it'), ['site/request-password-reset-sms']),
+                ]) ?>
+            </div>
+
+            <div class="form-group d-grid">
+                <?= Html::submitButton('Kirish', ['class' => 'btn btn-secondary btn-block', 'name' => 'login-button']) ?>
+            </div>
 
             <?php ActiveForm::end(); ?>
 
             <div class="social-links">
-                <a href="https://t.me/+Bb1AbILVmmM0Yzgy" target="_blank" class="text-primary"><?=Yii::t('frontend','Telegram')?></a>
-                <a href="https://www.instagram.com/webpolis.uz" target="_blank" class="text-danger"><?=Yii::t('frontend','Instagram')?></a>
+                <a href="https://t.me/+Bb1AbILVmmM0Yzgy" target="_blank" class="text-primary"><?= Yii::t('frontend', 'Telegram') ?></a>
+                <a href="https://www.instagram.com/webpolis.uz" target="_blank" class="text-danger"><?= Yii::t('frontend', 'Instagram') ?></a>
                 <a href="tel:+998781200007" class="text-success">+998 (78) 120-00-07</a>
             </div>
             <div class="company-logos d-none">

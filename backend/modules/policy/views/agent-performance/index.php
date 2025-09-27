@@ -120,9 +120,11 @@ $gridColumns = [
         </div>
     </div>
 
-    <?= GridView::widget([
-        'dataProvider' => $dataProvider,
-        'columns' => $gridColumns,
-    ]); ?>
+    <div class="table-responsive">
+        <?= GridView::widget([
+            'dataProvider' => $dataProvider,
+            'columns' => $gridColumns,
+        ]); ?>
+    </div>
 
 </div>

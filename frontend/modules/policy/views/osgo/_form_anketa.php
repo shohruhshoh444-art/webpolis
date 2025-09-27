@@ -63,8 +63,17 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                         <div class="row">
                             <div id="owner-info" class="col-12">
                                 <div class="row  bg-white py-4 px-1 rounded-top-4">
-                                    <div class="col-12">
-                                        <h5 class="form-section-title mb-0 text-bold mb-2"><?= Yii::t('policy', 'Данные собственника транспортного средства') ?></h5>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h5 class="form-section-title mb-0 text-bold mb-2">
+                                                <?= Yii::t('policy', 'Данные собственника транспортного средства') ?>
+                                            </h5>
+                                        </div>
+                                        <div class="col-md-6 pb-3 d-flex justify-content-end align-items-end">
+                                            <a href="https://imei.customs.uz/form-tpo" class="link-primary text-center" target="_blank">
+                                                <?= Yii::t('policy', 'JSHSHIR orqali pasport malumotlarini qidirish') ?>
+                                            </a>
+                                        </div>
                                     </div>
                                     <div class="col-md-12 col-12 d-none">
                                         <div class="row ">
@@ -198,6 +207,18 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                 ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
                                             </div>
                                         </div>
+                                        <div class="row">
+                                            <div class="col-12 mt-2">
+                                                <?php $label = $model->getAttributeLabel('owner_address');?>
+                                                <?= $form->field($model, 'owner_address', ['options' => ['class' => 'form-group']])
+                                                    ->textInput(['type' => 'text',
+                                                        'maxlength' => true,
+                                                        'autocomplete' => 'off',
+                                                        'class' => 'field__input form-control',
+                                                        'oninput' => 'this.value = this.value.toUpperCase()',
+                                                    ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
+                                            </div>
+                                        </div>
                                     </div>
                                     <?php if (!empty($model->company_id) && count($model->_getPeriodListByCompany($model->company_id))>1):?>
                                         <div class="col-md-12 col-12">
@@ -232,6 +253,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                     echo Html::activeHiddenInput($model, "app_pinfl");
                                                     echo Html::activeHiddenInput($model, "app_region");
                                                     echo Html::activeHiddenInput($model, "app_district");
+                                                    echo Html::activeHiddenInput($model, "vehicle_type_id");
                                                     ?>
 
                                                 </div>

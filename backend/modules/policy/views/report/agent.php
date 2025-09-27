@@ -8,6 +8,7 @@ use kartik\daterange\DateRangePicker;
 use yii\helpers\ArrayHelper;
 use backend\modules\policy\models\search\AgentEarningsSearch;
 use common\models\User;
+use backend\models\ads\Ads;
 
 /** @var yii\web\View $this */
 /** @var \backend\modules\policy\models\search\AgentEarningsSearch $searchModel */
@@ -80,6 +81,17 @@ $this->params['breadcrumbs'][] = $this->title;
                 return $user ? $user->getFullName() : $model['agent_id'];
             },
             'filter' => AgentEarningsSearch::getAgentsList(),
+        ],
+        [
+            'label' => Yii::t('backend', 'Has Active Ads'),
+            'value' => function ($model) {
+                $hasActiveAds = Ads::find()
+                    ->where(['agent_id' => $model['agent_id']])
+                    ->andWhere(['is_active' => true])
+                    ->andWhere(['or', ['finish_date' => null], ['>=', 'finish_date', new \yii\db\Expression('NOW()')]])
+                    ->exists();
+                return $hasActiveAds ? Yii::t('backend', 'Ad exists') : '';
+            },
         ],
     ];
 
@@ -161,10 +173,12 @@ $this->params['breadcrumbs'][] = $this->title;
     ]);
     ?>
 
-    <?= GridView::widget([
-        'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
-        'showFooter' => true, // Footer faollashtiriladi
-        'columns' => $columns,
-    ]); ?>
+    <div class="table-responsive">
+        <?= GridView::widget([
+            'dataProvider' => $dataProvider,
+            'filterModel' => $searchModel,
+            'showFooter' => false, // Footer faollashtiriladi
+            'columns' => $columns,
+        ]); ?>
+    </div>
 </div>

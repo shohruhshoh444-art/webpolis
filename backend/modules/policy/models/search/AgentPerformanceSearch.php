@@ -28,6 +28,31 @@ class AgentPerformanceSearch extends Model
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
+            'sort'=> [
+                'defaultOrder' => [
+                    'last_name' => SORT_ASC,
+                    'first_name' => SORT_ASC,
+                    'middle_name' => SORT_ASC,
+                ],
+                'attributes' => [
+                    'last_name' => [
+                        'asc' => ['u.last_name' => SORT_ASC],
+                        'desc' => ['u.last_name' => SORT_DESC],
+                    ],
+                    'first_name' => [
+                        'asc' => ['u.first_name' => SORT_ASC],
+                        'desc' => ['u.first_name' => SORT_DESC],
+                    ],
+                    'middle_name' => [
+                        'asc' => ['u.middle_name' => SORT_ASC],
+                        'desc' => ['u.middle_name' => SORT_DESC],
+                    ],
+                    'phone' => [
+                        'asc' => ['u.phone' => SORT_ASC],
+                        'desc' => ['u.phone' => SORT_DESC],
+                    ],
+                ],
+            ],
         ]);
 
         $this->load($params);
@@ -64,28 +89,34 @@ class AgentPerformanceSearch extends Model
 
     public function getRentsAmount($startDate, $endDate)
     {
+        $endDate .= ' 23:59:59';
         return PolicyOrder::find()
             ->select('SUM(total_amount)')
             ->where('user_id = u.id')
             ->andWhere(['type' => 'rent'])
-            ->andWhere(['!=', 'status', PaymentTransaction::STATUS_PAYMENT_PAID])
+            ->andWhere(['!=', 'payment_status', PaymentTransaction::STATUS_PAYMENT_PAID])
             ->andWhere(['between', 'created_at', strtotime($startDate), strtotime($endDate)]);
     }
 
     private function getEarningsQuery($startDate, $endDate)
     {
+        $endDate .= ' 23:59:59';
         return PolicyOrder::find()
             ->select('SUM(total_amount)')
             ->where('user_id = u.id')
-            ->andWhere(['between', 'created_at', strtotime($startDate), strtotime($endDate)])
-            ->andWhere(['<>', 'type', 'rent']);
+            ->andWhere(['<>', 'type', 'rent'])
+            ->andWhere(['=', 'payment_status', PaymentTransaction::STATUS_PAYMENT_PAID])
+            ->andWhere(['between', 'created_at', strtotime($startDate), strtotime($endDate)]);
     }
 
     private function getPoliciesQuery($startDate, $endDate)
     {
+        $endDate .= ' 23:59:59';
         return PolicyOrder::find()
             ->select('COUNT(*)')
             ->where('user_id = u.id')
+            ->andWhere(['<>', 'type', 'rent'])
+            ->andWhere(['=', 'payment_status', PaymentTransaction::STATUS_PAYMENT_PAID])
             ->andWhere(['between', 'created_at', strtotime($startDate), strtotime($endDate)]);
     }
 }
