@@ -35,6 +35,10 @@ class m250927_122645_new_translations_for_ads extends Migration
         'Update Ads: {name}' => [
             'ru-RU' => 'Обновить рекламу: {name}',
             'uz-UZ' => 'Reklamani yangilash: {name}'
+        ],
+        'Has Active Ads' => [
+            'ru-RU' => 'Реклама',
+            'uz-UZ' => 'Reklama'
         ]
     ];
 
