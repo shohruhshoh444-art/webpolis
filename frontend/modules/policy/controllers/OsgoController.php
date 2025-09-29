@@ -68,7 +68,7 @@ class OsgoController extends Controller
 
     public function beforeAction($action)
     {
-        if ($action->id !== 'maintenance' && Settings::getValueByKey(Settings::KEY_SITE_ON_MAINTENANCE)) {
+        if (Settings::getValueByKey(Settings::KEY_SITE_ON_MAINTENANCE)) {
             return $this->redirect(['/maintenance'], 302);
         }
 
