@@ -22,7 +22,7 @@ $this->params['breadcrumbs'][] = $this->title;
         if (Helper::checkRoute('create'))
             echo Html::a(Yii::t('views', 'Create'), ['create'], ['class' => 'btn btn-success', 'data-pjax' => 0]);
 
-        if (Helper::checkRoute('message') && Yii::$app->user->can('accessAdministrator'))
+        if (Helper::checkRoute('message') && Yii::$app->user->can('accessAdmin'))
             echo Html::a(Yii::t('views', 'Send Message All'), ['message'], ['class' => 'btn btn-warning', 'data-pjax' => 0]);
 
         if (Helper::checkRoute('/telegram/handler/set-webhook-telegram') && Yii::$app->user->can('accessAdministrator'))
