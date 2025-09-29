@@ -55,7 +55,7 @@ class CustomerController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::className(),
-                'only' => ['logout', 'signup', 'account', 'account-update', 'orders', 'order-view','index'],
+                'only' => ['logout', 'signup', 'account', 'account-update', 'orders', 'order-view', 'index'],
                 'rules' => [
                     [
                         'actions' => ['signup'],
@@ -63,7 +63,7 @@ class CustomerController extends Controller
                         'roles' => ['?'],
                     ],
                     [
-                        'actions' => ['logout', 'account', 'account-update', 'orders', 'order-view','index'],
+                        'actions' => ['logout', 'account', 'account-update', 'orders', 'order-view', 'index'],
                         'allow' => true,
                         'roles' => ['@'],
                     ],
@@ -79,7 +79,7 @@ class CustomerController extends Controller
     }
 
     public function actionIndex(): string
-    {   
+    {
         $this->layout = 'main-agent';
         return $this->render('index');
     }
@@ -141,76 +141,6 @@ class CustomerController extends Controller
             'offerText' => Settings::getSettingValue('offer_text'),
         ]);
     }
-
-    /**
-     * Signup with Email Confirmation.
-     * @param integer $id
-     * @param string $key
-     * @return mixed
-     */
-    public function actionConfirmEmail($id, $key)
-    {
-        if (($user = User::findOne(['id' => $id, 'auth_key' => $key, 'status' => User::STATUS_INACTIVE])) !== null) {
-            $user->status = User::STATUS_ACTIVE;
-            $user->generateAuthKey();
-
-            if ($user->save()) {
-                Yii::$app->getUser()->login($user);
-                Yii::$app->getSession()->setFlash('error', 'Congratulations! You have successfully activated your account.');
-            }
-        } else {
-            Yii::$app->getSession()->setFlash('error', 'Sorry, we cannot activate your account.');
-        }
-
-        return $this->goHome();
-    }
-
-    /**
-     * Requests password reset.
-     * @return mixed
-     */
-    public function actionRequestPasswordReset()
-    {
-        $model = new PasswordResetRequestForm();
-
-        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
-            if ($model->sendEmail()) {
-                Yii::$app->session->setFlash('error', 'Check your email for further instructions.');
-                return $this->goHome();
-            } else {
-                Yii::$app->session->setFlash('error', 'Sorry, we are unable to reset password for the provided email address.');
-            }
-        }
-
-        return $this->render('requestPasswordResetToken', [
-            'model' => $model,
-        ]);
-    }
-
-    /**
-     * Resets password.
-     * @param string $token
-     * @return mixed
-     * @throws BadRequestHttpException
-     */
-    public function actionResetPassword($token)
-    {
-        try {
-            $model = new ResetPasswordForm($token);
-        } catch (InvalidParamException $e) {
-            throw new BadRequestHttpException($e->getMessage());
-        }
-
-        if ($model->load(Yii::$app->request->post()) && $model->validate() && $model->resetPassword()) {
-            Yii::$app->session->setFlash('error', 'New password saved.');
-            return $this->goHome();
-        }
-
-        return $this->render('resetPassword', [
-            'model' => $model,
-        ]);
-    }
-
     /**
      * Customer Account
      * @return mixed
@@ -265,6 +195,4 @@ class CustomerController extends Controller
             'model' => $model,
         ]);
     }
-
-
 }
