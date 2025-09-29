@@ -44,8 +44,16 @@ $this->params['breadcrumbs'][] = $this->title;
             'columns' => [
                 ['class' => 'yii\grid\SerialColumn'],
 
-                'id',
-                't_id',
+                [
+                    'attribute' => 'id',
+                    'format' => 'raw',
+                    'visible' => (Yii::$app->user->can('administrator')),
+                ],
+                [
+                    'attribute' => 't_id',
+                    'format' => 'raw',
+                    'visible' => (Yii::$app->user->can('administrator')),
+                ],
 //                'is_bot:boolean',
                 'first_name',
                 'last_name',
