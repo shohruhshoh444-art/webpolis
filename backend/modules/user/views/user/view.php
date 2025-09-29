@@ -62,7 +62,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 'pass_series',
                 'pass_number',
                 [
-                    'label' => 'Files',
+                    'label' => Yii::t('backend','Files'),
                     'format' => 'raw',
                     'value' => function ($model) {
                         $files = $model->userFiles;

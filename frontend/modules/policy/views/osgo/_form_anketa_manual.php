@@ -105,7 +105,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                             <?= $form->field($model, 'vehicle_model_name', ['options' => ['class' => 'form-group']])->textInput([
                                                 'maxlength' => true,
                                                 'autofocus' => true,
-                                                'class' => 'field__input form-control latin_letters_no_number',
+                                                'class' => 'field__input form-control ',
                                                 'oninput' => 'this.value = this.value.toUpperCase()',
                                                 'placeholder' => Yii::t('policy', '{label}ни киритинг',
                                                     ['label' => $label]),
@@ -210,7 +210,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                             echo $form->field($model, 'owner_fy', [
                                                 'template' => $template
                                             ])->checkbox([
-                                                'class' => 'primary-accent-color',
+                                                'class' => 'accent-color',
                                             ]);
                                             ?>
                                         </div>
@@ -224,7 +224,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                 <?php $label = $model->getAttributeLabel('owner_orgname'); ?>
                                                 <?= $form->field($model, 'owner_orgname', ['options' => ['class' => 'form-group']])->textInput([
                                                     'maxlength' => true,
-                                                    'class' => 'field__input form-control latin_letters_no_number',
+                                                    'class' => 'field__input form-control',
                                                     'oninput' => 'this.value = this.value.toUpperCase()',
                                                     'placeholder' => Yii::t('policy', '{label}ни киритинг', ['label' => $label]),
                                                 ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
@@ -361,7 +361,17 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                     'placeholder' => Yii::t('policy', '+998XX-XXX-XX-XX'),
                                                 ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
                                             </div>
-                                            <div class="col-md-6 col-12">
+                                            <div class="col-md-4 col-12 field">
+                                                <?php $label = $model->getAttributeLabel('owner_address');?>
+                                                <?= $form->field($model, 'owner_address', ['options' => ['class' => 'form-group']])
+                                                    ->textInput(['type' => 'text',
+                                                        'maxlength' => true,
+                                                        'autocomplete' => 'off',
+                                                        'class' => 'field__input form-control',
+                                                        'oninput' => 'this.value = this.value.toUpperCase()',
+                                                    ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
+                                            </div>
+                                            <div class="col-md-4 col-12 field">
                                                 <?php $label = $model->getAttributeLabel('owner_birthday'); ?>
                                                 <?= $form->field($model, 'owner_birthday', ['options' => ['class' => 'form-group']])
                                                     ->textInput(['type' => 'text',
@@ -387,6 +397,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                         'template' => $template
                                                     ])->checkbox([
                                                         'class' => 'on-change-insurer accent-color',
+                                                        'checked' => false,
                                                     ])->label(false);
                                                     echo Html::activeHiddenInput($model, "app_pinfl");
                                                     echo Html::activeHiddenInput($model, "app_region");
