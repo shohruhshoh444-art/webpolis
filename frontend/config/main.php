@@ -153,6 +153,7 @@ return [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
             'rules' => [
+                '/maintenance' => 'site/maintenance',
                 '<module:policy>/<controller:\w+>/<action:[\w\-]+>' => '<module>/<controller>/<action>',
                 '<module:agent>/<controller:\w+>/<action:[\w\-]+>' => '<module>/<controller>/<action>',
                 '<module:payment>/<controller:\w+>/<action:\w+>' => '<module>/<controller>/<action>',

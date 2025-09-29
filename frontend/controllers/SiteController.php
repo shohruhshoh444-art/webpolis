@@ -52,6 +52,15 @@ class SiteController extends Controller
         parent::__construct($id, $module, $config);
     }
 
+    public function beforeAction($action)
+    {
+        if ($action->id !== 'maintenance' && Settings::getValueByKey(Settings::KEY_SITE_ON_MAINTENANCE)) {
+            return $this->redirect(['/maintenance'], 302);
+        }
+
+        return parent::beforeAction($action);
+    }
+
     /**
      * {@inheritdoc}
      */
