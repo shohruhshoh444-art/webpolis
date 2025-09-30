@@ -165,6 +165,8 @@ return [
                 '<controller:p>/<p:[^/]+>' => '<controller>/index',
                 '<controller:rules>/<slug:[^/]+>' => '<controller>/view',
                 ['pattern' => 'sitemap', 'route' => 'sitemap/default/index', 'suffix' => '.xml'],
+                'request-password-reset-sms' => 'site/request-password-reset-sms',
+                'reset-password-sms/<phone:\d+>' => 'site/reset-password-sms',
             ],
         ],
         'assetManager' => [
