@@ -188,6 +188,9 @@ $columns = array_merge($columns, [
                 <?php ActiveForm::end(); ?>
             </div>
             <div class="col-lg-4 col-md-4 col-sm-4">
+                <?php $controller_name = Yii::$app->controller->id; ?>
+                <?php $action_name = Yii::$app->controller->action->id; ?>
+                <?php $report_name = "{$controller_name}-$action_name" . '_' . $searchModel->dateRange; ?>
                 <div class="text-right">
                     <label class="form-label has-star">
                     </label>
@@ -196,7 +199,7 @@ $columns = array_merge($columns, [
                         'bsVersion' => '3.x',
                         'asDropdown' => false,
                         'columns' => $columns,
-                        'filename' => 'report-agent',
+                        'filename' => $report_name,
                         'exportConfig' => [
                             ExportMenu::FORMAT_EXCEL => false,
                             ExportMenu::FORMAT_HTML => false,
