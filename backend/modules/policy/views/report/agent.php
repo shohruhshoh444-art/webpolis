@@ -1,5 +1,6 @@
 <?php
 
+use backend\modules\user\models\UserCard;
 use kartik\form\ActiveForm;
 use yii\helpers\Html;
 use yii\grid\GridView;
@@ -31,6 +32,23 @@ $columns = [
             return $user ? $user->getFullName() : $model['agent_id'];
         },
         'filter' => AgentEarningsSearch::getAgentsList(),
+    ],
+    [
+        'label' => Yii::t('policy', 'Agent kartasi'),
+        'format' => 'text',
+        'value' => function ($model) {
+            if (empty($model['agent_id'])) {
+                return null;
+            }
+            $id = $model['agent_id'] ?? 0;
+            $userCards = UserCard::find()->where(['user_id' => $id])->one();
+            if (!empty($userCards->card_number)) {
+                return $userCards->card_number . " " ?? null;
+            }
+            return null;
+        },
+        'visible' => (Yii::$app->user->can('accessAdmin') || Yii::$app->user->can('accessCurator')),
+
     ],
     [
         'label' => Yii::t('backend', 'Has Active Ads'),

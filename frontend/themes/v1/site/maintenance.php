@@ -18,9 +18,9 @@ $this->params['breadcrumbs'][] = $this->title;
 
 <?php
 $css =<<< CSS
-  .site-about { text-align: center; padding: 0; background: #ffc107; color: #fff; font-family: Open Sans; }
+  .site-about { text-align: center; padding: 0; background: #b63734; color: #fff; font-family: Open Sans; }
   h1 { font-size: 50px; font-weight: 100; text-align: center;}
-  .site-about { font-family: Open Sans; font-weight: 100; font-size: 20px; color: #000; text-align: center; display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-pack: center; -ms-flex-pack: center; justify-content: center; -webkit-box-align: center; -ms-flex-align: center; align-items: center;}
+  .site-about { font-family: Open Sans; font-weight: 100; font-size: 20px; text-align: center; display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-pack: center; -ms-flex-pack: center; justify-content: center; -webkit-box-align: center; -ms-flex-align: center; align-items: center;}
   article { display: block; width: 700px; padding: 50px; margin: 0 auto; }
   a { color: #fff; font-weight: bold;}
   a:hover { text-decoration: none; }

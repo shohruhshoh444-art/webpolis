@@ -231,20 +231,6 @@ $gridColumns = [
         },
 
     ],
-    [
-        'label' => Yii::t('policy', 'Agent kartasi'),
-        'format' => 'text',
-        'value' => function (PolicyOsgo $model) {
-            $id = $model->created_by;
-            $userCards = UserCard::find()->where(['user_id' => $id])->all();
-            if (!empty($userCards)) {
-                return $userCards[0]->card_number . " " ?? null;
-            }
-            return null;
-        },
-        'visible' => (Yii::$app->user->can('accessAdmin') || Yii::$app->user->can('accessCurator')),
-
-    ],
     //'tech_pass_series',
     //'tech_pass_number',
     //'tech_pass_issue_date',
