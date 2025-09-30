@@ -190,7 +190,7 @@ $columns = array_merge($columns, [
             <div class="col-lg-4 col-md-4 col-sm-4">
                 <?php $controller_name = Yii::$app->controller->id; ?>
                 <?php $action_name = Yii::$app->controller->action->id; ?>
-                <?php $report_name = "{$controller_name}-$action_name" . '_' . $searchModel->dateRange; ?>
+                <?php $report_name = "{$controller_name}-$action_name" . '_' . $searchModel->date_range; ?>
                 <div class="text-right">
                     <label class="form-label has-star">
                     </label>
