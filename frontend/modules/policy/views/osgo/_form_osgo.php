@@ -41,12 +41,12 @@ $isShow = !empty($result['osgo']['prem']);
             <?php if (is_front()): ?>
 
             <?php else: ?>
-            <div class="kalkulator-title pt-md-5 pt-3 mb-md-4 mb-2">
+            <div class="kalkulator-title d-none d-md-block pt-5 mb-md-4 mb-2">
                 <h1 class="fw-bold"><?= Yii::t('frontend', 'Kalkulyator') ?></h1>
             </div>
             <?php endif; ?>
             <!-- OSAGO Form -->
-            <div class="kalkulator-input mb-lg-4 d-flex align-items-center flex-column">
+            <div class="kalkulator-input pt-md-0 pt-3 mb-lg-4 d-flex align-items-center flex-column">
                 <?php $form = ActiveForm::begin([
                     'id' => 'policy-osgo-form',
                     'action' => ['index'],
@@ -64,7 +64,7 @@ $isShow = !empty($result['osgo']['prem']);
 
                 <!-- Calculate Button -->
                 <div class="col-12 px-md-3">
-                    <div class="field modal__field col-12 mb-4">
+                    <div class="field modal__field d-flex justify-content-center justify-content-md-start col-12 mb-4">
                         <?php $label = $model->getAttributeLabel('vehicle_owner_type'); ?>
                         <?= $form->field($model, 'vehicle_owner_type')->radioList(
                             PolicyOsgo::getVehicleOwnerTypeList(),
