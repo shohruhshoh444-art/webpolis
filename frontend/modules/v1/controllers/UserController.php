@@ -407,7 +407,7 @@ class UserController extends ActiveController
      * @param $policy_type
      * @return array|ActiveDataProvider
      */
-    public function actionMyPolicy($policy_type = HandBookIns::TYPE_OSGO)
+    public function actionMyPolicy($policy_type = HandBookIns::TYPE_OSGO, $status = PolicyOsgo::STATUS_GIVEN)
     {
         $response = [];
 //        FirebaseHandler::handleFbToken();
@@ -417,13 +417,16 @@ class UserController extends ActiveController
             switch ($policy_type){
                 case HandBookIns::TYPE_OSGO:
                     $query = PolicyOsgo::find()->alias('po')
-                        ->andWhere(['po.created_by' => $user_id])
-                        ->innerJoinWith([
-                            'policyOrder',
-                            'company'
-                        ])
-                        ->orderBy(['po.id' => SORT_DESC,]);
+                        ->andWhere(['po.created_by' => $user_id]);
+                    if ($status == PolicyOsgo::STATUS_GIVEN) {
+                        $query->andWhere(['po.status' => PolicyOsgo::STATUS_GIVEN]);
+                    } else {
+                        $query->andWhere(['po.status' => [PolicyOsgo::STATUS_ACTIVE,PolicyOsgo::STATUS_NEW,PolicyOsgo::STATUS_BRACKED,]]);
+                    }
             }
+
+            $query->orderBy(['po.id' => SORT_DESC,]);
+
             return new ActiveDataProvider([
                 'query' => $query,
             ]);
