@@ -89,6 +89,9 @@ return [
             'hostInfo' => 'https://webpolis.uz',
             'csrfParam' => '_csrf-frontend-web',
             'baseUrl' => '',
+            'parsers' => [
+                'application/json' => 'yii\web\JsonParser',
+            ]
         ],
         'user' => [
             'identityClass' => 'common\models\User',
