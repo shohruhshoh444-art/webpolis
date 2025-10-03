@@ -121,18 +121,22 @@ class CustomerController extends Controller
      */
     public function actionSignup()
     {
-        $model = new SignupForm();
+        $model = new SignupForm(['scenario' => SignupForm::SCENARIO_REGSITER,]);
         if ($model->load(Yii::$app->request->post())) {
             if ($user = $model->signup()) {
+
                 $session = Yii::$app->session;
                 if (!$session->isActive) $session->open();
 
-                if ($model->sendEmail($user))
-                    Yii::$app->session->setFlash('error', 'Check your email for further instructions.');
-                else
-                    Yii::$app->session->setFlash('error', 'Sorry, we are unable to confirm email for the provided email address.');
+                if (($sms = $model->sendSMS($user))) {
+                    Yii::$app->session->addFlash('success', Yii::t('frontend','Ko\'rsatilgan raqamga tasdiqlash kodini yubordik'));
+                    return $this->redirect(['confirm-phone', 'p' => $user->phone], 301);
+                } else {
+                    Yii::$app->session->addFlash('error', Yii::t('frontend','Kechirasiz ko\'rsatilgan raqamga tasdiqlash kodini yuborish imkoni bo\'lmadi'));
+                }
+            } else {
+                Yii::$app->session->addFlash('error', _generate_error($model->errors));
 
-                return $this->goHome();
             }
         }
 
@@ -140,6 +144,69 @@ class CustomerController extends Controller
             'model' => $model,
             'offerText' => Settings::getSettingValue('offer_text'),
         ]);
+    }
+
+    /**
+     * Signup with Email Confirmation.
+     * @param integer $id
+     * @param string $key
+     * @return mixed
+     */
+    public function actionConfirmPhone($p)
+    {
+        if (($user = User::findOne(['username' => clear_phone_full($p), 'status' => User::STATUS_INACTIVE])) !== null) {
+
+            $model = new SignupForm([
+                'scenario' => SignupForm::SCENARIO_VERIFICATION,
+                'username' => clear_phone_full($user->username),
+                'phone' => $p,
+            ]);
+            if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+                $user->status = User::STATUS_ACTIVE;
+                $user->generateAuthKey();
+
+                if ($user->save()) {
+                    Yii::$app->getUser()->login($user);
+                    Yii::$app->getSession()->addFlash('success', Yii::t('frontend','Tabriklaymiz! Siz omadli ro\'yxatdan o\'tdingiz.'));
+                    return $this->goHome();
+                } else {
+                    Yii::$app->session->addFlash('error', _generate_error($model->errors));
+                    Yii::$app->getSession()->addFlash('error', Yii::t('frontend','Xatolik yuz berdi'));
+                }
+            } else {
+                Yii::$app->session->addFlash('error', _generate_error($model->errors));
+            }
+
+            return $this->render('confirm', [
+                'model' => $model,
+                'offerText' => Settings::getSettingValue('offer_text'),
+            ]);
+        } else {
+            return $this->goBack();
+        }
+    }
+    public function actionConfirmPhoneReset($p)
+    {
+        if (($user = User::findOne(['username' => clear_phone_full($p), 'status' => User::STATUS_ACTIVE])) !== null) {
+
+            $model = new SignupForm([
+                'scenario' => SignupForm::SCENARIO_VERIFICATION,
+                'username' => clear_phone_full($user->username),
+                'phone' => $p,
+            ]);
+            if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+                return $this->redirect(['reset-password', 'token' => $user->password_reset_token], 301);
+            } else {
+                Yii::$app->session->addFlash('error', _generate_error($model->errors));
+            }
+
+            return $this->render('confirm', [
+                'model' => $model,
+                'offerText' => Settings::getSettingValue('offer_text'),
+            ]);
+        } else {
+            return $this->goBack();
+        }
     }
     /**
      * Customer Account
