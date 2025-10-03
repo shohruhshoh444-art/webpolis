@@ -624,12 +624,12 @@ class SiteController extends Controller
                 $smsOtp->code = $code;
                 if ($smsOtp->save()) {
                     $api = new SMSApiPlayMobile();
-                    $api->sendSmsRaw($model->phone, 'Your verification code is: ' . $code);
-                    Yii::$app->session->setFlash('success', 'Check your phone for the verification code.');
+                    $api->sendSmsRaw($model->phone, 'Sizning tasdiqlash kodingiz: ' . $code);
+                    Yii::$app->session->setFlash('success', 'Telefoningizga yuborilgan tasdiqlash kodini kiriting.');
                     return $this->redirect(['reset-password-sms', 'phone' => $model->phone]);
                 }
             }
-            Yii::$app->session->setFlash('error', 'Sorry, we are unable to reset password for the provided phone number.');
+            Yii::$app->session->setFlash('error', 'Kechirasiz, ko‘rsatilgan elektron pochta manzili uchun parolni tiklay olmadik.');
         }
 
         return $this->render('request-password-reset-sms', [
