@@ -49,7 +49,7 @@ $this->registerCss($css);
                     <div class="my-3">
                         <?php $label = $model->getAttributeLabel('full_name'); ?>
                         <?= $form->field($model, 'full_name')->textInput([
-                            'placeholder' => 'Full name',
+                            'placeholder' => Yii::t('frontend', 'Full name'),
                             'class' => 'form-control form-control-lg rounded-3',
                             'onInput' => '$(this).val($(this).val().toUpperCase())'
                         ])->label(false) ?>
