@@ -1,5 +1,6 @@
 <?php
 
+use backend\modules\user\models\UserCard;
 use kartik\form\ActiveForm;
 use yii\helpers\Html;
 use yii\grid\GridView;
@@ -31,6 +32,23 @@ $columns = [
             return $user ? $user->getFullName() : $model['agent_id'];
         },
         'filter' => AgentEarningsSearch::getAgentsList(),
+    ],
+    [
+        'label' => Yii::t('policy', 'Agent kartasi'),
+        'format' => 'text',
+        'value' => function ($model) {
+            if (empty($model['agent_id'])) {
+                return null;
+            }
+            $id = $model['agent_id'] ?? 0;
+            $userCards = UserCard::find()->where(['user_id' => $id])->one();
+            if (!empty($userCards->card_number)) {
+                return $userCards->card_number . " " ?? null;
+            }
+            return null;
+        },
+        'visible' => (Yii::$app->user->can('accessAdmin') || Yii::$app->user->can('accessCurator')),
+
     ],
     [
         'label' => Yii::t('backend', 'Has Active Ads'),
@@ -170,6 +188,9 @@ $columns = array_merge($columns, [
                 <?php ActiveForm::end(); ?>
             </div>
             <div class="col-lg-4 col-md-4 col-sm-4">
+                <?php $controller_name = Yii::$app->controller->id; ?>
+                <?php $action_name = Yii::$app->controller->action->id; ?>
+                <?php $report_name = "{$controller_name}-$action_name" . '_' . $searchModel->date_range; ?>
                 <div class="text-right">
                     <label class="form-label has-star">
                     </label>
@@ -178,7 +199,7 @@ $columns = array_merge($columns, [
                         'bsVersion' => '3.x',
                         'asDropdown' => false,
                         'columns' => $columns,
-                        'filename' => 'report-agent',
+                        'filename' => $report_name,
                         'exportConfig' => [
                             ExportMenu::FORMAT_EXCEL => false,
                             ExportMenu::FORMAT_HTML => false,

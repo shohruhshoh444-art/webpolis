@@ -62,6 +62,8 @@ class Company extends \yii\db\ActiveRecord
     const COMPANY_INGO = 0;
     const COMPANY_GROSS = 0;
 
+    const COMPANY_DEFAULT_LOGO = '/themes/v2/assets/images/svg/site-logo.svg'; // SET DEFAULT EPOLISPLUS LOGO
+
     /**
      * {@inheritdoc}
      */
@@ -267,5 +269,21 @@ class Company extends \yii\db\ActiveRecord
     public static function getCompanyListAsArray($use_territory_id = PolicyOsgo::USE_TERRITORY_REGION_CITY, $driver_limit = PolicyOsgo::DRIVER_UNLIMITED)
     {
         return ArrayHelper::map(self::getCompanyList($use_territory_id, $driver_limit), 'id', 'name');
+    }
+
+    public function fields()
+    {
+        $image = ($this['company']['logo'] ?? Company::COMPANY_DEFAULT_LOGO);
+        return [
+            'company_id' => function() {
+            return $this['id'] ?? 0;
+            },
+            'company_name' => function() {
+            return (string)$this['name'] ?? $this['company_name'];
+            },
+            'company_image' => function() use ($image) {
+                return (string) substr($image,1);
+            },
+        ];
     }
 }
