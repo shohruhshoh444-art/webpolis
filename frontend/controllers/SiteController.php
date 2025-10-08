@@ -629,7 +629,7 @@ class SiteController extends Controller
                     return $this->redirect(['reset-password-sms', 'phone' => $model->phone]);
                 }
             }
-            Yii::$app->session->setFlash('error', 'Kechirasiz, ko‘rsatilgan elektron pochta manzili uchun parolni tiklay olmadik.');
+            Yii::$app->session->setFlash('error', 'Bu telefon raqami tizimda mavjud emas. Iltimos, raqamni tekshirib qayta kiriting');
         }
 
         return $this->render('request-password-reset-sms', [
