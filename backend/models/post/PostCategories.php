@@ -641,8 +641,11 @@ class PostCategories extends ActiveRecord
             /* @var $post Posts */
             foreach ($data as $post) {
                 $response[] = [
-                    'title' => $post->title,
-                    'image' => $post->image,
+                    'name' => $post->title,
+                    'description' => $post->summary ?? '',
+                    'specialization' => $post->work_position ?? '',
+                    'color' => $post->icon ?? '#b63734',
+                    'image' => $post->image ?? '',
                 ];
             }
         }

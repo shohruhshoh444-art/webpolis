@@ -1,5 +1,6 @@
 <?php
 
+use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\user\models\UserCard;
 use kartik\form\ActiveForm;
 use yii\helpers\Html;
@@ -32,6 +33,17 @@ $columns = [
             return $user ? $user->getFullName() : $model['agent_id'];
         },
         'filter' => AgentEarningsSearch::getAgentsList(),
+    ],
+    [
+        'label' => Yii::t('policy', 'Agent Hududi'),
+        'value' => function ($model) {
+            if (empty($model['agent_id'])) {
+                return '';
+            }
+            $user = User::findOne($model['agent_id']);
+            return $user ? $user->getRegionName() : $user->district_id;
+        },
+        'filter' => HandbookFondRegion::_getItemsListByInsParam(),
     ],
     [
         'label' => Yii::t('policy', 'Agent kartasi'),
