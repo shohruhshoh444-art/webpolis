@@ -152,9 +152,14 @@ class ReferencesController extends ActiveController
      */
     public function actionGetPartners()
     {
-        $response = PostCategories::getItemByKey(PostCategories::KEY_PARTNERS);
-        $response = !empty($response) ? $response->getActivePostListPartnersAsArray(20) : null;
-        return _response_out('Partners list',$response);
+        $model = PostCategories::getItemByKey(PostCategories::KEY_PARTNERS);
+        $responseInsurance = !empty($model) ? $model->getActivePostListPartnersAsArray(20) : null;
+        $model = PostCategories::getItemByKey(PostCategories::KEY_CLIENTS);
+        $responseInsuranceTechnology = !empty($model) ? $model->getActivePostListPartnersAsArray(20) : null;
+        return _response_out('Partners list',[
+            'insurancePartner' => $responseInsurance,
+            'technologicalPartner' => $responseInsuranceTechnology,
+            ]);
     }
 
     /**
