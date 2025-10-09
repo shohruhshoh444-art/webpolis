@@ -7,6 +7,7 @@ use yii\base\Model;
 class PasswordResetRequestForm extends Model
 {
     public $phone;
+    public $email;
 
     public function rules()
     {
