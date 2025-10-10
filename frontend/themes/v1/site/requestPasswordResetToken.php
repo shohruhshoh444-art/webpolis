@@ -6,8 +6,6 @@
 use yii\helpers\Html;
 use yii\bootstrap\ActiveForm;
 
-$this->title = Yii::t('frontend', 'Parolni almashtirish');
-$this->params['breadcrumbs'][] = $this->title;
 ?>
 
 <?php
@@ -31,9 +29,9 @@ $this->registerCss($css);
 ?>
 
 <div class="customer-signup deals text-center">
-    <div class="card border-0 mx-auto shadow-lg rounded-4" style="width: 500px;max-width: 100%;">
+    <div class="card border-0 mx-auto shadow-lg rounded-4 mt-5" style="width: 500px;max-width: 100%;">
         <div class="card-body p-4">
-            <h3 class="title mb-4"><?= Html::encode($this->title) ?></h3>
+            <h3 class="title mb-4"><?= Yii::t('frontend', 'Parolni almashtirish') ?></h3>
 
             <?php $form = ActiveForm::begin([
                 'id' => 'change-password-form',
