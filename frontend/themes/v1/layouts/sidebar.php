@@ -144,19 +144,19 @@ $menusItems = !empty($menus) ? $menus->getMenuItemsByCondition(['parent_id' => n
                 <hr class="dropdown-divider my-2">
             </li>
 
-<!--            <li>-->
-<!--                --><?php //= Html::a(
-//                    '<div class="d-flex align-items-center">
-//            <i class="bx bx-key fs-5 text-primary me-3"></i>
-//            <div>
-//                <div class="fw-medium">' . Yii::t('frontend', 'Parolni o\'zgartirish') . '</div>
-//                <small class="text-muted">' . Yii::t('frontend', 'Xavfsizlik sozlamalari') . '</small>
-//            </div>
-//        </div>',
-//                    ['/site/request-password-reset'],
-//                    ['class' => 'dropdown-item px-md-3 px-1 py-3 border-0']
-//                ) ?>
-<!--            </li>-->
+            <li>
+                <?= Html::a(
+                    '<div class="d-flex align-items-center">
+            <i class="bx bx-key fs-5 text-primary me-3"></i>
+            <div>
+                <div class="fw-medium">' . Yii::t('frontend', 'Parolni o\'zgartirish') . '</div>
+                <small class="text-muted">' . Yii::t('frontend', 'Xavfsizlik sozlamalari') . '</small>
+            </div>
+        </div>',
+                    ['/site/request-password-reset'],
+                    ['class' => 'dropdown-item px-md-3 px-1 py-3 border-0']
+                ) ?>
+            </li>
 
             <li>
                 <?= Html::a(
