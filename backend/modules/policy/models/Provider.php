@@ -38,6 +38,7 @@ class Provider
     public static function tryApiChain(array $functions, array $args = [])
     {
         $last_result = [];
+
         foreach ($functions as $function) {
             if (!is_callable($function)) {
                 continue;
@@ -45,7 +46,7 @@ class Provider
 
             try {
                 $result = call_user_func_array($function, $args);
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 Yii::error("Error calling function " . (is_array($function) ? implode('::', $function) : $function) . ": " . $e->getMessage(), __METHOD__);
                 continue;
             }
@@ -60,6 +61,8 @@ class Provider
 
         return $last_result;
     }
+
+
 
     /**
      * @throws BadRequestHttpException
@@ -248,7 +251,7 @@ class Provider
 
         // Add passport series and number
         $param_document = Utils::safe_get($items, 'pass_series', '') . Utils::safe_get($items, 'pass_number', '');
-        $param_date = DateTime::createFromFormat('d.m.Y', Utils::safe_get($items, 'birthday',));
+        $param_date = DateTime::createFromFormat('d.m.Y', Utils::safe_get($items, 'birthday', ));
         $param_date = $param_date->format('Y-m-d');
 
         $handBookService->setParams([
@@ -397,7 +400,7 @@ class Provider
                 }
                 if (!empty($didox_tin) && mb_strlen($didox_tin) >= 9) {
                     $didox_data = self::_getDidoxTinData($didox_tin);
-                    if ( (!is_null($data['fy']) && $data['fy'] == 0) && !empty($didox_data['passSeries']) && !empty($didox_data['passNumber'])) {
+                    if ((!is_null($data['fy']) && $data['fy'] == 0) && !empty($didox_data['passSeries']) && !empty($didox_data['passNumber'])) {
                         $response['PASSPORT_SERIES'] = trim(mb_strtoupper($didox_data['passSeries']));
                         $response['PASSPORT_NUMBER'] = trim(mb_strtoupper($didox_data['passNumber']));
                     } elseif (!empty($didox_data['address'])) {
@@ -626,7 +629,7 @@ class Provider
 
             if (!empty($didox_tin) && mb_strlen($didox_tin) >= 9) {
                 $didox_data = self::_getDidoxTinData($didox_tin);
-                if ( (!is_null($data['FY']) && $data['FY'] == 0) && !empty($didox_data['passSeries']) && !empty($didox_data['passNumber'])) {
+                if ((!is_null($data['FY']) && $data['FY'] == 0) && !empty($didox_data['passSeries']) && !empty($didox_data['passNumber'])) {
                     $data['PASSPORT_SERIES'] = trim(mb_strtoupper($didox_data['passSeries']));
                     $data['PASSPORT_NUMBER'] = trim(mb_strtoupper($didox_data['passNumber']));
                 } elseif (!empty($didox_data['address'])) {
@@ -943,7 +946,8 @@ class Provider
 
         if ($myins_driver_summary_data->isOk()) {
             $data['DOCUMENT'] = $param_document;
-            $data['LAST_NAME_LATIN'] = $myins_driver_summary_data->DriverPersonInfo->lastNameLatin;;
+            $data['LAST_NAME_LATIN'] = $myins_driver_summary_data->DriverPersonInfo->lastNameLatin;
+            ;
             $data['FIRST_NAME_LATIN'] = $myins_driver_summary_data->DriverPersonInfo->firstNameLatin;
             $data['MIDDLE_NAME_LATIN'] = $myins_driver_summary_data->DriverPersonInfo->middleNameLatin;
             $data['BIRTH_DATE'] = $myins_driver_summary_data->DriverPersonInfo->getBirthDate();
