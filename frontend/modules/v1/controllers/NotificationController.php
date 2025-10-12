@@ -88,7 +88,9 @@ class NotificationController extends ActiveController
         $response['count'] = intval($count);
         if (!empty($notification)){
             $notification->is_read = Notification::IS_READ_TRUE;
-            $notification->read_at = _date_current();
+            if (!empty($notification->read_at)) {
+                $notification->read_at = _date_current();
+            }
             if(!$notification->save())
             {
                 Yii::warning('Notification is_read Error',$notification->attributes);

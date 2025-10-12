@@ -128,11 +128,11 @@ class Notification extends \yii\db\ActiveRecord
                 $response[] = [
                     'id' => $notify->id,
                     'title' => (string)$notify->title,
-                    'summary' => (string)$notify->summary,
-                    'description' => (string)$notify->description,
+                    'summary' => (string)$notify->payload,
+                    'description' => (string)$notify->payload,
                     'image' => '',
                     'is_read' => $notify->is_read,
-                    'type' => (int)$notify->type,
+                    'type' => !empty($notify->type) ? (int)$notify->type : 0,
                     'created_at' => (string)$notify->created_at
                 ];
             }
