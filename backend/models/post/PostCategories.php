@@ -96,6 +96,7 @@ class PostCategories extends ActiveRecord
     // KEY constantlar qatoriga qo'shing
     const KEY_KONKURS = 'konkurs';
     const KEY_VIDEO_FOR_AGENT = 'add_video';
+    const KEY_PUBLIC_OFFERS = 'public_offers';
 
 
     const ACTIVE_CHILD_LIMIT = 4;
@@ -652,5 +653,24 @@ class PostCategories extends ActiveRecord
         return $response;
     }
 
+
+    /**
+     * @return array
+     */
+    public function getFAQAsArray($limit=null)
+    {
+        $response = null;
+        if (!empty($this->activePosts)) {
+            $data = ($limit) ? $this->getActivePosts()->limit($limit)->all() : $this->getActivePosts()->all();
+            /* @var $post Posts */
+            foreach ($data as $post) {
+                $response[] = [
+                    'title' => $post->title,
+                    'summary' => replaceBrRemoveTag($post->summary),
+                ];
+            }
+        }
+        return $response;
+    }
 
 }

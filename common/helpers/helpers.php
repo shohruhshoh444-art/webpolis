@@ -1573,3 +1573,59 @@ if (!function_exists('getFirstErrorMessage')) {
         return $message;
     }
 }
+
+
+if (!function_exists('replaceBrRemoveTag'))
+{
+    function replaceBrRemoveTag(string $string)
+    {
+        if (!empty($string))
+        {
+            $data = str_replace('<p>','',$string);
+            $data = str_replace('</p>','',$data);
+            $data = str_replace('</b>','',$data);
+            $data = str_replace('<b>','',$data);
+            return str_replace('<br>', "\n", $data);
+        }
+        return '';
+    }
+}
+
+if (!function_exists('decodePhoneNumber'))
+{
+    function decodePhoneNUmber($phone)
+    {
+        if (!is_numeric($phone))
+            return $phone;
+        $data = '998'.$phone;
+        return matchPatternPhoneFormat($data);
+    }
+}
+
+if (!function_exists('_getUserPhoneNumberForForm'))
+{
+    function _getUserPhoneNumberForForm()
+    {
+        $phone = Yii::$app->user->identity->username;
+        if (is_numeric($phone))
+        {
+            return '+'.$phone;
+        }
+        return '+998';
+    }
+}
+if (!function_exists('getFirstNonZeroValueFromArray')){
+    function getFirstNonZeroValueFromArray($data)
+    {
+        $nonZeroValue = null;
+
+        foreach ($data as $value) {
+            if ($value !== 0) {
+                $nonZeroValue = $value;
+                break; // Exit the loop once a non-zero value is found
+            }
+        }
+
+        return $nonZeroValue;
+    }
+}

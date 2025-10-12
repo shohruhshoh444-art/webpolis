@@ -29,6 +29,9 @@ use yii\behaviors\TimestampBehavior;
 
 class Notification extends \yii\db\ActiveRecord
 {
+    const IS_READ_TRUE = true;
+    const IS_READ_FALSE = false;
+
     const WINNER_TEMPLATE_KEY = 'notify_winner_template';
     const WINNER_TEMPLATE_KEY_SMS = 'notify_winner_sms_template';
     const NEW_POST_TEMPLATE_KEY = 'notify_post_template';
@@ -100,6 +103,41 @@ class Notification extends \yii\db\ActiveRecord
             'created_at' => Yii::t('backend', 'Created At'),
             'updated_at' => Yii::t('backend', 'Update At'),
         ];
+    }
+
+    public static function getAllNotification(): array
+    {
+        $response = self::getNotificationsAll();
+        return $response;
+    }
+
+    public static function getNotificationsAll()
+    {
+        /** @var Notification $notification */
+        $userID = Yii::$app->user->id;
+        $notification = Notification::find()
+            ->where(['to_user_id' => $userID])
+            ->orderBy(['created_at'=>SORT_DESC])->all();
+
+        $response = [];
+        if (!empty($notification))
+        {
+            foreach ($notification as $notify)
+            {
+                /** @var $notify Notification */
+                $response[] = [
+                    'id' => $notify->id,
+                    'title' => (string)$notify->title,
+                    'summary' => (string)$notify->summary,
+                    'description' => (string)$notify->description,
+                    'image' => '',
+                    'is_read' => $notify->is_read,
+                    'type' => (int)$notify->type,
+                    'created_at' => (string)$notify->created_at
+                ];
+            }
+        }
+        return $response;
     }
 
     /**
