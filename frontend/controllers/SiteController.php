@@ -439,14 +439,18 @@ class SiteController extends Controller
      */
     public function actionRequestPasswordReset()
     {
-        $model = new PasswordResetRequestForm();
-        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
-            if ($model->sendEmail()) {
-                Yii::$app->session->setFlash('success', 'Check your email for further instructions.');
+        if (Yii::$app->user->isGuest) {
+            return $this->redirect(['site/login']);
+        }
 
+        $model = new PasswordResetRequestForm();
+
+        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+            if ($model->changePassword()) {
+                Yii::$app->session->setFlash('success', Yii::t('app', 'Parolingiz muvaffaqiyatli o‘zgartirildi.'));
                 return $this->goHome();
             } else {
-                Yii::$app->session->setFlash('error', 'Sorry, we are unable to reset password for the provided email address.');
+                Yii::$app->session->setFlash('error', Yii::t('app', 'Eski parol noto‘g‘ri.'));
             }
         }
 
@@ -629,7 +633,7 @@ class SiteController extends Controller
                     return $this->redirect(['reset-password-sms', 'phone' => $model->phone]);
                 }
             }
-            Yii::$app->session->setFlash('error', 'Kechirasiz, ko‘rsatilgan elektron pochta manzili uchun parolni tiklay olmadik.');
+            Yii::$app->session->setFlash('error', 'Bu telefon raqami tizimda mavjud emas. Iltimos, raqamni tekshirib qayta kiriting');
         }
 
         return $this->render('request-password-reset-sms', [
