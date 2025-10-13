@@ -1010,7 +1010,31 @@ class Provider
                     $response = $data;
                 }
             }
+            if (empty($response['passSeries']) || empty($response['passNumber'])) {
+                // 2-API dan javob bo‘lmasa - policy_osgo jadvalidan olish
+                $pinfl = $item;
+
+                $policy = (new \yii\db\Query())
+                    ->from('policy_osgo')
+                    ->where(['owner_pinfl' => $pinfl])
+                    ->orWhere(['app_pinfl' => $pinfl])
+                    ->orderBy(['id' => SORT_DESC])
+                    ->limit(1)
+                    ->one();
+
+                if (!empty($policy)) {
+                    if ($policy['owner_pinfl'] == $pinfl && !empty($policy['owner_pass_sery']) && !empty($policy['owner_pass_num'])) {
+                        $response['passSeries'] = $policy['owner_pass_sery'];
+                        $response['passNumber'] = $policy['owner_pass_num'];
+                    } elseif ($policy['app_pinfl'] == $pinfl && !empty($policy['app_pass_sery']) && !empty($policy['app_pass_num'])) {
+                        $response['passSeries'] = $policy['app_pass_sery'];
+                        $response['passNumber'] = $policy['app_pass_num'];
+                    }
+                }
+            }
         }
+
+        Yii::warning($response);
 
         return $response;
     }
