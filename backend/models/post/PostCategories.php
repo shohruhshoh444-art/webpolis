@@ -673,4 +673,28 @@ class PostCategories extends ActiveRecord
         return $response;
     }
 
+    /**
+     * @return array
+     */
+    public function getActivePostListOffersAsArray($limit=null, $list = false)
+    {
+        $response = null;
+        if (!empty($this->activePosts)) {
+            $data = ($limit) ? $this->getActivePosts()->limit($limit)->all() : $this->getActivePosts()->all();
+            /* @var $post Posts */
+            foreach ($data as $post) {
+                if ($list) {
+                    $response[$post->id] =$post->title;
+                } else {
+                    $response[] = [
+                        'title' => $post->title,
+                        'summary' => replaceBrRemoveTag($post->body),
+                    ];
+                }
+            }
+        }
+        return $response;
+    }
+
+
 }
