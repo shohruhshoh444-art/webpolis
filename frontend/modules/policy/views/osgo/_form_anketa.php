@@ -1078,7 +1078,26 @@ $(function() {
         var selectedValue = $(this).val();
         $('#policyosgo-company_id').val(selectedValue);
     });
-        
+    
+    
+    // ON change owner info
+    function checkOwnerPinfl() {
+        let owner_pinfl = $('#policyosgo-owner_pinfl');
+        let owner_pass_sery = $('#policyosgo-owner_pass_sery');
+        let owner_pass_num = $('#policyosgo-owner_pass_num');
+
+        let owner_pinfl_maxLength = owner_pinfl.attr('maxlength');
+        let owner_pass_sery_maxLength = owner_pass_sery.attr('maxlength');
+        let owner_pass_num_maxLength = owner_pass_num.attr('maxlength');
+        if (owner_pinfl.val().length >= owner_pinfl_maxLength && owner_pass_sery.val().length >= owner_pass_sery_maxLength && owner_pass_num.val().length >= owner_pass_num_maxLength) {
+            $('.on-change-owner-fy-info').trigger('keyup');
+        }
+    }
+   
+    $(document).ready(function() {
+        checkOwnerPinfl();
+    });
+    
 });
 JS;
 $this->registerJs($JS);

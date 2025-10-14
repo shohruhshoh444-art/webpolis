@@ -852,6 +852,12 @@ $(function () {
 
                             $('#policyosgo-owner_is_driver').trigger('change');
 
+                            if (data.ADDRESS) {
+                                $('#policyosgo-owner_address').val(data.ADDRESS).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                            } else {
+                                $('#policyosgo-owner_address').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
+                            }
+
                             if ($('#policyosgo-owner_is_applicant').is(':checked')) {
 
                                 if (data.ISPENSIONER && data.ISPENSIONER > 1) {
@@ -992,6 +998,7 @@ $(function () {
             $('#policyosgo-owner_pinfl').focus();
         }
     })
+
 
     // ON change owner info
     $(document).off('keyup', '.on-change-owner-fy-info').on('keyup', '.on-change-owner-fy-info', function (e) {

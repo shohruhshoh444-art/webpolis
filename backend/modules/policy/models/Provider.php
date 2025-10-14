@@ -423,7 +423,7 @@ class Provider
                             'pinfl' => !empty($response['PINFL']) ? trim($response['PINFL']) : '',
                             'govNumber' => !empty($items['vehicle_gov_number']) ? $items['vehicle_gov_number'] : '',
                         ];
-                        if ($response['ISPENSIONER'] != self::DEFAULT_OWNER_IS_PENSIONER) {
+                        if ($response['ISPENSIONER'] != self::DEFAULT_OWNER_IS_PENSIONER && !empty($items['vehicle_gov_number'])) {
                             $discount_data = self::_getProvidedDiscountsDataKSV2($items_discount);
                             if (!empty($discount_data['POLICY']) && !empty($discount_data['GOVNUMBER'])) {
                                 $response['ISPENSIONER'] = PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER;
