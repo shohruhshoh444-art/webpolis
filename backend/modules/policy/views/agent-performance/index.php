@@ -37,7 +37,7 @@ $gridColumns = [
         'label' => Yii::t('backend', 'Has Active Ads'),
         'value' => function ($model) {
             $hasActiveAds = Ads::find()
-                ->where(['agent_id' => $model['user_id']])
+                ->where(['agent_id' => $model['id']])
                 ->andWhere(['is_active' => true])
                 ->andWhere(['or', ['finish_date' => null], ['>=', 'finish_date', new \yii\db\Expression('NOW()')]])
                 ->exists();
