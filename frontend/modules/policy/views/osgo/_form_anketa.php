@@ -172,7 +172,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-12 col-12 inn-block  <?= ($model->owner_fy == PolicyOsgo::LEGAL_TYPE_FIZ) ? 'd-none' : '' ?>">
+                                    <div class="col-md-12 col-12 inn-block  <?= ($model->owner_fy == PolicyOsgo::LEGAL_TYPE_FIZ || !empty($model->owner_pinfl)) ? 'd-none' : '' ?>">
                                         <div class="row">
                                             <div class="col-md-6 col-12">
                                                 <?php $label = $model->getAttributeLabel('owner_inn'); ?>
