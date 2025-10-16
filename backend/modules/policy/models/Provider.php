@@ -614,6 +614,9 @@ class Provider
             }
             if (empty($myins_vehicle_data->pinfl) && !empty($myins_vehicle_data->inn)) {
                 $data['FY'] = PolicyOsgo::LEGAL_TYPE_YUR;
+            }
+            if (empty($myins_vehicle_data->pinfl) && empty($myins_vehicle_data->inn)) {
+                $data['FY'] = PolicyOsgo::LEGAL_TYPE_YUR;
             } else {
                 $data['FY'] = PolicyOsgo::LEGAL_TYPE_FIZ;
             }
