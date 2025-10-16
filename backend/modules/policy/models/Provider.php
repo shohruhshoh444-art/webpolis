@@ -551,7 +551,7 @@ class Provider
                 'owner_pass_issue_date' => null,
                 'owner_pinfl' => $myins_vehicle_data->pinfl,
                 'owner_inn' => Utils::safe_get($myins_vehicle_data, 'inn', null),
-                'owner_fy' => $myins_vehicle_data->pinfl ? PolicyOsgo::LEGAL_TYPE_FIZ : PolicyOsgo::LEGAL_TYPE_YUR,
+                'owner_fy' => !empty($myins_vehicle_data->pinfl) ? PolicyOsgo::LEGAL_TYPE_FIZ : PolicyOsgo::LEGAL_TYPE_YUR,
                 'owner_is_pensioner' => PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
                 'tech_pass_issue_date' => $myins_vehicle_data->getTechPassportIssueDate(),
                 'vehicle_gov_number' => Utils::safe_get($items, 'vehicle_gov_number'),
