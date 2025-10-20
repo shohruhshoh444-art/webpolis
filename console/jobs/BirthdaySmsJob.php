@@ -24,7 +24,7 @@ class BirthdaySmsJob extends BaseObject implements JobInterface
 
         $users = User::find()
             ->where(['status' => User::STATUS_ACTIVE])
-            ->andWhere("DATE_FORMAT(birth_date, '%m-%d') = DATE_FORMAT(NOW(), '%m-%d')")
+            ->andWhere("TO_CHAR(birth_date, 'MM-DD') = TO_CHAR(NOW(), 'MM-DD')")
             ->all();
 
         if (empty($users)) {
