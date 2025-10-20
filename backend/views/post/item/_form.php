@@ -26,7 +26,7 @@ $isKonkurs = ($model->category_key === 'konkurs' || ($modelCategory && $modelCat
 
 <div class="posts-form box-body">
     <?php $form = ActiveForm::begin(); ?>
-    <div class="row">
+    <div class="row" style="gap: 4px">
         <div class="col-lg-5 col-md-6 col-sm-12">
             <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?>
 
@@ -42,37 +42,44 @@ $isKonkurs = ($model->category_key === 'konkurs' || ($modelCategory && $modelCat
         <?php if (in_array($model->category_key, $visible_field_in_types['regions']) || Yii::$app->user->can('administrator')): ?>
             <div class="col-lg-5 col-md-6 col-sm-12">
                 <?= $form->field($model, 'regions')->widget(Select2::class, [
-                        'data' => HandbookFondRegion::_getItemsListByIdParam(),
-                        'options' => [
-                                'placeholder' => 'Viloyatlarni tanlang',
-                                'multiple' => true
-                        ],
-                        'pluginOptions' => [
-                                'allowClear' => true,
-                                'closeOnSelect' => false
-                        ]
+                    'data' => HandbookFondRegion::_getItemsListByIdParam(),
+                    'options' => [
+                        'placeholder' => 'Viloyatlarni tanlang',
+                        'multiple' => true
+                    ],
+                    'pluginOptions' => [
+                        'allowClear' => true,
+                        'closeOnSelect' => false
+                    ]
                 ]) ?>
             </div>
         <?php endif; ?>
 
-<?php if (in_array($model->category_key, $visible_field_in_types['send_sms']) || Yii::$app->user->can('administrator')): ?>
-            <div class="col-lg-6 col-md-10">
+        <?php if (in_array($model->category_key, $visible_field_in_types['send_sms']) || Yii::$app->user->can('administrator')): ?>
+            <div class="col-lg-5 col-md-6 col-sm-12">
 
                 <?= $form->field($model, 'send_sms')->checkbox() ?>
             </div>
         <?php endif; ?>
+        <?php if (in_array($model->category_key, $visible_field_in_types['send_telegram']) || Yii::$app->user->can('administrator')): ?>
+            <div class="col-lg-5 col-md-6 col-sm-12">
+
+                <?= $form->field($model, 'send_telegram')->checkbox() ?>
+            </div>
+        <?php endif; ?>
+
 
         <?php if (in_array($model->category_key, $visible_field_in_types['image']) || Yii::$app->user->can('administrator')): ?>
             <div class="col-lg-6 col-md-10">
 
                 <?= $form->field($model, 'image')->widget(InputFile::className(), [
-                        'controller' => 'elfinder',
-                        'path' => '/category/images',
-                        'filter' => 'image',
-                        'template' => '<div class="input-group">{input}<span class="input-group-btn">{button}</span></div>',
-                        'options' => ['class' => 'form-control'],
-                        'buttonOptions' => ['class' => 'btn btn-warning'],
-                        'buttonName' => '<i class="fas fa-camera"></i>',
+                    'controller' => 'elfinder',
+                    'path' => '/category/images',
+                    'filter' => 'image',
+                    'template' => '<div class="input-group">{input}<span class="input-group-btn">{button}</span></div>',
+                    'options' => ['class' => 'form-control'],
+                    'buttonOptions' => ['class' => 'btn btn-warning'],
+                    'buttonName' => '<i class="fas fa-camera"></i>',
                 ]) ?>
             </div>
         <?php endif; ?>
@@ -80,12 +87,12 @@ $isKonkurs = ($model->category_key === 'konkurs' || ($modelCategory && $modelCat
             <?php if (in_array($model->category_key, $visible_field_in_types['video_url']) || Yii::$app->user->can('administrator')): ?>
 
                 <?= $form->field($model, 'video_url')->widget(InputFile::className(), [
-                        'controller' => 'elfinder',
-                        'path' => '/category/files',
-                        'template' => '<div class="input-group">{input}<span class="input-group-btn">{button}</span></div>',
-                        'options' => ['class' => 'form-control'],
-                        'buttonOptions' => ['class' => 'btn btn-warning'],
-                        'buttonName' => '<i class="fas fa-camera"></i>',
+                    'controller' => 'elfinder',
+                    'path' => '/category/files',
+                    'template' => '<div class="input-group">{input}<span class="input-group-btn">{button}</span></div>',
+                    'options' => ['class' => 'form-control'],
+                    'buttonOptions' => ['class' => 'btn btn-warning'],
+                    'buttonName' => '<i class="fas fa-camera"></i>',
                 ]) ?>
             <?php endif; ?>
         </div>
@@ -93,12 +100,12 @@ $isKonkurs = ($model->category_key === 'konkurs' || ($modelCategory && $modelCat
             <?php if (in_array($model->category_key, $visible_field_in_types['file']) || Yii::$app->user->can('administrator')): ?>
 
                 <?= $form->field($model, 'file')->widget(InputFile::className(), [
-                        'controller' => 'elfinder',
-                        'path' => '/category/files',
-                        'template' => '<div class="input-group">{input}<span class="input-group-btn">{button}</span></div>',
-                        'options' => ['class' => 'form-control'],
-                        'buttonOptions' => ['class' => 'btn btn-warning'],
-                        'buttonName' => '<i class="fas fa-camera"></i>',
+                    'controller' => 'elfinder',
+                    'path' => '/category/files',
+                    'template' => '<div class="input-group">{input}<span class="input-group-btn">{button}</span></div>',
+                    'options' => ['class' => 'form-control'],
+                    'buttonOptions' => ['class' => 'btn btn-warning'],
+                    'buttonName' => '<i class="fas fa-camera"></i>',
                 ]) ?>
             <?php endif; ?>
         </div>
@@ -110,20 +117,28 @@ $isKonkurs = ($model->category_key === 'konkurs' || ($modelCategory && $modelCat
 
             <?php if (in_array($model->category_key, $visible_field_in_types['body']) || Yii::$app->user->can('administrator')): ?>
                 <?= $form->field($model, 'body')->widget(CKEditor::className(), [
-                        'editorOptions' => ElFinder::ckeditorOptions(
-                                ['elfinder', 'path' => '/'],
-                                [
-                                        'allowedContent' => true,
-                                        'height' => 500,
-                                        'toolbarGroups' => [
-                                                'mode', 'undo', 'selection',
-                                                ['name' => 'clipboard', 'groups' => ['clipboard', 'doctools', 'cleanup']],
-                                                ['name' => 'basicstyles', 'groups' => ['basicstyles', 'colors']],
-                                                ['name' => 'paragraph', 'groups' => ['align', 'templates', 'list', 'indent']],
-                                                'styles', 'insert', 'blocks', 'links', 'find', 'tools', 'about',
-                                        ]
-                                ]
-                        ),
+                    'editorOptions' => ElFinder::ckeditorOptions(
+                        ['elfinder', 'path' => '/'],
+                        [
+                            'allowedContent' => true,
+                            'height' => 500,
+                            'toolbarGroups' => [
+                                'mode',
+                                'undo',
+                                'selection',
+                                ['name' => 'clipboard', 'groups' => ['clipboard', 'doctools', 'cleanup']],
+                                ['name' => 'basicstyles', 'groups' => ['basicstyles', 'colors']],
+                                ['name' => 'paragraph', 'groups' => ['align', 'templates', 'list', 'indent']],
+                                'styles',
+                                'insert',
+                                'blocks',
+                                'links',
+                                'find',
+                                'tools',
+                                'about',
+                            ]
+                        ]
+                    ),
                 ]) ?>
             <?php endif; ?>
 
@@ -142,8 +157,8 @@ $isKonkurs = ($model->category_key === 'konkurs' || ($modelCategory && $modelCat
                         foreach ($images as $image) {
                             array_push($initialPreview, $image->path);
                             array_push($initialPreviewConfig, [
-                                    'caption' => $image->name,
-                                    'key' => $image->generate_name,
+                                'caption' => $image->name,
+                                'key' => $image->generate_name,
                             ]);
                         }
                     }
@@ -175,62 +190,62 @@ $isKonkurs = ($model->category_key === 'konkurs' || ($modelCategory && $modelCat
                     ?>
                     <label class="control-label"><?= Yii::t('model', 'Images') ?></label>
                     <?= FileInput::widget([
-                            'name' => '_image',
-                            'options' => [
-                                    'accept' => 'image/*',
-                                    'multiple' => true
-                            ],
-                            'pluginOptions' => [
-                                    'uploadUrl' => Url::to(['upload-image']),
-                                    'deleteUrl' => Url::to(['delete-image']),
-                                    'maxFileCount' => 100,
-                                    'showRemove' => false,
-                                    'showUpload' => false,
-                                    'showCaption' => false,
-                                    'initialPreview' => $initialPreview,
-                                    'initialPreviewAsData' => true,
-                                    'initialPreviewConfig' => $initialPreviewConfig,
-                                    'overwriteInitial' => false,
-                                    'removeIcon' => '<i class="fa fa-trash"></i> ',
-                                    'browseIcon' => '<i class="glyphicon glyphicon-camera"></i>&nbsp;&nbsp;',
-                                    'browseLabel' => Yii::t('views', 'Browse …'),
-                            ],
-//                            'pluginEvents' => [
-//                                    'fileuploaded' => new JsExpression('function(event, data, previewId) {
-//                            uploadedImages[previewId] = data.response;
-//                            uploaded.value = JSON.stringify(uploadedImages);
-//                        }'),
-//                                    'filedeleted' => new JsExpression('function(event, key) {
-//                            deletedImages.push(key);
-//                            deleted.value = JSON.stringify(deletedImages);
-//                        }'),
-//                                    'filesuccessremove' => new JsExpression('function(event, previewId) {
-//                            delete uploadedImages[previewId];
-//                            uploaded.value = JSON.stringify(uploadedImages);
-//                        }'),
-//                                    'filesorted' => new JsExpression('function(event, params) {
-//                            sorted.value = JSON.stringify(params.stack);
-//                        }')
-//                            ]
-                            'pluginEvents' => [
-                                    'fileuploaded' => new JsExpression('function(event, data, previewId) {
+                        'name' => '_image',
+                        'options' => [
+                            'accept' => 'image/*',
+                            'multiple' => true
+                        ],
+                        'pluginOptions' => [
+                            'uploadUrl' => Url::to(['upload-image']),
+                            'deleteUrl' => Url::to(['delete-image']),
+                            'maxFileCount' => 100,
+                            'showRemove' => false,
+                            'showUpload' => false,
+                            'showCaption' => false,
+                            'initialPreview' => $initialPreview,
+                            'initialPreviewAsData' => true,
+                            'initialPreviewConfig' => $initialPreviewConfig,
+                            'overwriteInitial' => false,
+                            'removeIcon' => '<i class="fa fa-trash"></i> ',
+                            'browseIcon' => '<i class="glyphicon glyphicon-camera"></i>&nbsp;&nbsp;',
+                            'browseLabel' => Yii::t('views', 'Browse …'),
+                        ],
+                        //                            'pluginEvents' => [
+                        //                                    'fileuploaded' => new JsExpression('function(event, data, previewId) {
+                        //                            uploadedImages[previewId] = data.response;
+                        //                            uploaded.value = JSON.stringify(uploadedImages);
+                        //                        }'),
+                        //                                    'filedeleted' => new JsExpression('function(event, key) {
+                        //                            deletedImages.push(key);
+                        //                            deleted.value = JSON.stringify(deletedImages);
+                        //                        }'),
+                        //                                    'filesuccessremove' => new JsExpression('function(event, previewId) {
+                        //                            delete uploadedImages[previewId];
+                        //                            uploaded.value = JSON.stringify(uploadedImages);
+                        //                        }'),
+                        //                                    'filesorted' => new JsExpression('function(event, params) {
+                        //                            sorted.value = JSON.stringify(params.stack);
+                        //                        }')
+                        //                            ]
+                        'pluginEvents' => [
+                            'fileuploaded' => new JsExpression('function(event, data, previewId) {
                                     data.response.position = currentPosition++;
                                     uploadedImages[previewId] = data.response;
                                     uploaded.value = JSON.stringify(uploadedImages);
                                 }'),
-                                    'filedeleted' => new JsExpression('function(event, key) {
+                            'filedeleted' => new JsExpression('function(event, key) {
                                     deletedImages.push(key);
                                     deleted.value = JSON.stringify(deletedImages);
                                 }'),
-                                    'filesuccessremove' => new JsExpression('function(event, previewId) {
+                            'filesuccessremove' => new JsExpression('function(event, previewId) {
                                     delete uploadedImages[previewId];
                                     uploaded.value = JSON.stringify(uploadedImages);
                                     
                                 }'),
-                                    'filesorted' => new JsExpression('function(event, params) {
+                            'filesorted' => new JsExpression('function(event, params) {
                                     sorted.value = JSON.stringify(params.stack);
                             }')
-                            ]
+                        ]
                     ]); ?>
                 </div>
             </div>
@@ -329,14 +344,14 @@ $isKonkurs = ($model->category_key === 'konkurs' || ($modelCategory && $modelCat
 
 </div>
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
         const contestTypeSelect = document.getElementById('contest-type-select');
         const contestPreview = document.getElementById('contest-preview');
         const selectedType = document.getElementById('selected-type');
         const participantsCount = document.getElementById('participants-count');
 
         if (contestTypeSelect) {
-            contestTypeSelect.addEventListener('change', function () {
+            contestTypeSelect.addEventListener('change', function() {
                 const selectedValue = this.value;
                 const selectedText = this.options[this.selectedIndex].text;
 
