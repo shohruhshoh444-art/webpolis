@@ -172,7 +172,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-12 col-12 inn-block  <?= ($model->owner_fy == PolicyOsgo::LEGAL_TYPE_FIZ) ? 'd-none' : '' ?>">
+                                    <div class="col-md-12 col-12 inn-block  <?= ($model->owner_fy == PolicyOsgo::LEGAL_TYPE_FIZ || !empty($model->owner_pinfl)) ? 'd-none' : '' ?>">
                                         <div class="row">
                                             <div class="col-md-6 col-12">
                                                 <?php $label = $model->getAttributeLabel('owner_inn'); ?>
@@ -221,6 +221,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                         </div>
                                     </div>
                                     <?php if (!empty($model->company_id) && count($model->_getPeriodListByCompany($model->company_id))>1):?>
+<!--                                    --><?php //if (!empty($model->company_id) && is_countable($model->_getPeriodListByCompany($model->company_id)) && count($model->_getPeriodListByCompany($model->company_id)) > 1): ?>
                                         <div class="col-md-12 col-12">
                                             <div class="row">
                                                 <div class="col-12 mt-2">
@@ -1078,7 +1079,26 @@ $(function() {
         var selectedValue = $(this).val();
         $('#policyosgo-company_id').val(selectedValue);
     });
-        
+    
+    
+    // ON change owner info
+    function checkOwnerPinfl() {
+        let owner_pinfl = $('#policyosgo-owner_pinfl');
+        let owner_pass_sery = $('#policyosgo-owner_pass_sery');
+        let owner_pass_num = $('#policyosgo-owner_pass_num');
+
+        let owner_pinfl_maxLength = owner_pinfl.attr('maxlength');
+        let owner_pass_sery_maxLength = owner_pass_sery.attr('maxlength');
+        let owner_pass_num_maxLength = owner_pass_num.attr('maxlength');
+        if (owner_pinfl.val().length >= owner_pinfl_maxLength && owner_pass_sery.val().length >= owner_pass_sery_maxLength && owner_pass_num.val().length >= owner_pass_num_maxLength) {
+            $('.on-change-owner-fy-info').trigger('keyup');
+        }
+    }
+   
+    $(document).ready(function() {
+        checkOwnerPinfl();
+    });
+    
 });
 JS;
 $this->registerJs($JS);

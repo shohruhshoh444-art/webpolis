@@ -192,6 +192,9 @@ class SignupFormApi extends Model
 
         $user = new User();
         $user->username = clear_phone_full($this->phone);
+        $user->first_name = $this->first_name;
+        $user->last_name = $this->last_name;
+        $user->middle_name = $this->middle_name;
         $user->status = User::STATUS_INACTIVE;
         $user->setPassword($this->password);
         $user->generateAuthKey();

@@ -2,6 +2,7 @@
 
 namespace frontend\modules\v1\controllers;
 
+use backend\models\page\Pages;
 use backend\models\post\PostCategories;
 use backend\models\review\Contact;
 use backend\modules\policy\models\CheckPolicy;
@@ -173,6 +174,18 @@ class ReferencesController extends ActiveController
     }
 
     /**
+     * Get frequently asked questions
+     * @return array
+     */
+    public function actionGetFaq(): array
+    {
+        $response = PostCategories::getItemByKey(PostCategories::KEY_FAQ);
+        $response = !empty($response) ? $response->getFAQAsArray() : null;
+        return _response_out('Clients list',$response);
+    }
+
+
+    /**
      * @return array
      */
     public function actionCheckPolicy()
@@ -188,6 +201,29 @@ class ReferencesController extends ActiveController
             return _response_out(Yii::t('user','Validation error'), $model->firstErrors, false, 422);
         }
         return _response_out('Check Policy',$response);
+    }
+    /**
+     * @return array
+     */
+    public function actionGetPublicOffers()
+    {
+        $response = PostCategories::getItemByKey(PostCategories::KEY_PUBLIC_OFFERS);
+        $response = !empty($response) ? $response->getActivePostListOffersAsArray(20) : null;
+        return _response_out('Public offers list',$response);
+    }
+
+    public function actionGetOferta()
+    {
+        /** @var Pages  $data */
+        $params = Yii::$app->request->get();
+        switch ($params['type']){
+            case HandBookIns::TYPE_KASKO:
+                $data = Pages::find()->andWhere(['url' => 'kasko_privacy', 'status' => Pages::STATUS_ACTIVE])->one();
+                break;
+            default:
+                $data = Pages::find()->andWhere(['url' => 'privacy', 'status' => Pages::STATUS_ACTIVE])->one();
+        }
+        return _response_out('Oferta',$data->body);
     }
 
     /**

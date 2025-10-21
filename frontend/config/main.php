@@ -86,7 +86,7 @@ return [
     ],
     'components' => [
         'request' => [
-            'hostInfo' => 'https://webpolis.uz',
+//            'hostInfo' => 'https://webpolis.uz',
             'csrfParam' => '_csrf-frontend-web',
             'baseUrl' => '',
             'parsers' => [
@@ -177,7 +177,9 @@ return [
                 'yii\web\JqueryAsset' => [
                     'sourcePath' => '@webroot/themes/v1',
                     'js' => [
-                        'assets/script/jquery-3.6.3.js',
+//                        'assets/script/jquery-3.6.3.js',
+                        'https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js',
+                        'https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js',
                     ]
                 ],
                 'yii\bootstrap\BootstrapAsset' => [

@@ -28,7 +28,7 @@ $this->params['container_class'] = 'page-si';
                         ])->textInput([
                             'autofocus' => true,
                             'placeholder' => $label,
-                            'class' => 'form-control form-control-lg mask-phone rounded-3'
+                            'class' => 'form-control form-control-lg rounded-3'
                         ])->label(false) ?>
                     </div>
                     <div class="my-3">

@@ -15,12 +15,16 @@ class V1Asset extends AssetBundle
     public $css = [
         'datepicker/dist/datepicker.css',
         'styles/swiper-bundle.min.css',
-        'assets/styles/main.css',
         'assets/styles/bootstrap.min.css',
         'assets/styles/main.css',
         'assets/styles/root.css',
         'assets/styles/style.css',
         'assets/styles/swiper-bundle.min.css',
+        'assets/css/seasons.css',
+//        'assets/css/santaRoot.css',
+//        'assets/css/santa.css',
+        'assets/css/snow.css',
+        'assets/css/rain.css',
 
     ];
     public $js = [
@@ -28,11 +32,18 @@ class V1Asset extends AssetBundle
         /*'scripts/components/main.js',*/
         'scripts/self/swiper-bundle.min.js',
         'scripts/box-icons.min.js',
+        'assets/js/TweenMax.min.js',
+        'assets/js/seasons.js',
         'scripts/nice-select2.js',
         'js/jquery.mask.min.js',
         'js/bootstrap-notify.min.js',
         'scripts/self/lottie-player.js',
         'assets/script/main.js',
+//        'assets/js/seasons.js',
+//        'assets/js/bird.min.js',
+//        'assets/js/bird2.min.js',
+//        'assets/js/bird3.min.js',
+//        'assets/js/bird4.min.js',
     ];
     public $depends = [
         'yii\web\YiiAsset',
