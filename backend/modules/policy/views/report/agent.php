@@ -105,24 +105,20 @@ $columns = array_merge($columns, [
         'attribute' => 'total_sold',
         'label' => Yii::t('model', 'Jami qiymat (so`m)'),
         'format' => ['decimal', 2],
-        'footer' => Yii::$app->formatter->asDecimal(array_sum(array_column($dataProvider->models, 'total_sold')), 2),
     ],
     [
         'attribute' => 'policy_count',
         'label' => Yii::t('model', 'Polislar soni'),
-        'footer' => Yii::$app->formatter->asDecimal(array_sum(array_column($dataProvider->models, 'policy_count')), 0),
     ],
     [
         'attribute' => 'total_agent_earning',
         'label' => Yii::t('model', 'Agentlik ulishi (so`m)'),
         'format' => ['decimal', 2],
-        'footer' => Yii::$app->formatter->asDecimal(array_sum(array_column($dataProvider->models, 'total_agent_earning')), 2),
     ],
     [
         'attribute' => 'total_earning',
         'label' => Yii::t('model', 'Jami agentlik ulishi (so`m)'),
         'format' => ['decimal', 2],
-        'footer' => Yii::$app->formatter->asDecimal(array_sum(array_column($dataProvider->models, 'total_earning')), 2),
         'visible' => Yii::$app->user->can('accessAdmin')
     ],
     [
@@ -131,15 +127,12 @@ $columns = array_merge($columns, [
             return ($model['total_earning'] - $model['total_agent_earning']);
         },
         'format' => ['decimal', 2],
-        'footer' => Yii::$app->formatter->asDecimal((array_sum(array_column($dataProvider->models, 'total_earning')) - array_sum(array_column($dataProvider->models, 'total_agent_earning'))), 2),
-        'footerOptions' => ['style' => 'font-weight:bold'],
         'visible' => Yii::$app->user->can('accessAdmin')
     ],
     [
         'attribute' => 'rents_amount',
         'label' => Yii::t('backend', 'Rents Amount'),
         'format' => ['decimal', 2],
-        'footer' => Yii::$app->formatter->asDecimal(array_sum(array_column($dataProvider->models, 'rents_amount')), 2),
     ],
     [
         'label' => Yii::t('backend', 'Leftover Money'),
@@ -147,8 +140,6 @@ $columns = array_merge($columns, [
             return $model['total_agent_earning'] - $model['rents_amount'];
         },
         'format' => ['decimal', 2],
-        'footer' => Yii::$app->formatter->asDecimal((array_sum(array_column($dataProvider->models, 'total_agent_earning')) - array_sum(array_column($dataProvider->models, 'rents_amount'))), 2),
-        'footerOptions' => ['style' => 'font-weight:bold'],
     ],
 ]);
 ?>
