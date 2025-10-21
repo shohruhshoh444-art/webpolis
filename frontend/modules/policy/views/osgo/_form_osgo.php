@@ -28,7 +28,7 @@ $isShow = !empty($result['osgo']['prem']);
                      alt="">
             </div>
         <?php endif; ?>
-        <div class="<?php if (is_front()): ?><?php else: ?>kalkulator-polis d-flex align-items-center flex-column position-relative z-3<?php endif; ?> d-flex align-items-center flex-column position-relative z-3 ">
+        <div class="<?php if (is_front()): ?><?php else: ?> container kalkulator-polis d-flex align-items-center flex-column position-relative z-3<?php endif; ?> d-flex align-items-center flex-column position-relative z-3 ">
             <?php if (is_front()): ?>
             <?php else: ?>
             <div class="group-image position-absolute">
@@ -60,12 +60,12 @@ $isShow = !empty($result['osgo']['prem']);
                 <?php endif; ?>
 
                 <!-- Calculate Button -->
-                <div class="col-12 d-none">
+                <div class="col-12">
 
-                    <div class="field modal__field col-12 mb-2">
+                    <div class="field modal__field col-12 mb-4 checkbox-type-group">
                         <?php $label = $model->getAttributeLabel('vehicle_owner_type');?>
                         <?= $form->field($model, 'vehicle_owner_type')->radioList(PolicyOsgo::getVehicleOwnerTypeList(), [
-                            'class' => 'field__input form-control ',
+                            'class' => 'field__input form-control  radio-group',
                             'item' => function ($index, $label, $name, $checked, $value) {
                                 $checked = $checked ? 'checked' : '';
                                 return "<label class='checkbox ms-1 me-3'><input type='radio' {$checked} name='{$name}' value='{$value}'><i class='ml-05'></i>{$label}</label>";

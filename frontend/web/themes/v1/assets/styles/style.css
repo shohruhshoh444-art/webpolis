@@ -346,8 +346,21 @@ a {
 .kalkulator-input label span {
     color: var(--primary-red);
 }
+.kalkulator-input .checkbox-type-group .radio-group {
+    background-color: white;
+    position: relative;
+    z-index: 1;
+}
+.kalkulator-input .checkbox-type-group input
+ {
+    height: auto;
+    font-weight: 600;
+    font-family: 'Poppins', serif;
+    accent-color:  var(--primary-red);
+    margin-right: 6px;
+}
 
-.kalkulator-input input,
+.kalkulator-input input:not([type="radio"]),
 .kalkulator-dropown button {
     height: 60px;
     border-radius: 16px;
