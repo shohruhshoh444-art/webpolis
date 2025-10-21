@@ -2,19 +2,27 @@
 
 namespace frontend\modules\v1\controllers;
 
+use backend\modules\policy\models\HandBookIns;
+use backend\modules\policy\models\PolicyOrder;
 use backend\modules\policy\models\PolicyOsgo;
+use backend\modules\policy\models\PolicyTravel;
 use backend\modules\policy\models\Provider;
 use common\library\payment\models\PaymentTransaction;
 use common\models\User;
+use frontend\modules\payment\controllers\ClickController;
+use frontend\modules\payment\controllers\PaymeController;
 use frontend\modules\sms\models\Sms;
 use frontend\modules\v1\models\LoginFormApi;
 use frontend\modules\v1\models\ResetPasswordFormApi;
 use frontend\modules\v1\models\SignupFormApi;
 use Yii;
+use yii\data\ActiveDataProvider;
+use yii\db\StaleObjectException;
 use yii\rest\ActiveController;
 use yii\filters\auth\HttpBearerAuth;
 
 use yii\filters\Cors;
+use yii\web\BadRequestHttpException;
 use yii\web\Response;
 
 
@@ -28,6 +36,10 @@ class UserController extends ActiveController
      * @return string
      */
     public $modelClass = 'common\models\User';
+    public $serializer = [
+        'class' => 'yii\rest\Serializer',
+        'collectionEnvelope' => 'items',
+    ];
 
     public function init()
     {
@@ -62,7 +74,7 @@ class UserController extends ActiveController
         ];
         $behaviors['authenticator'] = [
             'class' => HttpBearerAuth::className(),
-            'except' => ['sign-in','sign-up','confirm-account','resend-sms','forgot-password','reset-password',],
+            'except' => ['check-auth','sign-in','sign-up','confirm-account','resend-sms','forgot-password','reset-password',],
         ];
 
         return $behaviors;
@@ -95,63 +107,6 @@ class UserController extends ActiveController
             $response = Yii::$app->user->identity;
         }
         return _response_out('Profile',$response);
-    }
-
-    /**
-     * @return array
-     */
-    public function actionMyPolicy()
-    {
-        $response = null;
-        if (!Yii::$app->user->isGuest) {
-            $user_id = Yii::$app->user->id;
-            $policy_travel = PolicyOsgo::find()
-                ->where(['not', ['policy_number' => null]])
-                ->andWhere(['created_by' => $user_id])
-                ->innerJoinWith([
-                    'policyOrder' => function ($query) {
-                        $query->andWhere(['policy_order.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
-                    },
-                ])
-                ->orderBy(['policy_series' => SORT_DESC, 'policy_number' => SORT_DESC])
-                ->asArray()
-                ->all();
-
-            if (!empty($policy_travel)) {
-                $modelPolicy = new PolicyOsgo();
-                $countries_list = $modelPolicy->getCountriesList();
-                $programs_list = $modelPolicy->getProgramsList([217]);
-                foreach ($policy_travel as $policy) {
-                    $uuid = $policy['id'];
-                    $hash = _model_encrypt(null,['id' => $uuid, 'formName' => 'PolicyOsgo']);
-                    $countries = null;
-                    $name_field = 'name';
-                    if (_lang() != 'ru') {
-                        $name_field .= '_'._lang();
-                    }
-                    if (!empty($policy['country_ids'])) {
-                        $country_ids = json_decode($policy['country_ids']);
-                        foreach ($country_ids as $country) {
-                            $countries[] = $countries_list[$country];
-                        }
-                    }
-                    $response[] = [
-                        'type' => 'osgo',
-                        'links' => Yii::$app->urlManager->createAbsoluteUrl(['/policy/default/download','hash' => $hash]),
-                        'policy_number' => $policy['policy_series'].' '.$policy['policy_number'],
-                        'startDate' => date('d.m.Y',strtotime($policy['start_date'])),
-                        'endDate' => date('d.m.Y',strtotime($policy['end_date'])),
-                        'payment' => $policy['amount_uzs'],
-                        'gowNumber' => null,
-                        'model' => null,
-                        'program' => (!empty($programs_list[$policy['program_id']])) ? mb_strtoupper($programs_list[$policy['program_id']]) : null,
-                        'countries' => (!empty($countries)) ? implode(',', $countries) : null,
-                    ];
-                }
-            }
-
-        }
-        return _response_out('My Policy',$response);
     }
 
     /**
@@ -237,14 +192,19 @@ class UserController extends ActiveController
     public function actionSignUp()
     {
         $params = json_decode(Yii::$app->request->getRawBody(), true);
-
         Yii::warning($params);
-        $model = new SignupFormApi(['scenario' => 'step_first']);
+        $model = new SignupFormApi(['scenario' => 'step_first', 'source' => _check_user_agent()]);
+        $fullName = explode(' ',$params['full_name']);
+        $model->last_name = !empty($fullName[0]) ? $fullName[0] : null;
+        $model->first_name = !empty($fullName[1]) ? $fullName[1] : null;
+        $model->middle_name = !empty($fullName[2]) ? $fullName[2]. (!empty($fullName[3]) ? ' '.$fullName[3] : '' ) : null;
+        $model->full_name = $params['full_name'];
         if ($model->load($params, '') && $model->validate()) {
             $user = User::findOne(['username' => clear_phone_full($params['phone'])]);
             if ($user && $user->status == User::STATUS_ACTIVE) {
                 return _response_out(Yii::t('user','This phone already registered'),null, false, 422);
             } elseif ($user && $model->updateUser()) {
+//                FirebaseHandler::handleFbToken();
                 if (Sms::sendSMS($model->phone)) {
                     return _response_out(Yii::t('user','Sms verification send to {phone}',['phone' => clear_phone_full($model->phone)]));
                 } else {
@@ -361,5 +321,205 @@ class UserController extends ActiveController
         }
 
     }
+
+    /**
+     * @throws StaleObjectException
+     * @throws \Throwable
+     */
+    public function actionPaymentMyPolicy(): array
+    {
+        /** @var PolicyOsgo $policyOsgo */
+        $response = [];
+        $user_id = Yii::$app->user->id;
+        $params = json_decode(Yii::$app->request->getRawBody(),true); // anketa_id, user_id, policy_type
+        switch ($params['policy_type']){
+            case HandBookIns::TYPE_OSGO:
+                $response = $this->updatePolicy(PolicyOsgo::class,$params);
+                break;
+            case HandBookIns::TYPE_TRAVEL:
+                $response = $this->updatePolicy(PolicyTravel::class,$params);
+                break;
+            case HandBookIns::TYPE_KASKO:
+                $response = $this->updatePolicy(PolicyKasko::class,$params);
+                break;
+            default:
+                return _response_out(Yii::t('policy','Xech qanday polis turiga mos kelmadi'),[],false,404);
+        }
+        if (!empty($response['error']) && !empty($response['error_message']))
+        {
+            return _response_out($response['error_message'],$response,false,$response['error']);
+        }
+        return _response_out('Policy payment uchun link',$response);
+    }
+
+
+
+    /**
+     *
+     *
+     *  Add new Policy
+     * @return array
+     *
+     * @throws BadRequestHttpException
+     */
+    public function actionAddMyPolicy(): array
+    {
+        $response = [];
+        $user_id = Yii::$app->user->id;
+        $params = json_decode(Yii::$app->request->getRawBody(),true); // anketa_id, user_id, policy_type
+        switch ($params['policy_type']){
+            case HandBookIns::TYPE_OSGO:
+                $model = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_SITE_STEP_CALC_FRONT]);
+                $model->start_date = date('Y-m-d',time());
+                $model->setEndDate();
+                $model->company_id = $params['company_id'] ?: 1;
+                $model->status = PolicyOsgo::STATUS_NEW;
+                $model->policy_series = $params['policy_series'];
+                $model->tech_pass_series = $params['tech_pass_series'] ?: 'null';
+                $model->tech_pass_number = $params['tech_pass_number'] ?: 'null';
+                $model->driver_limit_id = $params['driver_limit_id'] ?: 1;
+                $model->policy_number = $params['policy_number'];
+                $model->vehicle_gov_number = $params['vehicle_gov_number'];
+                if ($model->save())
+                {
+                    $model->refresh();
+                    $response['start_date'] = $model->start_date;
+                    $response['end_date'] = $model->end_date;
+                }else{
+                    $response['error'] = -100;
+                    $response['error_message'] = $model->errors;
+                    $response['attributes'] = $model->attributes;
+                }
+                break;
+            case HandBookIns::TYPE_TRAVEL:
+                $response['message'] = 'travel';
+                break;
+            case HandBookIns::TYPE_KASKO:
+                $response['message'] = 'kasko';
+                break;
+            default:
+                return _response_out('Policy Type Not Found',[],false,404);
+        }
+        return _response_out('Added New Policy',$response);
+    }
+
+    /**
+     * @param $policy_type
+     * @return array|ActiveDataProvider
+     */
+    public function actionMyPolicy($policy_type = HandBookIns::TYPE_OSGO, $status = PolicyOsgo::STATUS_GIVEN)
+    {
+        $response = [];
+//        FirebaseHandler::handleFbToken();
+        if (!Yii::$app->user->isGuest) {
+            $user_id = Yii::$app->user->id;
+
+            switch ($policy_type){
+                case HandBookIns::TYPE_OSGO:
+                    $query = PolicyOsgo::find()->alias('po')
+                        ->andWhere(['po.created_by' => $user_id]);
+                    if ($status == PolicyOsgo::STATUS_GIVEN) {
+                        $query->andWhere(['po.status' => PolicyOsgo::STATUS_GIVEN]);
+                    } else {
+                        $query->andWhere(['po.status' => [PolicyOsgo::STATUS_ACTIVE,PolicyOsgo::STATUS_NEW,PolicyOsgo::STATUS_BRACKED,]]);
+                    }
+            }
+
+            $query->orderBy(['po.id' => SORT_DESC,]);
+
+            return new ActiveDataProvider([
+                'query' => $query,
+            ]);
+        }
+
+        return _response_out('My Policy',$response);
+    }
+
+
+    /**
+     * landing
+     * @return array
+     * @throws \yii\base\Exception
+     * @throws \yii\base\InvalidConfigException
+     */
+    public function actionCheckAuth(): array
+    {
+        $params = json_decode(Yii::$app->request->getRawBody(), true);
+        $username = clear_phone_full($params['phone']);
+        $user = User::findOne(['username' => $username,'status' => User::STATUS_ACTIVE]);
+//        FirebaseHandler::handleFbToken();
+        if (!empty($user)) {
+            return _response_out(Yii::t('user','Success login'), true);
+        } else {
+            return _response_out(Yii::t('user','Unauthorized user'), false);
+        }
+
+    }
+
+    /**
+     * landing
+     * @return array
+     * @throws \yii\base\Exception
+     * @throws \yii\base\InvalidConfigException
+     */
+    public function actionTogglePolicyShow(): array
+    {
+        $params = json_decode(Yii::$app->request->getRawBody(), true);
+        $order_id = clear_phone_full($params['anketa_id']);
+        $response = [];
+        if (!Yii::$app->user->isGuest) {
+            $user_id = Yii::$app->user->id;
+            switch ($params['type']) {
+                case HandBookIns::TYPE_OSGO:
+                    /** @var PolicyOsgo $model */
+                    $model = PolicyOsgo::find()->alias('po')
+                        ->andWhere(['po.created_by' => $user_id,'ins_anketa_id' => $params['anketa_id']])
+                        ->orderBy(['po.policy_series' => SORT_DESC, 'po.policy_number' => SORT_DESC])
+                        ->one();
+                    if (!empty($model)) {
+                        $model->is_show_home = ($model->is_show_home) ? false : true;
+                        if (!$model->save(false)) {
+                            return _response_out(getFirstErrorMessage($model->errors),$model->errors,false,422);
+                        }
+                    }
+                    break;
+                case HandBookIns::TYPE_TRAVEL:
+                    /** @var PolicyTravel $model */
+                    $model = PolicyTravel::find()->alias('pt')
+                        ->andWhere(['pt.created_by' => $user_id,'ins_anketa_id' => $params['anketa_id']])
+                        ->orderBy(['pt.policy_series' => SORT_DESC, 'pt.policy_number' => SORT_DESC])
+                        ->one();
+                    if (!empty($model)) {
+                        $model->is_show_home = ($model->is_show_home) ? false : true;
+                        if (!$model->save(false)) {
+                            return _response_out(getFirstErrorMessage($model->errors),$model->errors,false,422);
+                        }
+                    }
+                    break;
+
+                case HandBookIns::TYPE_KASKO:
+                    /** @var  $model PolicyKasko */
+                    $model = PolicyKasko::find()->alias('pk')
+                        ->andWhere(['pk.created_by' => $user_id,'pk.type' => PolicyKasko::TYPE_CASCO])
+                        ->andWhere(['ins_anketa_id' => $params['anketa_id']])
+                        ->orderBy(['pk.policy_series' => SORT_DESC, 'pk.policy_number' => SORT_DESC])
+                        ->one();
+                    if (!empty($model)) {
+                        $model->is_show_home = ($model->is_show_home) ? false : true;
+                        if (!$model->save(false)) {
+                            return _response_out(getFirstErrorMessage($model->errors),$model->errors,false,422);
+                        }
+                    }
+                    break;
+
+                default:
+                    return _response_out(Yii::t('policy','Required Parameter Type'),[],false,422);
+            }
+            return _response_out('Success',[]);
+        }
+        return _response_out('UNAUTHORIZED',$response,false,401);
+
+    }
+
 
 }

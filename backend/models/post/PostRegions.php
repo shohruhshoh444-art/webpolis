@@ -3,6 +3,7 @@
 namespace backend\models\post;
 
 use backend\modules\handbook\models\HandbookFondRegion;
+use Yii;
 
 /**
  *
@@ -40,9 +41,9 @@ class PostRegions extends \yii\db\ActiveRecord
     public function attributeLabels()
     {
         return [
-            'id' => 'ID',
-            'post_id' => 'Post',
-            'regions' => 'Region',
+            'id' => Yii::t('model', 'ID'),
+            'post_id' => Yii::t('model', 'Post'),
+            'regions' => Yii::t('model', 'Region'),
         ];
     }
 

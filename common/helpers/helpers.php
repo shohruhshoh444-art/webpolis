@@ -38,6 +38,7 @@ define("HEADER_APP_PARAM", "MobileAgent");
 define("LOG_DEBUG_SITE", true);
 
 use backend\modules\policy\models\HandBookIns;
+use backend\modules\telegram\models\BotUser;
 use common\library\request_logger\models\RequestHistory;
 use common\models\User;
 use yii\httpclient\Client;
@@ -407,8 +408,17 @@ if (!function_exists('is_mobile_app')) {
                 if (!empty($headers) && $headers->get('Authorization')) {
                     $user = User::find()->where(['access_token' => getBearerToken($headers->get('Authorization'))])->andWhere(['status' => User::STATUS_ACTIVE])->one();
                     if (!empty($user)) {
-                        Yii::$app->user->login($user, 1 ? 3600 * 24 * 30 : 0);
+                        Yii::$app->user->login($user, 1 ? 3600 * 24 * 1 : 0);
                         $session->set('mobile_app_user_id', $user->id);
+                    }
+                } elseif ($session->get('b_u_id')) {
+                    $botUserModel = BotUser::findOne($session->get('b_u_id'));
+                    if (!empty($botUserModel->phone)) {
+                        $user = User::find()->where(['username' => clear_phone_full($botUserModel->phone)])->andWhere(['status' => User::STATUS_ACTIVE])->one();
+                        if (!empty($user)) {
+                            Yii::$app->user->login($user, 1 ? 3600 * 24 * 1 : 0);
+                            $session->set('mobile_app_user_id', $user->id);
+                        }
                     }
                 }
             }
@@ -668,6 +678,33 @@ if (!function_exists('_model_encrypt')) {
             $hashStr = $params['id'] . '|' . $params['formName'];
         }
         return encrypt_decrypt($hashStr);
+    }
+}
+
+if (!function_exists('getPaymentLink'))
+{
+    function getPaymentLink($payment)
+    {
+        if ($payment['status'] === 1)
+        {
+            return $payment['url'] ?: null;
+        }
+        return null;
+    }
+}
+
+if(!function_exists('_data_encrypt')) {
+    function _data_encrypt($data = null)
+    {
+        return encrypt_decrypt($data);
+    }
+}
+
+if(!function_exists('_data_decrypt'))
+{
+    function _data_decrypt($data)
+    {
+        return encrypt_decrypt($data,'decrypt');
     }
 }
 
@@ -1534,5 +1571,61 @@ if (!function_exists('getFirstErrorMessage')) {
             }
         }
         return $message;
+    }
+}
+
+
+if (!function_exists('replaceBrRemoveTag'))
+{
+    function replaceBrRemoveTag(string $string)
+    {
+        if (!empty($string))
+        {
+            $data = str_replace('<p>','',$string);
+            $data = str_replace('</p>','',$data);
+            $data = str_replace('</b>','',$data);
+            $data = str_replace('<b>','',$data);
+            return str_replace('<br>', "\n", $data);
+        }
+        return '';
+    }
+}
+
+if (!function_exists('decodePhoneNumber'))
+{
+    function decodePhoneNUmber($phone)
+    {
+        if (!is_numeric($phone))
+            return $phone;
+        $data = '998'.$phone;
+        return matchPatternPhoneFormat($data);
+    }
+}
+
+if (!function_exists('_getUserPhoneNumberForForm'))
+{
+    function _getUserPhoneNumberForForm()
+    {
+        $phone = Yii::$app->user->identity->username;
+        if (is_numeric($phone))
+        {
+            return '+'.$phone;
+        }
+        return '+998';
+    }
+}
+if (!function_exists('getFirstNonZeroValueFromArray')){
+    function getFirstNonZeroValueFromArray($data)
+    {
+        $nonZeroValue = null;
+
+        foreach ($data as $value) {
+            if ($value !== 0) {
+                $nonZeroValue = $value;
+                break; // Exit the loop once a non-zero value is found
+            }
+        }
+
+        return $nonZeroValue;
     }
 }

@@ -2,8 +2,8 @@
 
 namespace frontend\modules\v1\models;
 
-use common\library\sms\models\Sms;
-use common\library\sms\SMSApiPlayMobile;
+use frontend\modules\sms\models\Sms;
+use frontend\modules\sms\SMSApiPlayMobile;
 use Yii;
 use yii\base\Model;
 use yii\imagine\Image;
@@ -34,8 +34,10 @@ class SignupFormApi extends Model
     public $step;
     public $username;
     public $email;
+    public $full_name;
     public $first_name;
     public $last_name;
+    public $middle_name;
     public $birthday;
     public $invitation;
     public $image;
@@ -48,6 +50,7 @@ class SignupFormApi extends Model
     public $password_repeat;
     public $verify_code;
     public $offer;
+    public $source;
 
 
     /**
@@ -129,8 +132,8 @@ class SignupFormApi extends Model
             'code' => $this->code,
             'status' => Sms::STATUS_NOT_VERIFIED,
         ];
-        if (Sms::checkSMS($condition)) {
-            Sms::smsVerified($condition);
+        if (SMSApiPlayMobile::checkSMS($condition)) {
+            SMSApiPlayMobile::smsVerified($condition);
             return true;
         } else {
             $this->addError($attribute, 'Неверный код подтверждения.');
@@ -189,6 +192,9 @@ class SignupFormApi extends Model
 
         $user = new User();
         $user->username = clear_phone_full($this->phone);
+        $user->first_name = $this->first_name;
+        $user->last_name = $this->last_name;
+        $user->middle_name = $this->middle_name;
         $user->status = User::STATUS_INACTIVE;
         $user->setPassword($this->password);
         $user->generateAuthKey();

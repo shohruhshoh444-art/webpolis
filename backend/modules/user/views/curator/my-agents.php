@@ -32,7 +32,7 @@ $gridColumns = [
     ],
     // ⭐ Admin uchun kurator kim ekanligini ko'rsatish
     [
-        'label' => 'Kurator',
+        'label' => Yii::t('backend', 'Kurator'),
         'format' => 'raw',
         'value' => function (User $data) use ($isAdmin) {
             if ($isAdmin && $data->user_id) {
@@ -45,7 +45,9 @@ $gridColumns = [
                     );
                 }
             }
-            return $isAdmin ? '<span class="text-muted">Noma\'lum</span>' : '';
+            return $isAdmin
+                ? '<span class="text-muted">' . Yii::t('backend', "Noma'lum") . '</span>'
+                : '';
         },
         'visible' => $isAdmin,
         'filter' => Html::activeTextInput($searchModel, 'curator_name', [
@@ -101,7 +103,7 @@ $gridColumns = [
     <p>
         <?php if ($isCurator): // ⭐ FAQAT kurator agent yarata oladi 
         ?>
-            <?= Html::a('<i class="fa fa-plus"></i> Agent qo\'shish', ['create-agent'], ['class' => 'btn btn-success']) ?>
+            <?= Html::a('<i class="fa fa-plus"></i> ' . Yii::t('backend', "Agent qo'shish"), ['create-agent'], ['class' => 'btn btn-success']) ?>
         <?php endif; ?>
     </p>
 

@@ -27,7 +27,7 @@ use kartik\daterange\DateRangePicker;
         </div>
         <div class="col-md-4">
             <div class="form-group">
-                <?= Html::submitButton('Search', ['class' => 'btn btn-primary']) ?>
+                <?= Html::submitButton(Yii::t('backend', 'Search'), ['class' => 'btn btn-primary']) ?>
             </div>
         </div>
     </div>

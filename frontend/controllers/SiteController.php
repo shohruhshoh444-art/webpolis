@@ -32,12 +32,39 @@ use frontend\models\ResetPasswordForm;
 use frontend\models\SignupForm;
 use frontend\models\ContactForm;
 use yii\web\NotFoundHttpException;
+use common\models\User;
+use common\models\SmsOtp;
+use frontend\modules\sms\SMSApiPlayMobile;
+use yii\web\Response;
 
 /**
  * Site controller
  */
 class SiteController extends Controller
 {
+    /**
+     * TravelController constructor.
+     * @param $id
+     * @param $module
+     * @param array $config
+     */
+    public function __construct($id, $module, $config = [])
+    {
+        if (is_mobile_app()) {
+            $this->layout = '@frontend/themes/v1/layouts/webview';
+        }
+        parent::__construct($id, $module, $config);
+    }
+
+    public function beforeAction($action)
+    {
+        if ($action->id !== 'maintenance' && Settings::getValueByKey(Settings::KEY_SITE_ON_MAINTENANCE)) {
+            return $this->redirect(['/maintenance'], 302);
+        }
+
+        return parent::beforeAction($action);
+    }
+
     /**
      * {@inheritdoc}
      */
@@ -412,14 +439,18 @@ class SiteController extends Controller
      */
     public function actionRequestPasswordReset()
     {
-        $model = new PasswordResetRequestForm();
-        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
-            if ($model->sendEmail()) {
-                Yii::$app->session->setFlash('success', 'Check your email for further instructions.');
+        if (Yii::$app->user->isGuest) {
+            return $this->redirect(['site/login']);
+        }
 
+        $model = new PasswordResetRequestForm();
+
+        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+            if ($model->changePassword()) {
+                Yii::$app->session->setFlash('success', Yii::t('app', 'Parolingiz muvaffaqiyatli o‘zgartirildi.'));
                 return $this->goHome();
             } else {
-                Yii::$app->session->setFlash('error', 'Sorry, we are unable to reset password for the provided email address.');
+                Yii::$app->session->setFlash('error', Yii::t('app', 'Eski parol noto‘g‘ri.'));
             }
         }
 
@@ -583,5 +614,56 @@ class SiteController extends Controller
     public function actionMaintenance()
     {
         return $this->render('maintenance');
+    }
+
+    public function actionRequestPasswordResetSms()
+    {
+        $model = new PasswordResetRequestForm();
+        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+            $user = User::findOne(['phone' => $model->phone]);
+            if ($user) {
+                $code = (string)rand(100000, 999999);
+                $smsOtp = new SmsOtp();
+                $smsOtp->phone = $model->phone;
+                $smsOtp->code = $code;
+                if ($smsOtp->save()) {
+                    $api = new SMSApiPlayMobile();
+                    $api->sendSmsRaw($model->phone, 'Sizning tasdiqlash kodingiz: ' . $code);
+                    Yii::$app->session->setFlash('success', 'Telefoningizga yuborilgan tasdiqlash kodini kiriting.');
+                    return $this->redirect(['reset-password-sms', 'phone' => $model->phone]);
+                }
+            }
+            Yii::$app->session->setFlash('error', 'Bu telefon raqami tizimda mavjud emas. Iltimos, raqamni tekshirib qayta kiriting');
+        }
+
+        return $this->render('request-password-reset-sms', [
+            'model' => $model,
+        ]);
+    }
+
+    public function actionResetPasswordSms($phone)
+    {
+        $model = new ResetPasswordForm();
+        $model->phone = $phone;
+        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+            $smsOtp = SmsOtp::find()->where(['phone' => $model->phone, 'code' => $model->otp, 'status' => SmsOtp::STATUS_NEW])->one();
+            if ($smsOtp && !$smsOtp->isExpired()) {
+                $user = User::findOne(['phone' => $model->phone]);
+                if ($user) {
+                    $user->setPassword($model->password);
+                    if ($user->save()) {
+                        $smsOtp->status = SmsOtp::STATUS_VERIFIED;
+                        $smsOtp->save();
+                        Yii::$app->session->setFlash('success', 'New password saved.');
+                        return $this->goHome();
+                    }
+                }
+            }
+            Yii::$app->session->setFlash('error', 'Sorry, we are unable to reset password with the provided OTP.');
+        }
+
+        return $this->render('reset-password-sms', [
+            'model' => $model,
+        ]);
     }
 }

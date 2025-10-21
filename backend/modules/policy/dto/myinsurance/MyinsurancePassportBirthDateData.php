@@ -27,4 +27,17 @@ class MyinsurancePassportBirthDateData extends MyinsuranceResponse
     {
         return $this->person->getIdCardDocument();
     }
+
+    public function isOk(): bool
+    {
+        if (!parent::isOk()) {
+            return false;
+        }
+
+        if (!isset($this->person) || empty($this->person->currentPinfl)) {
+            return false;
+        }
+
+        return true;
+    }
 }

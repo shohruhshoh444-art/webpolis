@@ -28,9 +28,39 @@ class AgentPerformanceSearch extends Model
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
+            'sort'=> [
+                'defaultOrder' => [
+                    'last_name' => SORT_ASC,
+                    'first_name' => SORT_ASC,
+                    'middle_name' => SORT_ASC,
+                ],
+                'attributes' => [
+                    'last_name' => [
+                        'asc' => ['u.last_name' => SORT_ASC],
+                        'desc' => ['u.last_name' => SORT_DESC],
+                    ],
+                    'first_name' => [
+                        'asc' => ['u.first_name' => SORT_ASC],
+                        'desc' => ['u.first_name' => SORT_DESC],
+                    ],
+                    'middle_name' => [
+                        'asc' => ['u.middle_name' => SORT_ASC],
+                        'desc' => ['u.middle_name' => SORT_DESC],
+                    ],
+                    'phone' => [
+                        'asc' => ['u.phone' => SORT_ASC],
+                        'desc' => ['u.phone' => SORT_DESC],
+                    ],
+                ],
+            ],
         ]);
 
         $this->load($params);
+
+        $currentUser = \Yii::$app->user->identity;
+        if ($currentUser->getRoleName() == 'curator') {
+            $query->andWhere(['u.user_id' => $currentUser->id]);
+        }
 
         if (empty($this->date_range)) {
             $this->date_range = date('d.m.Y', strtotime('-10 days')) . ' dan ' . date('d.m.Y');
@@ -51,16 +81,42 @@ class AgentPerformanceSearch extends Model
             'previous_policies' => $this->getPoliciesQuery(date('Y-m-d', strtotime($startDate . ' -1 month')), date('Y-m-d', strtotime($endDate . ' -1 month'))),
             'current_earnings' => $this->getEarningsQuery($startDate, $endDate),
             'previous_earnings' => $this->getEarningsQuery(date('Y-m-d', strtotime($startDate . ' -1 month')), date('Y-m-d', strtotime($endDate . ' -1 month'))),
+            'rents_amount' => $this->getRentsAmount($startDate, $endDate)
         ]);
 
         return $dataProvider;
     }
-    private function getEarningsQuery($startDate, $endDate)
+
+    public function getRentsAmount($startDate, $endDate)
     {
+        $endDate .= ' 23:59:59';
         return PolicyOrder::find()
             ->select('SUM(total_amount)')
             ->where('user_id = u.id')
+            ->andWhere(['type' => 'rent'])
+            ->andWhere(['!=', 'payment_status', PaymentTransaction::STATUS_PAYMENT_PAID])
+            ->andWhere(['between', 'created_at', strtotime($startDate), strtotime($endDate)]);
+    }
+
+    private function getEarningsQuery($startDate, $endDate)
+    {
+        $endDate .= ' 23:59:59';
+        return PolicyOrder::find()
+            ->select('SUM(total_amount)')
+            ->where('user_id = u.id')
+            ->andWhere(['<>', 'type', 'rent'])
+            ->andWhere(['=', 'payment_status', PaymentTransaction::STATUS_PAYMENT_PAID])
+            ->andWhere(['between', 'created_at', strtotime($startDate), strtotime($endDate)]);
+    }
+
+    private function getPoliciesQuery($startDate, $endDate)
+    {
+        $endDate .= ' 23:59:59';
+        return PolicyOrder::find()
+            ->select('COUNT(*)')
+            ->where('user_id = u.id')
+            ->andWhere(['<>', 'type', 'rent'])
+            ->andWhere(['=', 'payment_status', PaymentTransaction::STATUS_PAYMENT_PAID])
             ->andWhere(['between', 'created_at', strtotime($startDate), strtotime($endDate)]);
     }
 }
-

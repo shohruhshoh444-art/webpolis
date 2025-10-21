@@ -123,6 +123,26 @@ class User extends ActiveRecord implements IdentityInterface
             ['status', 'in', 'range' => [self::STATUS_ACTIVE, self::STATUS_INACTIVE, self::STATUS_DELETED]],
         ];
     }
+
+    public function attributeLabels()
+    {
+        return [
+            'first_name' => Yii::t('backend', 'First Name'),
+            'last_name' => Yii::t('backend', 'Last Name'),
+            'middle_name' => Yii::t('backend', 'Middle Name'),
+            'birth_date' => Yii::t('backend', 'Birthday Date'),
+            'phone' => Yii::t('backend', 'Phone'),
+            'latitude' => Yii::t('backend', 'Latitude'),
+            'longitude' => Yii::t('backend', 'Longitude'),
+            'address' => Yii::t('backend', 'Address'),
+            'pass_series' => Yii::t('backend', 'Pass Series'),
+            'pass_number' => Yii::t('backend', 'Pass Number'),
+            'status' => Yii::t('backend', 'Status'),
+            'username' => Yii::t('backend', 'Username'),
+            'created_at' => Yii::t('backend', 'Created At'),
+            'updated_at' => Yii::t('backend', 'Updated At'),
+        ];
+    }
     public function getUserFiles()
     {
         return $this->hasMany(UserFiles::class, ['user_id' => 'id']);
@@ -282,7 +302,7 @@ class User extends ActiveRecord implements IdentityInterface
      */
     public function generateAuthKey()
     {
-        $this->auth_key = Yii::$app->security->generateRandomString();
+        $this->auth_key = Yii::$app->security->generateRandomString(64);
     }
 
     /**
@@ -476,6 +496,16 @@ class User extends ActiveRecord implements IdentityInterface
         return implode(' ', $parts);
     }
 
+    public function getFullNameShort()
+    {
+        $parts = array_filter([
+            $this->last_name,
+            $this->first_name
+        ]);
+
+        return implode(' ', $parts);
+    }
+
     public function getFullNameId()
     {
         $parts = array_filter([
@@ -601,6 +631,7 @@ class User extends ActiveRecord implements IdentityInterface
             $subAgents = User::find()
                 ->where(['id' => $agentIds])
                 ->andWhere(['user_id' => $user_id])
+                ->orderBy(['last_name' => SORT_ASC, 'first_name' => SORT_ASC, 'middle_name' => SORT_ASC])
                 ->all();
         } elseif ($role_name == User::USER_ROLE_AGENT) {
 
@@ -616,6 +647,7 @@ class User extends ActiveRecord implements IdentityInterface
             $subAgents = User::find()
                 ->where(['id' => $agentIds])
                 ->andWhere(['user_id' => $user_id])
+                ->orderBy(['last_name' => SORT_ASC, 'first_name' => SORT_ASC, 'middle_name' => SORT_ASC])
                 ->all();
         } else {
             // 1. Agentlarni olish (faqat self::self::USER_ROLE_AGENT roliga ega userlar)
@@ -628,6 +660,7 @@ class User extends ActiveRecord implements IdentityInterface
             // Barcha sub/agentlarini qaytarish
             $subAgents = User::find()
                 ->where(['id' => $agentIds])
+                ->orderBy(['last_name' => SORT_ASC, 'first_name' => SORT_ASC, 'middle_name' => SORT_ASC])
                 ->all();
         }
 
@@ -679,6 +712,7 @@ class User extends ActiveRecord implements IdentityInterface
             // Faqat o‘zining subagentlarini qaytarish
             $subAgents = User::find()
                 ->where(['user_id' => $user_id])
+                ->orderBy(['last_name' => SORT_ASC, 'first_name' => SORT_ASC, 'middle_name' => SORT_ASC])
                 ->all();
             if (!empty($subAgents)) {
                 /* @var User $agent */

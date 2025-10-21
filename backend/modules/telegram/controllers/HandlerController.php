@@ -683,7 +683,7 @@ class HandlerController extends Controller
                         }
 
                         $this->modelBotUser->current_product = null;
-                        $this->modelBotUser->current_step_type = null;
+                        $this->modelBotUser->current_step_type = BotUser::STEP_TYPE_PHONE;
                         if (!$this->modelBotUser->save()) {
                             Yii::$app->session->addFlash('error', _generate_error($this->modelBotUser->errors));
                             Yii::warning($this->modelBotUser->errors);

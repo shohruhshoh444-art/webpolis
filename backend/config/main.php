@@ -65,11 +65,24 @@ return [
         'user' => [
             'identityClass' => 'common\models\User',
             'enableAutoLogin' => true,
-            'identityCookie' => ['name' => '_identity-backend', 'httpOnly' => true],
+            'identityCookie' => [
+                'name' => '_identity-backend',
+                'httpOnly' => true,
+                'path' => '/mypanel', // faqat mypanel uchun
+            ],
         ],
         'session' => [
             // this is the name of the session cookie used for login on the backend
             'name' => 'advanced-backend',
+            'cookieParams' => [
+                'httpOnly' => true,
+                'path' => '/mypanel', // mypanel sessiya cookie faqat shu yo‘lda ishlasin
+            ],
+            'timeout' => 3600 * 24 * 1, //session expire 7 days
+        ],
+        'cache' => [
+            'class' => 'yii\caching\FileCache',
+            'keyPrefix' => 'advanced_backend_cache', // qo‘shib qo‘yish kerak
         ],
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
@@ -152,6 +165,8 @@ return [
             'site/login',
             'site/logout',
             'site/error',
+            'site/request-password-reset-sms',
+            'site/reset-password-sms',
             'telegram/handler/index',
         ]
     ],

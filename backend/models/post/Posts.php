@@ -244,6 +244,7 @@ class Posts extends ActiveRecord
             'url' => Yii::t('model', 'Url'),
             'source_link' => Yii::t('model', 'Source Link'),
             'published_date' => Yii::t('model', 'Published Date'),
+            'end_date'=> Yii::t('model', 'End Date'),
             'work_position' => Yii::t('model', 'Work Position'),
             'work_phone' => Yii::t('model', 'Work Phone'),
             'work_email' => Yii::t('model', 'Work Email'),
@@ -263,7 +264,8 @@ class Posts extends ActiveRecord
             'status' => Yii::t('model', 'Status'),
             'created_at' => Yii::t('model', 'Created At'),
             'updated_at' => Yii::t('model', 'Updated At'),
-            'send_sms' => Yii::t('model', 'Send Sms')
+            'send_sms' => Yii::t('model', 'Send Sms'),
+            'regions' => Yii::t('model', 'Regions')
         ];
     }
 

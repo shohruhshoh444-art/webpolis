@@ -13,9 +13,6 @@ return [
         'queue'
     ],
     'components' => [
-        'cache' => [
-            'class' => 'yii\caching\FileCache',
-        ],
         'authManager' => [
             'class' => 'yii\rbac\DbManager',
         ],
@@ -51,7 +48,7 @@ return [
         'formatter' => [
             'class' => 'yii\i18n\Formatter',
             'decimalSeparator' => '.',
-            'thousandSeparator' => ' ',
+            'thousandSeparator' => ',',
         ],
         'mailer' => [
             'class' => 'yii\swiftmailer\Mailer',

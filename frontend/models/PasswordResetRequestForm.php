@@ -1,68 +1,37 @@
 <?php
 namespace frontend\models;
 
+use common\models\User;
 use Yii;
 use yii\base\Model;
-use common\models\User;
 
-/**
- * Password reset request form
- */
 class PasswordResetRequestForm extends Model
 {
-    public $email;
+    public $old_password;
+    public $new_password;
+    public $confirm_password;
 
-
-    /**
-     * {@inheritdoc}
-     */
     public function rules()
     {
         return [
-            ['email', 'trim'],
-            ['email', 'required'],
-            ['email', 'email'],
-            ['email', 'exist',
-                'targetClass' => '\common\models\User',
-                'filter' => ['status' => User::STATUS_ACTIVE],
-                'message' => 'There is no user with this email address.'
-            ],
+            [['old_password', 'new_password', 'confirm_password'], 'required'],
+            [['old_password', 'new_password', 'confirm_password'], 'string', 'min' => 6],
+            ['confirm_password', 'compare', 'compareAttribute' => 'new_password', 'message' => Yii::t('app', 'Yangi parollar mos emas.')],
         ];
     }
 
-    /**
-     * Sends an email with a link, for resetting the password.
-     *
-     * @return bool whether the email was send
-     */
-    public function sendEmail()
+    public function changePassword()
     {
-        /* @var $user User */
-        $user = User::findOne([
-            'status' => User::STATUS_ACTIVE,
-            'email' => $this->email,
-        ]);
+        /** @var User $user */
+        $user = Yii::$app->user->identity;
 
-        if (!$user) {
+        if (!$user || !$user->validatePassword($this->old_password)) {
+            $this->addError('old_password', Yii::t('app', 'Eski parol noto‘g‘ri.'));
             return false;
         }
-        
-        if (!User::isPasswordResetTokenValid($user->password_reset_token)) {
-            $user->generatePasswordResetToken();
-            if (!$user->save()) {
-                return false;
-            }
-        }
 
-        return Yii::$app
-            ->mailer
-            ->compose(
-                ['html' => 'passwordResetToken-html', 'text' => 'passwordResetToken-text'],
-                ['user' => $user]
-            )
-            ->setFrom([Yii::$app->params['supportEmail'] => Yii::$app->name . ' robot'])
-            ->setTo($this->email)
-            ->setSubject('Password reset for ' . Yii::$app->name)
-            ->send();
+        $user->setPassword($this->new_password);
+        $user->removePasswordResetToken();
+        return $user->save(false);
     }
 }

@@ -104,7 +104,7 @@ class ProductAnalyticsService
     SUM(
         total_amount *
         GREATEST(
-            COALESCE(agent_percent_parent, 0) - COALESCE(agent_percent, 0),
+            COALESCE(agent_percent, 0),
             0
         ) / 100.0
     ) AS pure_income

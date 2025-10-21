@@ -19,4 +19,17 @@ class MyinsuranceDriverLicenseData extends MyinsuranceResponse
         return $timestamp->format('d.m.Y');;
     }
 
+    public function isOk(): bool
+    {
+        if (!parent::isOk()) {
+            return false;
+        }
+
+        if (empty($this->licenseSeria) || empty($this->licenseNumber)) {
+            return false;
+        }
+
+        return true;
+    }
+
 }

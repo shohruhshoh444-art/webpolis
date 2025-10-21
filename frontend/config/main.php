@@ -86,20 +86,44 @@ return [
     ],
     'components' => [
         'request' => [
-            //            'hostInfo' => 'https://webpolis.uz',
-            'csrfParam' => '_csrf-frontend',
+//            'hostInfo' => 'https://webpolis.uz',
+            'csrfParam' => '_csrf-frontend-web',
             'baseUrl' => '',
+            'parsers' => [
+                'application/json' => 'yii\web\JsonParser',
+            ]
         ],
         'user' => [
             'identityClass' => 'common\models\User',
             'enableAutoLogin' => true,
-            'identityCookie' => ['name' => '_identity-frontend', 'httpOnly' => true],
+            'identityCookie' => [
+                'name' => '_identity-frontend-web',
+                'httpOnly' => true,
+                'path' => '/', // faqat frontend uchun
+            ],
             'loginUrl' => ['/customer/login'], // Set your custom login URL here
+            'on afterLogin' => function ($event) {
+                Yii::warning("User #{$event->identity->id} login qildi", 'auth');
+                Yii::$app->session->regenerateID(true); // eski sessiyani buzadi
+            },
+            'on afterLogout' => function ($event) {
+                // eski sessiyani butunlay yo‘qotish
+                Yii::warning("User #{$event->identity->id} logout qildi", 'auth');
+                Yii::$app->session->destroy();
+            },
         ],
         'session' => [
             // this is the name of the session cookie used for login on the frontend
-            'name' => 'advanced-frontend',
-            'timeout' => 3600 * 24 * 7, //session expire 7 days
+            'name' => 'advanced-frontend-web',
+            'cookieParams' => [
+                'httpOnly' => true,
+                'path' => '/', // frontend sessiya cookie faqat shu yo‘lda ishlasin
+            ],
+            'timeout' => 3600 * 24 * 1, //session expire 7 days
+        ],
+        'cache' => [
+            'class' => 'yii\caching\FileCache',
+            'keyPrefix' => 'advanced_frontend_web_cache', // qo‘shib qo‘yish kerak
         ],
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
@@ -132,6 +156,7 @@ return [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
             'rules' => [
+                '/maintenance' => 'site/maintenance',
                 '<module:policy>/<controller:\w+>/<action:[\w\-]+>' => '<module>/<controller>/<action>',
                 '<module:agent>/<controller:\w+>/<action:[\w\-]+>' => '<module>/<controller>/<action>',
                 '<module:payment>/<controller:\w+>/<action:\w+>' => '<module>/<controller>/<action>',
@@ -143,6 +168,8 @@ return [
                 '<controller:p>/<p:[^/]+>' => '<controller>/index',
                 '<controller:rules>/<slug:[^/]+>' => '<controller>/view',
                 ['pattern' => 'sitemap', 'route' => 'sitemap/default/index', 'suffix' => '.xml'],
+                'request-password-reset-sms' => 'site/request-password-reset-sms',
+                'reset-password-sms/<phone:\d+>' => 'site/reset-password-sms',
             ],
         ],
         'assetManager' => [

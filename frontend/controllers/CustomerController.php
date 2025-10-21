@@ -34,6 +34,20 @@ class CustomerController extends Controller
     private $image;
 
     /**
+     * TravelController constructor.
+     * @param $id
+     * @param $module
+     * @param array $config
+     */
+    public function __construct($id, $module, $config = [])
+    {
+        if (is_mobile_app()) {
+            $this->layout = '@frontend/themes/v1/layouts/webview';
+        }
+        parent::__construct($id, $module, $config);
+    }
+
+    /**
      * @inheritdoc
      */
     public function behaviors()
@@ -41,7 +55,7 @@ class CustomerController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::className(),
-                'only' => ['logout', 'signup', 'account', 'account-update', 'orders', 'order-view','index'],
+                'only' => ['logout', 'signup', 'account', 'account-update', 'orders', 'order-view', 'index'],
                 'rules' => [
                     [
                         'actions' => ['signup'],
@@ -49,7 +63,7 @@ class CustomerController extends Controller
                         'roles' => ['?'],
                     ],
                     [
-                        'actions' => ['logout', 'account', 'account-update', 'orders', 'order-view','index'],
+                        'actions' => ['logout', 'account', 'account-update', 'orders', 'order-view', 'index'],
                         'allow' => true,
                         'roles' => ['@'],
                     ],
@@ -65,7 +79,7 @@ class CustomerController extends Controller
     }
 
     public function actionIndex(): string
-    {   
+    {
         $this->layout = 'main-agent';
         return $this->render('index');
     }
@@ -80,7 +94,6 @@ class CustomerController extends Controller
 
         $session = Yii::$app->session;
         if (!$session->isActive) $session->open();
-        $sessionId = $session->id;
         $model = new LoginForm();
 
         if ($model->load(Yii::$app->request->post()) && $model->login()) {
@@ -108,18 +121,22 @@ class CustomerController extends Controller
      */
     public function actionSignup()
     {
-        $model = new SignupForm();
+        $model = new SignupForm(['scenario' => SignupForm::SCENARIO_REGSITER,]);
         if ($model->load(Yii::$app->request->post())) {
             if ($user = $model->signup()) {
+
                 $session = Yii::$app->session;
                 if (!$session->isActive) $session->open();
 
-                if ($model->sendEmail($user))
-                    Yii::$app->session->setFlash('error', 'Check your email for further instructions.');
-                else
-                    Yii::$app->session->setFlash('error', 'Sorry, we are unable to confirm email for the provided email address.');
+                if (($sms = $model->sendSMS($user))) {
+                    Yii::$app->session->addFlash('success', Yii::t('frontend','Ko\'rsatilgan raqamga tasdiqlash kodini yubordik'));
+                    return $this->redirect(['confirm-phone', 'p' => $user->phone], 301);
+                } else {
+                    Yii::$app->session->addFlash('error', Yii::t('frontend','Kechirasiz ko\'rsatilgan raqamga tasdiqlash kodini yuborish imkoni bo\'lmadi'));
+                }
+            } else {
+                Yii::$app->session->addFlash('error', _generate_error($model->errors));
 
-                return $this->goHome();
             }
         }
 
@@ -135,69 +152,62 @@ class CustomerController extends Controller
      * @param string $key
      * @return mixed
      */
-    public function actionConfirmEmail($id, $key)
+    public function actionConfirmPhone($p)
     {
-        if (($user = User::findOne(['id' => $id, 'auth_key' => $key, 'status' => User::STATUS_INACTIVE])) !== null) {
-            $user->status = User::STATUS_ACTIVE;
-            $user->generateAuthKey();
+        if (($user = User::findOne(['username' => clear_phone_full($p), 'status' => User::STATUS_INACTIVE])) !== null) {
 
-            if ($user->save()) {
-                Yii::$app->getUser()->login($user);
-                Yii::$app->getSession()->setFlash('error', 'Congratulations! You have successfully activated your account.');
-            }
-        } else {
-            Yii::$app->getSession()->setFlash('error', 'Sorry, we cannot activate your account.');
-        }
+            $model = new SignupForm([
+                'scenario' => SignupForm::SCENARIO_VERIFICATION,
+                'username' => clear_phone_full($user->username),
+                'phone' => $p,
+            ]);
+            if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+                $user->status = User::STATUS_ACTIVE;
+                $user->generateAuthKey();
 
-        return $this->goHome();
-    }
-
-    /**
-     * Requests password reset.
-     * @return mixed
-     */
-    public function actionRequestPasswordReset()
-    {
-        $model = new PasswordResetRequestForm();
-
-        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
-            if ($model->sendEmail()) {
-                Yii::$app->session->setFlash('error', 'Check your email for further instructions.');
-                return $this->goHome();
+                if ($user->save()) {
+                    Yii::$app->getUser()->login($user);
+                    Yii::$app->getSession()->addFlash('success', Yii::t('frontend','Tabriklaymiz! Siz omadli ro\'yxatdan o\'tdingiz.'));
+                    return $this->goHome();
+                } else {
+                    Yii::$app->session->addFlash('error', _generate_error($model->errors));
+                    Yii::$app->getSession()->addFlash('error', Yii::t('frontend','Xatolik yuz berdi'));
+                }
             } else {
-                Yii::$app->session->setFlash('error', 'Sorry, we are unable to reset password for the provided email address.');
+                Yii::$app->session->addFlash('error', _generate_error($model->errors));
             }
+
+            return $this->render('confirm', [
+                'model' => $model,
+                'offerText' => Settings::getSettingValue('offer_text'),
+            ]);
+        } else {
+            return $this->goBack();
         }
-
-        return $this->render('requestPasswordResetToken', [
-            'model' => $model,
-        ]);
     }
-
-    /**
-     * Resets password.
-     * @param string $token
-     * @return mixed
-     * @throws BadRequestHttpException
-     */
-    public function actionResetPassword($token)
+    public function actionConfirmPhoneReset($p)
     {
-        try {
-            $model = new ResetPasswordForm($token);
-        } catch (InvalidParamException $e) {
-            throw new BadRequestHttpException($e->getMessage());
-        }
+        if (($user = User::findOne(['username' => clear_phone_full($p), 'status' => User::STATUS_ACTIVE])) !== null) {
 
-        if ($model->load(Yii::$app->request->post()) && $model->validate() && $model->resetPassword()) {
-            Yii::$app->session->setFlash('error', 'New password saved.');
-            return $this->goHome();
-        }
+            $model = new SignupForm([
+                'scenario' => SignupForm::SCENARIO_VERIFICATION,
+                'username' => clear_phone_full($user->username),
+                'phone' => $p,
+            ]);
+            if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+                return $this->redirect(['reset-password', 'token' => $user->password_reset_token], 301);
+            } else {
+                Yii::$app->session->addFlash('error', _generate_error($model->errors));
+            }
 
-        return $this->render('resetPassword', [
-            'model' => $model,
-        ]);
+            return $this->render('confirm', [
+                'model' => $model,
+                'offerText' => Settings::getSettingValue('offer_text'),
+            ]);
+        } else {
+            return $this->goBack();
+        }
     }
-
     /**
      * Customer Account
      * @return mixed
@@ -252,6 +262,4 @@ class CustomerController extends Controller
             'model' => $model,
         ]);
     }
-
-
 }

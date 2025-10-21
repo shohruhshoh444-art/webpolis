@@ -299,6 +299,7 @@ class SignupForm extends Model
             'email' => Yii::t('model', 'Эл. адрес'),
             'first_name' => Yii::t('model', 'Имя'),
             'last_name' => Yii::t('model', 'Фамилия'),
+            'middle_name' => Yii::t('model', 'Middle Name'),
             'image' => Yii::t('model', 'Изображение'),
             'phone' => Yii::t('model', 'Телефон'),
             'location_id' => Yii::t('model', 'Район'),

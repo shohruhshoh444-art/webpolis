@@ -9,7 +9,7 @@ use yii\widgets\Pjax;
 /* @var $searchModel backend\modules\user\models\UserSearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */
 
-$this->title = Yii::t('menu_items', 'Sotuvchlar');
+$this->title = Yii::t('menu_items', 'Sotuvchilar');
 $this->params['breadcrumbs'][] = $this->title;
 
 // ⭐ USER ROLE TEKSHIRISH
@@ -28,10 +28,10 @@ $isAgent = Yii::$app->user->can('accessAgent') && !Yii::$app->user->can('accessC
     <?php if ($isCurator): ?>
         <div class="alert alert-info">
             <i class="fa fa-info-circle"></i>
-            <strong>Kurator uchun eslatma:</strong>
-            Agentlarni o'chirish taqiqlangan. Siz faqat
-            <?= Html::a('Mening Agentlarim', ['/user/curator/my-agents'], ['class' => 'alert-link']) ?>
-            sahifasidan o'z agentlaringizni boshqarishingiz mumkin.
+            <strong><?= Yii::t('backend', 'Kurator uchun eslatma:') ?></strong><br>
+            <?= Yii::t('backend', "Agentlarni o'chirish taqiqlangan. Siz faqat") ?>
+            <?= Html::a(Yii::t('backend', 'Mening Agentlarim'), ['/user/curator/my-agents'], ['class' => 'alert-link']) ?>
+            <?= Yii::t('backend', "sahifasidan o'z agentlaringizni boshqarishingiz mumkin.") ?>
         </div>
     <?php endif; ?>
 

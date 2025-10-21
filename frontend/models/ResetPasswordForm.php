@@ -1,65 +1,32 @@
 <?php
 namespace frontend\models;
 
-use yii\base\InvalidArgumentException;
 use yii\base\Model;
 use Yii;
-use common\models\User;
 
-/**
- * Password reset form
- */
 class ResetPasswordForm extends Model
 {
+    public $phone;
+    public $otp;
     public $password;
+    public $retypePassword;
 
-    /**
-     * @var \common\models\User
-     */
-    private $_user;
-
-
-    /**
-     * Creates a form model given a token.
-     *
-     * @param string $token
-     * @param array $config name-value pairs that will be used to initialize the object properties
-     * @throws InvalidArgumentException if token is empty or not valid
-     */
-    public function __construct($token, $config = [])
-    {
-        if (empty($token) || !is_string($token)) {
-            throw new InvalidArgumentException('Password reset token cannot be blank.');
-        }
-        $this->_user = User::findByPasswordResetToken($token);
-        if (!$this->_user) {
-            throw new InvalidArgumentException('Wrong password reset token.');
-        }
-        parent::__construct($config);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
     public function rules()
     {
         return [
-            ['password', 'required'],
-            ['password', 'string', 'min' => Yii::$app->params['user.passwordMinLength']],
+            [['phone', 'otp', 'password', 'retypePassword'], 'required'],
+            [['phone', 'otp', 'password', 'retypePassword'], 'string'],
+            ['retypePassword', 'compare', 'compareAttribute' => 'password', 'message' => Yii::t('app', "Passwords don't match")],
         ];
     }
 
-    /**
-     * Resets password.
-     *
-     * @return bool if password was reset.
-     */
-    public function resetPassword()
+    public function attributeLabels()
     {
-        $user = $this->_user;
-        $user->setPassword($this->password);
-        $user->removePasswordResetToken();
-
-        return $user->save(false);
+        return [
+            'phone' => Yii::t('policy', 'App Phone'),
+            'otp' => Yii::t('backend', 'OTP Code'),
+            'password' => Yii::t('backend', 'Password'),
+            'retypePassword' => Yii::t('app', 'Retype Password'),
+        ];
     }
 }

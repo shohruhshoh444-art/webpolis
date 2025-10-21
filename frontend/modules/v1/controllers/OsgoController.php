@@ -3,11 +3,14 @@
 namespace frontend\modules\v1\controllers;
 
 use backend\modules\policy\models\CheckPolicy;
+use backend\modules\policy\models\Company;
 use backend\modules\policy\models\HandBookIns;
 use backend\modules\policy\models\PolicyOsgo;
 use backend\modules\policy\models\PolicyOsgoDriver;
 use backend\modules\policy\models\PolicyTravel;
 use backend\modules\policy\models\Provider;
+use common\models\Notification;
+use common\models\Settings;
 use frontend\modules\payment\controllers\ClickController;
 use frontend\modules\payment\controllers\PaymeController;
 use frontend\modules\policy\controllers\CheckController;
@@ -22,11 +25,6 @@ use yii\web\Response;
 
 class OsgoController extends ActiveController
 {
-    const TYPE_KASKO = 203;
-    const TYPE_OSGO = 201;
-    const TYPE_LITRO = 204;
-    const TYPE_TRAVEL = 202;
-
     public $modelClass = 'backend\modules\policy\models\PolicyOsgo';
 
     /**
@@ -86,42 +84,38 @@ class OsgoController extends ActiveController
      */
     public function actionCreate(): array
     {
-        $model = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_SITE_API, 'source' => HandBookIns::SOURCE_API]);
+        $model = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_SITE_API, 'source' => _check_user_agent()]);
         $params = json_decode(\Yii::$app->request->getRawBody(),true);
-        debuggerTelegram("Webpolis v1 test osago create save section",$params,[]);
-        $data = PolicyOsgo::loadValuesFromApi($params);
-        debuggerTelegram("Webpolis v1 test osago create save section",$params,$data);
-        if (!empty($data['error_message']))
-        {
-            return _response_out(is_array($data['error_message']) ? getFirstErrorMessage($data['error_message']) : $data['error_message'],$data['error_message'],false,422);
-        }
+        $data = PolicyOsgo::loadValuesApiV2($params);
         $isLoad = $model->load($data,'');
-        $model->setRegion();
-        $saved = $model->_saveForApi($data['drivers'] ?? []);
+        $saved = $model->_saveForApi($params['drivers'], $params);
         $isSaved = $saved['success'];
         $err_mess = $saved['error_message'] ?? [];
 
         if (LOG_DEBUG_SITE) {
-            set_history($params, $saved,'Webpolis_api_v1_osgo_actionCreate_req');
+            set_history($params, $saved,'api_v2_osgo_actionCreate_req');
         }
         if ($isLoad && $isSaved)
         {
             $response = [
                 'order_id' => intval($model->ins_anketa_id),
-                'payment_summa' => $model->policyOrder->totalAmountPolicy,
-                'payme_generate_link' => PaymeController::generatePayLink(_model_encrypt($model)),
-                'click_generate_link' => ClickController::generatePayLink(_model_encrypt($model))
+                'payment_summa' => intval($model->policyOrder->totalAmountPolicy),
+                'payme_generate_link' => $model->policyOrder->getPaymentPaymeLink(),
+                'click_generate_link' => $model->policyOrder->getPaymentClickLink(),
+                'paynet_generate_link' => $model->policyOrder->getPaymentPaynetLink(),
+                'uzum_generate_link' => $model->policyOrder->getPaymentUzumLink(),
+                'multicard_generate_link' => '',
             ];
             if (LOG_DEBUG_SITE) {
-                set_history($params, $response,'Webpolis _api_v1_osgo_actionCreate_res');
+                set_history($params, $response,'api_v1_osgo_actionCreate_res_saved');
             }
             $model->refresh();
-            return _response_out(Yii::t('policy','Anketa'),$response);
+            return _response_out('Create Anketa',$response);
         }else{
+            debuggerTelegram("v2 osago create  ".\Yii::$app->name,$params,$err_mess);
             return _response_out(is_array($err_mess) ? getFirstErrorMessage($err_mess) : $err_mess,$err_mess,false,422);
         }
     }
-
     /**
      *
      *
@@ -137,7 +131,7 @@ class OsgoController extends ActiveController
         $anketaID = $params['anketa_id'];
         $policyType = !empty($params['policy_type']) ? $params['policy_type'] : null;
         switch ($policyType){
-            case self::TYPE_OSGO:
+            case HandBookIns::TYPE_OSGO:
                 $osgo = PolicyOsgo::find()->andWhere(['ins_anketa_id'=>$params['anketa_id']])->limit(1)->one();
                 $h = _model_encrypt($osgo);
                 $order = $osgo['policyOrder'];
@@ -154,7 +148,7 @@ class OsgoController extends ActiveController
                 }else{
                     return _response_out('OSGO ANKETA ID DOES NOT MATCH',[],false,422);
                 }
-            case self::TYPE_TRAVEL:
+            case HandBookIns::TYPE_TRAVEL:
                 $travel = PolicyTravel::find()->andWhere(['ins_anketa_id'=>$anketaID])->limit(1)->one();
                 $h = _model_encrypt($travel);
                 $res_tm = CheckPolicy::_checkPayment($h);
@@ -282,7 +276,7 @@ class OsgoController extends ActiveController
             'pass_series' => $params['passportSeries'],
             'pass_number' => $params['passportNumber'],
         ];
-        $data = Provider::_getPassPersonalIDData($_params);
+        $data = Provider::_getPassPersonalIDDataKSV2($_params);
         if (empty($data['ERROR_MESSAGE']) && !($data['ERROR'] > 0) && !empty($data['LAST_NAME_LATIN']) && !empty($data['FIRST_NAME_LATIN']) && !empty($data['MIDDLE_NAME_LATIN']))
         {
             foreach ($data as &$value) {
@@ -300,21 +294,41 @@ class OsgoController extends ActiveController
      */
     public function actionCalculate(): array
     {
+        $company = Company::findOne(['id' => Company::COMPANY_KS]);
         $params = json_decode(\Yii::$app->request->getRawBody(),true);
+        $companies = Company::getCompanyList(PolicyOsgo::_getUseTerritoryIdStatic($params['use_territory']), $params['driver_limit']);
         $handBookService = new HandBookIns();
-        $handBookService->setBaseUrl(EBASE_URL_INS);
+        $handBookService->setBaseUrl(EBASE_URL_INS_V2);
+        $handBookService->setLogin($company->login);
+        $handBookService->setPassword($company->password);
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
-        $handBookService->setMethod(HandBookIns::METHOD_OSGO_POST_CALC_PREM);
-
+        $handBookService->setMethod(HandBookIns::METHOD_OSGO_POST_CALC_PREM_KS_V1);
         $handBookService->setParams($params);
 
         $data = $handBookService->sendRequestIns();
         if(!empty($data['prem']))
         {
-            return _response_out('Osgo Calculate',$data);
+            $response = [];
+            foreach ($companies as $company)
+            {
+                $response[] = $this->prepareCalculateDate($company,$data['prem'],$params);
+            }
+            return _response_out('Osgo Calculate',$response);
         }
         return _response_out(Yii::t('policy','Something went wrong'),[],false,500);
     }
+
+    protected function prepareCalculateDate(Company $company,$prem,$params): array
+    {
+        return [
+            'prem' => $prem,
+            'id' => $company->id,
+            'logo' => !empty($company->logo) ? removeFirstSlash($company->logo) : '',
+            'short_name' => $company->name ?? '',
+            'full_name' => $company->full_name ?? ''
+        ];
+    }
+
 
     public function actionPassportBirthDate()
     {
@@ -347,7 +361,7 @@ class OsgoController extends ActiveController
             'vehicle_gov_number' => $params['govNumber'],
         ];
         $data = Provider::_getTechPassData($_params);
-        if(empty($data['ERROR_MESSAGE']) && $data['ERROR'] == 0 && $data['MODEL_NAME'])
+        if (!empty($data) && is_array($data) && empty($data['ERROR']))
         {
             foreach ($data as &$value) {
                 $value = (string) $value;
@@ -384,7 +398,7 @@ class OsgoController extends ActiveController
                 'pass_number' => $params['passportNumber'],
             ];
 
-            $data2 = Provider::_getPassPersonalIDData($_params2);
+            $data2 = Provider::_getPassPersonalIDDataKSV2($_params2);
             if (empty($data2['ERROR_MESSAGE']) && !($data2['ERROR'] > 0) && !empty($data2['LAST_NAME_LATIN']) && !empty($data2['FIRST_NAME_LATIN']) && !empty($data2['MIDDLE_NAME_LATIN']))
             {
                 $response = array_merge($response,[
@@ -393,7 +407,7 @@ class OsgoController extends ActiveController
                     'ISPENSIONER' => !empty($data2['ISPENSIONER']) ? (string)$data2['ISPENSIONER'] : '',
                     'ADDRESS' => !empty($data2['ADDRESS']) ? $data2['ADDRESS'] : '',
                 ]);
-                $data3 = Provider::_getDriverLicenseData($_params2);
+                $data3 = Provider::_getDriverLicenseDataKSV2($_params2);
                 if (empty($data3['ERROR_MESSAGE']) && !($data3['ERROR'] > 0) && !empty($data3['LICENSE_SERIA']) && !empty($data3['LICENSE_NUMBER']) && !empty($data3['ISSUE_DATE']))
                 {
                     $response = array_merge($response,[
