@@ -1,11 +1,12 @@
 <?php
 namespace frontend\modules\v1\models;
 
-use common\library\sms\models\Sms;
 use Yii;
 use yii\base\Model;
 use yii\base\InvalidParamException;
 use common\models\User;
+use frontend\modules\sms\models\Sms as ModelsSms;
+use frontend\modules\sms\SMSApiPlayMobile as Sms;
 
 /**
  * Password reset form
@@ -69,7 +70,7 @@ class ResetPasswordFormApi extends Model
         $condition = [
             'recipient' => clear_phone_full($this->phone),
             'code' => $this->code,
-            'status' => Sms::STATUS_NOT_VERIFIED,
+            'status' => ModelsSms::STATUS_NOT_VERIFIED,
         ];
         if (Sms::checkSMS($condition)) {
             Sms::smsVerified($condition);
@@ -130,7 +131,7 @@ class ResetPasswordFormApi extends Model
         $data = [
             [
                 'recipient' => clear_phone_full($user->username),
-                'priority' => Sms::PRIORITY_REALTIME,
+                'priority' => ModelsSms::PRIORITY_REALTIME,
             ],
         ];
         $sms->prepareSMS($data);
