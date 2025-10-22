@@ -19,7 +19,6 @@ use yii\widgets\Pjax;
         <div class="container">
             <div class="calculator-box mx-auto">
                 <?php Pjax::begin(['id' => 'pjax_policy_osgo_calc_result', 'enablePushState' => false, 'clientOptions' => ['url' => Url::to(['calculate'])]]); ?>
-                <h4 class="text-black fw-bold fs-3 text-center"><?= Yii::t('policy', 'Calculator') ?></h4>
                 <div class="mt-md-4 mt-3 row align-items-center justify-content-center">
                     <div class="tab-content mt-0" id="myTabContent">
                         <div class="tab-pane fade <?= ($type == 'osgo') ? 'show active' : '' ?>" id="profile-tab-pane"

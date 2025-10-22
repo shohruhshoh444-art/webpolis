@@ -79,50 +79,36 @@ $columns = array_merge($columns, [
     [
         'label' => Yii::t('backend', 'Curator'),
         'value' => function ($model) {
-            if (empty($model['curator_id'])) {
+
+
+            $user = User::findOne($model['agent_id']);
+            $parent_user_id = $user->user_id;
+            $parent_user = User::findOne($parent_user_id);
+            if (empty($parent_user_id)) {
                 return null;
             }
-            $user = User::findOne($model['curator_id']);
-            return $user ? $user->getFullName() : null;
+            return $parent_user ? $parent_user->getFullName() : null;
         },
         'visible' => Yii::$app->user->can('accessAdmin')
-    ],
-    [
-        'attribute' => 'company_id',
-        'value' => function ($model) {
-            return AgentEarningsSearch::getCompanyList()[$model['company_id']] ?? $model['company_id'];
-        },
-        'filter' => AgentEarningsSearch::getCompanyList(),
-    ],
-    [
-        'attribute' => 'type',
-        'value' => function ($model) {
-            return AgentEarningsSearch::getPolicyTypes()[$model['type']] ?? $model['type'];
-        },
-        'filter' => AgentEarningsSearch::getPolicyTypes(),
     ],
     [
         'attribute' => 'total_sold',
         'label' => Yii::t('model', 'Jami qiymat (so`m)'),
         'format' => ['decimal', 2],
-        'footer' => Yii::$app->formatter->asDecimal(array_sum(array_column($dataProvider->models, 'total_sold')), 2),
     ],
     [
         'attribute' => 'policy_count',
         'label' => Yii::t('model', 'Polislar soni'),
-        'footer' => Yii::$app->formatter->asDecimal(array_sum(array_column($dataProvider->models, 'policy_count')), 0),
     ],
     [
         'attribute' => 'total_agent_earning',
         'label' => Yii::t('model', 'Agentlik ulishi (so`m)'),
         'format' => ['decimal', 2],
-        'footer' => Yii::$app->formatter->asDecimal(array_sum(array_column($dataProvider->models, 'total_agent_earning')), 2),
     ],
     [
         'attribute' => 'total_earning',
         'label' => Yii::t('model', 'Jami agentlik ulishi (so`m)'),
         'format' => ['decimal', 2],
-        'footer' => Yii::$app->formatter->asDecimal(array_sum(array_column($dataProvider->models, 'total_earning')), 2),
         'visible' => Yii::$app->user->can('accessAdmin')
     ],
     [
@@ -131,15 +117,12 @@ $columns = array_merge($columns, [
             return ($model['total_earning'] - $model['total_agent_earning']);
         },
         'format' => ['decimal', 2],
-        'footer' => Yii::$app->formatter->asDecimal((array_sum(array_column($dataProvider->models, 'total_earning')) - array_sum(array_column($dataProvider->models, 'total_agent_earning'))), 2),
-        'footerOptions' => ['style' => 'font-weight:bold'],
         'visible' => Yii::$app->user->can('accessAdmin')
     ],
     [
         'attribute' => 'rents_amount',
         'label' => Yii::t('backend', 'Rents Amount'),
         'format' => ['decimal', 2],
-        'footer' => Yii::$app->formatter->asDecimal(array_sum(array_column($dataProvider->models, 'rents_amount')), 2),
     ],
     [
         'label' => Yii::t('backend', 'Leftover Money'),
@@ -147,8 +130,6 @@ $columns = array_merge($columns, [
             return $model['total_agent_earning'] - $model['rents_amount'];
         },
         'format' => ['decimal', 2],
-        'footer' => Yii::$app->formatter->asDecimal((array_sum(array_column($dataProvider->models, 'total_agent_earning')) - array_sum(array_column($dataProvider->models, 'rents_amount'))), 2),
-        'footerOptions' => ['style' => 'font-weight:bold'],
     ],
 ]);
 ?>
@@ -202,7 +183,7 @@ $columns = array_merge($columns, [
             <div class="col-lg-4 col-md-4 col-sm-4">
                 <?php $controller_name = Yii::$app->controller->id; ?>
                 <?php $action_name = Yii::$app->controller->action->id; ?>
-                <?php $report_name = "{$controller_name}-$action_name" . '_' . $searchModel->date_range; ?>
+                <?php $report_name = "{$controller_name}-{$action_name}" . '_' . $searchModel->date_range; ?>
                 <div class="text-right">
                     <label class="form-label has-star">
                     </label>

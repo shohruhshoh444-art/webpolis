@@ -164,6 +164,7 @@ use yii\web\NotFoundHttpException;
  * @property User $updatedBy
  * @property User $refUser
  * @property PolicyOsgoDriver[] $policyOsgoDrivers
+ * @property PolicyOsgoDriver[] $policyOsgoDriversApiInfo
  */
 class PolicyOsgo extends \yii\db\ActiveRecord
 {
@@ -915,6 +916,21 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public function getPolicyOsgoDrivers()
     {
         return $this->hasMany(PolicyOsgoDriver::className(), ['policy_osgo_id' => 'id'])->orderBy(['id' => SORT_ASC]);
+    }
+
+    public function getPolicyOsgoDriversApiInfo()
+    {
+        $drivers_info = [];
+        if (!empty($this->policyOsgoDrivers)) {
+            /** @var PolicyOsgoDriver $policyDriver */
+            foreach ($this->policyOsgoDrivers as $key => $policyDriver) {
+                $drivers_info[] = [
+                    'full_name' => $policyDriver->fullName ? : '',
+                    'relation_name' => (string)$policyDriver->_getRelationshipName() ?: '',
+                ];
+            }
+        }
+        return $drivers_info;
     }
 
 
@@ -3812,7 +3828,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             $path = Url::to(['/policy/check/downloadp', 'h' => $this->uuid_fond]);
             return $path;
         }
-        return '#';
+        return $this->getDownloadUrl();
     }
 
     public function checkDiscountNeo(): bool
@@ -5160,24 +5176,24 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'owner_first_name' => !empty($params['owner_name']) ? mb_strtoupper($params['owner_name']) : null,
             'owner_middle_name' => !empty($params['owner_patronym']) ? mb_strtoupper($params['owner_patronym']) : null,
             'owner_region' => $params['owner_oblast'] ?? null,
-            'owner_is_driver' => $params['owner_isdriver'] ?? null,
             'owner_district' => $params['owner_rayon'] ?? null,
+            'owner_is_driver' => $params['owner_isdriver'] ?? null,
             'owner_is_pensioner' => $params['has_benefit'] ?? null,
             'owner_inn' => $params['owner_inn'] ?? null,
             'owner_orgname' => !empty($params['owner_orgname']) ? mb_strtoupper($params['owner_orgname']) : null,
             'owner_is_applicant' => !empty($params['applicant_isowner']) ? 1 : 0,
-            'app_pinfl' => $params['appl_pinfl'] ?? null,
-            'app_birthday' => !empty($params['appl_birthdate']) ? date('Y-m-d',strtotime($params['appl_birthdate'])) : null,
-            'app_pass_sery' => !empty($params['appl_pasp_sery']) ? mb_strtoupper($params['appl_pasp_sery']) : null,
-            'app_pass_num' => $params['appl_pasp_num'] ?? null,
-            'app_last_name' =>!empty($params['appl_surname']) ? mb_strtoupper($params['appl_surname']) : null,
-            'app_first_name' => !empty($params['appl_name']) ? mb_strtoupper($params['appl_name']) : null,
-            'app_middle_name' => !empty($params['appl_patronym']) ? mb_strtoupper($params['appl_patronym']) : null,
-            'app_region' => $params['appl_oblast'] ?? null,
-            'app_district' => $params['appl_rayon'] ?? null,
-            'driver_limit_id' => $params['driver_limit'] ?? null,
+            'app_pinfl' => (!empty($params['appl_pinfl'])) ? $params['appl_pinfl'] : $params['owner_pinfl'],
+            'app_birthday' => !empty($params['appl_birthdate']) ? date('Y-m-d',strtotime($params['appl_birthdate'])) : date('Y-m-d',strtotime($params['owner_birthdate'])),
+            'app_pass_sery' => !empty($params['appl_pasp_sery']) ? mb_strtoupper($params['appl_pasp_sery']) : mb_strtoupper($params['owner_pasp_sery']),
+            'app_pass_num' => !empty($params['appl_pasp_num']) ? mb_strtoupper($params['appl_pasp_num']) : mb_strtoupper($params['owner_pasp_num']),
+            'app_last_name' =>!empty($params['appl_surname']) ? mb_strtoupper($params['appl_surname']) : mb_strtoupper($params['owner_surname']),
+            'app_first_name' => !empty($params['appl_name']) ? mb_strtoupper($params['appl_name']) : mb_strtoupper($params['owner_name']),
+            'app_middle_name' => !empty($params['appl_patronym']) ? mb_strtoupper($params['appl_patronym']) : mb_strtoupper($params['owner_patronym']),
+            'app_region' => !empty($params['appl_oblast']) ? mb_strtoupper($params['appl_oblast']) : mb_strtoupper($params['owner_oblast']),
+            'app_district' => !empty($params['appl_rayon']) ? mb_strtoupper($params['appl_rayon']) : mb_strtoupper($params['owner_rayon']),
+            'driver_limit_id' => $params['driver_limit'] ?? self::DRIVER_UNLIMITED,
+            'period_id' => $params['period_id'] ?? self::PERIOD_12_MONTH,
             'app_phone' => $params['owner_phone'] ?? null,
-            'period_id' => PolicyOsgo::PERIOD_12_MONTH,
             'start_date' => !empty($params['contract_begin']) ? date('d.m.Y',strtotime($params['contract_begin'])) : null,
             'opl_type' => $params['opl_type'] ?? null,
             'discount_id' => $params['discount'] ?? self::DEFAULT_DISCOUNT,
@@ -5189,7 +5205,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      * @throws Exception
      * @throws BadRequestHttpException
      */
-    public function _saveForApi(?array $drivers = []): array
+    public function _saveForApi(?array $drivers = [], $params = []): array
     {
         $flag = false;
         $transaction = Yii::$app->db->beginTransaction();
@@ -5241,10 +5257,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
         if ($flag) {
             $this->refresh();
-            if ($this->_isEnabledOsgoLimited()) {
-                $this->generateAccidentForm();
-                $this->refresh();
-            }
+//            if ($this->_isEnabledOsgoLimited()) {
+//                $this->generateAccidentForm();
+//                $this->refresh();
+//            }
             if ($this->saveInsAnketa()) {
                 $transaction->commit();
                 return [
@@ -5395,6 +5411,112 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public function getLinkForPay(): string
     {
         return Url::to(['policy/osgo/pay','d' => _data_encrypt($this->id)]);
+    }
+
+
+    public function fields()
+    {
+        /** @var $policy PolicyOsgo */
+        $policy = $this;
+        $image = ($policy['company']['logo'] ?? Company::COMPANY_DEFAULT_LOGO);
+        $uuid = $policy['id'];
+        $hash = _model_encrypt(null,['id' => $uuid, 'formName' => 'PolicyOsgo']);
+        return  [
+            'id' => function() {
+                return $this->id;
+            },
+            'status' => function() {
+                return $this['status'];
+            },
+            'showHomePage' => function() {
+                return !empty($this->is_show_home) ?: false;
+            },
+            'policy_type' => function() {
+                return HandBookIns::TYPE_OSGO;
+            },
+            'anketa_id' => function() {
+                return (string)$this['ins_anketa_id'] ?: '';
+            },
+            'payment_sum' => function() {
+            return (string) $this['amount_uzs'];
+            },
+            'app_full_name' => function() {
+                return (string)$this->appFullName ? : '';
+            },
+            'insurance_sum' => function() {
+                return (string) PolicyOsgo::INSURANCE_SUM;
+            },
+            'policy' => function() {
+                return $this['policy_series'].$this['policy_number'];
+            },
+            'links' => function() {
+                return !empty($this->getDownloadPolicyPdfLocalUrl()) ? $this->getDownloadPolicyPdfLocalUrl() : $this->getDownloadUrl();
+            },
+            'start_date' => function() {
+                return date('d.m.Y',strtotime($this['start_date']));
+            },
+            'end_date' => function() {
+                return date('d.m.Y',strtotime($this['end_date']));
+            },
+            'marka' => function() {
+                return $this['vehicle_model_name'] ?: '';
+            },
+            'gov_number' => function() {
+                return $this['vehicle_gov_number'] ?: '';
+            },
+            'drivers' => function() {
+                return !empty($this->policyOsgoDriversApiInfo) ? $this->policyOsgoDriversApiInfo : [];
+            },
+            'company' => function() use ($image) {
+                return [
+                    'company_id' => $this['company_id'] ?? 0,
+                    'company_name' => (string)$this['company']['name'] ?? $this['company_name'],
+                    'company_image' =>(string) substr($image,1),
+                ];
+            },
+            'created_at' => function() {
+                return !empty($this['created_at']) ? date('Y-m-d H:i:s',$this['created_at']) : '';
+            }
+        ];
+    }
+
+    public function extraFields()
+    {
+        return ['company'];
+    }
+    /**
+     * @return array
+     */
+    public function loadPolicyData()
+    {
+        /** @var $policy PolicyOsgo */
+        $policy = $this;
+        $image = ($policy['company']['logo'] ?? Company::COMPANY_DEFAULT_LOGO);
+        $uuid = $policy['id'];
+        $hash = _model_encrypt(null,['id' => $uuid, 'formName' => 'PolicyOsgo']);
+        return  [
+            'id' => $uuid,
+            'status' => $policy['status'],
+            'showHomePage' => (boolean)$policy->is_show_home ?: false,
+            'policy_type' => HandBookIns::TYPE_OSGO,
+            'anketa_id' => (string)$policy['ins_anketa_id'] ?: '',
+            'payment_sum' =>(string) $policy['amount_uzs'],
+            'app_full_name' => (string)$policy->appFullName ?: '',
+            'insurance_sum' =>(string) PolicyOsgo::INSURANCE_SUM,
+            'policy' => $policy['policy_series'].$policy['policy_number'],
+            'company' => [
+                'company_id' => $policy['company_id'] ?? 0,
+                'company_name' => (string)$policy['company']['name'] ?? $policy['company_name'],
+                'company_image' =>(string) substr($image,1),
+            ],
+            'links' => !empty($policy->getDownloadPolicyPdfLocalUrl()) ? $policy->getDownloadPolicyPdfLocalUrl() : Url::base(true),
+            'start_date' => date('d.m.Y',strtotime($policy['start_date'])),
+            'end_date' => date('d.m.Y',strtotime($policy['end_date'])),
+            'marka' => $policy['vehicle_model_name'] ?: '',
+            'gov_number' => $policy['vehicle_gov_number'] ?: '',
+            'drivers' => !empty($policy->policyOsgoDriversApiInfo) ? $policy->policyOsgoDriversApiInfo : [],
+            'created_at' => !empty($policy['created_at']) ? date('Y-m-d H:i:s',$policy['created_at']) : ''
+        ];
     }
 
 

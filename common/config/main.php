@@ -48,7 +48,7 @@ return [
         'formatter' => [
             'class' => 'yii\i18n\Formatter',
             'decimalSeparator' => '.',
-            'thousandSeparator' => ' ',
+            'thousandSeparator' => ',',
         ],
         'mailer' => [
             'class' => 'yii\swiftmailer\Mailer',

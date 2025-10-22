@@ -305,17 +305,17 @@ class PolicyOsgoDriver extends \yii\db\ActiveRecord
     public static function loadValuesApi($driver): array
     {
         return  [
-            'birthday' => !empty($driver['birthday']) ? date('Y-m-d',strtotime($driver['birthday'])) : null,
-            'pass_sery' => $driver['pass_sery'],
-            'pass_num' => $driver['pass_num'],
+            'birthday' => !empty($driver['datebirth']) ? date('Y-m-d',strtotime($driver['datebirth'])) : null,
+            'pass_sery' => $driver['paspsery'],
+            'pass_num' => $driver['paspnumber'],
             'pinfl' => $driver['pinfl'],
-            'last_name' => $driver['last_name'],
-            'first_name' => $driver['first_name'],
-            'middle_name' => $driver['middle_name'],
-            'license_series' => $driver['license_series'],
-            'license_number' => $driver['license_number'],
-            'license_issue_date' => !empty($driver['license_issue_date']) ? date('Y-m-d',strtotime($driver['license_issue_date'])) : null,
-            'relationship_id' => $driver['relationship_id'],
+            'last_name' => $driver['surname'],
+            'first_name' => $driver['name'],
+            'middle_name' => $driver['patronym'],
+            'license_series' => $driver['licsery'],
+            'license_number' => $driver['licnumber'],
+            'license_issue_date' => !empty($driver['licdate']) ? date('Y-m-d',strtotime($driver['licdate'])) : null,
+            'relationship_id' => $driver['relative'],
             'resident_id' => self::RESIDENT_UZB,
         ];
     }

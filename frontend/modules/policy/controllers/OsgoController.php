@@ -68,12 +68,13 @@ class OsgoController extends Controller
 
     public function beforeAction($action)
     {
-        if ($action->id == 'my-method') {
-            $this->enableCsrfValidation = false;
+        if (Settings::getValueByKey(Settings::KEY_SITE_ON_MAINTENANCE)) {
+            return $this->redirect(['/maintenance'], 302);
         }
 
         return parent::beforeAction($action);
     }
+
     /**
      * Lists all PolicyOsgo models.
      * @return mixed

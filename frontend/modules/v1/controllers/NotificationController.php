@@ -64,10 +64,10 @@ class NotificationController extends ActiveController
     public function actionUnreadNotificationsCount()
     {
         $userID = Yii::$app->user->identity->id;
-        $count = Notification::find()->andWhere(['user_id'=>$userID,'is_read' => Notification::IS_READ_FALSE])->count();
+        $count = Notification::find()->andWhere(['to_user_id'=>$userID,'is_read' => Notification::IS_READ_FALSE])->count();
         $response = [];
         $response['count'] = intval($count);
-        $response['active_service'] = PolicyKasko::SERVICE_ACTIVE;
+        $response['active_service'] = false;
         return _response_out(Yii::t('policy','Unread Notifications Count'),$response);
     }
 
@@ -83,12 +83,14 @@ class NotificationController extends ActiveController
         $response = [];
         $userID = Yii::$app->user->id;
         $params = json_decode(Yii::$app->request->getRawBody(),true); // notification_id
-        $notification = Notification::find()->andWhere(['user_id' => $userID,'id' => $params['notification_id']])->one();
-        $count = Notification::find()->andWhere(['user_id'=>$userID,'is_read' => Notification::IS_READ_FALSE])->count();
+        $notification = Notification::find()->andWhere(['to_user_id' => $userID,'id' => $params['notification_id']])->one();
+        $count = Notification::find()->andWhere(['to_user_id'=>$userID,'is_read' => Notification::IS_READ_FALSE])->count();
         $response['count'] = intval($count);
         if (!empty($notification)){
             $notification->is_read = Notification::IS_READ_TRUE;
-            $notification->read_at = _date_current();
+            if (!empty($notification->read_at)) {
+                $notification->read_at = _date_current();
+            }
             if(!$notification->save())
             {
                 Yii::warning('Notification is_read Error',$notification->attributes);
@@ -103,7 +105,7 @@ class NotificationController extends ActiveController
     {
         $userID = Yii::$app->user->id;
         if (!empty($userID)){
-           Notification::updateAll(['is_read' => Notification::IS_READ_TRUE],['user_id' => $userID]);
+           Notification::updateAll(['is_read' => Notification::IS_READ_TRUE],['to_user_id' => $userID]);
         }
         return _response_out('ALL NOTIFICATION READ',[]);
     }
@@ -116,7 +118,7 @@ class NotificationController extends ActiveController
         $work_telegram = !empty($model->work_telegram) ? $model->work_telegram : Settings::getValueByKey(Settings::KEY_MAIN_TELEGRAM);
 
         $userID = Yii::$app->user->identity->id;
-        $count = Notification::find()->andWhere(['user_id'=>$userID,'is_read' => Notification::IS_READ_FALSE])->count();
+        $count = Notification::find()->andWhere(['to_user_id'=>$userID,'is_read' => Notification::IS_READ_FALSE])->count();
         $response = [];
         $response['count'] = intval($count);
         $response['call_center'] = !empty($callCenter) ? $callCenter : '';

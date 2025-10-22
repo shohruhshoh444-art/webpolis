@@ -96,6 +96,7 @@ class PostCategories extends ActiveRecord
     // KEY constantlar qatoriga qo'shing
     const KEY_KONKURS = 'konkurs';
     const KEY_VIDEO_FOR_AGENT = 'add_video';
+    const KEY_PUBLIC_OFFERS = 'public_offers';
 
 
     const ACTIVE_CHILD_LIMIT = 4;
@@ -641,9 +642,55 @@ class PostCategories extends ActiveRecord
             /* @var $post Posts */
             foreach ($data as $post) {
                 $response[] = [
-                    'title' => $post->title,
-                    'image' => $post->image,
+                    'name' => $post->title,
+                    'description' => $post->summary ?? '',
+                    'specialization' => $post->work_position ?? '',
+                    'color' => $post->icon ?? '#b63734',
+                    'image' => $post->image ?? '',
                 ];
+            }
+        }
+        return $response;
+    }
+
+
+    /**
+     * @return array
+     */
+    public function getFAQAsArray($limit=null)
+    {
+        $response = null;
+        if (!empty($this->activePosts)) {
+            $data = ($limit) ? $this->getActivePosts()->limit($limit)->all() : $this->getActivePosts()->all();
+            /* @var $post Posts */
+            foreach ($data as $post) {
+                $response[] = [
+                    'title' => $post->title,
+                    'summary' => replaceBrRemoveTag($post->summary),
+                ];
+            }
+        }
+        return $response;
+    }
+
+    /**
+     * @return array
+     */
+    public function getActivePostListOffersAsArray($limit=null, $list = false)
+    {
+        $response = null;
+        if (!empty($this->activePosts)) {
+            $data = ($limit) ? $this->getActivePosts()->limit($limit)->all() : $this->getActivePosts()->all();
+            /* @var $post Posts */
+            foreach ($data as $post) {
+                if ($list) {
+                    $response[$post->id] =$post->title;
+                } else {
+                    $response[] = [
+                        'title' => $post->title,
+                        'summary' => replaceBrRemoveTag($post->body),
+                    ];
+                }
             }
         }
         return $response;

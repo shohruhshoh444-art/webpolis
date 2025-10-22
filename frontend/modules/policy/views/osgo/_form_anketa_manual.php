@@ -224,7 +224,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                 <?php $label = $model->getAttributeLabel('owner_orgname'); ?>
                                                 <?= $form->field($model, 'owner_orgname', ['options' => ['class' => 'form-group']])->textInput([
                                                     'maxlength' => true,
-                                                    'class' => 'field__input form-control latin_letters_no_number',
+                                                    'class' => 'field__input form-control',
                                                     'oninput' => 'this.value = this.value.toUpperCase()',
                                                     'placeholder' => Yii::t('policy', '{label}ни киритинг', ['label' => $label]),
                                                 ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>

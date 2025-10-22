@@ -66,7 +66,7 @@ if (!empty($latestPosts)) {
         ]) ?>
         <?php if (!empty($marqueeText)): ?>
             <li class="marquee-container" style="flex-grow: 1; display: flex; align-items: center; margin: 0 15px;">
-                <marquee style="color: #fff; font-weight: bold;"><?= $marqueeText ?></marquee>
+                <marquee style="color: #fff; font-weight: bold; width: 1250px"><?= $marqueeText ?></marquee>
             </li>
         <?php endif; ?>
         <div class="navbar-custom-menu">
