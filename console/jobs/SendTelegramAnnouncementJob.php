@@ -27,8 +27,7 @@ class SendTelegramAnnouncementJob extends BaseObject implements JobInterface
             return;
         }
 
-        $botToken = \Yii::$app->params['tg.botTokenRobot']
-            ?? '7757461180:AAGaHYi9B5zI6pv3CxiV_X5h4dAL6wtg14c';
+        $botToken = \Yii::$app->params['tg.botTokenRobot'];
 
         $text = "<b>{$post->title}</b>\n\n{$post->body}";
 
@@ -39,7 +38,7 @@ class SendTelegramAnnouncementJob extends BaseObject implements JobInterface
                 sendTelegramData(
                     'sendMessage',
                     [
-                        'chat_id'                  => 5555876379,
+                        'chat_id'                  => $chatId,
                         'text'                     => $text,
                         'parse_mode'               => 'HTML',
                         'disable_web_page_preview' => true,
