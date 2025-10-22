@@ -1,6 +1,9 @@
 <?php
+
 namespace common\components;
 
+use backend\modules\telegram\models\BotUser;
+use console\jobs\SendTelegramAnnouncementJob;
 use yii\base\Component;
 
 class Utils extends Component
@@ -49,4 +52,28 @@ class Utils extends Component
     return $default;
   }
 
+  public  static function createTelegramAnnouncementJob($postId, $chunkSize = 50)
+  {
+    $botUsers = BotUser::find()
+      ->select('t_id')
+      ->where(['status' => BotUser::STATUS_ACTIVE])
+      ->andWhere(['not', ['t_id' => null]])
+      ->column();
+
+    if (!$botUsers) {
+      return false;
+    }
+
+    $chunks = array_chunk($botUsers, $chunkSize);
+
+    foreach ($chunks as $chunk) {
+      \Yii::$app->queue->push(new SendTelegramAnnouncementJob([
+        'postId'  => $postId,
+        'chatIds' => $chunk,
+      ]));
+    }
+
+    return true;
+  }
 }
+

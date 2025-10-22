@@ -11,8 +11,10 @@ use yii\db\ActiveRecord;
 use backend\behaviors\SlugBehavior;
 use yii\behaviors\TimestampBehavior;
 use backend\behaviors\MetaTitleBehavior;
+use common\components\Utils;
 use Exception;
 use himiklab\sitemap\behaviors\SitemapBehavior;
+use SebastianBergmann\CodeCoverage\Util;
 use yii\imagine\Image;
 
 /**
@@ -53,6 +55,7 @@ use yii\imagine\Image;
  * @property string|null $updated_at
  * @property string|null $deleted_at
  * @property bool|null $send_sms
+ * @property bool|null $send_telegram
  * @property string $category_key
  *
  * @property User $createdBy
@@ -145,7 +148,7 @@ class Posts extends ActiveRecord
             [['url', 'source_link', 'published_date', 'end_date', 'address', 'work_position', 'work_phone', 'work_email', 'work_telegram', 'work_days', 'work_time', 'work_days', 'type',], 'string'],
             [['slug', 'title', 'image', 'meta_title', 'meta_keywords'], 'string', 'max' => 255],
             [['slug'], 'unique'],
-            [['send_sms'], 'boolean'],
+            [['send_sms', 'send_telegram'], 'boolean'],
             [['latitude', 'longitude'], 'number'],
             [['views'], 'default', 'value' => 0],
             [['status'], 'default', 'value' => self::STATUS_ACTIVE],
@@ -193,6 +196,9 @@ class Posts extends ActiveRecord
             }],
             [['send_sms'], 'required', 'when' => function ($model) use ($visible_field_in_types) {
                 return in_array($model->category_key, $visible_field_in_types['send_sms']);
+            }],
+            [['send_telegram'], 'required', 'when' => function ($model) use ($visible_field_in_types) {
+                return in_array($model->category_key, $visible_field_in_types['send_telegram']);
             }],
             //            [['meta_title'], 'required', 'when' => function($model) use ($visible_field_in_types){
             //                return in_array($model->category_key,$visible_field_in_types['meta_title']);
@@ -244,7 +250,7 @@ class Posts extends ActiveRecord
             'url' => Yii::t('model', 'Url'),
             'source_link' => Yii::t('model', 'Source Link'),
             'published_date' => Yii::t('model', 'Published Date'),
-            'end_date'=> Yii::t('model', 'End Date'),
+            'end_date' => Yii::t('model', 'End Date'),
             'work_position' => Yii::t('model', 'Work Position'),
             'work_phone' => Yii::t('model', 'Work Phone'),
             'work_email' => Yii::t('model', 'Work Email'),
@@ -265,6 +271,7 @@ class Posts extends ActiveRecord
             'created_at' => Yii::t('model', 'Created At'),
             'updated_at' => Yii::t('model', 'Updated At'),
             'send_sms' => Yii::t('model', 'Send Sms'),
+            'send_telegram' => Yii::t('model', 'Send Telegram'),
             'regions' => Yii::t('model', 'Regions')
         ];
     }
@@ -470,6 +477,9 @@ class Posts extends ActiveRecord
             'send_sms' => [
                 PostCategories::KEY_ANNOUNCEMENT
             ],
+            'send_telegram' => [
+                PostCategories::KEY_ANNOUNCEMENT
+            ],
             'url' => [],
             'source_link' => [],
             'published_date' => [
@@ -617,10 +627,18 @@ class Posts extends ActiveRecord
     {
         parent::afterSave($insert, $changedAttributes);
 
-        if ($insert && !empty($this->category) && $this->category->key == PostCategories::KEY_ANNOUNCEMENT && $this->send_sms) {
-            Yii::$app->queue->push(new \console\jobs\SendAnnouncementSmsJob([
-                'postId' => $this->id,
-            ]));
+        if ($insert && !empty($this->category) && $this->category->key == PostCategories::KEY_ANNOUNCEMENT) {
+            if ($this->send_sms) {
+                Yii::$app->queue->push(new \console\jobs\SendAnnouncementSmsJob([
+                    'postId' => $this->id,
+                    'sendSms' => $this->send_sms
+                ]));
+            }
+
+
+            if ($this->send_telegram) {
+                Utils::createTelegramAnnouncementJob($this->id);
+            }
         }
 
         // ✅ TO'G'RILANGAN - Upload qilingan rasmlar
