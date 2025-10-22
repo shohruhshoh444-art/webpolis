@@ -79,27 +79,17 @@ $columns = array_merge($columns, [
     [
         'label' => Yii::t('backend', 'Curator'),
         'value' => function ($model) {
-            if (empty($model['curator_id'])) {
+
+
+            $user = User::findOne($model['agent_id']);
+            $parent_user_id = $user->user_id;
+            $parent_user = User::findOne($parent_user_id);
+            if (empty($parent_user_id)) {
                 return null;
             }
-            $user = User::findOne($model['curator_id']);
-            return $user ? $user->getFullName() : null;
+            return $parent_user ? $parent_user->getFullName() : null;
         },
         'visible' => Yii::$app->user->can('accessAdmin')
-    ],
-    [
-        'attribute' => 'company_id',
-        'value' => function ($model) {
-            return AgentEarningsSearch::getCompanyList()[$model['company_id']] ?? $model['company_id'];
-        },
-        'filter' => AgentEarningsSearch::getCompanyList(),
-    ],
-    [
-        'attribute' => 'type',
-        'value' => function ($model) {
-            return AgentEarningsSearch::getPolicyTypes()[$model['type']] ?? $model['type'];
-        },
-        'filter' => AgentEarningsSearch::getPolicyTypes(),
     ],
     [
         'attribute' => 'total_sold',
@@ -193,7 +183,7 @@ $columns = array_merge($columns, [
             <div class="col-lg-4 col-md-4 col-sm-4">
                 <?php $controller_name = Yii::$app->controller->id; ?>
                 <?php $action_name = Yii::$app->controller->action->id; ?>
-                <?php $report_name = "{$controller_name}-$action_name" . '_' . $searchModel->date_range; ?>
+                <?php $report_name = "{$controller_name}-{$action_name}" . '_' . $searchModel->date_range; ?>
                 <div class="text-right">
                     <label class="form-label has-star">
                     </label>
