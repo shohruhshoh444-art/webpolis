@@ -48,9 +48,6 @@ class AgentEarningsSearch extends Model
         $query = (new Query())
             ->select([
                 "po.user_id AS agent_id",
-                "po.parent_user_id AS curator_id",
-                'po.company_id',
-                'po.type',
                 'COUNT(po.id) AS policy_count',
                 'SUM(po.total_amount) AS total_sold',
                 "SUM(CASE 
@@ -100,7 +97,7 @@ class AgentEarningsSearch extends Model
             $query->andWhere(['po.type' => $this->type]);
         }
 
-        $query->groupBy(['po.user_id', 'po.parent_user_id', 'po.company_id', 'po.type']);
+        $query->groupBy(['po.user_id']);
         $data = $query->all();
 
         foreach ($data as $key => $row) {
@@ -165,3 +162,4 @@ class AgentEarningsSearch extends Model
         return PolicyOrder::getProductsListAsArray();
     }
 }
+

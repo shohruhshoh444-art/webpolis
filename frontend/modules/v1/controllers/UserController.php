@@ -194,11 +194,9 @@ class UserController extends ActiveController
         $params = json_decode(Yii::$app->request->getRawBody(), true);
         Yii::warning($params);
         $model = new SignupFormApi(['scenario' => 'step_first', 'source' => _check_user_agent()]);
-        $fullName = explode(' ',$params['full_name']);
-        $model->last_name = !empty($fullName[0]) ? $fullName[0] : null;
-        $model->first_name = !empty($fullName[1]) ? $fullName[1] : null;
-        $model->middle_name = !empty($fullName[2]) ? $fullName[2]. (!empty($fullName[3]) ? ' '.$fullName[3] : '' ) : null;
-        $model->full_name = $params['full_name'];
+        $model->last_name = !empty($params['last_name']) ? $params['last_name'] : null;
+        $model->first_name = !empty($params['first_name']) ? $params['first_name'] : null;
+        $model->middle_name = !empty($params['middle_name']) ? $params['middle_name'] : null;
         if ($model->load($params, '') && $model->validate()) {
             $user = User::findOne(['username' => clear_phone_full($params['phone'])]);
             if ($user && $user->status == User::STATUS_ACTIVE) {
@@ -226,6 +224,33 @@ class UserController extends ActiveController
         }
 
     }
+
+
+    public function actionUpdateProfile()
+    {
+        $userID = Yii::$app->user->id;
+        if (!empty($userID))
+        {
+            $user = User::findOne($userID);
+            $params = json_decode(Yii::$app->request->getRawBody(), true);
+            if($user && $user->status === $user::STATUS_ACTIVE)
+            {
+                if ((empty($params['last_name']) && mb_strlen($params['last_name']) < 3) || (empty($params['first_name']) && mb_strlen($params['first_name']) < 3))
+                {
+                    return _response_out('Validation Error',['full_name' => Yii::t('user','Full Name length greater than 2 words')],false,422);
+                }
+                $user->last_name = !empty($params['last_name']) ? $params['last_name'] : null;
+                $user->first_name = !empty($params['first_name']) ? $params['first_name'] : null;
+                $user->middle_name = !empty($params['middle_name']) ? $params['middle_name'] : null;
+                if ($user->save())
+                {
+                    return _response_out('Success',[]);
+                }
+            }
+        }
+        return _response_out('Validation Error',[],false,401);
+    }
+
 
     public function actionConfirmAccount()
     {
@@ -340,7 +365,7 @@ class UserController extends ActiveController
                 $response = $this->updatePolicy(PolicyTravel::class,$params);
                 break;
             case HandBookIns::TYPE_KASKO:
-                $response = $this->updatePolicy(PolicyKasko::class,$params);
+                $response = [];
                 break;
             default:
                 return _response_out(Yii::t('policy','Xech qanday polis turiga mos kelmadi'),[],false,404);
@@ -352,56 +377,6 @@ class UserController extends ActiveController
         return _response_out('Policy payment uchun link',$response);
     }
 
-
-
-    /**
-     *
-     *
-     *  Add new Policy
-     * @return array
-     *
-     * @throws BadRequestHttpException
-     */
-    public function actionAddMyPolicy(): array
-    {
-        $response = [];
-        $user_id = Yii::$app->user->id;
-        $params = json_decode(Yii::$app->request->getRawBody(),true); // anketa_id, user_id, policy_type
-        switch ($params['policy_type']){
-            case HandBookIns::TYPE_OSGO:
-                $model = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_SITE_STEP_CALC_FRONT]);
-                $model->start_date = date('Y-m-d',time());
-                $model->setEndDate();
-                $model->company_id = $params['company_id'] ?: 1;
-                $model->status = PolicyOsgo::STATUS_NEW;
-                $model->policy_series = $params['policy_series'];
-                $model->tech_pass_series = $params['tech_pass_series'] ?: 'null';
-                $model->tech_pass_number = $params['tech_pass_number'] ?: 'null';
-                $model->driver_limit_id = $params['driver_limit_id'] ?: 1;
-                $model->policy_number = $params['policy_number'];
-                $model->vehicle_gov_number = $params['vehicle_gov_number'];
-                if ($model->save())
-                {
-                    $model->refresh();
-                    $response['start_date'] = $model->start_date;
-                    $response['end_date'] = $model->end_date;
-                }else{
-                    $response['error'] = -100;
-                    $response['error_message'] = $model->errors;
-                    $response['attributes'] = $model->attributes;
-                }
-                break;
-            case HandBookIns::TYPE_TRAVEL:
-                $response['message'] = 'travel';
-                break;
-            case HandBookIns::TYPE_KASKO:
-                $response['message'] = 'kasko';
-                break;
-            default:
-                return _response_out('Policy Type Not Found',[],false,404);
-        }
-        return _response_out('Added New Policy',$response);
-    }
 
     /**
      * @param $policy_type
@@ -498,18 +473,7 @@ class UserController extends ActiveController
                     break;
 
                 case HandBookIns::TYPE_KASKO:
-                    /** @var  $model PolicyKasko */
-                    $model = PolicyKasko::find()->alias('pk')
-                        ->andWhere(['pk.created_by' => $user_id,'pk.type' => PolicyKasko::TYPE_CASCO])
-                        ->andWhere(['ins_anketa_id' => $params['anketa_id']])
-                        ->orderBy(['pk.policy_series' => SORT_DESC, 'pk.policy_number' => SORT_DESC])
-                        ->one();
-                    if (!empty($model)) {
-                        $model->is_show_home = ($model->is_show_home) ? false : true;
-                        if (!$model->save(false)) {
-                            return _response_out(getFirstErrorMessage($model->errors),$model->errors,false,422);
-                        }
-                    }
+                    return _response_out(Yii::t('policy','Required Parameter Type'),[],false,422);
                     break;
 
                 default:
