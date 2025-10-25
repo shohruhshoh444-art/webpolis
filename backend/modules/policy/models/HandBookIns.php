@@ -419,6 +419,7 @@ class HandBookIns extends Model
             } elseif ($response->content != 'null') {
                 if (LOG_DEBUG_SITE) {
                     set_history($request, $response->data,'Handbook_sendRequestIns_try_'.$this->method.'_'.$response->statusCode, $this->params);
+                    set_history($request, $response->content,'Handbook_sendRequestIns_try_'.$this->method.'_'.$response->statusCode, $this->params);
                 }
                 $responseReturn = $response->data;
             } else {
