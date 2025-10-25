@@ -8,6 +8,7 @@ use common\library\payment\models\PaymentTransaction;
 use common\models\User;
 use DateTime;
 use Yii;
+use yii\db\Expression;
 
 class ProductAnalyticsService
 {
@@ -36,116 +37,281 @@ class ProductAnalyticsService
 		return $this->_getSalesByGranularityAndCompany('YYYY-MM', $from, $to);
 	}
 
-	private function _getSalesByGranularityAndCompany(string $pgFormat, ?int $from, ?int $to): array
+	public function getSalesByPeriod(?int $from = null, ?int $to = null): array
 	{
 		$user = Yii::$app->user;
 		$role = User::getRoleName();
-		$params = [':ps' => 2];
-		$where = ['po.payment_status = :ps'];
 
-		if ($from && $to) {
-			$where[] = 'po.created_at BETWEEN :from AND :to';
-			$params[':from'] = $from;
-			$params[':to'] = $to;
+		$query = (new \yii\db\Query())
+			->from('policy_order')
+			->where(['payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
+
+		if ($from !== null && $to !== null) {
+			$query->andWhere(['between', 'created_at', $from, $to]);
 		}
 
 		switch ($role) {
 			case 'agent':
-				$params[':user_id'] = $user->id;
-				$where[] = 'po.user_id = :user_id';
+				$query->andWhere(['user_id' => $user->id]);
 				break;
+
 			case 'curator':
-				$params[':user_id'] = $user->id;
-				$where[] = 'po.parent_user_id = :user_id';
+				$subAgentIds = User::find()
+					->select('id')
+					->where(['user_id' => $user->id])
+					->column();
+				$query->andWhere([
+					'or',
+					['user_id' => $user->id],
+					['user_id' => $subAgentIds]
+				]);
+				break;
 		}
 
-		$sql = "
-        SELECT to_char(to_timestamp(po.created_at), '{$pgFormat}') AS period,
-               po.company_id,
-               COUNT(*)                                           AS cnt
-        FROM   policy_order po
-        WHERE  " . implode(' AND ', $where) . "
-        GROUP  BY period, po.company_id
-        ORDER  BY period, po.company_id
-    ";
+		return $query
+			->select(['type', 'COUNT(*)'])
+			->groupBy('type')
+			->orderBy('type')
+			->createCommand()
+			->queryAll(\PDO::FETCH_KEY_PAIR);
+	}
 
-		return Yii::$app->db->createCommand($sql, $params)->queryAll();
+	public function getSalesCountByMonth(?int $from = null, ?int $to = null): array
+	{
+		$user = Yii::$app->user;
+		$role = User::getRoleName();
+
+		$query = (new \yii\db\Query())
+			->from(['po' => 'policy_order'])
+			->where(['po.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
+
+		if ($from !== null && $to !== null) {
+			$query->andWhere(['between', 'po.created_at', $from, $to]);
+		}
+
+		switch ($role) {
+			case 'agent':
+				$query->andWhere(['po.user_id' => $user->id]);
+				break;
+
+			case 'curator':
+				$subAgentIds = User::find()
+					->select('id')
+					->where(['user_id' => $user->id])
+					->column();
+				$query->andWhere([
+					'or',
+					['po.user_id' => $user->id],
+					['po.user_id' => $subAgentIds]
+				]);
+				break;
+		}
+
+		return $query
+			->select([
+				'month' => new \yii\db\Expression("to_char(to_timestamp(po.created_at), 'YYYY-MM')"),
+				'cnt'   => 'COUNT(*)'
+			])
+			->groupBy('month')
+			->orderBy('month')
+			->createCommand()
+			->queryAll(\PDO::FETCH_KEY_PAIR);
+	}
+
+	public function getSalesCountByCompny(?int $from = null, ?int $to = null): array
+	{
+		$user = Yii::$app->user;
+		$role = User::getRoleName();
+
+		$query = (new \yii\db\Query())
+			->from(['po' => 'policy_order'])
+			->where(['po.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
+
+		if ($from !== null && $to !== null) {
+			$query->andWhere(['between', 'po.created_at', $from, $to]);
+		}
+
+		switch ($role) {
+			case 'agent':
+				$query->andWhere(['po.user_id' => $user->id]);
+				break;
+
+			case 'curator':
+				$subAgentIds = User::find()
+					->select('id')
+					->where(['user_id' => $user->id])
+					->column();
+				$query->andWhere([
+					'or',
+					['po.user_id' => $user->id],
+					['po.user_id' => $subAgentIds]
+				]);
+				break;
+		}
+
+		return $query
+			->select(['company_id', 'COUNT(*)'])
+			->groupBy('company_id')
+			->orderBy('company_id')
+			->createCommand()
+			->queryAll(\PDO::FETCH_KEY_PAIR);
+	}
+
+
+
+	public function getSalesCountByRegion(?int $from = null, ?int $to = null): array
+	{
+		$user = Yii::$app->user;
+		$role = User::getRoleName();
+
+		$query = (new \yii\db\Query())
+			->from(['po' => 'policy_order'])
+			->where(['po.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
+
+		if ($from !== null && $to !== null) {
+			$query->andWhere(['between', 'po.created_at', $from, $to]);
+		}
+
+		switch ($role) {
+			case 'agent':
+				$query->andWhere(['po.user_id' => $user->id]);
+				break;
+
+			case 'curator':
+				$subAgentIds = User::find()
+					->select('id')
+					->where(['user_id' => $user->id])
+					->column();
+				$query->andWhere([
+					'or',
+					['po.user_id' => $user->id],
+					['po.user_id' => $subAgentIds]
+				]);
+				break;
+		}
+
+		return $query
+			->select(['region_id', 'COUNT(*)'])
+			->groupBy('region_id')
+			->orderBy('region_id')
+			->createCommand()
+			->queryAll(\PDO::FETCH_KEY_PAIR);
+	}
+
+
+
+	private function _getSalesByGranularityAndCompany(string $pgFormat, ?int $from, ?int $to): array
+	{
+		$user  = Yii::$app->user;
+		$role  = User::getRoleName();
+
+		$query = (new \yii\db\Query())
+			->from(['po' => 'policy_order'])
+			->where(['po.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
+
+		if ($from && $to) {
+			$query->andWhere(['between', 'po.created_at', $from, $to]);
+		}
+
+		switch ($role) {
+			case 'agent':
+				$query->andWhere(['po.user_id' => $user->id]);
+				break;
+
+			case 'curator':
+				$subAgentIds = User::find()
+					->select('id')
+					->where(['user_id' => $user->id])
+					->column();
+				$query->andWhere([
+					'or',
+					['po.user_id' => $user->id],
+					['po.user_id' => $subAgentIds]
+				]);
+				break;
+		}
+
+		return $query
+			->select([
+				'period'    => new \yii\db\Expression("to_char(to_timestamp(po.created_at), :fmt)", [':fmt' => $pgFormat]),
+				'company_id' => 'po.company_id',
+				'cnt'       => 'COUNT(*)'
+			])
+			->groupBy(['period', 'po.company_id'])
+			->orderBy(['period' => SORT_ASC, 'po.company_id' => SORT_ASC])
+			->all();
 	}
 
 	public function getTotalRevenue(?int $from = null, ?int $to = null): float
 	{
-
-		$user =  Yii::$app->user;
+		$user = Yii::$app->user;
 		$role = User::getRoleName();
-		$params = [':ps' => 2];
-		$where = ['payment_status = :ps'];
+
+		$query = (new \yii\db\Query())
+			->from('policy_order')
+			->where(['payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
 
 		if ($from !== null && $to !== null) {
-			$where[] = 'created_at BETWEEN :from AND :to';
-			$params[':from'] = $from;
-			$params[':to'] = $to;
+			$query->andWhere(['between', 'created_at', $from, $to]);
 		}
-
 
 		switch ($role) {
 			case 'agent':
-				$params[':user_id'] = $user->id;
-				$where[] = 'user_id = :user_id';
+				$query->andWhere(['user_id' => $user->id]);
 				break;
 
 			case 'curator':
-				$params[':user_id'] = $user->id;
-				$where[] = 'parent_user_id = :user_id';
+				$subAgentIds = User::find()
+					->select('id')
+					->where(['user_id' => $user->id])
+					->column();
+				$query->andWhere([
+					'or',
+					['user_id' => $user->id],
+					['user_id' => $subAgentIds]
+				]);
+				break;
 		}
 
+		$pureIncome = $query->select(
+			new Expression('SUM(total_amount * GREATEST(COALESCE(agent_percent, 0), 0) / 100)')
+		)->scalar();
 
-		$result = (float) Yii::$app->db->createCommand(
-			'SELECT
-    SUM(
-        total_amount *
-        GREATEST(
-            COALESCE(agent_percent, 0),
-            0
-        ) / 100.0
-    ) AS pure_income
-FROM policy_order ' .
-				'WHERE ' . implode(' AND ', $where),
-			$params
-		)->queryScalar();
-		return $result;
+		return (float) $pureIncome ?? 0.0;
 	}
 
 	public function getTotalPremium(?int $from = null, ?int $to = null): float
 	{
 		$user = Yii::$app->user;
 		$role = User::getRoleName();
-		$params = [':ps' => 2];          // payment_status = PAID
-		$where = ['payment_status = :ps'];
+
+		$query = (new \yii\db\Query())
+			->from('policy_order')
+			->where(['payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
 
 		if ($from !== null && $to !== null) {
-			$where[] = 'created_at BETWEEN :from AND :to';
-			$params[':from'] = $from;
-			$params[':to'] = $to;
+			$query->andWhere(['between', 'created_at', $from, $to]);
 		}
-
 
 		switch ($role) {
 			case 'agent':
-				$params[':user_id'] = $user->id;
-				$where[] = 'user_id = :user_id';
+				$query->andWhere(['user_id' => $user->id]);
 				break;
 
 			case 'curator':
-				$params[':user_id'] = $user->id;
-				$where[] = 'parent_user_id = :user_id';
+				$subAgentIds = User::find()
+					->select('id')
+					->where(['user_id' => $user->id])
+					->column();
+				$query->andWhere([
+					'or',
+					['user_id' => $user->id],
+					['user_id' => $subAgentIds]
+				]);
+				break;
 		}
 
-
-		return (float) Yii::$app->db->createCommand(
-			'SELECT COALESCE(SUM(total_amount),0) FROM policy_order ' .
-				'WHERE ' . implode(' AND ', $where),
-			$params
-		)->queryScalar();
+		return (float) $query->sum('total_amount') ?? 0.0;
 	}
 	/**
 	 * Returns [ company_id => percentage_float, ... ]  (0 … 100)
@@ -287,158 +453,6 @@ FROM policy_order ' .
 			]
 		];
 	}
-	public function getSalesByPeriod(?int $from = null, ?int $to = null): array
-	{
-		$user = Yii::$app->user;
-		$role = User::getRoleName();
-		$params = [':ps' => 2];          // payment_status = PAID
-		$where = ['payment_status = :ps'];
-
-		if ($from !== null && $to !== null) {
-			$where[] = 'created_at BETWEEN :from AND :to';
-			$params[':from'] = $from;
-			$params[':to'] = $to;
-		}
-
-
-		switch ($role) {
-			case 'agent':
-				$params[':user_id'] = $user->id;
-				$where[] = 'user_id = :user_id';
-				break;
-
-			case 'curator':
-				$params[':user_id'] = $user->id;
-				$where[] = 'parent_user_id = :user_id';
-		}
-
-		$sql = '
-            SELECT type, COUNT(*) AS cnt
-            FROM policy_order
-            WHERE ' . implode(' AND ', $where) . '
-            GROUP BY type
-            ORDER BY type
-        ';
-
-		return Yii::$app->db
-			->createCommand($sql, $params)
-			->queryAll(\PDO::FETCH_KEY_PAIR);
-	}
-
-	public function getSalesCountByMonth(?int $from = null, ?int $to = null): array
-	{
-		$user = Yii::$app->user;
-		$role = User::getRoleName();
-		$params = [':ps' => 2];          // payment_status = PAID
-		$where = ['po.payment_status = :ps'];
-
-		if ($from !== null && $to !== null) {
-			$where[] = 'po.created_at BETWEEN :from AND :to';
-			$params[':from'] = $from;
-			$params[':to'] = $to;
-		}
-
-		switch ($role) {
-			case 'agent':
-				$params[':user_id'] = $user->id;
-				$where[] = 'user_id = :user_id';
-				break;
-			case 'curator':
-				$params[':user_id'] = $user->id;
-				$where[] = 'parent_user_id = :user_id';
-		}
-
-		$sql = "
-            SELECT to_char(to_timestamp(po.created_at), 'YYYY-MM') AS month,
-                   COUNT(*)                                         AS cnt
-            FROM   policy_order po
-            WHERE  " . implode(' AND ', $where) . "
-            GROUP  BY month
-            ORDER  BY month
-        ";
-
-		return Yii::$app->db
-			->createCommand($sql, $params)
-			->queryAll(\PDO::FETCH_KEY_PAIR);
-	}
-
-	public function getSalesCountByCompny(?int $from = null, ?int $to = null): array
-	{
-		$user = Yii::$app->user;
-		$role = User::getRoleName();
-		$params = [':ps' => 2];          // payment_status = PAID
-
-		$where = ['po.payment_status = :ps'];
-
-		if ($from !== null && $to !== null) {
-			$where[] = 'po.created_at BETWEEN :from AND :to';
-			$params[':from'] = $from;
-			$params[':to'] = $to;
-		}
-		switch ($role) {
-			case 'agent':
-				$params[':user_id'] = $user->id;
-				$where[] = 'user_id = :user_id';
-				break;
-			case 'curator':
-				$params[':user_id'] = $user->id;
-				$where[] = 'parent_user_id = :user_id';
-		}
-
-		$sql = "
-            SELECT company_id, COUNT(*) AS cnt
-            FROM   policy_order po
-            WHERE  " . implode(' AND ', $where) . "
-            GROUP  BY company_id
-            ORDER  BY company_id
-        ";
-
-		return Yii::$app->db
-			->createCommand($sql, $params)
-			->queryAll(\PDO::FETCH_KEY_PAIR);
-	}
-
-
-
-
-	public function getSalesCountByRegion(?int $from = null, ?int $to = null): array
-	{
-		$user = Yii::$app->user;
-		$role = User::getRoleName();
-		$params = [':ps' => 2];          // payment_status = PAID
-		$where = ['po.payment_status = :ps'];
-
-		if ($from !== null && $to !== null) {
-			$where[] = 'po.created_at BETWEEN :from AND :to';
-			$params[':from'] = $from;
-			$params[':to'] = $to;
-		}
-
-		switch ($role) {
-			case 'agent':
-				$params[':user_id'] = $user->id;
-				$where[] = 'user_id = :user_id';
-				break;
-			case 'curator':
-				$params[':user_id'] = $user->id;
-				$where[] = 'parent_user_id = :user_id';
-		}
-
-
-
-		$sql = "
-            SELECT region_id, COUNT(*) AS cnt
-            FROM   policy_order po
-            WHERE  " . implode(' AND ', $where) . "
-            GROUP  BY region_id
-            ORDER  BY region_id
-        ";
-
-		return Yii::$app->db
-			->createCommand($sql, $params)
-			->queryAll(\PDO::FETCH_KEY_PAIR);
-	}
-
 
 
 	public function prepareMonthAndCompanyChartData(array $rows): array
@@ -530,34 +544,34 @@ FROM policy_order ' .
 	}
 
 
-    // 🔧 YANGI: Bar chart uchun ProductAnalyticsService dan kelgan ma'lumotni formatga keltirish
-    public function prepareBarChartFromSalesData($salesData)
-    {
-        $labels = [];
-        $data = [];
-        $bgColors = [];
-        $palette = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#06B6D4', '#F97316', '#84CC16'];
+	// 🔧 YANGI: Bar chart uchun ProductAnalyticsService dan kelgan ma'lumotni formatga keltirish
+	public function prepareBarChartFromSalesData($salesData)
+	{
+		$labels = [];
+		$data = [];
+		$bgColors = [];
+		$palette = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#06B6D4', '#F97316', '#84CC16'];
 
-        $i = 0;
-        foreach ($salesData as $type => $count) {
-            $labels[] = ucfirst(str_replace('_', ' ', $type));
-            $data[] = (int)$count;
-            $bgColors[] = $palette[$i % count($palette)];
-            $i++;
-        }
+		$i = 0;
+		foreach ($salesData as $type => $count) {
+			$labels[] = ucfirst(str_replace('_', ' ', $type));
+			$data[] = (int)$count;
+			$bgColors[] = $palette[$i % count($palette)];
+			$i++;
+		}
 
-        return [
-            'labels' => $labels,
-            'datasets' => [
-                [
-                    'label' => 'Mahsulot turlari',
-                    'data' => $data,
-                    'backgroundColor' => $bgColors,
-                    'borderWidth' => 1,
-                    'borderRadius' => 4,
-                    'barThickness' => 32,
-                ]
-            ]
-        ];
-    }
+		return [
+			'labels' => $labels,
+			'datasets' => [
+				[
+					'label' => 'Mahsulot turlari',
+					'data' => $data,
+					'backgroundColor' => $bgColors,
+					'borderWidth' => 1,
+					'borderRadius' => 4,
+					'barThickness' => 32,
+				]
+			]
+		];
+	}
 }

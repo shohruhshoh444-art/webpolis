@@ -109,7 +109,6 @@ $marqueeText = $latestPost ? $latestPost->title : '';
     </li>
 <?php endif; ?>
 <nav class="navbar navbar-expand-lg" id="myHeader">
-    <div id="container"></div>
     <div id="ghost" style="display: none;">
         <svg id="ghostImage" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px"
              y="0px" width="48px" height="48px" viewBox="0 0 48 48">
