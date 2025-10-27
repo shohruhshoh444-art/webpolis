@@ -181,8 +181,22 @@ class User extends ActiveRecord implements IdentityInterface
                 ->where(['auth_assignment.item_name' => self::USER_ROLE_CURATOR])
                 ->all(),
             'id',
-            'first_name'
+            'phone'
         );
+    }
+    public static function curatorsToOptions()
+    {
+        $curators = self::getCuratorsAsArray();
+        $options = [];
+
+        foreach ($curators as $index => $name) {
+            $options[] = [
+                'value' => $index,
+                'label' => $name
+            ];
+        }
+
+        return $options;
     }
 
 
@@ -668,7 +682,7 @@ class User extends ActiveRecord implements IdentityInterface
         if (!empty($subAgents)) {
             /* @var User $agent */
             foreach ($subAgents as $agent) {
-                $item_list[$agent->id] = $agent->getFullName();
+                $item_list[$agent->id] = $agent->phone;
             }
         }
 
@@ -688,6 +702,15 @@ class User extends ActiveRecord implements IdentityInterface
         }
 
         return $options;
+    }
+
+    public static function getAgentsAndCuratorsListToOption()
+    {
+        $agent_ids = self::agentsListToOptions();
+        $curator_ids = self::curatorsToOptions();
+        $both = array_merge($agent_ids, $curator_ids);
+
+        return $both;
     }
 
     // Subagentlarni olish funksiyasi
