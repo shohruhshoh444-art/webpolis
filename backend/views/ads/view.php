@@ -29,7 +29,12 @@ $this->params['breadcrumbs'][] = $this->title;
         'attributes' => [
             'id',
             'title',
-            'agent_id',
+            [
+                'attribute' => 'agent_id',
+                'value' => function ($model) {
+                    return $model->agent->phone;
+                }
+            ],
             'is_active:boolean',
             'given_date',
             'finish_date',

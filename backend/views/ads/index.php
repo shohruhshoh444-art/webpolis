@@ -18,7 +18,8 @@ $this->params['breadcrumbs'][] = $this->title;
         <?= Html::a(Yii::t('backend', 'Create Ads'), ['create'], ['class' => 'btn btn-success']) ?>
     </p>
 
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
+    <?php // echo $this->render('_search', ['model' => $searchModel]); 
+    ?>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
@@ -28,7 +29,12 @@ $this->params['breadcrumbs'][] = $this->title;
 
             'id',
             'title',
-            'agent_id',
+            [
+                'attribute' => 'agent_id',
+                'value' => function ($model) {
+                    return $model->agent->phone;
+                }
+            ],
             'is_active:boolean',
             'given_date',
             //'finish_date',
@@ -36,7 +42,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 'class' => ActionColumn::className(),
                 'urlCreator' => function ($action, \backend\models\ads\Ads $model, $key, $index, $column) {
                     return Url::toRoute([$action, 'id' => $model->id]);
-                 }
+                }
             ],
         ],
     ]); ?>

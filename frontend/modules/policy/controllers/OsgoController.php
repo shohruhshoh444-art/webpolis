@@ -683,8 +683,6 @@ class OsgoController extends Controller
                     'owner_middle_name' => !empty($out['MIDDLE_NAME']) ? $out['MIDDLE_NAME'] : null,
                     'owner_pass_issued_by' => !empty($out['PASSPORT_ISSUED_BY']) ? $out['PASSPORT_ISSUED_BY'] : null,
                     'owner_pass_issue_date' => !empty($out['PASSPORT_ISSUE_DATE']) ? date('Y-m-d', strtotime($out['PASSPORT_ISSUE_DATE'])) : null,
-                    'owner_pinfl' => !empty($out['PINFL']) ? $out['PINFL'] : null,
-                    'owner_inn' => !empty($out['INN']) ? $out['INN'] : null,
                     'owner_fy' => !is_null($out['FY']) ? $out['FY'] : null,
                     'owner_is_pensioner' => !empty($out['ISPENSIONER']) ? $out['ISPENSIONER'] : PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
                     'tech_pass_issue_date' => !empty($out['TECH_PASSPORT_ISSUE_DATE']) ? date('Y-m-d', strtotime($out['TECH_PASSPORT_ISSUE_DATE'])) : null,
@@ -703,6 +701,15 @@ class OsgoController extends Controller
                     $session_osgo_vehicle['owner_birthday'] = $out['BIRTHDAY'];
                 } elseif (!empty($out['PINFL'])) {
                     $session_osgo_vehicle['owner_birthday'] = _getBirthdayFromPinfl($out['PINFL']);
+                }
+                if (!empty($out['PINFL'])) {
+                    $session_osgo_vehicle['owner_pinfl'] = $out['PINFL'];
+                }
+                if (!empty($out['INN'])) {
+                    $session_osgo_vehicle['owner_inn'] = $out['INN'];
+                }
+                if (!empty($out['PASSPORT_SERIES'])) {
+                    $session_osgo_vehicle['owner_pass_sery'] = $out['PASSPORT_SERIES'];
                 }
                 if (!empty($out['PASSPORT_SERIES'])) {
                     $session_osgo_vehicle['owner_pass_sery'] = $out['PASSPORT_SERIES'];
@@ -764,8 +771,6 @@ class OsgoController extends Controller
                     'owner_middle_name' => !empty($out['MIDDLE_NAME']) ? $out['MIDDLE_NAME'] : null,
                     'owner_pass_issued_by' => !empty($out['PASSPORT_ISSUED_BY']) ? $out['PASSPORT_ISSUED_BY'] : null,
                     'owner_pass_issue_date' => !empty($out['PASSPORT_ISSUE_DATE']) ? date('Y-m-d', strtotime($out['PASSPORT_ISSUE_DATE'])) : null,
-                    'owner_pinfl' => !empty($out['PINFL']) ? $out['PINFL'] : null,
-                    'owner_inn' => !empty($out['INN']) ? $out['INN'] : null,
                     'owner_fy' => !is_null($out['FY']) ? $out['FY'] : null,
                     'owner_is_pensioner' => !empty($out['ISPENSIONER']) ? $out['ISPENSIONER'] : PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
                     'tech_pass_issue_date' => !empty($out['TECH_PASSPORT_ISSUE_DATE']) ? date('Y-m-d', strtotime($out['TECH_PASSPORT_ISSUE_DATE'])) : null,
@@ -790,6 +795,12 @@ class OsgoController extends Controller
                     $session_osgo_vehicle['owner_birthday'] = $out['BIRTHDAY'];
                 } elseif (!empty($out['PINFL'])) {
                     $session_osgo_vehicle['owner_birthday'] = _getBirthdayFromPinfl($out['PINFL']);
+                }
+                if (!empty($out['PINFL'])) {
+                    $session_osgo_vehicle['owner_pinfl'] = $out['PINFL'];
+                }
+                if (!empty($out['INN'])) {
+                    $session_osgo_vehicle['owner_inn'] = $out['INN'];
                 }
                 if (!empty($out['PASSPORT_SERIES'])) {
                     $session_osgo_vehicle['owner_pass_sery'] = $out['PASSPORT_SERIES'];

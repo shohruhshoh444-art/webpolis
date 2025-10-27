@@ -452,8 +452,6 @@ class Provider
                         'owner_middle_name' => !empty($data['middle_name']) ? $data['middle_name'] : null,
                         'owner_pass_issued_by' => !empty($data['passport_issued_by']) ? $data['passport_issued_by'] : null,
                         'owner_pass_issue_date' => !empty($data['passport_issued_date']) ? date('Y-m-d', strtotime($data['passport_issued_date'])) : null,
-                        'owner_pinfl' => !empty($data['pinfl']) ? $data['pinfl'] : null,
-                        'owner_inn' => !empty($data['inn']) ? $data['inn'] : null,
                         'owner_fy' => !is_null($data['fy']) ? $data['fy'] : null,
                         'owner_is_pensioner' => !empty($data['ispensioner']) ? $data['ispensioner'] : PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
                         'tech_pass_issue_date' => !empty($data['tech_passport_issue_date']) ? date('Y-m-d', strtotime($data['tech_passport_issue_date'])) : null,
@@ -473,6 +471,12 @@ class Provider
                         $session_osgo_vehicle['owner_birthday'] = $data['birthday'];
                     } elseif (!empty($data['pinfl'])) {
                         $session_osgo_vehicle['owner_birthday'] = _getBirthdayFromPinfl($data['pinfl']);
+                    }
+                    if (!empty($data['pinfl'])) {
+                        $session_osgo_vehicle['owner_pinfl'] = $data['pinfl'];
+                    }
+                    if (!empty($data['inn'])) {
+                        $session_osgo_vehicle['owner_inn'] = $data['inn'];
                     }
                     if (!empty($data['passport_series'])) {
                         $session_osgo_vehicle['owner_pass_sery'] = $data['passport_series'];
@@ -549,8 +553,6 @@ class Provider
                 'owner_orgname' => null,
                 'owner_pass_issued_by' => null,
                 'owner_pass_issue_date' => null,
-                'owner_pinfl' => $myins_vehicle_data->pinfl,
-                'owner_inn' => Utils::safe_get($myins_vehicle_data, 'inn', null),
                 'owner_fy' => !empty($myins_vehicle_data->pinfl) ? PolicyOsgo::LEGAL_TYPE_FIZ : PolicyOsgo::LEGAL_TYPE_YUR,
                 'owner_is_pensioner' => PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
                 'tech_pass_issue_date' => $myins_vehicle_data->getTechPassportIssueDate(),
@@ -639,6 +641,12 @@ class Provider
                 }
             }
 
+            if (!empty($data['PINFL'])) {
+                $session_osgo_vehicle['owner_pinfl'] = $data['PINFL'];
+            }
+            if (!empty($data['INN'])) {
+                $session_osgo_vehicle['owner_inn'] = $data['INN'];
+            }
             if (!empty($data['ADDRESS'])) {
                 $session_osgo_vehicle['owner_address'] = $data['ADDRESS'];
             }
