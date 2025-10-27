@@ -192,7 +192,7 @@ class User extends ActiveRecord implements IdentityInterface
         foreach ($curators as $index => $name) {
             $options[] = [
                 'value' => $index,
-                'label' => $name
+                'label' => 'Kurator ' . $name
             ];
         }
 
