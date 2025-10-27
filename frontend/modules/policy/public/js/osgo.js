@@ -995,7 +995,7 @@ $(function () {
     $(document).on('keyup', '#policyosgo-owner_pass_num', function (e) {
         let maxLength = $(this).attr('maxlength');
         if ($(this).val().length >= maxLength) {
-            $('#policyosgo-owner_pinfl').focus();
+            $('#policyosgo-app_phone').focus();
         }
     })
 
