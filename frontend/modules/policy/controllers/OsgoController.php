@@ -4,7 +4,6 @@ namespace frontend\modules\policy\controllers;
 
 use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyTravel;
-use mysql_xdevapi\Result;
 use Yii;
 use backend\models\page\Pages;
 use backend\modules\handbook\models\HandbookFondRegion;

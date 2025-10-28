@@ -314,6 +314,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public $offer;
 
     public $sub_agent;
+    public $country;
 
     /**
      * {@inheritdoc}
@@ -4851,7 +4852,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $data = [
             self::VEHICLE_OWNER_TYPE_SPECIAL => Yii::t('policy', "Maxsus texnika"),
 //            self::VEHICLE_OWNER_TYPE_LBG_SP => Yii::t('policy', "СП, ЛБП, ИП ёки посольство"),
-//            self::VEHICLE_OWNER_TYPE_FOREIGN => Yii::t('policy', "чет эл ёки мудофа"),
+            self::VEHICLE_OWNER_TYPE_FOREIGN => Yii::t('policy', "Chet el transporti"),
         ];
 
         if (!empty($type)) {
