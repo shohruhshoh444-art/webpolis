@@ -1054,6 +1054,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         return (!empty($this->vehicle_owner_type) && ($this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_LBG_SP || $this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_FOREIGN || $this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_SPECIAL));
     }
 
+    public function checkVehicleOwnerForeign()
+    {
+        return (!empty($this->vehicle_owner_type) && ($this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_FOREIGN));
+    }
+
     /**
      * @return array|mixed
      * @throws BadRequestHttpException
@@ -4852,7 +4857,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $data = [
             self::VEHICLE_OWNER_TYPE_SPECIAL => Yii::t('policy', "Maxsus texnika"),
 //            self::VEHICLE_OWNER_TYPE_LBG_SP => Yii::t('policy', "СП, ЛБП, ИП ёки посольство"),
-            self::VEHICLE_OWNER_TYPE_FOREIGN => Yii::t('policy', "Chet el transporti"),
+//            self::VEHICLE_OWNER_TYPE_FOREIGN => Yii::t('policy', "Chet el transporti"),
         ];
 
         if (!empty($type)) {

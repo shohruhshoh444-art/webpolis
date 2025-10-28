@@ -2,8 +2,6 @@
 
 namespace frontend\modules\policy\controllers;
 
-use app\common\library\payment\models\PaymentTransaction;
-use frontend\modules\policy\models\PolicyTravel;
 use kartik\mpdf\Pdf;
 use Yii;
 use yii\web\BadRequestHttpException;
