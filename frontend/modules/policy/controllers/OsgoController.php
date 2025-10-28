@@ -180,7 +180,7 @@ class OsgoController extends Controller
     public function actionForm($h = null, $cid = 1)
     {
         $modelTravel = new PolicyTravel();
-        $countries = $modelTravel->getCountriesList();
+        $countries = [];
         $session = Yii::$app->session;
         if (!$session->isActive)
             $session->open();
@@ -311,6 +311,9 @@ class OsgoController extends Controller
             // Primary key va avtomatik ustunlarni tozalaymiz
             unset($model->accident_id); // agar `id` primary key bo‘lsa
 
+        }
+        if ($model->checkVehicleOwnerForeign()) {
+            $countries = $modelTravel->getCountriesList();
         }
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
 

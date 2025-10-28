@@ -1054,6 +1054,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         return (!empty($this->vehicle_owner_type) && ($this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_LBG_SP || $this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_FOREIGN || $this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_SPECIAL));
     }
 
+    public function checkVehicleOwnerForeign()
+    {
+        return (!empty($this->vehicle_owner_type) && ($this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_FOREIGN));
+    }
+
     /**
      * @return array|mixed
      * @throws BadRequestHttpException
