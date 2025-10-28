@@ -8,6 +8,7 @@ use yii\widgets\Breadcrumbs;
 /* @var $this yii\web\View */
 /* @var $model backend\modules\policy\models\PolicyOsgo */
 /* @var $modelDrivers backend\modules\policy\models\PolicyOsgoDriver */
+/* @var $countries \backend\modules\policy\models\PolicyTravel */
 /* @var $modelPage \backend\models\page\Pages */
 /* @var $logo string */
 
@@ -46,6 +47,7 @@ if ($modelPage->meta_description)
                     <?= $this->render('_form_anketa_manual', [
                         'model' => $model,
                         'modelDrivers' => $modelDrivers,
+                        'countries' => $countries,
                     ]) ?>
                 <?php else: ?>
                     <?= $this->render('_form_anketa', [

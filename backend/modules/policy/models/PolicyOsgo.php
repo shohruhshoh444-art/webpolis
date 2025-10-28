@@ -314,6 +314,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public $offer;
 
     public $sub_agent;
+    public $country;
 
     /**
      * {@inheritdoc}
@@ -503,7 +504,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             [['uuid_fond', 'ins_log'], 'string'],
             [['policy_series', 'policy_number', 'owner_orgname', 'owner_first_name', 'owner_last_name', 'owner_middle_name', 'owner_pinfl', 'owner_inn', 'owner_pass_sery', 'owner_pass_num', 'owner_pass_issued_by', 'app_first_name', 'app_last_name', 'app_middle_name', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_pass_issued_by', 'app_phone', 'app_email', 'app_address', 'app_gender', 'vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'vehicle_model_name', 'vehicle_body_number', 'vehicle_engine_number', 'source'], 'string', 'max' => 255],
 
-            [['region_id', 'created_by', 'accident_id', 'okonx_list', 'product_type', 'owner_address', 'vehicle_seats_count', 'period', 'vehicle_marka_id', ], 'safe'],
+            [['region_id', 'created_by', 'accident_id', 'okonx_list', 'product_type', 'owner_address', 'vehicle_seats_count', 'period', 'vehicle_marka_id','country' ], 'safe'],
 
             ['offer', 'boolean'],
             ['offer', 'required', 'requiredValue' => true, 'message' => Yii::t('validation', 'Это поле обязательно для заполнения.'), 'on' => self::SCENARIO_SITE_STEP_CALC],
@@ -1070,6 +1071,9 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
             $handBookService->setMethod(HandBookIns::METHOD_OSGO_POST_CALC_PREM_KS_V2);
             if (!empty($this->vehicle_owner_type) && $this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_SPECIAL) {
+                $this->vehicle_type_id = self::VEHICLE_TYPE_TRAMS;
+            }
+            if (!empty($this->vehicle_owner_type) && $this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_FOREIGN) {
                 $this->vehicle_type_id = self::VEHICLE_TYPE_TRAMS;
             }
             //            Yii::warning($this->attributes);
@@ -4848,7 +4852,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $data = [
             self::VEHICLE_OWNER_TYPE_SPECIAL => Yii::t('policy', "Maxsus texnika"),
 //            self::VEHICLE_OWNER_TYPE_LBG_SP => Yii::t('policy', "СП, ЛБП, ИП ёки посольство"),
-//            self::VEHICLE_OWNER_TYPE_FOREIGN => Yii::t('policy', "чет эл ёки мудофа"),
+            self::VEHICLE_OWNER_TYPE_FOREIGN => Yii::t('policy', "Chet el transporti"),
         ];
 
         if (!empty($type)) {
@@ -5291,7 +5295,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public function getUseTerritoryIdByGovNum($item = null)
     {
         if ($this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_FOREIGN) {
-            return $this->region_id;
+            return $this->region_id ? $this->region_id : self::DEFAULT_USE_TERRITORY_REGION;
         }
         if (empty($item)) {
             $item = $this->vehicle_gov_number;

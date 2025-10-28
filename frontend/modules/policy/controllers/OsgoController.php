@@ -3,6 +3,7 @@
 namespace frontend\modules\policy\controllers;
 
 use backend\modules\policy\models\Company;
+use backend\modules\policy\models\PolicyTravel;
 use Yii;
 use backend\models\page\Pages;
 use backend\modules\handbook\models\HandbookFondRegion;
@@ -178,6 +179,8 @@ class OsgoController extends Controller
      */
     public function actionForm($h = null, $cid = 1)
     {
+        $modelTravel = new PolicyTravel();
+        $countries = $modelTravel->getCountriesList();
         $session = Yii::$app->session;
         if (!$session->isActive)
             $session->open();
@@ -302,10 +305,8 @@ class OsgoController extends Controller
 
         if ($session->has('model_osgo_vehicle') && !empty($session['model_osgo_vehicle'])) {
             $model->attributes = $session['model_osgo_vehicle'];
-        } else {
         }
         $model->calculatePremPrice();
-
         if (!empty($model->ins_anketa_id) && !empty($model->policy_series)) {
             // Primary key va avtomatik ustunlarni tozalaymiz
             unset($model->accident_id); // agar `id` primary key bo‘lsa
@@ -377,6 +378,12 @@ class OsgoController extends Controller
                 $title_error = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $transaction = \Yii::$app->db->beginTransaction();
                 try {
+                    if (!empty($model->country) and is_numeric($model->country)) {
+                        $country_name = $countries[$model->country] ?? null;
+                        if ($country_name) {
+                            $model->country = $country_name;
+                        }
+                    }
                     $model->setEndDate();
                     $model->owner_birthday = date('Y-m-d', strtotime($model->owner_birthday));
                     $model->start_date = date('Y-m-d', strtotime($model->start_date));
@@ -497,7 +504,8 @@ class OsgoController extends Controller
             'model' => $model,
             'modelPage' => $modelPage,
             'logo' => Yii::$app->request->hostInfo . Settings::getLogoValue(),
-            'modelDrivers' => (empty($modelDrivers)) ? [new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id])] : $modelDrivers
+            'modelDrivers' => (empty($modelDrivers)) ? [new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id])] : $modelDrivers,
+            'countries' => $countries,
         ]);
     }
 

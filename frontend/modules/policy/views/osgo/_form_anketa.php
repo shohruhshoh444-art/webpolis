@@ -545,19 +545,6 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                     <div class="col-md-12 col-12 ">
                                                         <div class="row">
                                                             <div class="col-md-6 col-sm-6 col-12">
-                                                                <div class="row">
-                                                                    <?php $label = $modelItem->getAttributeLabel('birthday'); ?>
-                                                                    <?= $form->field($modelItem, "[{$i}]birthday", ['options' => ['class' => 'form-group']])
-                                                                        ->textInput(['type' => 'text',
-                                                                            'maxlength' => true,
-                                                                            'readonly' => !empty($modelItem->birthday),
-                                                                            'autocomplete' => 'off',
-                                                                            'class' => 'field__input form-control mask-birthday driver_birthday on-change-driver-info',
-                                                                            'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
-                                                                        ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-6 col-sm-6 col-12">
                                                                 <div class="row series-number-row align-items-start justify-content-between">
                                                                     <div class="col-xl-4 col-md-4 col-4 series-three-things">
                                                                         <?php $label = Yii::t('policy', 'Passport/ID sery number'); ?>
@@ -571,7 +558,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                                             'placeholder' => Yii::t('policy', 'AA'),
                                                                         ])->label($label, ['class' => 'control-label d-block w-100 overflow-visible visible ws-nowrap mb-1-custom small label-color my-1 ms-2 ']) ?>
                                                                     </div>
-                                                                    <div class="col-xl-5 col-md-5 col-5 series-seven-numbers">
+                                                                    <div class="col-xl-8 col-md-8 col-8 series-seven-numbers">
                                                                         <?php $label = $modelItem->getAttributeLabel('pass_num'); ?>
                                                                         <?= $form->field($modelItem, "[{$i}]pass_num", ['options' => ['class' => 'form-group']])->textInput([
                                                                             'type' => 'number',
@@ -583,7 +570,22 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                                             'placeholder' => Yii::t('policy', '0000001'),
                                                                         ])->label('label', ['class' => 'control-label invisible small label-color my-1 ms-2 ']) ?>
                                                                     </div>
-                                                                    <div class="col-xl-3 col-md-3 col-3 ms-auto me-0">
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-6 col-sm-6 col-12">
+                                                                <div class="row align-items-start justify-content-between">
+                                                                    <div class="col-xl-8 col-md-8 col-8">
+                                                                        <?php $label = $modelItem->getAttributeLabel('birthday'); ?>
+                                                                        <?= $form->field($modelItem, "[{$i}]birthday", ['options' => ['class' => 'form-group']])
+                                                                            ->textInput(['type' => 'text',
+                                                                                'maxlength' => true,
+                                                                                'readonly' => !empty($modelItem->birthday),
+                                                                                'autocomplete' => 'off',
+                                                                                'class' => 'field__input form-control mask-birthday driver_birthday on-change-driver-info',
+                                                                                'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
+                                                                            ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
+                                                                    </div>
+                                                                    <div class="col-xl-4 col-md-4 col-4 ms-auto me-0">
                                                                         <label for=""
                                                                                class="control-label invisible mb-1-custom small label-color my-1 ms-2 ">btn</label>
                                                                         <button type="button"
