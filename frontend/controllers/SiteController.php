@@ -4,6 +4,7 @@ namespace frontend\controllers;
 
 use backend\models\insurance\InsuranceProduct;
 use backend\models\post\Posts;
+use backend\modules\telegram\models\BotUser;
 use Yii;
 use backend\modules\policy\models\Provider;
 use backend\models\comment\Comments;
@@ -60,6 +61,10 @@ class SiteController extends Controller
     {
         if ($action->id !== 'maintenance' && Settings::getValueByKey(Settings::KEY_SITE_ON_MAINTENANCE)) {
             return $this->redirect(['/maintenance'], 302);
+        }
+
+        if (is_mobile_app()) {
+            return $this->redirect(['/app-links'], 301);
         }
 
         return parent::beforeAction($action);
@@ -666,4 +671,19 @@ class SiteController extends Controller
             'model' => $model,
         ]);
     }
+
+    /**
+     * Displays about page.
+     *
+     * @return mixed
+     */
+    public function actionAppLinks()
+    {
+        $reply_markup = BotUser::chooseProductType();
+
+        return $this->render('app_links', [
+            'menuItems' => $reply_markup,
+        ]);
+    }
+
 }
