@@ -11,6 +11,7 @@ use backend\models\ads\Ads;
  */
 class AdsSearch extends Ads
 {
+    public $agent_phone;
     /**
      * {@inheritdoc}
      */
@@ -18,7 +19,7 @@ class AdsSearch extends Ads
     {
         return [
             [['id', 'agent_id'], 'integer'],
-            [['title', 'given_date', 'finish_date'], 'safe'],
+            [['title', 'given_date', 'finish_date', 'agent_phone'], 'safe'],
             [['is_active'], 'boolean'],
         ];
     }
@@ -49,6 +50,8 @@ class AdsSearch extends Ads
             'query' => $query,
         ]);
 
+        $query->joinWith(['agent']);
+
         $this->load($params);
 
         if (!$this->validate()) {
@@ -60,13 +63,13 @@ class AdsSearch extends Ads
         // grid filtering conditions
         $query->andFilterWhere([
             'id' => $this->id,
-            'agent_id' => $this->agent_id,
             'is_active' => $this->is_active,
             'given_date' => $this->given_date,
             'finish_date' => $this->finish_date,
         ]);
 
         $query->andFilterWhere(['ilike', 'title', $this->title]);
+        $query->andFilterWhere(['like', 'user.phone', $this->agent_phone]);
 
         return $dataProvider;
     }
