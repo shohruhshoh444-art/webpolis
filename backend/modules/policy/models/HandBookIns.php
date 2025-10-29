@@ -161,7 +161,7 @@ class HandBookIns extends Model
     const METHOD_GET_TRAVEL_ABROAD_TYPE = 'reference/abroad-type';
     const METHOD_GET_TRAVEL_ABROAD_ACTIVITY = 'reference/abroad-activity';
     const METHOD_POST_TRAVEL_PROGRAMS = 'reference/abroad-program';
-    const METHOD_GET_TRAVEL_COUNTRIES = 'reference/abroad-group';
+    const METHOD_GET_TRAVEL_COUNTRIES = 'reference/abroad-country';
 
     const METHOD_POST_TRAVEL_PROVIDER_PASSPORT = 'provider/v2/passport-birth-date';
 
@@ -418,6 +418,7 @@ class HandBookIns extends Model
                 $responseReturn = $response->data;
             } elseif ($response->content != 'null') {
                 if (LOG_DEBUG_SITE) {
+                    set_history($request, $response->content,'Handbook_sendRequestIns_try_'.$this->method.'_'.$response->statusCode, $this->params);
                     set_history($request, $response->data,'Handbook_sendRequestIns_try_'.$this->method.'_'.$response->statusCode, $this->params);
                 }
                 $responseReturn = $response->data;

@@ -1,9 +1,12 @@
 <?php
 
+use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyAccident;
 use backend\modules\policy\models\PolicyTravel;
+use common\library\payment\models\PaymentTransaction;
 use yii\helpers\Html;
 use yii\helpers\Url;
+use yii\widgets\ActiveForm;
 use yii\widgets\Breadcrumbs;
 
 /* @var $this yii\web\View */
@@ -159,6 +162,53 @@ $this->params['breadcrumbs'][] = $this->title;
                                             </a>
                                         </label>
                                         <div id="<?= $uniqueId ?>" class="qrcode"></div>
+                                        <div class="invoice-form">
+                                            <?php if (!empty($model->company_id) && $model->company_id == Company::COMPANY_MY && in_array($key,PaymentTransaction::getPaymentTypeForInvoice())):?>
+
+                                                <?php $form = ActiveForm::begin([
+                                                    'id' => 'payment-subscribe-form-'.$key,
+                                                    'options' => [
+                                                        'data-pjax' => false
+                                                    ]
+                                                ]); ?>
+
+                                                <div class="flex-row">
+                                                    <div class="contact-us-page__left">
+                                                        <?php
+                                                        $title = Yii::t('policy','Telefon raqamga to`lovga hisob jo`natish');
+                                                        ?>
+                                                        <div class="branch__title"><?= $title ?></div>
+
+                                                        <div class="contact-us-page__info mr-2">
+                                                            <div class="modal__container">
+                                                                <div class="field  modal__field modal__field my-1">
+                                                                    <?php $label = $model->getAttributeLabel('app_phone');?>
+                                                                    <?= $form->field($model, 'app_phone',['options' => ['class' => 'form-group']])->textInput([
+                                                                        'maxlength' => true,
+                                                                        'class' => 'field__input form-control mask-phone',
+                                                                        'oninput' => 'this.value = this.value.toUpperCase()',
+                                                                        'placeholder' => Yii::t('frontend','+998 (00) 000-00-00'),
+                                                                    ])->label(false) ?>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="field modal__field">
+                                                                <div class="page-footer-button">
+                                                                    <div class="form-group mt-2">
+                                                                        <?= Html::hiddenInput('type',$key)?>
+                                                                        <?= Html::submitButton(Yii::t('policy','Jo`natish'), ['class' => 'btn btn-success w-100']) ?>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+
+                                                    </div>
+                                                </div>
+
+                                                <?php ActiveForm::end(); ?>
+                                            <?php endif;?>
+                                        </div>
                                     </div>
                                 <?php endforeach; ?>
                             </div>

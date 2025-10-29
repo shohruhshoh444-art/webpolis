@@ -3,6 +3,7 @@
 namespace frontend\modules\policy\controllers;
 
 use backend\modules\policy\models\Company;
+use backend\modules\policy\models\PolicyTravel;
 use Yii;
 use backend\models\page\Pages;
 use backend\modules\handbook\models\HandbookFondRegion;
@@ -178,6 +179,8 @@ class OsgoController extends Controller
      */
     public function actionForm($h = null, $cid = 1)
     {
+        $modelTravel = new PolicyTravel();
+        $countries = [];
         $session = Yii::$app->session;
         if (!$session->isActive)
             $session->open();
@@ -302,14 +305,15 @@ class OsgoController extends Controller
 
         if ($session->has('model_osgo_vehicle') && !empty($session['model_osgo_vehicle'])) {
             $model->attributes = $session['model_osgo_vehicle'];
-        } else {
         }
         $model->calculatePremPrice();
-
         if (!empty($model->ins_anketa_id) && !empty($model->policy_series)) {
             // Primary key va avtomatik ustunlarni tozalaymiz
             unset($model->accident_id); // agar `id` primary key bo‘lsa
 
+        }
+        if ($model->checkVehicleOwnerForeign()) {
+            $countries = $modelTravel->getCountriesList();
         }
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
 
@@ -377,6 +381,12 @@ class OsgoController extends Controller
                 $title_error = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $transaction = \Yii::$app->db->beginTransaction();
                 try {
+                    if (!empty($model->country) and is_numeric($model->country)) {
+                        $country_name = $countries[$model->country] ?? null;
+                        if ($country_name) {
+                            $model->country = $country_name;
+                        }
+                    }
                     $model->setEndDate();
                     $model->owner_birthday = date('Y-m-d', strtotime($model->owner_birthday));
                     $model->start_date = date('Y-m-d', strtotime($model->start_date));
@@ -497,7 +507,8 @@ class OsgoController extends Controller
             'model' => $model,
             'modelPage' => $modelPage,
             'logo' => Yii::$app->request->hostInfo . Settings::getLogoValue(),
-            'modelDrivers' => (empty($modelDrivers)) ? [new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id])] : $modelDrivers
+            'modelDrivers' => (empty($modelDrivers)) ? [new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id])] : $modelDrivers,
+            'countries' => $countries,
         ]);
     }
 
@@ -674,8 +685,6 @@ class OsgoController extends Controller
                     'owner_middle_name' => !empty($out['MIDDLE_NAME']) ? $out['MIDDLE_NAME'] : null,
                     'owner_pass_issued_by' => !empty($out['PASSPORT_ISSUED_BY']) ? $out['PASSPORT_ISSUED_BY'] : null,
                     'owner_pass_issue_date' => !empty($out['PASSPORT_ISSUE_DATE']) ? date('Y-m-d', strtotime($out['PASSPORT_ISSUE_DATE'])) : null,
-                    'owner_pinfl' => !empty($out['PINFL']) ? $out['PINFL'] : null,
-                    'owner_inn' => !empty($out['INN']) ? $out['INN'] : null,
                     'owner_fy' => !is_null($out['FY']) ? $out['FY'] : null,
                     'owner_is_pensioner' => !empty($out['ISPENSIONER']) ? $out['ISPENSIONER'] : PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
                     'tech_pass_issue_date' => !empty($out['TECH_PASSPORT_ISSUE_DATE']) ? date('Y-m-d', strtotime($out['TECH_PASSPORT_ISSUE_DATE'])) : null,
@@ -694,6 +703,15 @@ class OsgoController extends Controller
                     $session_osgo_vehicle['owner_birthday'] = $out['BIRTHDAY'];
                 } elseif (!empty($out['PINFL'])) {
                     $session_osgo_vehicle['owner_birthday'] = _getBirthdayFromPinfl($out['PINFL']);
+                }
+                if (!empty($out['PINFL'])) {
+                    $session_osgo_vehicle['owner_pinfl'] = $out['PINFL'];
+                }
+                if (!empty($out['INN'])) {
+                    $session_osgo_vehicle['owner_inn'] = $out['INN'];
+                }
+                if (!empty($out['PASSPORT_SERIES'])) {
+                    $session_osgo_vehicle['owner_pass_sery'] = $out['PASSPORT_SERIES'];
                 }
                 if (!empty($out['PASSPORT_SERIES'])) {
                     $session_osgo_vehicle['owner_pass_sery'] = $out['PASSPORT_SERIES'];
@@ -755,8 +773,6 @@ class OsgoController extends Controller
                     'owner_middle_name' => !empty($out['MIDDLE_NAME']) ? $out['MIDDLE_NAME'] : null,
                     'owner_pass_issued_by' => !empty($out['PASSPORT_ISSUED_BY']) ? $out['PASSPORT_ISSUED_BY'] : null,
                     'owner_pass_issue_date' => !empty($out['PASSPORT_ISSUE_DATE']) ? date('Y-m-d', strtotime($out['PASSPORT_ISSUE_DATE'])) : null,
-                    'owner_pinfl' => !empty($out['PINFL']) ? $out['PINFL'] : null,
-                    'owner_inn' => !empty($out['INN']) ? $out['INN'] : null,
                     'owner_fy' => !is_null($out['FY']) ? $out['FY'] : null,
                     'owner_is_pensioner' => !empty($out['ISPENSIONER']) ? $out['ISPENSIONER'] : PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
                     'tech_pass_issue_date' => !empty($out['TECH_PASSPORT_ISSUE_DATE']) ? date('Y-m-d', strtotime($out['TECH_PASSPORT_ISSUE_DATE'])) : null,
@@ -781,6 +797,12 @@ class OsgoController extends Controller
                     $session_osgo_vehicle['owner_birthday'] = $out['BIRTHDAY'];
                 } elseif (!empty($out['PINFL'])) {
                     $session_osgo_vehicle['owner_birthday'] = _getBirthdayFromPinfl($out['PINFL']);
+                }
+                if (!empty($out['PINFL'])) {
+                    $session_osgo_vehicle['owner_pinfl'] = $out['PINFL'];
+                }
+                if (!empty($out['INN'])) {
+                    $session_osgo_vehicle['owner_inn'] = $out['INN'];
                 }
                 if (!empty($out['PASSPORT_SERIES'])) {
                     $session_osgo_vehicle['owner_pass_sery'] = $out['PASSPORT_SERIES'];

@@ -53,6 +53,8 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                     echo Html::activeHiddenInput($model, "id");
                                 }
                                 echo Html::activeHiddenInput($model, "driver_limit_id");
+                                echo Html::activeHiddenInput($model, "vehicle_owner_type");
+                                echo Html::activeHiddenInput($model, "amount_uzs");
                                 ?>
                             </div>
                         </div>
@@ -130,6 +132,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                     </div>
                                 </div>
 
+                                <?php if ($model->vehicle_owner_type != PolicyOsgo::VEHICLE_OWNER_TYPE_FOREIGN): ?>
                                 <div class="col-12  owner-region-info ">
                                     <div class="row">
                                         <div class="col-md-6 col-12 ">
@@ -161,6 +164,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                         </div>
                                     </div>
                                 </div>
+                                <?php endif; ?>
 
                                 <div class="col-12">
                                     <div class="row">
@@ -193,6 +197,22 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                     ['label' => $label]),
                                             ])->label($label, ['class' => 'control-label my-2']) ?>
                                         </div>
+                                        <?php if ($model->vehicle_owner_type != PolicyOsgo::VEHICLE_OWNER_TYPE_SPECIAL): ?>
+
+                                        <div class="col-md-6 col-sm-6 col-12">
+                                                    <?php $label = $model->getAttributeLabel('country'); ?>
+                                                    <?= $form->field($model, 'country', ['options' => ['class' => 'form-group']])
+                                                        ->dropDownList(
+                                                            $countries,
+                                                            [
+                                                                'prompt' => Yii::t('policy', 'Давлатни танланг'),
+                                                                'class' => 'field__input form-control select2-travel',
+                                                            ]
+                                                        )
+                                                        ->label($label, ['class' => 'control-label my-2'])
+                                                    ?>
+                                        </div>
+                                    <?php endif;?>
                                     </div>
                                 </div>
 
@@ -263,7 +283,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                         <?php $label = $model->getAttributeLabel('owner_pass_num'); ?>
                                                         <?= $form->field($model, 'owner_pass_num', ['options' => ['class' => 'form-group']])->textInput([
                                                             'maxlength' => 7,
-                                                            'type' => 'number',
+                                                            'type' => 'text',
                                                             'class' => 'field__input form-control only_number on-change-owner-fy-info',
                                                             'placeholder' => Yii::t('policy', '0000001'),
                                                         ])->label('label', ['class' => 'control-label invisible small label-color my-1 ms-2 ']) ?>
@@ -287,16 +307,25 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                             <div class="col-md-6 col-12">
                                                 <div class="row">
                                                     <div class="col-md-10 col-9">
-                                                        <?php $label = $model->getAttributeLabel('owner_pinfl'); ?>
-                                                        <?= $form->field($model, 'owner_pinfl', ['options' => ['class' => 'form-group']])
-                                                            ->textInput(['type' => 'text',
-                                                                'maxlength' => 14,
-//                                                                'readonly' => true,
-                                                                'autocomplete' => 'off',
-                                                                'class' => 'field__input form-control only_number on-change-owner-fy-info',
-                                                                'oninput' => 'this.value = this.value.toUpperCase()',
-                                                                'placeholder' => Yii::t('policy', 'XXXXXXXXXXXXXX'),
-                                                            ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
+                                                        <?php if ($model->vehicle_owner_type != PolicyOsgo::VEHICLE_OWNER_TYPE_FOREIGN): ?>
+                                                            <?php $label = $model->getAttributeLabel('owner_pinfl'); ?>
+                                                            <?= $form->field($model, 'owner_pinfl', ['options' => ['class' => 'form-group']])
+                                                                ->textInput([
+                                                                    'type' => 'text',
+                                                                    'maxlength' => 14,
+                                                                    'autocomplete' => 'off',
+                                                                    'class' => 'field__input form-control only_number on-change-owner-fy-info',
+                                                                    'oninput' => 'this.value = this.value.toUpperCase()',
+                                                                    'placeholder' => Yii::t('policy', 'XXXXXXXXXXXXXX'),
+                                                                ])->label($label, [
+                                                                    'class' => 'control-label main-form-label small label-color my-1 ms-2 '
+                                                                ]) ?>
+                                                        <?php else: ?>
+                                                            <?= $form->field($model, 'owner_pinfl')
+                                                                ->hiddenInput(['value' => str_repeat('0', 14)])
+                                                                ->label(false) ?>
+                                                        <?php endif; ?>
+
                                                     </div>
                                                     <div class="col-md-2 col-3 series-two-things-right-last-btn">
                                                         <label class="invisible main-form-label control-label main-form-label small label-color my-1 ms-2">hide</label>
@@ -515,6 +544,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
 
                                 <div class="app-name-address-info mt-2 <?= ($model->owner_is_applicant || $model->isNewRecord) ? '' : ''; ?>">
                                     <div class="row row-gap-1">
+                                        <?php if ($model->vehicle_owner_type != PolicyOsgo::VEHICLE_OWNER_TYPE_FOREIGN): ?>
 
                                         <div class="col-12  app-region-info">
                                             <div class="row row-gap-1">
@@ -548,7 +578,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                 </div>
                                             </div>
                                         </div>
-
+                                        <?php endif;?>
                                         <div class="col-md-4 col-12 field">
                                             <?php $label = $model->getAttributeLabel('app_last_name'); ?>
                                             <?= $form->field($model, 'app_last_name', ['options' => ['class' => 'form-group']])->textInput([
@@ -582,6 +612,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                     ['label' => $label]),
                                             ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
                                         </div>
+                                        <?php if ($model->vehicle_owner_type != PolicyOsgo::VEHICLE_OWNER_TYPE_FOREIGN): ?>
                                         <div class="col-md-4 col-12 field">
                                             <?php $label = $model->getAttributeLabel('app_pinfl'); ?>
                                             <?= $form->field($model, 'app_pinfl', ['options' => ['class' => 'form-group']])->textInput([
@@ -594,6 +625,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                     ['label' => $label]),
                                             ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
                                         </div>
+                                        <?php endif;?>
                                     </div>
                                 </div>
 
