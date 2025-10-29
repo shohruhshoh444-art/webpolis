@@ -17,7 +17,7 @@ use yii\widgets\ActiveForm;
     <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?>
 
     <?= $form->field($model, 'agent_id')->widget(Select2::className(), [
-        'data' => array_column(User::getAgentsAndCuratorsListToOption(), 'label', 'value'),
+        'data' => array_column(User::getAgentList(), 'label', 'value'),
         'options' => ['placeholder' => Yii::t('backend', 'Select agent')],
         'pluginOptions' => [
             'allowClear' => true,
