@@ -1501,6 +1501,8 @@ a {
     .kalkulator-inputs-blog,
     .custom-select-wrapper,
     .kalkulator-input .kalkulator-akkardion {
-        width: 200px !important;
+        max-width: 100% !important;
+        margin-left: 20px;
+        margin-right: 20px;
     }
 }
