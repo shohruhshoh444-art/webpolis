@@ -978,26 +978,26 @@ $(function () {
         }
     })
 
-    $(document).on('keyup', '#policyosgo-owner_pinfl', function (e) {
-        let maxLength = $(this).attr('maxlength');
-        if ($(this).val().length >= maxLength) {
-            $('#policyosgo-owner_pass_sery').focus();
-        }
-    })
-
-    $(document).on('keyup', '#policyosgo-owner_pass_sery', function (e) {
-        let maxLength = $(this).attr('maxlength');
-        if ($(this).val().length >= maxLength) {
-            $('#policyosgo-owner_pass_num').focus();
-        }
-    })
-
-    $(document).on('keyup', '#policyosgo-owner_pass_num', function (e) {
-        let maxLength = $(this).attr('maxlength');
-        if ($(this).val().length >= maxLength) {
-            $('#policyosgo-owner_pinfl').focus();
-        }
-    })
+    // $(document).on('keyup', '#policyosgo-owner_pinfl', function (e) {
+    //     let maxLength = $(this).attr('maxlength');
+    //     if ($(this).val().length >= maxLength) {
+    //         $('#policyosgo-owner_pass_sery').focus();
+    //     }
+    // })
+    //
+    // $(document).on('keyup', '#policyosgo-owner_pass_sery', function (e) {
+    //     let maxLength = $(this).attr('maxlength');
+    //     if ($(this).val().length >= maxLength) {
+    //         $('#policyosgo-owner_pass_num').focus();
+    //     }
+    // })
+    //
+    // $(document).on('keyup', '#policyosgo-owner_pass_num', function (e) {
+    //     let maxLength = $(this).attr('maxlength');
+    //     if ($(this).val().length >= maxLength) {
+    //         $('#policyosgo-app_phone').focus();
+    //     }
+    // })
 
 
     // ON change owner info
@@ -1066,12 +1066,56 @@ $(function () {
     })
 
     // DRIVER
+    $(document).ready(function() {
+        $('#policyosgo-app_phone').focus();
+    });
+
+    $(document).on('keyup', '#policyosgo-app_phone', function (e) {
+        let maxLength = $(this).attr('maxlength');
+        let currentLength = $(this).val().replace(/\D/g, '').length; // faqat raqamlar
+
+        if (currentLength >= 9 || (maxLength && $(this).val().length >= maxLength)) {
+            setTimeout(function() {
+                $('#policyosgodriver-0-pass_sery');
+            }, 100);
+        }
+    })
+
+    $(document).on('change blur', '#policyosgo-app_phone', function (e) {
+        let currentLength = $(this).val().replace(/\D/g, '').length;
+        if (currentLength >= 9) {
+            setTimeout(function() {
+                $('#policyosgodriver-0-pass_sery').focus();
+            }, 100);
+        }
+    })
+
+    $(document).on('keyup', '[id^="policyosgodriver-"][id$="-pass_sery"]', function (e) {
+        let maxLength = $(this).attr('maxlength');
+        if ($(this).val().length >= maxLength) {
+            let attr_id = $(this).attr('id');
+            const attr_id_ar = attr_id.split("-");
+            let driver_id = attr_id_ar[1] || 0;
+            $('#policyosgodriver-' + driver_id + '-pass_num').focus();
+        }
+    })
+
+    $(document).on('keyup', '[id^="policyosgodriver-"][id$="-pass_num"]', function (e) {
+        let maxLength = $(this).attr('maxlength');
+        if ($(this).val().length >= maxLength) {
+            let attr_id = $(this).attr('id');
+            const attr_id_ar = attr_id.split("-");
+            let driver_id = attr_id_ar[1] || 0;
+            $('#policyosgodriver-' + driver_id + '-birthday').focus();
+        }
+    })
+
     $(document).on('click', 'button.check-driver', function (e) {
         let driver_id = $(this).data('index') ? $(this).data('index') : 0;
         if ($(this).hasClass('clear')) {
-            $('#policyosgodriver-' + driver_id + '-birthday').val('').removeAttr('readonly').focus();
             $('#policyosgodriver-' + driver_id + '-pass_sery').val('').removeAttr('readonly');
             $('#policyosgodriver-' + driver_id + '-pass_num').val('').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-birthday').val('').removeAttr('readonly');
             $('#policyosgodriver-' + driver_id + '-_full_name').val('').removeAttr('readonly');
             $('#policyosgodriver-' + driver_id + '-pinfl').val('').removeAttr('readonly');
             $('#policyosgodriver-' + driver_id + '-license_series').val('').removeAttr('readonly');
@@ -1082,7 +1126,7 @@ $(function () {
             $(this).addClass('check').removeClass('clear');
         } else if ($(this).hasClass('check')) {
             $('.driver_birthday').datepicker('hide');
-            $('#policyosgodriver-' + driver_id + '-pass_num').trigger('keyup');
+            $('#policyosgodriver-' + driver_id + '-pass_sery').trigger('keyup');
         }
     })
 
@@ -1092,19 +1136,16 @@ $(function () {
             let owner_pass_sery = $('#policyosgo-owner_pass_sery').val();
             let owner_pass_num = $('#policyosgo-owner_pass_num').val();
 
-            if (owner_birthday) {
-                $('#policyosgodriver-0-birthday').val(owner_birthday).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
-            }
-            if (owner_birthday && owner_pass_sery && owner_pass_num) {
-                $('#policyosgodriver-0-birthday').val(owner_birthday).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+            if (owner_pass_sery && owner_pass_num && owner_birthday) {
                 $('#policyosgodriver-0-pass_sery').val(owner_pass_sery).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                 $('#policyosgodriver-0-pass_num').val(owner_pass_num).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
-                $('#policyosgodriver-0-pass_num').trigger('keyup');
+                $('#policyosgodriver-0-birthday').val(owner_birthday).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                $('#policyosgodriver-0-birthday').trigger('keyup');
             }
         } else {
-            $('#policyosgodriver-0-birthday').val('').removeAttr('readonly').focus();
             $('#policyosgodriver-0-pass_sery').val('').removeAttr('readonly');
             $('#policyosgodriver-0-pass_num').val('').removeAttr('readonly');
+            $('#policyosgodriver-0-birthday').val('').removeAttr('readonly');
             $('#policyosgodriver-0-_full_name').val('').removeAttr('readonly');
             $('#policyosgodriver-0-pinfl').val('').removeAttr('readonly');
             $('#policyosgodriver-0-license_series').val('').removeAttr('readonly');
@@ -1129,19 +1170,20 @@ $(function () {
             $('.driver-index-' + driver_id + ' .driver-name-info').removeClass('d-none');
             $('.driver-index-' + driver_id + ' .license-block').removeClass('d-none');
             $('.driver-index-' + driver_id + ' .relationship-block').removeClass('d-none');
-            if ($('#policyosgodriver-' + driver_id + '-birthday').val() && $('#policyosgodriver-' + driver_id + '-pass_sery').val() && $('#policyosgodriver-' + driver_id + '-pass_num').val()) {
+
+            if ($('#policyosgodriver-' + driver_id + '-pass_sery').val() && $('#policyosgodriver-' + driver_id + '-pass_num').val() && $('#policyosgodriver-' + driver_id + '-birthday').val()) {
                 $('#policyosgodriver-' + driver_id + '-first_name').focus();
-            } else if ($('#policyosgodriver-' + driver_id + '-birthday').val() && $('#policyosgodriver-' + driver_id + '-pass_sery').val()) {
-                $('#policyosgodriver-' + driver_id + '-pass_num').focus();
-            } else if ($('#policyosgodriver-' + driver_id + '-birthday').val()) {
-                $('#policyosgodriver-' + driver_id + '-pass_sery').focus();
-            } else {
+            } else if ($('#policyosgodriver-' + driver_id + '-pass_sery').val() && $('#policyosgodriver-' + driver_id + '-pass_num').val()) {
                 $('#policyosgodriver-' + driver_id + '-birthday').focus();
+            } else if ($('#policyosgodriver-' + driver_id + '-pass_sery').val()) {
+                $('#policyosgodriver-' + driver_id + '-pass_num').focus();
+            } else {
+                $('#policyosgodriver-' + driver_id + '-pass_sery').focus();
             }
             $('#policyosgodriver-' + driver_id + '-resident_id').removeAttr('readonly');
-            $('#policyosgodriver-' + driver_id + '-birthday').removeAttr('readonly');
             $('#policyosgodriver-' + driver_id + '-pass_sery').removeAttr('readonly');
             $('#policyosgodriver-' + driver_id + '-pass_num').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-birthday').removeAttr('readonly');
             $('#policyosgodriver-' + driver_id + '-first_name').val('').removeAttr('readonly');
             $('#policyosgodriver-' + driver_id + '-last_name').val('').removeAttr('readonly');
             $('#policyosgodriver-' + driver_id + '-middle_name').val('').removeAttr('readonly');
@@ -1156,35 +1198,19 @@ $(function () {
         let attr_id = $(this).attr('id');
         const attr_id_ar = attr_id.split("-");
         let driver_id = (attr_id_ar[1]) ? attr_id_ar[1] : null;
-        let param_name = (attr_id_ar[2]) ? attr_id_ar[2] : null;
-        let maxLength = 0;
-        if (param_name && driver_id) {
-            switch (param_name) {
-                case 'birthday' :
-                    maxLength = $('#policyosgodriver-' + driver_id + '-' + param_name).attr('maxlength');
-                    if ($('#policyosgodriver-' + driver_id + '-' + param_name).val().length >= maxLength) {
-                        $(this).trigger('change');
-                        $(this).datepicker('hide');
-                        $('#policyosgodriver-' + driver_id + '-pass_sery').focus();
-                    }
-                    break;
-                case 'pass_sery' :
-                    maxLength = $('#policyosgodriver-' + driver_id + '-' + param_name).attr('maxlength');
-                    if ($('#policyosgodriver-' + driver_id + '-' + param_name).val().length >= maxLength) {
-                        $('#policyosgodriver-' + driver_id + '-pass_num').focus();
-                    }
-                    break;
-            }
-        }
+
         if (driver_id) {
-            let birthday = $('#policyosgodriver-' + driver_id + '-birthday');
             let pass_sery = $('#policyosgodriver-' + driver_id + '-pass_sery');
             let pass_num = $('#policyosgodriver-' + driver_id + '-pass_num');
+            let birthday = $('#policyosgodriver-' + driver_id + '-birthday');
 
-            let birthday_maxLength = birthday.attr('maxlength');
             let pass_sery_maxLength = pass_sery.attr('maxlength');
             let pass_num_maxLength = pass_num.attr('maxlength');
-            if (birthday.val().length >= birthday_maxLength && pass_sery.val().length >= pass_sery_maxLength && pass_num.val().length >= pass_num_maxLength) {
+            let birthday_maxLength = birthday.attr('maxlength');
+
+            if (pass_sery.val().length >= pass_sery_maxLength &&
+                pass_num.val().length >= pass_num_maxLength &&
+                birthday.val().length >= birthday_maxLength) {
                 $(this).trigger('change');
                 $('#policyosgodriver-' + driver_id + '-birthday').datepicker('hide');
                 $('#policyosgodriver-' + driver_id + '-birthday').trigger('change');

@@ -67,21 +67,17 @@ $isShow = !empty($result['osgo']['prem']);
                     <div class="field modal__field d-flex justify-content-center justify-content-md-start col-12 mb-4">
                         <?php $label = $model->getAttributeLabel('vehicle_owner_type'); ?>
                         <?= $form->field($model, 'vehicle_owner_type')->radioList(
-                            PolicyOsgo::getVehicleOwnerTypeList(),
-                            [
-                                'class' => 'd-flex flex-wrap gap-3',
-                                'item' => function ($index, $label, $name, $checked, $value) {
+                                PolicyOsgo::getVehicleOwnerTypeList(),
+                                [ 'encode' => false, 'separator' => '',
+                                    'class' => 'd-flex flex-wrap gap-3',
+                                    'item' => function ($index, $label, $name, $checked, $value) {
                                     $checked = $checked ? 'checked' : '';
                                     return "
-        <label class='d-flex align-items-center border rounded px-3 py-2 shadow-sm cursor-pointer'>
-            <input type='checkbox' {$checked} name='{$name}' value='{$value}' class='form-check-input me-2' style='width:15px !important; height:15px; margin: 0'>
-            <span>{$label}</span>
-        </label>
-    ";
-                                }
-                            ]
-                        )->label($label, ['class' => 'control-label fs-7 fw-bold text-black my-2']) ?>
-                    </div>
+                                     <label class='d-flex align-items-center border rounded px-3 py-2 shadow-sm cursor-pointer'>
+                                      <input type='radio' {$checked} name='{$name}' value='{$value}' class='form-check-input me-2' style='width:15px !important; height:15px; margin: 0'> 
+                                      <span>{$label}</span> </label> ";
+                                    } ] )->label($label, ['class' => 'control-label fs-7 fw-bold text-black my-2']) ?>
+                        </div>
 
                 </div>
                 <div class="col-12 d-md-flex mb-4">

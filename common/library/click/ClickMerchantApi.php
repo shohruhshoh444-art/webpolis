@@ -2,7 +2,6 @@
 
 namespace common\library\click;
 
-use common\library\request\models\RequestHistory;
 use backend\modules\policy\models\PolicyOrder;
 use common\library\click\exceptions\ClickException;
 use common\library\click\utils\Configs;
@@ -22,6 +21,9 @@ class ClickMerchantApi
 
     // Методы для клиентской части приложения мерчанта:
     const METHOD_PAYMENT_CANCEL = 'payment/reversal'; // Создание токена пластиковой карты.
+    const METHOD_PAYMENT_CREATE_INVOICE = 'invoice/create'; // Создание токена пластиковой карты.
+
+    const HTTP_CLIENT_TIMEOUT = 10;
 
     public $configs;
     public $transactionModel = null;
@@ -61,7 +63,7 @@ class ClickMerchantApi
      */
     public function setParams($params=null)
     {
-        $params['service_id'] = $this->configs['click']['service_id'];
+        $params['service_id'] = empty($params['service_id']) ? $this->configs['click']['service_id'] : $params['service_id'];
         $this->params = $params;
     }
 
@@ -82,11 +84,15 @@ class ClickMerchantApi
     {
         $baseUrl = $this->configs['endpointMerchant'];
         $baseUrl .='/'.$this->method;
-        $client = new Client(['baseUrl' => $baseUrl]);
+        $client = new Client(['baseUrl' => $baseUrl,
+            'transport' => 'yii\httpclient\CurlTransport',]);
 
         $content = $this->params;
         $request = $client->createRequest()
             ->setFormat(Client::FORMAT_JSON)
+            ->setOptions([
+                'timeout' => self::HTTP_CLIENT_TIMEOUT,
+            ])
             ->setMethod($this->requestMethod)
             ->addHeaders([
                 'Accept' => 'application/json',
@@ -212,23 +218,38 @@ class ClickMerchantApi
         return $shop_transaction_id;
     }
 
-    /**
-     * @param $request
-     * @param $response
-     */
-    protected function setHistory($request, $response)
+
+    public function generateInvoice($params = [])
     {
-        try {
-            $user = Yii::$app->user->identity;
-            $model = new RequestHistory();
-            $model->method = 'click_merchant_api_';
-            $model->user_id = $user['id'] ? : null;
-            $model->request = json_encode($request, JSON_UNESCAPED_UNICODE);
-            $model->response = json_encode($response, JSON_UNESCAPED_UNICODE);
-            $model->save();
-        } catch (\Exception $e) {
-            dd($e->getMessage());
+        $config = $this->configs;
+        Yii::warning($params);
+        $transAmount = !empty($params['amount']) ? $params['amount'] : 0;
+        $phone_number = !empty($params['phone_number']) ? $params['phone_number'] : 0;
+        $transID = !empty($params['merchant_trans_id']) ? $params['merchant_trans_id'] : 0;
+        $merchantUserID = !empty($params['merchant_user_id']) ? $params['merchant_user_id'] : $config['click']['merchant_user_id'];
+        $merchantID = !empty($params['merchant_id']) ? $params['merchant_id'] : $config['click']['merchant_id']; //Нужно заменить параметр на полученный ID
+        $serviceID = !empty($params['service_id']) ? $params['service_id'] : $config['click']['service_id'];
+        $secretKey = !empty($params['secret_key']) ? $params['secret_key'] : $config['click']['secret_key'];
+        $transAmount = number_format($transAmount, 0, '.', '');
+
+        $this->token = $merchantUserID.':'.sha1(time().$secretKey).':'.time();
+        $content = [
+            'service_id' => $serviceID,
+            'amount' => $transAmount,
+            'phone_number' => $phone_number,
+            'merchant_trans_id' => $transID,
+        ];
+
+        $this->setParams($content);
+        $this->setMethod(ClickMerchantApi::METHOD_PAYMENT_CREATE_INVOICE);
+        $this->setRequestMethod('POST');
+        $response = $this->sendRequest();
+        Yii::warning("\n\nClick Создать инвойс (счет-фактуру) RESPONSE");
+        Yii::warning($response);
+        if ((is_array($response) && array_key_exists('error_code',$response)) && $response['error_code'] == ClickException::ERROR_NO) {
+            return true;
         }
+        return false;
     }
 
 

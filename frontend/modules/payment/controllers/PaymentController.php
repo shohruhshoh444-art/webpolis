@@ -5,6 +5,7 @@ namespace frontend\modules\payment\controllers;
 use backend\modules\handbook\models\HandbookDocType;
 use backend\modules\policy\models\CheckPolicy;
 use backend\modules\policy\models\PolicyOsgo;
+use common\library\click\ClickMerchantApi;
 use common\library\payment\models\PaymentTransaction;
 use Yii;
 use yii\web\BadRequestHttpException;
@@ -102,6 +103,37 @@ class PaymentController extends Controller
                 }
             }
             $handBookDocType = HandbookDocType::findOne(['ins_id' => 4]);
+
+            if ($model->load(Yii::$app->request->post())) {
+                $post = Yii::$app->request->post();
+                if (!empty($post['type']) && !empty($post[$id_model['formName']]['app_phone'])) {
+                    switch ($post['type']) {
+                        case PaymentTransaction::PAYMENT_TYPE_CLICK:
+                            $paymentService = new ClickMerchantApi();
+
+                            $content = [
+                                'amount' => $model->policyOrder->totalAmountPolicy,
+                                'merchant_trans_id' => $model->ins_anketa_id,
+                                'phone_number' => (clear_phone_full($model->app_phone)),
+                                'merchant_user_id' => !empty($model->company->companyPaymentClick->merchant_user_id) ? $model->company->companyPaymentClick->merchant_user_id : null,
+                                'merchant_id' => !empty($model->company->companyPaymentClick->merchant_id) ? $model->company->companyPaymentClick->merchant_id : null,
+                                'service_id' => !empty($model->company->companyPaymentClick->service_id) ? $model->company->companyPaymentClick->service_id : null,
+                                'secret_key' => !empty($model->company->companyPaymentClick->secret_key) ? $model->company->companyPaymentClick->secret_key : null,
+                            ];
+                            $result = $paymentService->generateInvoice($content);
+                            if ($result) {
+                                $session->addFlash('success', Yii::t('policy', "{phone} ga {payment}dan to'lov uchun invoice yuboroildi",[
+                                    'phone' => $model->app_phone,
+                                    'payment' => mb_strtoupper($post['type']),
+                                ]));
+                            }
+                            break;
+//                        case PaymentTransaction::PAYMENT_TYPE_PAYME:
+//                            break;
+                    }
+                }
+            }
+
             return $this->render('index',[
                 'model' => $model,
                 'h' => $h,
