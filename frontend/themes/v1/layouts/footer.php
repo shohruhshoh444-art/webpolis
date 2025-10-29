@@ -53,7 +53,8 @@ $menu_front_header = Menus::findOne(['key' => 'front_header', 'status' => Menus:
                             <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/teligram-logo.svg" class="me-2" alt="">
                             <?=Yii::t('frontend','Biz bilan bog‘lanish')?>
                         </button>
-                        </a>
+                        </a><br><br>
+                        <a href="<?= Url::to(['/rule/privacy'])?>" style="color: var(--primary-red);font-size: 20px;"><?=Yii::t('frontend','Maxfiylik siyosati')?></a>
                     </div>
 
                     <div class="col-xl-4 col-12 mb-5">
