@@ -45,7 +45,7 @@ if ($regionId) {
 
 $marqueeText = '';
 if (!empty($latestPosts)) {
-    $titles = array_map(fn($post) => '<span style="margin-right:30px;">' . Html::encode($post->title) . '</span>', $latestPosts);
+    $titles = array_map(fn($post) =>  Html::encode($post->title) . '</span>', $latestPosts);
     $marqueeText = implode('', $titles);
 }
 
@@ -56,41 +56,47 @@ if (!empty($latestPosts)) {
     <?= Html::a('<span class="logo-mini"><i class="fa fa-dashboard"></i></span><span class="logo-lg"><i class="fa fa-dashboard"></i>&nbsp;'
         . Yii::$app->name . '</span>', Yii::$app->homeUrl, ['class' => 'logo']) ?>
 
-    <nav class="navbar navbar-static-top" role="navigation">
+    <nav class="navbar navbar-static-top" role="navigation" style="padding: 0 10px;">
+        <div class="navbar-inner" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; width: 100%;">
+            <div class="navbar-left" style="flex: 0 0 auto;">
+                <?= Html::button('<span class="sr-only"></span>', [
+                    'role' => 'button',
+                    'class' => 'sidebar-toggle py-1 px-3',
+                    'data-toggle' => 'offcanvas',
+                    'onclick' => '$.ajax({type : "GET", url : "' . Url::to(['/site/session-sidebar']) . '"}); return false;',
+                ]) ?>
+            </div>
 
-        <?= Html::button('<span class="sr-only"></span>', [
-            'role' => 'button',
-            'class' => 'sidebar-toggle py-1 px-3',
-            'data-toggle' => 'offcanvas',
-            'onclick' => '$.ajax({type : "GET", url : "' . Url::to(['/site/session-sidebar']) . '"}); return false;',
-        ]) ?>
-        <?php if (!empty($marqueeText)): ?>
-            <li class="marquee-container" style="flex-grow: 1; display: flex; align-items: center; margin: 0 15px;">
-                <marquee style="color: #fff; font-weight: bold; width: 1250px"><?= $marqueeText ?></marquee>
-            </li>
-        <?php endif; ?>
-        <div class="navbar-custom-menu">
-            <ul class="nav navbar-nav">
+            <div class="navbar-center" style="flex: 1 1 auto; overflow: hidden; margin: 0 10px;">
+                <?php if (!empty($marqueeText)): ?>
+                    <marquee behavior="scroll" direction="left" scrollamount="5"
+                             onmouseover="this.stop();" onmouseout="this.start();"
+                             style="color:#fff; font-weight:bold; white-space:nowrap;">
+                        <?= $marqueeText ?>
+                    </marquee>
+                <?php endif; ?>
+            </div>
+
+            <div class="navbar-right" style="flex: 0 0 auto; display: flex; align-items: center; gap: 15px;">
                 <?php if (Yii::$app->params['multiLanguages']) { ?>
-                    <li class="dropdown lang-menu">
-                        <div class="header-language-picker">
-                            <?= LanguagePicker::widget([
-                                'skin' => LanguagePicker::SKIN_DROPDOWN,
-                                'size' => LanguagePicker::SIZE_LARGE,
-                                'iconOnly' => true
-                            ]) ?>
-                        </div>
-                    </li>
+                    <div class="lang-menu">
+                        <?= LanguagePicker::widget([
+                            'skin' => LanguagePicker::SKIN_DROPDOWN,
+                            'size' => LanguagePicker::SIZE_LARGE,
+                            'iconOnly' => true
+                        ]) ?>
+                    </div>
                 <?php } ?>
 
                 <?php if (!Yii::$app->user->isGuest) { ?>
-                    <li class="dropdown user user-menu">
-                        <a href="javascript:void(0)" id="dropdownMenuButton1" data-bs-toggle="dropdown" class="dropdown-toggle" data-toggle="dropdown">
+                    <div class="dropdown user user-menu">
+                        <a href="javascript:void(0)" id="dropdownMenuButton1"
+                           data-bs-toggle="dropdown" class="dropdown-toggle" data-toggle="dropdown">
                             <i class="fa fa-user"></i>
                             <span class="hidden-xs">
-                                <?php echo Yii::t('frontend', "Xush kelibsiz <b>{username}</b>",[
-                                    'username' => Yii::$app->user->identity['first_name']. ' '. Yii::$app->user->identity['last_name'],
-                                ]); ?>
+                                <?= Yii::t('frontend', "Xush kelibsiz <b>{username}</b>", [
+                                    'username' => Yii::$app->user->identity['first_name'] . ' ' . Yii::$app->user->identity['last_name'],
+                                ]) ?>
                             </span>
                         </a>
                         <ul class="dropdown-menu">
@@ -101,9 +107,9 @@ if (!empty($latestPosts)) {
                             <li><?= Html::a('<i class="fa fa-sign-out"></i>' . Yii::t('views', 'Sign out'),
                                     ['/site/logout'], ['data-method' => 'POST']) ?></li>
                         </ul>
-                    </li>
+                    </div>
                 <?php } ?>
-            </ul>
+            </div>
         </div>
     </nav>
 </header>

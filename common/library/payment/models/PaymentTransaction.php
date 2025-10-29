@@ -425,5 +425,19 @@ class PaymentTransaction extends \yii\db\ActiveRecord
     }
 
 
+    /**
+     * @param $type
+     * @return string|string[]
+     */
+    public static function getPaymentTypeForInvoice($type=null)
+    {
+        $array = [
+            self::PAYMENT_TYPE_CLICK => self::PAYMENT_TYPE_CLICK,
+        ];
+
+        return $type === null ? $array : $array[$type];
+    }
+
+
 
 }
