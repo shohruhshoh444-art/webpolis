@@ -1066,7 +1066,6 @@ $(function () {
     })
 
     // DRIVER
-
     $(document).ready(function() {
         $('#policyosgo-app_phone').focus();
     });
