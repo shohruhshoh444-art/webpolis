@@ -5,9 +5,9 @@
 
 use yii\helpers\Html;
 
-$this->title = Yii::t('frontend','Карта сайта');
+$this->title = Yii::t('frontend','Havolalar');
 $this->params['breadcrumbs'][] = $this->title;
-d($menuItems);
+
 ?>
 <div class="site-map">
     <?php if (!empty($menuItems)):?>
