@@ -4,6 +4,7 @@ namespace common\library\payment\models;
 
 use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyOrder;
+use backend\modules\policy\models\PolicyOsgo;
 use common\models\User;
 use Yii;
 use yii\behaviors\TimestampBehavior;
@@ -464,6 +465,54 @@ class PaymentTransaction extends \yii\db\ActiveRecord
         return $type === null ? $array : $array[$type];
     }
 
+    public static function getPaymentSystemListForApi($model)
+    {
+        /* @var $model PolicyOsgo */
+        $paymentSystemsList = [];
+        $paymentList = self::getPaymentTypeImgArray(null, $model->company_id);
+        foreach ($paymentList as $type => $system) {
+            switch ($type) {
+                case self::PAYMENT_TYPE_PAYME:
+                    $paymentSystemsList[] = [
+                        $type => [
+                            'name' => $type,
+                            'link' => $model->policyOrder->getPaymentPaymeLink(),
+                            'image' => self::getPaymentTypeImgSourceList($type, $model->company_id),
+                        ]
+                    ];
+                    break;
+                case self::PAYMENT_TYPE_CLICK:
+                    $paymentSystemsList[] = [
+                        $type => [
+                            'name' => $type,
+                            'link' => $model->policyOrder->getPaymentClickLink(),
+                            'image' => self::getPaymentTypeImgSourceList($type, $model->company_id),
+                        ],
+                    ];
+                    break;
+                case self::PAYMENT_TYPE_PAYNET:
+                    $paymentSystemsList[] = [
+                        $type => [
+                            'name' => $type,
+                            'link' => $model->policyOrder->getPaymentPaynetLink(),
+                            'image' => self::getPaymentTypeImgSourceList($type, $model->company_id),
+                        ],
+                    ];
+                    break;
+                case self::PAYMENT_TYPE_UZUM:
+                    $paymentSystemsList[] = [
+                        $type => [
+                            'name' => $type,
+                            'link' => $model->policyOrder->getPaymentUzumLink(),
+                            'image' => self::getPaymentTypeImgSourceList($type, $model->company_id),
+                        ],
+                    ];
+                    break;
+            }
+        }
+
+        return $paymentSystemsList;
+    }
 
 
 }

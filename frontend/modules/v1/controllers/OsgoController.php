@@ -98,51 +98,8 @@ class OsgoController extends ActiveController
         }
         if ($isLoad && $isSaved)
         {
-            $paymentSystemsList = [];
-            $paymentList = PaymentTransaction::getPaymentTypeImgArray(null, $model->company_id);
-            foreach ($paymentList as $type => $system) {
-                switch ($type) {
-                    case PaymentTransaction::PAYMENT_TYPE_PAYME:
-                        $paymentSystemsList[] = [
-                            $type => [
-                                'name' => $type,
-                                'link' => $model->policyOrder->getPaymentPaymeLink(),
-                                'image' => PaymentTransaction::getPaymentTypeImgSourceList($type, $model->company_id),
-                            ]
-                        ];
-                        break;
-                    case PaymentTransaction::PAYMENT_TYPE_CLICK:
-                        $paymentSystemsList[] = [
-                            $type => [
-                                'name' => $type,
-                                'link' => $model->policyOrder->getPaymentClickLink(),
-                                'image' => PaymentTransaction::getPaymentTypeImgSourceList($type, $model->company_id),
-                            ],
-                        ];
-                        break;
-                    case PaymentTransaction::PAYMENT_TYPE_PAYNET:
-                        $paymentSystemsList[] = [
-                            $type => [
-                                'name' => $type,
-                                'link' => $model->policyOrder->getPaymentPaynetLink(),
-                                'image' => PaymentTransaction::getPaymentTypeImgSourceList($type, $model->company_id),
-                            ],
-                        ];
-                        break;
-                    case PaymentTransaction::PAYMENT_TYPE_UZUM:
-                        $paymentSystemsList[] = [
-                            $type => [
-                                'name' => $type,
-                                'link' => $model->policyOrder->getPaymentUzumLink(),
-                                'image' => PaymentTransaction::getPaymentTypeImgSourceList($type, $model->company_id),
-                            ],
-                        ];
-                        break;
-                }
-            }
+            $paymentSystemsList = PaymentTransaction::getPaymentSystemListForApi($model);
 
-            Yii::warning($paymentList);
-            Yii::warning($paymentSystemsList);
             $response = [
                 'order_id' => intval($model->ins_anketa_id),
                 'payment_summa' => intval($model->policyOrder->totalAmountPolicy),
