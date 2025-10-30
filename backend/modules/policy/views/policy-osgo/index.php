@@ -274,7 +274,7 @@ $gridColumns = [
         'value' => 'company.name',
         'visible' => $productType == PolicyOsgo::PRODUCT_TYPE_OSGO,
         'contentOptions' => ['style' => 'vertical-align: middle;'],
-        'filter' => ArrayHelper::map(PolicyOsgo::find()->with(['company'])->where(['not', ['company_id' => null]])->all(), 'company_id', 'company.name'),
+        'filter' => ArrayHelper::map(Company::find()->all(), 'id', 'name'),
     ],
     'ins_anketa_id',
     //'ins_policy_id',
