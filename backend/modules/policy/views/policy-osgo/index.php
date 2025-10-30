@@ -3,6 +3,7 @@
 use backend\modules\admin\components\Helper;
 use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\policy\models\PolicyOsgo;
+use backend\modules\policy\models\Company;
 use backend\modules\user\models\UserCard;
 use common\library\payment\models\PaymentTransaction;
 use common\models\User;
