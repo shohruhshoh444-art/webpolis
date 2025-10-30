@@ -48,5 +48,11 @@ class RuleController extends Controller
         }
         return $this->redirect([$rule]);
     }
+    public function actionOffer()
+    {
+        $lang = _lang();
+        $rule = Settings::getValueByKey('offer_' . $lang);
+        return $this->redirect([$rule]);
+    }
 
 }
