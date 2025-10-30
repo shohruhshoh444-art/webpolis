@@ -39,4 +39,20 @@ class RuleController extends Controller
         return $this->redirect([$rule]);
     }
 
+    public function actionPrivacy()
+    {
+        $lang = _lang();
+        $rule = Settings::getValueByKey('privacy_' . $lang);
+        if (empty($rule)) {
+            $rule = Settings::getValueByKey('privacy_ru');
+        }
+        return $this->redirect([$rule]);
+    }
+    public function actionOffer()
+    {
+        $lang = _lang();
+        $rule = Settings::getValueByKey('offer_' . $lang);
+        return $this->redirect([$rule]);
+    }
+
 }

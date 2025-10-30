@@ -84,7 +84,7 @@ $this->registerCss($css);
                     <div class="my-3 text-start">
                         <?php
                         $label = $model->getAttributeLabel('offer');
-                        $offer_link = Url::to(['/page/view/privacy']);
+                        $offer_link = Url::to(['/rule/offer']);
                         $offer_label = Yii::t('policy', '«Пользовательского соглашения»');
                         $offer_label = '<a href="' . $offer_link . '" target="_blank" class="text-decoration-underline fw-semibold primary-color-text">' . $offer_label . '</a>';
                         $label_complate = Yii::t('policy', '{label} {link}', ['label' => $label, 'link' => $offer_label]);
@@ -108,7 +108,7 @@ $this->registerCss($css);
                                     </div>
                                 </div>',
                             'imageOptions' => ['id' => 'captcha_image', 'class' => 'img-fluid rounded'],
-                        ]) ?>
+                        ])->label($label, ['class' => 'form-label text-secondary mb-2 text-start d-block']) ?>
                         <?php
                         $this->registerJs("$('#captcha_refresh').on('click', function(e){
                             e.preventDefault();

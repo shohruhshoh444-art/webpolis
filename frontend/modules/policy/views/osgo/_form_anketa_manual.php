@@ -471,7 +471,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                         'placeholder' => Yii::t('policy', 'AA'),
                                                     ])->label($label, ['class' => 'control-label d-block w-100 overflow-visible visible ws-nowrap mb-1-custom small label-color my-1 ms-2 ']) ?>
                                                 </div>
-                                                <div class="col-xl-5 col-lg-5 col-md-5 col-sm-5 col-5 series-two-things-right-middle">
+                                                <div class="col-xl-5 col-lg-5 col-md-5 col-sm-5 col-5 px-md-auto px-0 series-two-things-right-middle">
                                                     <!--series-two-things-right-auto"-->
                                                     <?php $label = $model->getAttributeLabel('app_pass_num'); ?>
                                                     <?= $form->field($model, 'app_pass_num', ['options' => ['class' => 'form-group']])->textInput([

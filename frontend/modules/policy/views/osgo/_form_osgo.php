@@ -85,7 +85,7 @@ $isShow = !empty($result['osgo']['prem']);
 
                     
                     <!-- Car Number -->
-                    <div class="d-flex mb-4 mb-md-0 align-items-center align-items-md-start flex-column form-style">
+                    <div class="d-flex mb-4 mb-md-0 align-items-start flex-column form-style">
                         <label for="vehicle_gov_number" class="form-label fw-medium ms-1">
                             <?= $model->getAttributeLabel('vehicle_gov_number') ?> <span>*</span>
                         </label>
@@ -102,7 +102,7 @@ $isShow = !empty($result['osgo']['prem']);
                     </div>
 
                     <!-- Tech Passport -->
-                    <div class="ms-md-4 me-md-4 mb-4 mb-md-0 d-flex align-items-center align-items-md-start flex-column form-style">
+                    <div class="ms-md-4 me-md-4 mb-4 mb-md-0 d-flex align-items-start flex-column form-style">
                         <label class="form-label fw-medium ms-1">
                             <?= Yii::t('policy', 'Texnik pasport seriyasi va raqami') ?> <span>*</span>
                         </label>
@@ -132,7 +132,7 @@ $isShow = !empty($result['osgo']['prem']);
 
                     <!-- Driver Limit Dropdown -->
                     <div class="input-wrapper kalkulator-dropown d-flex align-items-center align-items-md-start flex-column">
-                        <div class="custom-select-wrapper">
+                        <div class="custom-select-wrapper px-0">
                             <?= $form->field($model, 'driver_limit_id', [
                                 'options' => ['class' => 'form-group w-100'],
                             ])->dropDownList(
