@@ -474,38 +474,30 @@ class PaymentTransaction extends \yii\db\ActiveRecord
             switch ($type) {
                 case self::PAYMENT_TYPE_PAYME:
                     $paymentSystemsList[] = [
-                        $type => [
-                            'name' => $type,
-                            'link' => $model->policyOrder->getPaymentPaymeLink(),
-                            'image' => self::getPaymentTypeImgSourceList($type, $model->company_id),
-                        ]
+                        'name' => $type,
+                        'link' => $model->policyOrder->getPaymentPaymeLink(),
+                        'image' => self::getPaymentTypeImgSourceList($type, $model->company_id),
                     ];
                     break;
                 case self::PAYMENT_TYPE_CLICK:
                     $paymentSystemsList[] = [
-                        $type => [
-                            'name' => $type,
-                            'link' => $model->policyOrder->getPaymentClickLink(),
-                            'image' => self::getPaymentTypeImgSourceList($type, $model->company_id),
-                        ],
+                        'name' => $type,
+                        'link' => $model->policyOrder->getPaymentClickLink(),
+                        'image' => self::getPaymentTypeImgSourceList($type, $model->company_id),
                     ];
                     break;
                 case self::PAYMENT_TYPE_PAYNET:
                     $paymentSystemsList[] = [
-                        $type => [
-                            'name' => $type,
-                            'link' => $model->policyOrder->getPaymentPaynetLink(),
-                            'image' => self::getPaymentTypeImgSourceList($type, $model->company_id),
-                        ],
+                        'name' => $type,
+                        'link' => $model->policyOrder->getPaymentPaynetLink(),
+                        'image' => self::getPaymentTypeImgSourceList($type, $model->company_id),
                     ];
                     break;
                 case self::PAYMENT_TYPE_UZUM:
                     $paymentSystemsList[] = [
-                        $type => [
-                            'name' => $type,
-                            'link' => $model->policyOrder->getPaymentUzumLink(),
-                            'image' => self::getPaymentTypeImgSourceList($type, $model->company_id),
-                        ],
+                        'name' => $type,
+                        'link' => $model->policyOrder->getPaymentUzumLink(),
+                        'image' => self::getPaymentTypeImgSourceList($type, $model->company_id),
                     ];
                     break;
             }
