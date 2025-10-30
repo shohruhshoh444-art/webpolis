@@ -207,22 +207,48 @@ class PaymentTransaction extends \yii\db\ActiveRecord
 
     /**
      * Status Array
-     * @param integer|null $status
+     * @param integer|null $item
      * @return array|string
      */
-    public static function getPaymentTypeImgArray($status = null, $company_id = null)
+    public static function getPaymentTypeImgSourceList($item = null, $company_id = null)
     {
         $array = [
-            self::PAYMENT_TYPE_PAYME => Html::img('@web/payment/payme.png', ['class' => 'w-75 payment-type-img']),
-            self::PAYMENT_TYPE_CLICK => Html::img('@web/payment/click.png', ['class' => 'w-75 payment-type-img']),
+            self::PAYMENT_TYPE_PAYME => "/payment/payme.png",
+            self::PAYMENT_TYPE_CLICK => "/payment/click.png",
+        ];
+
+        $array[self::PAYMENT_TYPE_PAYNET] = "/payment/paynet_logo_svg.svg";
+        $array[self::PAYMENT_TYPE_UZUM] = "/payment/uzum.webp";
+
+        if ($item && $company_id) {
+            return !empty($array[$item]) ? $array[$item] : null;
+        }
+
+        return $item === null ? $array : $array[$item];
+    }
+
+    /**
+     * Status Array
+     * @param integer|null $item
+     * @return array|string
+     */
+    public static function getPaymentTypeImgArray($item = null, $company_id = null)
+    {
+        $array = [
+            self::PAYMENT_TYPE_PAYME => Html::img('@web'.self::getPaymentTypeImgSourceList(self::PAYMENT_TYPE_PAYME, $company_id), ['class' => 'w-75 payment-type-img']),
+            self::PAYMENT_TYPE_CLICK => Html::img('@web'.self::getPaymentTypeImgSourceList(self::PAYMENT_TYPE_CLICK, $company_id), ['class' => 'w-75 payment-type-img']),
         ];
 
         if (!empty($company_id) && $company_id == Company::COMPANY_MY) {
-            $array[self::PAYMENT_TYPE_PAYNET] = Html::img('@web/payment/paynet-logo-svg.svg', ['class' => 'w-100 px-0 payment-type-img']);
-            $array[self::PAYMENT_TYPE_UZUM] = Html::img('@web/payment/uzum.webp', ['class' => 'w-100 px-0 payment-type-img']);
+            $array[self::PAYMENT_TYPE_PAYNET] = Html::img('@web'.self::getPaymentTypeImgSourceList(self::PAYMENT_TYPE_PAYNET, $company_id), ['class' => 'w-100 px-0 payment-type-img']);
+            $array[self::PAYMENT_TYPE_UZUM] = Html::img('@web'.self::getPaymentTypeImgSourceList(self::PAYMENT_TYPE_UZUM, $company_id), ['class' => 'w-100 px-0 payment-type-img']);
         }
 
-        return $status === null ? $array : $array[$status];
+        if ($item && $company_id) {
+            return !empty($array[$item]) ? $array[$item] : null;
+        }
+
+        return $item === null ? $array : $array[$item];
     }
 
     /**

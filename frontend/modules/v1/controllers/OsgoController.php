@@ -9,6 +9,7 @@ use backend\modules\policy\models\PolicyOsgo;
 use backend\modules\policy\models\PolicyOsgoDriver;
 use backend\modules\policy\models\PolicyTravel;
 use backend\modules\policy\models\Provider;
+use common\library\payment\models\PaymentTransaction;
 use common\models\Notification;
 use common\models\Settings;
 use frontend\modules\payment\controllers\ClickController;
@@ -97,14 +98,55 @@ class OsgoController extends ActiveController
         }
         if ($isLoad && $isSaved)
         {
+            $paymentSystemsList = [];
+            $paymentList = PaymentTransaction::getPaymentTypeImgArray(null, $model->company_id);
+            foreach ($paymentList as $type => $system) {
+                switch ($type) {
+                    case PaymentTransaction::PAYMENT_TYPE_PAYME:
+                        $paymentSystemsList[] = [
+                            $type => [
+                                'name' => $type,
+                                'link' => $model->policyOrder->getPaymentPaymeLink(),
+                                'image' => PaymentTransaction::getPaymentTypeImgSourceList($type, $model->company_id),
+                            ]
+                        ];
+                        break;
+                    case PaymentTransaction::PAYMENT_TYPE_CLICK:
+                        $paymentSystemsList[] = [
+                            $type => [
+                                'name' => $type,
+                                'link' => $model->policyOrder->getPaymentClickLink(),
+                                'image' => PaymentTransaction::getPaymentTypeImgSourceList($type, $model->company_id),
+                            ],
+                        ];
+                        break;
+                    case PaymentTransaction::PAYMENT_TYPE_PAYNET:
+                        $paymentSystemsList[] = [
+                            $type => [
+                                'name' => $type,
+                                'link' => $model->policyOrder->getPaymentPaynetLink(),
+                                'image' => PaymentTransaction::getPaymentTypeImgSourceList($type, $model->company_id),
+                            ],
+                        ];
+                        break;
+                    case PaymentTransaction::PAYMENT_TYPE_UZUM:
+                        $paymentSystemsList[] = [
+                            $type => [
+                                'name' => $type,
+                                'link' => $model->policyOrder->getPaymentUzumLink(),
+                                'image' => PaymentTransaction::getPaymentTypeImgSourceList($type, $model->company_id),
+                            ],
+                        ];
+                        break;
+                }
+            }
+
+            Yii::warning($paymentList);
+            Yii::warning($paymentSystemsList);
             $response = [
                 'order_id' => intval($model->ins_anketa_id),
                 'payment_summa' => intval($model->policyOrder->totalAmountPolicy),
-                'payme_generate_link' => $model->policyOrder->getPaymentPaymeLink(),
-                'click_generate_link' => $model->policyOrder->getPaymentClickLink(),
-                'paynet_generate_link' => $model->policyOrder->getPaymentPaynetLink(),
-                'uzum_generate_link' => $model->policyOrder->getPaymentUzumLink(),
-                'multicard_generate_link' => '',
+                'payment_systems_list' => $paymentSystemsList,
             ];
             if (LOG_DEBUG_SITE) {
                 set_history($params, $response,'api_v1_osgo_actionCreate_res_saved');
