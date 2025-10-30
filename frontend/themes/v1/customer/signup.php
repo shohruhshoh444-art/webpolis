@@ -108,7 +108,7 @@ $this->registerCss($css);
                                     </div>
                                 </div>',
                             'imageOptions' => ['id' => 'captcha_image', 'class' => 'img-fluid rounded'],
-                        ]) ?>
+                        ])->label($label, ['class' => 'form-label text-secondary mb-2 text-start d-block']) ?>
                         <?php
                         $this->registerJs("$('#captcha_refresh').on('click', function(e){
                             e.preventDefault();
