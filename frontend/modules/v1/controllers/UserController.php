@@ -39,6 +39,8 @@ class UserController extends ActiveController
     public $serializer = [
         'class' => 'yii\rest\Serializer',
         'collectionEnvelope' => 'items',
+        'metaEnvelope' => 'pagination', // _meta o‘rniga meta
+        'linksEnvelope' => 'links', // _links o‘rniga links
     ];
 
     public function init()
@@ -77,13 +79,6 @@ class UserController extends ActiveController
             'except' => ['check-auth','sign-in','sign-up','confirm-account','resend-sms','forgot-password','reset-password',],
         ];
 
-        // serializer sozlamalari
-        $behaviors['serializer'] = [
-            'class' => \yii\rest\Serializer::class,
-            'collectionEnvelope' => 'items', // bu items degan kalitni beradi
-            'metaEnvelope' => 'pagination', // _meta o‘rniga meta
-            'linksEnvelope' => 'links', // _links o‘rniga links
-        ];
         return $behaviors;
     }
 
