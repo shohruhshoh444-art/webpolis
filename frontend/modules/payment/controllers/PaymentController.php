@@ -6,6 +6,8 @@ use backend\modules\handbook\models\HandbookDocType;
 use backend\modules\policy\models\CheckPolicy;
 use backend\modules\policy\models\PolicyOsgo;
 use common\library\click\ClickMerchantApi;
+use common\library\paycom\Paycom\PaycomSubscribeApi;
+use common\library\paycom\Paycom\PaycomSubscribeForm;
 use common\library\payment\models\PaymentTransaction;
 use Yii;
 use yii\web\BadRequestHttpException;
@@ -128,8 +130,28 @@ class PaymentController extends Controller
                                 ]));
                             }
                             break;
-//                        case PaymentTransaction::PAYMENT_TYPE_PAYME:
-//                            break;
+                        case PaymentTransaction::PAYMENT_TYPE_PAYME:
+
+                            $paymentModel = new PaycomSubscribeForm();
+
+                            $content = [
+                                'amount' => $model->policyOrder->totalAmountPolicy,
+                                'merchant_trans_id' => $model->ins_anketa_id,
+                                'phone_number' => (clear_phone_full($model->app_phone)),
+                                'merchant_id' => !empty($model->company->companyPaymentPayme->merchant_id) ? $model->company->companyPaymentPayme->merchant_id : null,
+                                'key' => !empty($model->company->companyPaymentPayme->key) ? $model->company->companyPaymentPayme->key : null,
+                            ];
+
+                            if ($paymentModel->receiptsCreate($content)) {
+                                if ($paymentModel->receiptsSend($content)) {
+                                    $session->addFlash('success', Yii::t('policy', "{phone} ga {payment}dan to'lov uchun invoice yuboroildi",[
+                                        'phone' => $model->app_phone,
+                                        'payment' => mb_strtoupper($post['type']),
+                                    ]));
+                                }
+                            }
+
+                            break;
                     }
                 }
             }

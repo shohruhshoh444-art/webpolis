@@ -20,6 +20,8 @@ use yii\base\Model;
  * @property string $phone
  * @property integer $step
  * @property string $_tmp_message
+ * @property string $_id
+ * @property string $_key
  * @property integer $_order_id
  *
  */
@@ -44,6 +46,12 @@ class PaycomSubscribeForm extends Model
 
     public $payme_card_token;
     public $payme_service_tansaction_id;
+
+    public function __construct($config = [])
+    {
+        parent::__construct($config);
+    }
+
     /**
      * @inheritdoc
      */
@@ -206,21 +214,20 @@ class PaycomSubscribeForm extends Model
         return false;
     }
 
-    public function receiptsCreate(PolicyOrder $order)
+    public function receiptsCreate($params)
     {
         $session = Yii::$app->session;
         if (!$session->isActive) $session->open();
         if ($this->validate()) {
-            $paymeSubscribeApi = new PaycomSubscribeApi();
-            $paymeSubscribeApi->order_id = $order->id;
+            $paymeSubscribeApi = new PaycomSubscribeApi(null, $params['merchant_id'], $params['key']);
+            $paymeSubscribeApi->order_id = $params['merchant_trans_id'];
             $paymeSubscribeApi->setMethod(PaycomSubscribeApi::METHOD_RECEIPTS_CREATE);
 
-            $order_amount = $order->total_amount;
+            $order_amount = $params['amount'];
             $params = [
                 'amount' => (int)($order_amount*100),
                 'account' => [
-                    'order_id' => $order->id,
-                    'product_name' => $order->productName,
+                    'order_id' => $params['merchant_trans_id'],
                 ],
             ];
             $paymeSubscribeApi->setParams($params);
@@ -242,13 +249,13 @@ class PaycomSubscribeForm extends Model
         return false;
     }
 
-    public function receiptsPay(PolicyOrder $order)
+    public function receiptsPay($params)
     {
         $session = Yii::$app->session;
         if (!$session->isActive) $session->open();
         if ($this->validate()) {
             $paymeSubscribeApi = new PaycomSubscribeApi();
-            $paymeSubscribeApi->order_id = $order->id;
+            $paymeSubscribeApi->order_id = $params['merchant_trans_id'];
             $paymeSubscribeApi->setMethod(PaycomSubscribeApi::METHOD_RECEIPTS_PAY);
             $params = [
                 'id' => $session->get('payme_service_tansaction_id'),
@@ -260,7 +267,7 @@ class PaycomSubscribeForm extends Model
                 $session->set('payme_service_tansaction_id',$response['result']['receipt']['_id']);
                 $this->_tmp_message = Yii::t('slug','Thank you for ordering!');
                 $this->_tmp_message .= ' '.Yii::t('slug','Payment successfully.');
-                $this->_tmp_message .= ' '.Yii::t('app','Your order id: {order_id}. Please remember this number!',['order_id' => $order->id]);
+                $this->_tmp_message .= ' '.Yii::t('app','Your order id: {order_id}. Please remember this number!',['order_id' => $params['merchant_trans_id']]);
                 return true;
             } elseif (!empty($response['error'])) {
                 $message = $response['error']['message'];
@@ -275,18 +282,17 @@ class PaycomSubscribeForm extends Model
         return false;
     }
 
-    public function receiptsSend(PolicyOrder $order)
+    public function receiptsSend($params)
     {
-        return true;
         if ($this->validate()) {
             $session = Yii::$app->session;
             if (!$session->isActive) $session->open();
-            $paymeSubscribeApi = new PaycomSubscribeApi();
-            $paymeSubscribeApi->order_id = $order->id;
+            $paymeSubscribeApi = new PaycomSubscribeApi(null, $params['merchant_id'], $params['key']);
+            $paymeSubscribeApi->order_id = $params['merchant_trans_id'];
             $paymeSubscribeApi->setMethod(PaycomSubscribeApi::METHOD_RECEIPTS_SEND);
             $params = [
                 'id' => $session->get('payme_service_tansaction_id'),
-                'phone' => isset(Yii::$app->params['adminPhone']) ? Yii::$app->params['adminPhone'] : '998974708092',
+                'phone' => isset($params['phone_number']) ? $params['phone_number'] : '',
             ];
             $paymeSubscribeApi->setParams($params);
             $response = $paymeSubscribeApi->sendRequest();

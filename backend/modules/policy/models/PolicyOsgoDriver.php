@@ -222,6 +222,17 @@ class PolicyOsgoDriver extends \yii\db\ActiveRecord
     const RELATION_SISTER = 9;
     const RELATION_LITTLE_SISTER = 10;
 
+    const RELATION_FATHER_EA = '903da482-1fd9-4e90-a384-9e4a52b6545c';
+    const RELATION_MOTHER_EA = 'df286690-0d72-4cce-95e0-f27c30624174';
+    const RELATION_HUSBAND_EA = '94531b36-f72d-43b6-9e21-a63b251e0858';
+    const RELATION_WIFE_EA = '07147dd2-1c8f-424a-86e1-f79a38a5465e';
+    const RELATION_SUN_EA = '6f3cb0a3-463c-498f-a0ef-09543a7c36c8';
+    const RELATION_DAUGHTER_EA = 'ce1ddb40-e938-40cb-8653-9881817ba5a7';
+    const RELATION_BROTHER_EA = '44da9d2a-dee9-49b8-ad49-66f8c51d5cc1';
+    const RELATION_LITTLE_BROTHER_EA = '10b0ac96-1004-4c71-99a1-82b2ff10847d';
+    const RELATION_SISTER_EA = 'cee50656-1d4f-4b47-aa78-ffa259bf1776';
+    const RELATION_LITTLE_SISTER_EA = '3e29b1ea-e10e-45dd-a73c-2e77c6e62052';
+
     /**
      * @return array
      */
@@ -239,6 +250,31 @@ class PolicyOsgoDriver extends \yii\db\ActiveRecord
             self::RELATION_SISTER => Html::encode(Yii::t('policy','Старшая сестра')),
             self::RELATION_LITTLE_SISTER => Html::encode(Yii::t('policy','Младшая сестра')),
         ];
+    }
+
+    /**
+     * @param $item
+     * @return array|mixed
+     */
+    public function _getRelationListEA($item = null)
+    {
+        $arr = [
+            self::RELATION_FATHER => self::RELATION_FATHER_EA,
+            self::RELATION_MOTHER => self::RELATION_MOTHER_EA,
+            self::RELATION_HUSBAND => self::RELATION_HUSBAND_EA,
+            self::RELATION_WIFE => self::RELATION_WIFE_EA,
+            self::RELATION_SUN => self::RELATION_SUN_EA,
+            self::RELATION_DAUGHTER => self::RELATION_DAUGHTER_EA,
+            self::RELATION_BROTHER => self::RELATION_BROTHER_EA,
+            self::RELATION_LITTLE_BROTHER => self::RELATION_LITTLE_BROTHER_EA,
+            self::RELATION_SISTER => self::RELATION_SISTER_EA,
+            self::RELATION_LITTLE_SISTER => self::RELATION_LITTLE_SISTER_EA,
+        ];
+
+        if (!is_null($this->relationship_id)) {
+            return !empty($arr[$this->relationship_id]) ? $arr[$this->relationship_id] : $this->relationship_id;
+        }
+        return $arr;
     }
 
     /**

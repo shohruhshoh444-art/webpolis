@@ -4,8 +4,6 @@
 namespace common\library\paycom\Paycom;
 
 
-use common\library\octo\ResponseStatus;
-use common\library\payment\models\RequestHistory;
 use Yii;
 use yii\httpclient\Client;
 
@@ -35,22 +33,22 @@ class PaycomSubscribeApi
 
     public $config;
     public $token = '';
-    private $baseUrl = "https://checkout.test.paycom.uz/api";
+    private $baseUrl = "https://checkout.paycom.uz/api";
     private $language = 'ru';
 //    private $id = '5c12721ba3c7f5753a8daa38';
-    private $id = '5fc8b32bf00a7f9fefcb105e';
-    private $password = 'jb5T4FkwgY?ZJkxRyYiZMgoOHkMSh7s4kf?%';
+    private $id = '5fc8b32bf00a7f9fefcb';
+    private $password = 'FkwgY?ZJkxRyYiZMgoOHkMSh7s4kf?%';
 
     private $method = "";
     private $params = [];
     public $order_id = 123;
 
-    public function __construct($token=null)
+    public function __construct($token=null, $id=null, $key=null)
     {
         $path_to_configs = __DIR__ . '//..//paycom.config.php';
         $this->config = require($path_to_configs);
-        $this->id = $this->config['merchant_id'];
-        $this->password = $this->config['key'];
+        $this->id = $id ?? $this->config['merchant_id'];
+        $this->password = $key ?? $this->config['key'];
         $this->token = $token;
     }
 

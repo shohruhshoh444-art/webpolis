@@ -460,6 +460,7 @@ class PaymentTransaction extends \yii\db\ActiveRecord
     {
         $array = [
             self::PAYMENT_TYPE_CLICK => self::PAYMENT_TYPE_CLICK,
+            self::PAYMENT_TYPE_PAYME => self::PAYMENT_TYPE_PAYME,
         ];
 
         return $type === null ? $array : $array[$type];

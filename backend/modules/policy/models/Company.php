@@ -58,9 +58,10 @@ class Company extends \yii\db\ActiveRecord
     const COMPANY_ALSKOM = 5;
     const COMPANY_KAFOLAT = 6;
     const COMPANY_SEMURG = 7;
+    const COMPANY_EUROASIA = 8;
+    const COMPANY_GROSS = 9;
 
     const COMPANY_INGO = 0;
-    const COMPANY_GROSS = 0;
 
     const COMPANY_DEFAULT_LOGO = '/themes/v2/assets/images/svg/site-logo.svg'; // SET DEFAULT EPOLISPLUS LOGO
 
