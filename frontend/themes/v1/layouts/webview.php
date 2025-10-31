@@ -53,7 +53,7 @@ use yii\helpers\Url;
     if (isset($this->params['meta_description']))
         $this->registerMetaTag(['property' => 'og:description', 'content' => $this->params['meta_description']]);
     ?>
-
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
     <!--========== CDN FANCYBOX ANIMATION INTRO EFECT ==========-->
     <link href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@4.0/dist/fancybox.css" rel="stylesheet">
 <!--    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>-->

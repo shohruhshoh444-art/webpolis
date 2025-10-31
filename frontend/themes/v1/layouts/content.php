@@ -16,7 +16,7 @@ use yii2mod\notify\BootstrapNotify;
         <?= $content ?>
     <?php else: ?>
     <section class="other-inner-page px-xxl-4 px-3 <?= !empty($this->params['parent-line-class']) ?  $this->params['parent-line-class'] : '' ?> py-3"
-                           style="background-color: #efefef;min-height: 90vh">
+                           style="background-color: #efefef;min-height: 100vh">
         <?php if (!is_mobile_app() && empty($this->params['only_content'])):?>
                 <div class="container px-xxl-0 px-0">
                     <nav aria-label="breadcrumb">

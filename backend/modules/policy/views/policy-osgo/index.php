@@ -3,6 +3,7 @@
 use backend\modules\admin\components\Helper;
 use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\policy\models\PolicyOsgo;
+use backend\modules\policy\models\Company;
 use backend\modules\user\models\UserCard;
 use common\library\payment\models\PaymentTransaction;
 use common\models\User;
@@ -274,7 +275,7 @@ $gridColumns = [
         'value' => 'company.name',
         'visible' => $productType == PolicyOsgo::PRODUCT_TYPE_OSGO,
         'contentOptions' => ['style' => 'vertical-align: middle;'],
-        'filter' => ArrayHelper::map(PolicyOsgo::find()->with(['company'])->where(['not', ['company_id' => null]])->all(), 'company_id', 'company.name'),
+        'filter' => ArrayHelper::map(Company::find()->all(), 'id', 'name'),
     ],
     'ins_anketa_id',
     //'ins_policy_id',
