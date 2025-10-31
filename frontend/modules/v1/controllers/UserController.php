@@ -395,8 +395,8 @@ class UserController extends ActiveController
                         ->andWhere(['po.created_by' => $user_id]);
                     if ($status == PolicyOsgo::STATUS_GIVEN) {
                         $query->andWhere(['po.status' => PolicyOsgo::STATUS_GIVEN]);
-                    } elseif ($status == PolicyOsgo::STATUS_WAITING) {
-                        $query->andWhere(['po.status' => PolicyOsgo::STATUS_WAITING]);
+                    } elseif ($status == PolicyOsgo::STATUS_LOST) {
+                        $query->andWhere(['po.status' => PolicyOsgo::STATUS_LOST]);
                     } else {
                         $query->andWhere(['po.status' => [PolicyOsgo::STATUS_ACTIVE,PolicyOsgo::STATUS_NEW,PolicyOsgo::STATUS_BRACKED,]]);
                     }
