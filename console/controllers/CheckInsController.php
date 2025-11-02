@@ -1,6 +1,7 @@
 <?php
 namespace console\controllers;
 
+use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\handbook\models\HandbookOked;
 use backend\modules\policy\models\CheckPolicy;
 use backend\modules\policy\models\Company;
@@ -711,4 +712,110 @@ class CheckInsController extends Controller
         echo $message_full;
         return 0;
     }
+    public function actionHandbookUpdaterEaiRegion()
+    {
+
+        $appName = Yii::$app->name;
+        $date=date('d.m.Y H:i:s');
+        $message_full = "{$appName}\nCRON job worked at <b>{$date}</b>\n";
+        $message = null;
+
+        $handBookService = new HandBookIns();
+        $handBookService->setBaseUrl('https://erp.eai.uz/api/');
+
+        $handBookService->setHeaders([
+            ['key' => 'Authorization', 'value' => 'P57xG7u4Ns53Mf7TKxSOKSVv0kiLsC'],
+        ]);
+
+        // GET REGIONS
+        $handBookService->setLanguage('uz');
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
+        $handBookService->setMethod(HandBookIns::METHOD_POST_LOOKUP_REGIONS);
+        $data = $handBookService->sendRequestIns();
+        if (!empty($data) && is_array($data) && !empty($data['success']) && !empty($data['data'])) {
+            $counter = 0;
+            /* @var $model HandbookFondRegion */
+            foreach ($data['data'] as $key_r => $dataItem) {
+                if (isset($dataItem['external_id']) && !is_null($dataItem['external_id'])) {
+                    $ins_id = $dataItem['external_id'];
+                    $ins_uuid = trim($dataItem['id']);
+                    $condition = ['ins_id' => $ins_id];
+                    $model = HandbookFondRegion::findOne($condition);
+
+                    if (!empty($model)) {
+                        $model->eai_uuid = $ins_uuid;
+                        if ($model->save()) {
+                            $counter++;
+
+                            $handBookServiceDis = new HandBookIns();
+                            $handBookServiceDis->setBaseUrl('https://erp.eai.uz/api/');
+
+                            $handBookServiceDis->setMethod(HandBookIns::METHOD_POST_LOOKUP_DISTRICTS);
+                            $handBookServiceDis->setHeaders([
+                                ['key' => 'Authorization', 'value' => 'P57xG7u4Ns53Mf7TKxSOKSVv0kiLsC'],
+                            ]);
+
+                            $handBookServiceDis->setParams([
+                                'regionId' => $ins_uuid,
+                            ]);
+
+                            // GET REGIONS
+                            $handBookServiceDis->setLanguage('uz');
+                            $handBookServiceDis->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
+                            $dataDis = $handBookServiceDis->sendRequestIns();
+                            if (!empty($dataDis) && is_array($dataDis) && !empty($dataDis['success']) && !empty($dataDis['data'])) {
+                                $counterDis = 0;
+                                /* @var $model HandbookFondRegion */
+                                foreach ($dataDis['data'] as $key_d => $dataItemDis) {
+                                    if (isset($dataItemDis['external_id']) && !is_null($dataItemDis['external_id'])) {
+                                        $ins_id_dis = $dataItemDis['external_id'];
+                                        $ins_uuid = trim($dataItemDis['id']);
+                                        $condition = ['ins_id' => $ins_id_dis];
+                                        $model = HandbookFondRegion::findOne($condition);
+
+                                        if (!empty($model)) {
+                                            $model->eai_uuid = $ins_uuid;
+                                            if ($model->save()) {
+                                                $counterDis++;
+
+                                            } else {
+                                                $title = "CheckInsController actionHandbookUpdaterEAIRegion HANDBOOK DISTRICT model not saved";
+                                                _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                                                echo json_encode($model->errors);
+                                            }
+                                        }
+                                    }
+
+                                }
+                                if ($counterDis) {
+                                    $message .="<b>{$counterDis}</b> HANDBOOK DISTRICT items updated on {$ins_id}\n";
+                                }
+                            }
+
+                        } else {
+                            $title = "CheckInsController actionHandbookUpdaterEAIRegion HANDBOOK REGIONS model not saved";
+                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            echo json_encode($model->errors);
+                        }
+                    }
+                }
+
+            }
+            if ($counter) {
+                $message .="<b>{$counter}</b> HANDBOOK REGION items updated\n";
+            }
+        }
+
+        if ($message) {
+            $message_full .= $message;
+            sendTelegramData('sendMessage', [
+                'chat_id' => CHAT_ID_ME,
+                'text' => $message_full,
+                'parse_mode' => 'HTML'
+            ]);
+        }
+        echo $message_full;
+        return 0;
+    }
+
 }

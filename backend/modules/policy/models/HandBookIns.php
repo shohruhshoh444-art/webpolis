@@ -73,7 +73,7 @@ class HandBookIns extends Model
 
     public $baseUrl = BASE_URL_INS;
     public $bearer_token = null;
-    public $method = 'online/ins/site/countries';
+    public $method = '';
     public $methodRequest = self::METHOD_REQUEST_GET;
     public $params = null;
     public $headers = null;
@@ -166,6 +166,12 @@ class HandBookIns extends Model
     const METHOD_POST_TRAVEL_PROVIDER_PASSPORT = 'provider/v2/passport-birth-date';
 
     const METHOD_POST_TRAVEL_CALCULATE_FULL_PRICE = 'travel/price/total';
+
+//    EAI METHODS
+    const METHOD_POST_LOOKUP_REGIONS = 'v1/insurance/lookups/regions';
+    const METHOD_POST_LOOKUP_DISTRICTS = 'v1/insurance/lookups/districts';
+    const METHOD_OSGO_EAI_POST_CREATE_ANKETA = 'v1/insurance/osago/create';
+    const METHOD_OSGO_EAI_GET_CHECK_ANKETA_STATUS = 'v1/insurance/policies';
 
     public function __construct($token = null, $config = [])
     {
@@ -362,7 +368,8 @@ class HandBookIns extends Model
         ];
 
         $baseUrl = $this->baseUrl.$this->method.$suffix;
-        $client = new Client(['baseUrl' => $baseUrl]);
+        $client = new Client(['baseUrl' => $baseUrl,
+            'transport' => 'yii\httpclient\CurlTransport',]);
         $lang = $this->lang;
         if ($this->methodRequest == HandBookIns::METHOD_REQUEST_POST) {
 
@@ -381,7 +388,8 @@ class HandBookIns extends Model
             if (!empty($this->params)) {
                 $baseUrl .= "?" . http_build_query($this->params);
             }
-            $client = new Client(['baseUrl' => $baseUrl]);
+            $client = new Client(['baseUrl' => $baseUrl,
+                'transport' => 'yii\httpclient\CurlTransport',]);
             $request = $client->createRequest()
                 ->setOptions([
                     'timeout' => self::HTTP_CLIENT_TIMEOUT,
@@ -392,12 +400,12 @@ class HandBookIns extends Model
 
         }
 
-        if (empty($this->username) && empty($this->password)) {
+        if (empty($this->username) && empty($this->password) && !empty($this->bearer_token)) {
             $token = $this->bearer_token ?: EBASE_URL_INS_TOKEN;
             $request->addHeaders([
                 'Authorization' => 'Bearer ' . $token,
             ]);
-        } else {
+        } elseif(!empty($this->username)) {
             $request->headers->set('Authorization', 'Basic ' . base64_encode("$this->username:$this->password"));
         }
 

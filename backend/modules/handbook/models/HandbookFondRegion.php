@@ -18,6 +18,7 @@ use yii\helpers\ArrayHelper;
  * @property int $ins_id
  * @property int $territory_id
  * @property string $car_number_prefixes
+ * @property string $eai_uuid
  * @property int $weight
  * @property int $status
  * @property int $created_at
@@ -61,7 +62,7 @@ class HandbookFondRegion extends \yii\db\ActiveRecord
         return [
             [['parent_id', 'ins_id', 'weight', 'status', 'created_at', 'updated_at'], 'integer'],
             [['name_ru', 'name_en', 'name_uz'], 'string', 'max' => 255],
-            [['territory_id', 'car_number_prefixes'], 'safe',],
+            [['territory_id', 'car_number_prefixes', 'eai_uuid'], 'safe',],
             [['parent_id'], 'exist', 'skipOnError' => true, 'targetClass' => HandbookFondRegion::className(), 'targetAttribute' => ['parent_id' => 'id']],
         ];
     }
@@ -78,6 +79,7 @@ class HandbookFondRegion extends \yii\db\ActiveRecord
             'name_uz' => Yii::t('handbook', 'Name Uz'),
             'parent_id' => Yii::t('handbook', 'Parent ID'),
             'ins_id' => Yii::t('handbook', 'Ins ID'),
+            'eai_uuid' => Yii::t('handbook', 'Eai uuid'),
             'weight' => Yii::t('handbook', 'Weight'),
             'status' => Yii::t('handbook', 'Status'),
             'created_at' => Yii::t('handbook', 'Created At'),

@@ -135,6 +135,8 @@ class CheckPolicy extends Model
                             return self::_checkPaymentAlskom($model);
                         } elseif($model->company_id == Company::COMPANY_SEMURG) {
                             return self::_checkPaymentSemurg($model);
+                        }  elseif($model->company_id == Company::COMPANY_EUROASIA) {
+                            return self::_checkPaymentEAI($model);
                         } else {
                             return self::_checkPaymentKs($model);
                         }
@@ -602,6 +604,79 @@ class CheckPolicy extends Model
                         if (!empty($data_result['policySeries'])) {
                             $model->status = PolicyOsgo::STATUS_GIVEN;
                             $model->policy_series = trim($data_result['policySeries']);
+                            $model->policy_number = trim($data_result['policyNumber']);
+                        }
+                        $model->ins_log = json_encode($data);
+                        if (!$model->save(false)) {
+                            $title = "CheckController actionCheckPayment modelPolicy policy number not saved";
+                            Yii::warning("\n\n\n{$title}");
+                            Yii::warning($model->errors);
+                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                        } else {
+                            $model->policyOrder->payment_status = PaymentTransaction::STATUS_PAYMENT_PAID;
+                            if (!empty($data_result['PAYMENT_TYPE'])) {
+                                $model->policyOrder->payment_type = PaymentTransaction::getPaymentTypeFromInsType($data_result['PAYMENT_TYPE']);
+                            }
+                            if (!$model->policyOrder->save()) {
+                                $title = "CheckController actionCheckPayment order status not saved";
+                                Yii::warning("\n\n\n{$title}");
+                                Yii::warning($model->policyOrder->errors);
+                                _send_error($title,json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
+                            }
+                        }
+                        if ($model->policyOrder->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID) {
+                            $response['status'] = true;
+                            $response['message'] = Yii::t('frontend','Transaction success');
+                        }
+                    } elseif (!empty($data['ERROR'])) {
+                        $response['ERROR'] = $data['ERROR'];
+                        $response['ERROR_MESSAGE'] = !empty($data['ERROR_MESSAGE']) ? $data['ERROR_MESSAGE'] : Yii::t('policy','Data not found by pinfl');
+                    }
+
+                }
+            }
+
+        }
+
+        return $response;
+    }
+
+    public static function _checkPaymentEAI($model)
+    {
+        $response = [
+            'status' => false,
+            'message' => Yii::t('frontend','Transaction not found'),
+        ];
+
+        if (!empty($model)) {
+            /* @var $model PolicyOsgo */
+            if (!empty($model->policyOrder)) {
+                if ($model->formName() == "PolicyOsgo"  || $model->formName() == "PolicyAccident") {
+
+                    $handBookService = new HandBookIns();
+                    $companyModel = Company::findOne($model->company_id);
+                    if (!empty($companyModel)) {
+                        $handBookService->setBaseUrl($companyModel->base_url_api);
+                        $handBookService->setHeaders([
+                            ['key' => 'Authorization', 'value' => $companyModel->token],
+                        ]);
+                        $method = HandBookIns::METHOD_OSGO_EAI_GET_CHECK_ANKETA_STATUS.'/'.$model->ins_anketa_id;
+                        $handBookService->setMethod($method);
+                    } else {
+                        $handBookService->setBaseUrl(EBASE_URL_INS);
+                        $handBookService->setBearer(EBASE_URL_INS_TOKEN);
+                    }
+
+
+                    $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
+
+                    $data = $handBookService->sendRequestIns();
+                    if (!empty($data) && is_array($data) && !empty($data['data']['policy_number'])) {
+                        $data_result = $data['data'];
+                        if (!empty($data_result['policy_number'])) {
+                            $data_result['policy_number']; // TODO cut policy series and number
+                            $model->status = ($data_result['status']=='active') ? PolicyOsgo::STATUS_GIVEN : PolicyOsgo::STATUS_NEW;
+                            $model->policy_series = trim($data_result['policy_number']);
                             $model->policy_number = trim($data_result['policyNumber']);
                         }
                         $model->ins_log = json_encode($data);
