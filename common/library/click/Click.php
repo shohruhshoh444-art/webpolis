@@ -2,6 +2,7 @@
 
 namespace common\library\click;
 
+use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyOrder;
 use common\library\click\exceptions\ClickException;
 use common\library\click\utils\Configs;
@@ -345,6 +346,10 @@ CODE;
         $merchantUserID = !empty($params['user_id']) ? $params['user_id'] : null;
         $serviceID = !empty($params['service_id']) ? $params['service_id'] : $config['click']['service_id'];
         $transID = self::generateTransactionId($transID);
+
+        if (!empty($params['company_id']) && $params['company_id'] == Company::COMPANY_EUROASIA) {
+            $transID = 'policy:' . $transID; //todo check transaction param
+        }
         $transAmount = number_format($transAmount, 0, '.', '');
         $returnURL = Url::to(['/policy/check/status', 'h' => $params['h']], true);
 //        $returnURL = urlencode($returnURL);
