@@ -701,9 +701,9 @@ class CheckPolicy extends Model
                             $response['status'] = true;
                             $response['message'] = Yii::t('frontend','Transaction success');
                         }
-                    } elseif (!empty($data['ERROR'])) {
-                        $response['ERROR'] = $data['ERROR'];
-                        $response['ERROR_MESSAGE'] = !empty($data['ERROR_MESSAGE']) ? $data['ERROR_MESSAGE'] : Yii::t('policy','Data not found by pinfl');
+                    } elseif (!empty($data['error'])) {
+                        $response['ERROR'] = $data['error'];
+                        $response['ERROR_MESSAGE'] = !empty($data['error']) ? $data['error'] : Yii::t('policy','Data not found by pinfl');
                     }
 
                 }

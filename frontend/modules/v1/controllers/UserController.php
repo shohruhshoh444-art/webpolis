@@ -237,13 +237,18 @@ class UserController extends ActiveController
             $params = json_decode(Yii::$app->request->getRawBody(), true);
             if($user && $user->status === $user::STATUS_ACTIVE)
             {
-                if ((empty($params['last_name']) && mb_strlen($params['last_name']) < 3) || (empty($params['first_name']) && mb_strlen($params['first_name']) < 3))
+                if (((empty($params['last_name']) && mb_strlen($params['last_name']) < 3) || (empty($params['first_name']) && mb_strlen($params['first_name']) < 3)) && (empty($params['full_name'])))
                 {
                     return _response_out('Validation Error',['full_name' => Yii::t('user','Full Name length greater than 2 words')],false,422);
+                } elseif (!empty($params['full_name'])) {
+                    $fullName = explode(' ',$params['full_name']);
+                    $user->last_name = !empty($fullName[0]) ? $fullName[0] : null;
+                    $user->first_name = !empty($fullName[1]) ? $fullName[1] : null;
+                    $user->middle_name = !empty($fullName[2]) ? $fullName[2]. (!empty($fullName[3]) ? ' '.$fullName[3] : '' ) : null;
                 }
-                $user->last_name = !empty($params['last_name']) ? $params['last_name'] : null;
-                $user->first_name = !empty($params['first_name']) ? $params['first_name'] : null;
-                $user->middle_name = !empty($params['middle_name']) ? $params['middle_name'] : null;
+                $user->last_name = !empty($params['last_name']) ? $params['last_name'] : $user->last_name;
+                $user->first_name = !empty($params['first_name']) ? $params['first_name'] : $user->first_name;
+                $user->middle_name = !empty($params['middle_name']) ? $params['middle_name'] : $user->middle_name;
                 if ($user->save())
                 {
                     return _response_out('Success',[]);
