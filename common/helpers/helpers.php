@@ -203,6 +203,36 @@ if (!function_exists('explodePolicyNumber')) {
     }
 }
 
+if (!function_exists('explodePolicyNumberEAI')) {
+
+    /**
+     * Stringni POLICY_SERY va POLICY_NUMBER ga ajratadi
+     *
+     * Masalan:
+     *  EEIL1234567 => ['POLICY_SERY' => 'EEIL', 'POLICY_NUMBER' => '1234567']
+     *
+     * @param string $str
+     * @return array
+     */
+    function explodePolicyNumberEAI($str)
+    {
+        $data = [
+            'POLICY_SERY' => null,
+            'POLICY_NUMBER' => null,
+        ];
+
+        if (preg_match('/^([A-Za-z]+)(\d+)$/', trim($str), $matches)) {
+            $data['POLICY_SERY'] = $matches[1];
+            $data['POLICY_NUMBER'] = $matches[2];
+        } else {
+            // Agar format mos kelmasa, butun stringni sery sifatida saqlaymiz
+            $data['POLICY_SERY'] = trim($str);
+        }
+
+        return $data;
+    }
+}
+
 if (!function_exists('explodeUuid')) {
 
     /**

@@ -282,11 +282,12 @@ class CheckPolicy extends Model
                     if (!empty($data) && is_array($data) && !empty($data['result'])) {
                         $data_result = $data['result'];
                         if (!empty($data_result['policy_number'])) {
-                            $policy_info = explodePolicyNumber($data_result['policy_number']);
                             $uuid = !empty($data_result['pdf_url']) ? explodeUuid($data_result['pdf_url']) : null;
                             $model->uuid_fond = $uuid;
                             $model->status = PolicyOsgo::STATUS_GIVEN;
                             $model->ins_policy_id = !empty($data_result['POLICY_ID']) ? trim($data_result['POLICY_ID']) : $model->ins_policy_id;
+
+                            $policy_info = explodePolicyNumber($data_result['policy_number']);
                             $model->policy_series = trim($policy_info['POLICY_SERY']);
                             $model->policy_number = trim($policy_info['POLICY_NUMBER']);
                         }
@@ -667,17 +668,16 @@ class CheckPolicy extends Model
                         $handBookService->setBearer(EBASE_URL_INS_TOKEN);
                     }
 
-
                     $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
 
                     $data = $handBookService->sendRequestIns();
                     if (!empty($data) && is_array($data) && !empty($data['data']['policy_number'])) {
                         $data_result = $data['data'];
                         if (!empty($data_result['policy_number'])) {
-                            $data_result['policy_number']; // TODO cut policy series and number
+                            $policy_info = explodePolicyNumber($data_result['policy_number']);
+                            $model->policy_series = trim($policy_info['POLICY_SERY']);
+                            $model->policy_number = trim($policy_info['POLICY_NUMBER']);
                             $model->status = ($data_result['status']=='active') ? PolicyOsgo::STATUS_GIVEN : PolicyOsgo::STATUS_NEW;
-                            $model->policy_series = trim($data_result['policy_number']);
-                            $model->policy_number = trim($data_result['policyNumber']);
                         }
                         $model->ins_log = json_encode($data);
                         if (!$model->save(false)) {
