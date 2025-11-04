@@ -370,12 +370,16 @@ class PolicyOrder extends \yii\db\ActiveRecord
             'merchant_id' => !empty($model->company->companyPaymentPayme->merchant_id) ? $model->company->companyPaymentPayme->merchant_id : null,
             'h' => $h,
             'osgo' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? 'osgo' : null,
+            'company_id' => $model->company_id,
         ];
         if (!empty($model->company_id) && $model->company_id == Company::COMPANY_KAFOLAT) {
             $params['ORDER_ID'] = $params['order_id'];
         }
         if (!empty($model->company_id) && $model->company_id == Company::COMPANY_NEO) {
             $params['CONTRACT_ID'] = $params['contract_id'];
+        }
+        if (!empty($params['company_id']) && $params['company_id'] == Company::COMPANY_EUROASIA) {
+            $params['order_id'] = $model->ins_policy_id;
         }
         $paymentModel = new PaycomSubscribeForm(['scenario' => PaycomSubscribeForm::SCENARIO_CARD_INFO, 'step' => PaycomSubscribeForm::STEP_CARD_INFO]);
         if (($paylink = $paymentModel->generatePayLink($params))) {
@@ -405,12 +409,30 @@ class PolicyOrder extends \yii\db\ActiveRecord
             $paylink = $model->pay_link_click;
             return ($paylink);
         }
-        $paylink = $click->generatePayLink([
+        $merchantID = null;
+        $merchantUserID = null;
+        if ($id_model['formName'] == "PolicyTravel")
+        {
+            $companyPayment = CompanyPayment::findOne(['company_id' => Company::COMPANY_KS,'type' => CompanyPayment::PAYMENT_TYPE_CLICK]);
+            if (!empty($companyPayment) && !empty($companyPayment->merchant_id))
+            {
+                $merchantID = $companyPayment->merchant_id;
+                $merchantUserID = $companyPayment->merchant_user_id;
+            }
+        }
+        $params = [
             'h' => $h,
             'osgo' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? 'osgo' : null,
-            'merchant_id' => !empty($model->company->companyPaymentClick->merchant_id) ? $model->company->companyPaymentClick->merchant_id : null,
+            'merchant_id' => !empty($model->company->companyPaymentClick->merchant_id) ? $model->company->companyPaymentClick->merchant_id : $merchantID,
+            'user_id' => !empty($model->company->companyPaymentClick->merchant_user_id) ? $model->company->companyPaymentClick->merchant_user_id : $merchantUserID,
             'service_id' => !empty($model->company->companyPaymentClick->service_id) ? $model->company->companyPaymentClick->service_id : null,
-        ]);
+            'company_id' => $model->company_id,
+            'total_amount' =>  $model->policyOrder->totalAmountPolicy,
+        ];
+        if (!empty($params['company_id']) && $params['company_id'] == Company::COMPANY_EUROASIA) {
+            $params['order_id'] = $model->ins_policy_id;
+        }
+        $paylink = $click->generatePayLink($params);
         return ($paylink);
     }
 

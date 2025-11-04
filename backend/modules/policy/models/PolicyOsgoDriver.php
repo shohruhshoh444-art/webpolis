@@ -232,6 +232,7 @@ class PolicyOsgoDriver extends \yii\db\ActiveRecord
     const RELATION_LITTLE_BROTHER_EA = '10b0ac96-1004-4c71-99a1-82b2ff10847d';
     const RELATION_SISTER_EA = 'cee50656-1d4f-4b47-aa78-ffa259bf1776';
     const RELATION_LITTLE_SISTER_EA = '3e29b1ea-e10e-45dd-a73c-2e77c6e62052';
+    const RELATION_NOT_EA = 'ab3391d9-a5df-4b7d-ae85-79479e9ad10b';
 
     /**
      * @return array

@@ -339,9 +339,10 @@ CODE;
 
     public function generatePayLink($params = [])
     {
+        Yii::warning($params);
         $config = $this->configs;
-        $transAmount = $this->transactionModel->total ?: 0;
-        $transID = $this->transactionModel->order_id ?: 0;
+        $transAmount = !empty($params['total_amount']) ? $params['total_amount'] : $this->transactionModel->total;
+        $transID = !empty($params['order_id']) ? $params['order_id'] : $this->transactionModel->order_id;
         $merchantID = !empty($params['merchant_id']) ? $params['merchant_id'] : $config['click']['merchant_id']; //Нужно заменить параметр на полученный ID
         $merchantUserID = !empty($params['user_id']) ? $params['user_id'] : null;
         $serviceID = !empty($params['service_id']) ? $params['service_id'] : $config['click']['service_id'];

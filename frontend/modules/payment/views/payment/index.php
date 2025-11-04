@@ -34,7 +34,11 @@ $this->params['breadcrumbs'][] = $this->title;
                                     <?= Yii::t('policy', 'ORDER ID'); ?>
                                 </div>
                                 <div class="col-6 calculator-card__value text-danger">
-                                    <span><?= $model->ins_anketa_id; ?></span>
+                                    <?php if (!empty($model->company_id) && $model->company_id == Company::COMPANY_EUROASIA): ?>
+                                        <span><?= $model->ins_policy_id; ?></span>
+                                    <?php else: ?>
+                                        <span><?= $model->ins_anketa_id; ?></span>
+                                    <?php endif;?>
                                 </div>
                             </div>
 

@@ -170,6 +170,7 @@ class HandBookIns extends Model
 //    EAI METHODS
     const METHOD_POST_LOOKUP_REGIONS = 'v1/insurance/lookups/regions';
     const METHOD_POST_LOOKUP_DISTRICTS = 'v1/insurance/lookups/districts';
+    const METHOD_POST_OSGO_EAI_GET_INVOICE_LINK = 'v1/insurance/policies/';
     const METHOD_OSGO_EAI_POST_CREATE_ANKETA = 'v1/insurance/osago/create';
     const METHOD_OSGO_EAI_GET_CHECK_ANKETA_STATUS = 'v1/insurance/policies';
 
@@ -426,7 +427,7 @@ class HandBookIns extends Model
                 $responseReturn = $response->data;
             } elseif ($response->content != 'null') {
                 if (LOG_DEBUG_SITE) {
-                    set_history($request, $response->content,'Handbook_sendRequestIns_try_'.$this->method.'_'.$response->statusCode, $this->params);
+//                    set_history($request, $response->content,'Handbook_sendRequestIns_try_'.$this->method.'_'.$response->statusCode, $this->params);
                     set_history($request, $response->data,'Handbook_sendRequestIns_try_'.$this->method.'_'.$response->statusCode, $this->params);
                 }
                 $responseReturn = $response->data;

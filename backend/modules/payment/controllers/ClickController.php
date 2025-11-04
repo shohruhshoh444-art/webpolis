@@ -156,14 +156,19 @@ class ClickController extends \yii\web\Controller
                         $merchantUserID = $companyPayment->merchant_user_id;
                     }
                 }
-                $paylink = $click->generatePayLink([
+                $params = [
                     'h' => $h,
                     'osgo' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? 'osgo' : null,
                     'merchant_id' => !empty($model->company->companyPaymentClick->merchant_id) ? $model->company->companyPaymentClick->merchant_id : $merchantID,
                     'user_id' => !empty($model->company->companyPaymentClick->merchant_user_id) ? $model->company->companyPaymentClick->merchant_user_id : $merchantUserID,
                     'service_id' => !empty($model->company->companyPaymentClick->service_id) ? $model->company->companyPaymentClick->service_id : null,
                     'company_id' => $model->company_id,
-                ]);
+                    'total_amount' =>  $model->policyOrder->totalAmountPolicy,
+                ];
+                if (!empty($params['company_id']) && $params['company_id'] == Company::COMPANY_EUROASIA) {
+                    $params['order_id'] = $model->ins_policy_id;
+                }
+                $paylink = $click->generatePayLink($params);
                 return $this->redirect($paylink);
             }
         }
@@ -228,14 +233,19 @@ class ClickController extends \yii\web\Controller
 //                    $content['order_id'] = 'policy:' . $content['order_id'];
 //                }
                 $click->performTransaction($content);
-                $paylink = $click->generatePayLink([
+                $params = [
                     'h' => $h,
                     'osgo' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? 'osgo' : null,
-                    'merchant_id' => !empty($model->company->companyPaymentClick->merchant_id) ? $model->company->companyPaymentClick->merchant_id : null,
-                    'user_id' => !empty($model->company->companyPaymentClick->merchant_user_id) ? $model->company->companyPaymentClick->merchant_user_id : null,
+                    'merchant_id' => !empty($model->company->companyPaymentClick->merchant_id) ? $model->company->companyPaymentClick->merchant_id : $merchantID,
+                    'user_id' => !empty($model->company->companyPaymentClick->merchant_user_id) ? $model->company->companyPaymentClick->merchant_user_id : $merchantUserID,
                     'service_id' => !empty($model->company->companyPaymentClick->service_id) ? $model->company->companyPaymentClick->service_id : null,
                     'company_id' => $model->company_id,
-                ]);
+                    'total_amount' =>  $model->policyOrder->totalAmountPolicy,
+                ];
+                if (!empty($params['company_id']) && $params['company_id'] == Company::COMPANY_EUROASIA) {
+                    $params['order_id'] = $model->ins_policy_id;
+                }
+                $paylink = $click->generatePayLink($params);
             }
         }
         return $paylink;
