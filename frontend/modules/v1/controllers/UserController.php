@@ -550,7 +550,7 @@ class UserController extends ActiveController
                 $paymentSystemsList = PaymentTransaction::getPaymentSystemListForApi($policy);
 
                 $response = [
-                    'order_id' => intval($policy->ins_anketa_id),
+                    'order_id' => (string)($policy->ins_anketa_id),
                     'payment_summa' => intval($policy->policyOrder->totalAmountPolicy),
                     'payment_systems_list' => $paymentSystemsList,
                 ];
