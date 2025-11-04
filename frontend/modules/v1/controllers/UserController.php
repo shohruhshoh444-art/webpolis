@@ -9,8 +9,6 @@ use backend\modules\policy\models\PolicyTravel;
 use backend\modules\policy\models\Provider;
 use common\library\payment\models\PaymentTransaction;
 use common\models\User;
-use frontend\modules\payment\controllers\ClickController;
-use frontend\modules\payment\controllers\PaymeController;
 use frontend\modules\sms\models\Sms;
 use frontend\modules\v1\models\LoginFormApi;
 use frontend\modules\v1\models\ResetPasswordFormApi;
@@ -399,7 +397,8 @@ class UserController extends ActiveController
             switch ($policy_type){
                 case HandBookIns::TYPE_OSGO:
                     $query = PolicyOsgo::find()->alias('po')
-                        ->andWhere(['po.created_by' => $user_id]);
+                        ->andWhere(['po.created_by' => $user_id])
+                        ->andWhere(['not', ['ins_anketa_id' => null]]);
                     if ($status == PolicyOsgo::STATUS_GIVEN) {
                         $query->andWhere(['po.status' => PolicyOsgo::STATUS_GIVEN]);
                     } elseif ($status == PolicyOsgo::STATUS_LOST) {
@@ -492,6 +491,79 @@ class UserController extends ActiveController
         }
         return _response_out('UNAUTHORIZED',$response,false,401);
 
+    }
+
+    /**
+     *
+     *
+     *  Payment Archive Policy
+     * @param $className
+     * @param null $params
+     * @param int $paymentStatus
+     * @return array
+     */
+    protected function updatePolicy($className, $params = null, int $paymentStatus = PolicyOrder::PAYMENT_STATUS_UNPAID): array
+    {
+        /** @var $policy PolicyOsgo */
+        $user_id = Yii::$app->user->id;
+        if ($className == PolicyOsgo::class)
+        {
+            /** @var PolicyOsgo $policy */
+            $policy = $className::find()->alias('p')->andWhere(['p.created_by'=>$user_id,'p.ins_anketa_id'=>$params['anketa_id']])->innerJoinWith([
+                'policyOrder' => function ($query) use ($paymentStatus) {
+                    return $query->andWhere(['policy_order.payment_status' => $paymentStatus]);
+                }
+            ])->limit(1)->one();
+        }
+        if(!empty($policy))
+        {
+            $policy->start_date = date('Y-m-d',time());
+            if (method_exists($policy,'setEndDate')){
+                $policy->setEndDate();
+            }
+            switch (true){
+                case $policy instanceof PolicyOsgo:
+                    /** @var PolicyOsgo  $policy */
+                    $policy->owner_is_applicant = intval($policy->owner_is_applicant);
+                    $policy->accident_id = null;
+                    $policy->start_date = date('d.m.Y',strtotime($policy->start_date));
+                    break;
+                case $policy instanceof PolicyTravel:
+                    /** @var PolicyTravel $policy */
+                    $policy->app_birthday = date('d.m.Y',strtotime($policy->app_birthday));
+                    $policy->start_date = date('d.m.Y',strtotime($policy->start_date));
+            }
+            if(!$policy->validate())
+            {
+                return ['error' => 422, 'error_message' => $policy->errors];
+            }
+            $policy->start_date = date('Y-m-d',strtotime($policy->start_date));
+            if (!empty($policy->app_birthday)) {
+                $policy->app_birthday = date('Y-m-d',strtotime($policy->app_birthday));
+            }
+            if ($className == PolicyTravel::class){
+                /** @var PolicyTravel $policy */
+                $policy->setEndDateBeforeSave();
+            }
+            if ($policy->save(false)) {
+
+                $paymentSystemsList = PaymentTransaction::getPaymentSystemListForApi($policy);
+
+                $response = [
+                    'order_id' => intval($policy->ins_anketa_id),
+                    'payment_summa' => intval($policy->policyOrder->totalAmountPolicy),
+                    'payment_systems_list' => $paymentSystemsList,
+                ];
+            } else {
+                $response = [
+                    'error' => 422,
+                    'error_message' => $policy->errors
+                ];
+            }
+        }else{
+            return ['error' => 404, 'error_message' => Yii::t('api','Bu polis ushbu userga tegishli emas !!!!')];
+        }
+        return $response;
     }
 
 
