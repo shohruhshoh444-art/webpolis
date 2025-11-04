@@ -3472,7 +3472,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             if (!empty($data['data']['contract_id']) && !empty($data['data']['policy_id'])) {
                 $response = $data['data'];
                 $this->ins_log = json_encode($data);
-                $this->ins_anketa_id = $response['contract_id'] ?: null;
+                $this->ins_anketa_id = $response['policy_id'] ?: null;
                 $this->ins_policy_id = $response['policy_id'] ?: null;
 
                 if ($companyModel->id == Company::COMPANY_EUROASIA) {
