@@ -511,7 +511,12 @@ class UserController extends ActiveController
             /** @var PolicyOsgo $policy */
             $policy = $className::find()->alias('p')->andWhere(['p.created_by'=>$user_id,'p.ins_anketa_id'=>$params['anketa_id']])->innerJoinWith([
                 'policyOrder' => function ($query) use ($paymentStatus) {
-                    return $query->andWhere(['!=', 'policy_order.payment_status', PolicyOrder::PAYMENT_STATUS_PAID]);
+                    return $query
+                        ->andWhere([
+                            'or',
+                            ['policy_order.payment_status' => $paymentStatus],
+                            ['policy_order.payment_status' => null],
+                        ]);
                 }
             ])->limit(1)->one();
         }

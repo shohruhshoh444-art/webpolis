@@ -101,7 +101,7 @@ class OsgoController extends ActiveController
             $paymentSystemsList = PaymentTransaction::getPaymentSystemListForApi($model);
 
             $response = [
-                'order_id' => intval($model->ins_anketa_id),
+                'order_id' => (string)($model->ins_anketa_id),
                 'payment_summa' => intval($model->policyOrder->totalAmountPolicy),
                 'payment_systems_list' => $paymentSystemsList,
             ];
