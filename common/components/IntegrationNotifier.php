@@ -67,6 +67,7 @@ class IntegrationNotifier
     {
         $bot_token = Yii::$app->params['tg.botTokenAgent'];
         $chat_id = Yii::$app->params['tg.chat_id_notifer_log']; //-1002810684860
+        $chat_id_2 = Yii::$app->params['tg.chat_id_notifer_log_2']; //-1001288733951
         if ($status) {
             $forward_message_id = self::FORWARD_MESSAGE_ID_SUCCESS;
         } else {
@@ -75,6 +76,13 @@ class IntegrationNotifier
 
         $res = sendTelegramData('copyMessage', [
             'chat_id' => $chat_id,
+            'from_chat_id' => '127566656',
+            'protect_content' => true,
+            'message_id' => $forward_message_id,
+        ],$bot_token,'napp_status_bot_user');
+
+        $res = sendTelegramData('copyMessage', [
+            'chat_id' => $chat_id_2,
             'from_chat_id' => '127566656',
             'protect_content' => true,
             'message_id' => $forward_message_id,
