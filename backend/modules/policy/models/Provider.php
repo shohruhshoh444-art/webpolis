@@ -9,6 +9,7 @@ use backend\modules\policy\dto\myinsurance\MyinsuranceProvidedDiscountsData;
 use backend\modules\policy\dto\myinsurance\MyinsuranceVehicleData;
 
 use backend\modules\policy\dto\myinsurance\MyinsuranceDriverLicenseData;
+use common\components\IntegrationNotifier;
 use common\components\Utils;
 use backend\modules\policy\dto\myinsurance\MyinsurancePassportBirthDateData;
 use DateTime;
@@ -81,6 +82,7 @@ class Provider
                 );
                 break;
         }
+        IntegrationNotifier::checkAndNotify($response['ERROR'], 'NAPP_API');
         return $response;
     }
 
@@ -102,6 +104,7 @@ class Provider
                 );
                 break;
         }
+        IntegrationNotifier::checkAndNotify($response['ERROR'], 'NAPP_API');
         return $response;
     }
 
@@ -763,6 +766,7 @@ class Provider
             }
         }
 
+        IntegrationNotifier::checkAndNotify($response['ERROR'], 'NAPP_API');
         return $response;
     }
     public static function _getPassPersonalIDDataMyInsurance($items = null): array
@@ -896,6 +900,7 @@ class Provider
                 );
                 break;
         }
+        IntegrationNotifier::checkAndNotify($response['ERROR'], 'NAPP_API');
         return $response;
     }
 
