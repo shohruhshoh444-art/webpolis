@@ -46,7 +46,7 @@ class m251102_174658_add_new_company_item extends Migration
 
         // Qo'shilgan menu itemlarni o'chirish
         $this->delete(CompanyPayment::tableName(), [
-            'company_id' => Company::COMPANY_SEMURG,
+            'company_id' => Company::COMPANY_EUROASIA,
         ]);
 
     }

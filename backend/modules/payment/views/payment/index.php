@@ -191,7 +191,7 @@ $(function () {
         } else {
             console.log(response);
         }
-    }, 10000);
+    }, 60000);
 });
 JS;
                             $this->registerJs($js);
