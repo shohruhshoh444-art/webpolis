@@ -2,6 +2,7 @@
 
 use backend\models\page\SourceCounter;
 use backend\modules\admin\components\Helper;
+use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyOrder;
 use backend\modules\policy\models\PolicyOsgo;
 use backend\modules\telegram\models\BotUser;
@@ -37,7 +38,7 @@ $gridColumns = [
         'value' => 'company.name',
         'visible' => $productType == PolicyOsgo::PRODUCT_TYPE_OSGO,
         'contentOptions' => ['style'=>'vertical-align: middle;'],
-        'filter' => ArrayHelper::map(PolicyOsgo::find()->with(['company'])->where(['not', ['company_id' => null]])->all(),'company_id','company.name'),
+        'filter' => ArrayHelper::map(Company::find()->all(), 'id', 'name'),
     ],
     [
         'attribute' => 'policy_series',

@@ -81,7 +81,11 @@ class PaymeController extends \yii\web\Controller
                     'merchant_id' => !empty($model->company->companyPaymentPayme->merchant_id) ? $model->company->companyPaymentPayme->merchant_id : $merchantID,
                     'h' => $h,
                     'osgo' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? 'osgo' : null,
+                    'company_id' => $model->company_id,
                 ];
+                if (!empty($params['company_id']) && $params['company_id'] == Company::COMPANY_EUROASIA) {
+                    $params['order_id'] = $model->ins_policy_id;
+                }
                 $paymentModel = new PaycomSubscribeForm(['scenario' => PaycomSubscribeForm::SCENARIO_CARD_INFO, 'step' => PaycomSubscribeForm::STEP_CARD_INFO]);
                 if (($paylink = $paymentModel->generatePayLink($params))) {
 //                    dd($paylink);

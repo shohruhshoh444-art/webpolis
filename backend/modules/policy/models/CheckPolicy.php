@@ -661,7 +661,7 @@ class CheckPolicy extends Model
                         $handBookService->setHeaders([
                             ['key' => 'Authorization', 'value' => $companyModel->token],
                         ]);
-                        $method = HandBookIns::METHOD_OSGO_EAI_GET_CHECK_ANKETA_STATUS.'/'.$model->ins_anketa_id;
+                        $method = HandBookIns::METHOD_OSGO_EAI_GET_CHECK_ANKETA_STATUS.'/'.$model->ins_policy_id;
                         $handBookService->setMethod($method);
                     } else {
                         $handBookService->setBaseUrl(EBASE_URL_INS);
@@ -671,12 +671,13 @@ class CheckPolicy extends Model
                     $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
 
                     $data = $handBookService->sendRequestIns();
-                    if (!empty($data) && is_array($data) && !empty($data['data']['policy_number'])) {
+                    if (!empty($data) && is_array($data) && !empty($data['data']['policy_number']) && strlen($data['data']['policy_number'])>4) {
                         $data_result = $data['data'];
                         if (!empty($data_result['policy_number'])) {
                             $policy_info = explodePolicyNumber($data_result['policy_number']);
                             $model->policy_series = trim($policy_info['POLICY_SERY']);
                             $model->policy_number = trim($policy_info['POLICY_NUMBER']);
+                            $model->uuid_fond = !empty($data_result['external_id']) ? trim($data_result['external_id']) : $model->uuid_fond;
                             $model->status = ($data_result['status']=='active') ? PolicyOsgo::STATUS_GIVEN : PolicyOsgo::STATUS_NEW;
                         }
                         $model->ins_log = json_encode($data);
@@ -701,9 +702,9 @@ class CheckPolicy extends Model
                             $response['status'] = true;
                             $response['message'] = Yii::t('frontend','Transaction success');
                         }
-                    } elseif (!empty($data['ERROR'])) {
-                        $response['ERROR'] = $data['ERROR'];
-                        $response['ERROR_MESSAGE'] = !empty($data['ERROR_MESSAGE']) ? $data['ERROR_MESSAGE'] : Yii::t('policy','Data not found by pinfl');
+                    } elseif (!empty($data['error'])) {
+                        $response['ERROR'] = $data['error'];
+                        $response['ERROR_MESSAGE'] = !empty($data['error']) ? $data['error'] : Yii::t('policy','Data not found by pinfl');
                     }
 
                 }

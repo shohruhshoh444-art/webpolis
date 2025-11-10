@@ -464,7 +464,7 @@ $gridColumns = [
                                         'icon' => 'file-code-o',
                                         'iconOptions' => ['class' => 'text-danger'],
                                         'linkOptions' => [
-                                            'class' => 'btn btn-danger',
+                                            'class' => 'btn btn-danger disabled',
                                             'target' => '_blank'
                                         ],
                                         'alertMsg' => 'The export file will be generated for download.',

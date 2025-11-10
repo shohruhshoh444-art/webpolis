@@ -3379,13 +3379,13 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $drivers = [];
         if (!empty($this->policyOsgoDrivers) && $this->driver_limit_id != self::DRIVER_UNLIMITED) {
             foreach ($this->policyOsgoDrivers as $driver) {
-                $drivers[] = [
-                    'relative_id' => !empty($driver->relationship_id) ? $driver->_getRelationListEA() : null,
+                $tmp_driver = [
                     'passport_birthdate' => $driver->birthday,
                     'passport_series' => $driver->pass_sery,
                     'passport_number' => $driver->pass_num,
-                    'resident_of_uzb' => !empty($driver->resident_id) ? $driver->resident_id : PolicyOsgoDriver::DEFAULT_RESIDENT,
+                    'relative_id' => !empty($driver->relationship_id) ? $driver->_getRelationListEA() : PolicyOsgoDriver::RELATION_NOT_EA,
                 ];
+                $drivers[] = $tmp_driver;
             }
         } elseif (empty($this->policyOsgoDrivers) && $this->driver_limit_id == self::DRIVER_LIMITED) {
             $title = Yii::t('policy', 'Ҳайдовчилар тўлдирилмаган');
@@ -3419,11 +3419,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             ];
         } else {
             $applicant_info = [
-                "district_id" => $this->appRegion->eai_uuid, //TODO change district ID
+                "district_id" => $this->appDistrict->eai_uuid, //TODO change district ID
                 'person' => [
-                    'passport_series' => $this->app_pass_sery,
-                    'passport_number' => $this->app_pass_num,
                     'passport_birthdate' => $this->app_birthday,
+                    'passport_number' => $this->app_pass_num,
+                    'passport_series' => $this->app_pass_sery,
                 ],
                 'phone_number' => clear_phone_full($this->app_phone),
                 "type" => 'person',
@@ -3433,7 +3433,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 'person' => [
                     'passport_series' => $this->owner_pass_sery,
                     'passport_number' => $this->owner_pass_num,
-                    'passport_birthdate' => $this->owner_birthday,
                 ],
                 "type" => 'person',
             ];
@@ -3470,15 +3469,28 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             if (empty($data['data']['contract_id'])) {
                 $data = $handBookService->sendRequestIns();
             }
-            if (!empty($data['data']['contract_id'])) {
+            if (!empty($data['data']['contract_id']) && !empty($data['data']['policy_id'])) {
                 $response = $data['data'];
                 $this->ins_log = json_encode($data);
-                $this->ins_anketa_id = $response['contract_id'] ?: null;
-                $this->uuid_fond = $response['contract_id'] ?: null;
-                $this->pay_link_payme = !empty($response['payme_url']) ? $response['payme_url'] : null;
-                $this->pay_link_click = !empty($response['url']) ? $response['url'] : null;
-                $this->pay_link_uzum = !empty($response['pay_link_uzum']) ? $response['pay_link_uzum'] : null;
-                $this->pay_link_paynet = !empty($response['pay_link_paynet']) ? $response['pay_link_paynet'] : null;
+                $this->ins_anketa_id = $response['policy_id'] ?: null;
+                $this->ins_policy_id = $response['policy_id'] ?: null;
+
+                if ($companyModel->id == Company::COMPANY_EUROASIA) {
+                    $params = [
+                        'gateway' => PaymentTransaction::PAYMENT_TYPE_PAYME,
+                    ];
+                    $handBookService->setParams($params);
+                    $method = HandBookIns::METHOD_POST_OSGO_EAI_GET_INVOICE_LINK.'/'.$this->ins_policy_id.'/payments';
+                    $handBookService->setMethod($method);
+                    $dataMc = $handBookService->sendRequestIns();
+
+                    $params = [
+                        'gateway' => PaymentTransaction::PAYMENT_TYPE_CLICK,
+                    ];
+                    $handBookService->setParams($params);
+                    $dataMc = $handBookService->sendRequestIns();
+
+                }
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                     if (LOG_DEBUG_SITE) {

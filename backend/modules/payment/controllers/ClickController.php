@@ -137,6 +137,9 @@ class ClickController extends \yii\web\Controller
                     'order_id' => (!empty($id_model['formName']) && ($id_model['formName'] == "PolicyOsgo" || $id_model['formName'] == "PolicyTravel" || $id_model['formName'] == "PolicyAccident")) ? $model->ins_anketa_id : $model->policyOrder->id,
                     'total' => $model->policyOrder->totalAmountPolicy,
                 ];
+//                if (!empty($params['company_id']) && $params['company_id'] == Company::COMPANY_EUROASIA) {
+//                    $content['order_id'] = 'policy:' . $content['order_id'];
+//                }
                 $click->performTransaction($content);
                 if (!empty($model->pay_link_click)) {
                     $paylink = $model->pay_link_click;
@@ -153,13 +156,19 @@ class ClickController extends \yii\web\Controller
                         $merchantUserID = $companyPayment->merchant_user_id;
                     }
                 }
-                $paylink = $click->generatePayLink([
+                $params = [
                     'h' => $h,
                     'osgo' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? 'osgo' : null,
                     'merchant_id' => !empty($model->company->companyPaymentClick->merchant_id) ? $model->company->companyPaymentClick->merchant_id : $merchantID,
                     'user_id' => !empty($model->company->companyPaymentClick->merchant_user_id) ? $model->company->companyPaymentClick->merchant_user_id : $merchantUserID,
                     'service_id' => !empty($model->company->companyPaymentClick->service_id) ? $model->company->companyPaymentClick->service_id : null,
-                ]);
+                    'company_id' => $model->company_id,
+                    'total_amount' =>  $model->policyOrder->totalAmountPolicy,
+                ];
+                if (!empty($params['company_id']) && $params['company_id'] == Company::COMPANY_EUROASIA) {
+                    $params['order_id'] = $model->ins_policy_id;
+                }
+                $paylink = $click->generatePayLink($params);
                 return $this->redirect($paylink);
             }
         }
@@ -174,7 +183,7 @@ class ClickController extends \yii\web\Controller
         if (!empty($id_model['id']) && !empty($id_model['formName'])) {
             $modelClassName = 'backend\modules\policy\models\\'.$id_model['formName'];
             $model = $modelClassName::findOne($id_model['id']);
-            /* @var $model PolicyTravel */
+            /* @var $model PolicyOsgo */
             if (!empty($model->policyOrder)) {
                 $content = [
                     'payment_id' => $model->policyOrder->paymentTransaction->click_paydoc_id,
@@ -220,14 +229,23 @@ class ClickController extends \yii\web\Controller
                     'order_id' =>  $model->ins_anketa_id,
                     'total' => $model->policyOrder->totalAmountPolicy,
                 ];
+//                if (!empty($params['company_id']) && $params['company_id'] == Company::COMPANY_EUROASIA) {
+//                    $content['order_id'] = 'policy:' . $content['order_id'];
+//                }
                 $click->performTransaction($content);
-                $paylink = $click->generatePayLink([
+                $params = [
                     'h' => $h,
                     'osgo' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? 'osgo' : null,
-                    'merchant_id' => !empty($model->company->companyPaymentClick->merchant_id) ? $model->company->companyPaymentClick->merchant_id : null,
-                    'user_id' => !empty($model->company->companyPaymentClick->merchant_user_id) ? $model->company->companyPaymentClick->merchant_user_id : null,
+                    'merchant_id' => !empty($model->company->companyPaymentClick->merchant_id) ? $model->company->companyPaymentClick->merchant_id : $merchantID,
+                    'user_id' => !empty($model->company->companyPaymentClick->merchant_user_id) ? $model->company->companyPaymentClick->merchant_user_id : $merchantUserID,
                     'service_id' => !empty($model->company->companyPaymentClick->service_id) ? $model->company->companyPaymentClick->service_id : null,
-                ]);
+                    'company_id' => $model->company_id,
+                    'total_amount' =>  $model->policyOrder->totalAmountPolicy,
+                ];
+                if (!empty($params['company_id']) && $params['company_id'] == Company::COMPANY_EUROASIA) {
+                    $params['order_id'] = $model->ins_policy_id;
+                }
+                $paylink = $click->generatePayLink($params);
             }
         }
         return $paylink;

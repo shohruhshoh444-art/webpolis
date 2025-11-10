@@ -4,6 +4,7 @@
 namespace common\library\paycom\Paycom;
 
 
+use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyOrder;
 use Yii;
 use yii\helpers\ArrayHelper;
@@ -101,6 +102,12 @@ class PaycomSubscribeForm extends Model
             $order_id = $params['CONTRACT_ID'];
             $result = 'https://checkout.paycom.uz/'.base64_encode("m={$merchantID};ac.key={$order_id};ac.product_name={$product_name};a={$amount};l={$lang};c={$return_url};ct={$ct}");
         }
+        if (!empty($params['company_id']) && $params['company_id'] == Company::COMPANY_EUROASIA) {
+            $order_id = 'policy:'.$params['order_id'];
+            $result = 'https://checkout.paycom.uz/'.base64_encode("m={$merchantID};ac.order_id={$order_id};ac.product_name={$product_name};a={$amount};l={$lang};c={$return_url};ct={$ct}");
+        }
+        Yii::warning($params);
+        Yii::warning($result);
         return $result;
 
     }
