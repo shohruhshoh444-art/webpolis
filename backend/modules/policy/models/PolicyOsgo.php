@@ -2276,6 +2276,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
         $handBookService->setMethod(HandBookIns::METHOD_OSGO_NEO_POST_CREATE_ANKETA);
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+        $handBookService->setTimeout(HandBookIns::HTTP_CLIENT_TIMEOUT_MAX);
         if (!empty($data)) {
             $handBookService->setParams($data);
             $data = $handBookService->sendRequestIns();
@@ -3462,6 +3463,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
         $handBookService->setMethod(HandBookIns::METHOD_OSGO_EAI_POST_CREATE_ANKETA);
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+        $handBookService->setTimeout(HandBookIns::HTTP_CLIENT_TIMEOUT_MAX);
         if (!empty($data)) {
 //            dd($handBookService);
             $handBookService->setParams($data);

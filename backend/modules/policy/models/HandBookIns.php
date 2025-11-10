@@ -34,6 +34,7 @@ class HandBookIns extends Model
 
     const SIGNIFICANCE = 1000;
 
+    const HTTP_CLIENT_TIMEOUT_MAX = 30;
     const HTTP_CLIENT_TIMEOUT = 5;
     const METHOD_REQUEST_GET = 'GET';
     const METHOD_REQUEST_POST = 'POST';
@@ -68,6 +69,7 @@ class HandBookIns extends Model
 
     private $username = null;
     private $password = null;
+    private $http_client_timeout = self::HTTP_CLIENT_TIMEOUT;
 
     private $url = '';
 
@@ -359,6 +361,14 @@ class HandBookIns extends Model
     }
 
     /**
+     * @param $time
+     */
+    public function setTimeout($time)
+    {
+        $this->http_client_timeout = $time;
+    }
+
+    /**
      * @return array
      */
     public function sendRequestIns($suffix='')
@@ -377,7 +387,7 @@ class HandBookIns extends Model
             $request = $client->createRequest()
                 ->setMethod($this->methodRequest)
                 ->setOptions([
-                    'timeout' => self::HTTP_CLIENT_TIMEOUT,
+                    'timeout' => $this->http_client_timeout,
                 ])
                 ->addHeaders(['Accept' => 'application/json'])
                 ->addHeaders(['Content-type' => 'application/json'])
@@ -393,7 +403,7 @@ class HandBookIns extends Model
                 'transport' => 'yii\httpclient\CurlTransport',]);
             $request = $client->createRequest()
                 ->setOptions([
-                    'timeout' => self::HTTP_CLIENT_TIMEOUT,
+                    'timeout' => $this->http_client_timeout,
                 ])
                 ->addHeaders(['Accept' => 'application/json'])
                 ->addHeaders(['Content-type' => 'application/json'])
