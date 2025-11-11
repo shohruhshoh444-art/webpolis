@@ -1113,11 +1113,6 @@ if (!function_exists('_send_error')) {
                 $message_ .= "userHost: <pre>{$userHost}</pre>" . "\n";
             }
 
-            sendTelegramData('sendMessage', [
-                'chat_id' => CHAT_ID_ME,
-                'text' => $message_,
-                'parse_mode' => 'HTML'
-            ]);
         }
     }
 }
