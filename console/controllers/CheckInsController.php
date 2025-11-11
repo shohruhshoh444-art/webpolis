@@ -67,26 +67,32 @@ class CheckInsController extends Controller
             ->where(['is not', 'ins_anketa_id', $null])
             ->andWhere(['is', 'policy_series', $null])
             ->andWhere(['>', 'created_at', $a_day_ago])
+            ->select(['id'])
             ->all();
-        $counter = 0;
+
+        $count = count($models);
+        if ($count === 0) {
+            echo "No records found\n";
+            return 0;
+        }
+
         if (!empty($models)) {
             /* @var $model PolicyOsgo */
             foreach ($models as $model) {
-                if (!empty($model->policyOrder)) {
-                    $_h_tmp = _model_encrypt($model);
-                    $response = CheckPolicy::_checkPayment($_h_tmp);
-                    if (!empty($response['status'])) {
-                        $counter++;
-                    }
-                }
+                $_h_tmp = _model_encrypt($model);
+
+                Yii::$app->queue->delay(rand(1, 10))->push(new \console\jobs\CheckAnketaStatusJob([
+                    'hash' => $_h_tmp,
+                ]));
             }
         }
 
 
         $appName = Yii::$app->name;
-        $message = "{$appName}\nCRON job worked\n{$counter} items updated\n";
+        $message = "{$appName}\nCRON job worked\n for {$count} items\n";
+        $message .= "{$appName}\nQueue job created\n{$count} items queued\n";
 
-        if ($counter) {
+        if ($count) {
             sendTelegramData('sendMessage', [
                 'chat_id' => CHAT_ID_ME,
                 'text' => $message,
@@ -95,13 +101,6 @@ class CheckInsController extends Controller
         }
 
         echo $message;
-
-        $countrer = PolicyOsgo::checkOrders();
-        if ($countrer) {
-            $message = "<br>";
-            $message .= "{$countrer} ta order yangilandi";
-            echo $message;
-        }
 
         return 0;
     }

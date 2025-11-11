@@ -113,6 +113,7 @@ class CheckPolicy extends Model
             'status' => false,
             'message' => Yii::t('frontend','Transaction not found'),
         ];
+        $model_id = null;
 
         if (!empty($h)) {
             $_h = $h;
@@ -124,21 +125,21 @@ class CheckPolicy extends Model
                 if (!empty($model->policyOrder) && ($model->policyOrder->payment_status != PaymentTransaction::STATUS_PAYMENT_PAID)) {
                     if ($id_model['formName'] == "PolicyOsgo"  || $id_model['formName'] == "PolicyAccident" || $id_model['formName'] == "PolicyTravel") {
                         if ($model->company_id == Company::COMPANY_NEO) {
-                            return self::_checkPaymentNeo($model);
+                            $response = self::_checkPaymentNeo($model);
                         } elseif($model->company_id == Company::COMPANY_KS) {
-                            return self::_checkPaymentKs($model);
+                            $response = self::_checkPaymentKs($model);
                         } elseif($model->company_id == Company::COMPANY_KAFOLAT) {
-                            return self::_checkPaymentKafolat($model);
+                            $response = self::_checkPaymentKafolat($model);
                         } elseif($model->company_id == Company::COMPANY_MY) {
-                            return self::_checkPaymentMy($model);
+                            $response = self::_checkPaymentMy($model);
                         } elseif($model->company_id == Company::COMPANY_ALSKOM) {
-                            return self::_checkPaymentAlskom($model);
+                            $response = self::_checkPaymentAlskom($model);
                         } elseif($model->company_id == Company::COMPANY_SEMURG) {
-                            return self::_checkPaymentSemurg($model);
+                            $response = self::_checkPaymentSemurg($model);
                         }  elseif($model->company_id == Company::COMPANY_EUROASIA) {
-                            return self::_checkPaymentEAI($model);
+                            $response = self::_checkPaymentEAI($model);
                         } else {
-                            return self::_checkPaymentKs($model);
+                            $response = self::_checkPaymentKs($model);
                         }
                     }
                 } elseif (!empty($model->policyOrder) && ($model->policyOrder->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID)) {
@@ -147,6 +148,11 @@ class CheckPolicy extends Model
                 }
             }
 
+        }
+        if (!empty($response['status']) && !empty($id_model['formName']) && ($id_model['formName'] == "PolicyOsgo")) {
+            Yii::$app->queue->push(new \console\jobs\DownloadPolicyPdfJob([
+                'policyId' => $id_model['id'] ?? 0,
+            ]))->ttr(60)->attempts(3);
         }
 
         return $response;

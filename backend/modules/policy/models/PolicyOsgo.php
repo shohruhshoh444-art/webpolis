@@ -3951,6 +3951,27 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         return $this->downloadPolicyFondUrlView;
     }
 
+
+    /**
+     * @return string
+     * @throws \yii\base\Exception
+     */
+    public function getDownloadedPolicyPdf()
+    {
+        $h = str_replace(' ', '-', $this->fullFileName);
+        $folder = self::UPLOAD_POLICY_FOLDER;
+        $ext = self::UPLOAD_POLICY_EXT;
+        $generateName = $h . ".{$ext}";
+        $path = Yii::getAlias('@uploadsPath') . $folder . $generateName;
+
+        // 1. Agar fayl allaqachon mavjud bo‘lsa, to‘g‘ridan-to‘g‘ri qaytar
+        if (is_file($path) && filesize($path) > 1) {
+            return $path;
+        }
+
+        return null;
+    }
+
     /**
      * @return string
      * @throws \yii\base\Exception
@@ -3976,13 +3997,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'id' => $this->uuid_fond
         ];
         $baseUrl .= "?" . http_build_query($params);
-//            $path = $baseUrl;
-//            return $path;
 
         // 3. Faqat bitta HTTP so‘rov qilish
         $context = stream_context_create([
             'http' => [
-                'timeout' => 30 // tarmoq sekin bo‘lsa kutishni cheklash
+                'timeout' => 25 // tarmoq sekin bo‘lsa kutishni cheklash
             ]
         ]);
 
@@ -4018,7 +4037,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
                 // Agar mavjud bo'lsa o'ziga mos watermark, bo'lmasa defaultini oladi
                 $watermarkImage = Yii::$app->params['watermark'][$i] ?? Yii::$app->params['watermark'][2];
-                Yii::warning($watermarkImage);
                 // Har bir sahifaga alohida watermark rasm qo‘yish
                 if (!empty($watermarkImage)) {
                     if ($i == 1) {
