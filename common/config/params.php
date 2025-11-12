@@ -11,9 +11,5 @@ return [
     'tg.referralUrl' => "https://webpolis.uz/p",
     'tg.BotUrl' => "https://t.me/webpolisbot",
     'frontendUrl' => 'https://webpolis.uz',
-    'watermark' => [
-        1 => './uploads/template/pdf/1-page.jpg',
-        2 => './uploads/template/pdf/2-page.jpg',
-    ],
     'multiLanguages' => true,
 ];
