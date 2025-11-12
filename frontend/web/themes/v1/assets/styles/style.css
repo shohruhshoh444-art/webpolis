@@ -114,6 +114,7 @@ a {
     font-size: 35px;
     color: var(--primary-red);
     z-index: 1001;
+    padding-bottom: 140px;
 }
 
 .carousel.dragging {
@@ -230,7 +231,6 @@ a {
 /* Header section */
 .header-bg {
     background: linear-gradient(0deg, var(--bg-gradient-pink), transparent);
-    height: 780px;
     margin-top: 100px;
 }
 
@@ -346,17 +346,18 @@ a {
 .kalkulator-input label span {
     color: var(--primary-red);
 }
+
 .kalkulator-input .checkbox-type-group .radio-group {
     background-color: white;
     position: relative;
     z-index: 1;
 }
-.kalkulator-input .checkbox-type-group input
- {
+
+.kalkulator-input .checkbox-type-group input {
     height: auto;
     font-weight: 600;
     font-family: 'Poppins', serif;
-    accent-color:  var(--primary-red);
+    accent-color: var(--primary-red);
     margin-right: 6px;
 }
 
@@ -1145,6 +1146,11 @@ a {
     .value__accordion-title {
         font-size: 25px;
     }
+
+    #menu-icon {
+    padding-bottom: 60px;
+}
+
 }
 
 @media screen and (min-width:992) {}
@@ -1227,10 +1233,6 @@ a {
 
     .dropdown-header.px-md-3.px-1.py-2 {
         font-size: 14px;
-    }
-
-    .header-bg {
-        height: 600px;
     }
 
     .header-text-in {
