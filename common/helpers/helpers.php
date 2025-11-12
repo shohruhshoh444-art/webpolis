@@ -513,41 +513,58 @@ if (!function_exists('set_history')) {
     }
 }
 
+
 if (!function_exists('sendTelegramData')) {
     /**
      * @param string $route
      * @param array $params
      * @param string $method
      */
-    function sendTelegramData($route = '', $params = [], $bot_token = BOT_TOKENT_SALE, $method = 'POST')
+    function sendTelegramData($route = '', $params = [], $bot_token = BOT_TOKENT_SALE, $method = 'POST', $return = false)
     {
-        $base_url = 'https://api.telegram.org/bot' . $bot_token . '/' . $route;
+        try {
+            $base_url = 'https://api.telegram.org/bot' . $bot_token . '/' . $route;
 
-        //        set_history($base_url, [], $method.'_before_send',$params);
+            // 🔹 Queue orqali asinxron jo‘natamiz
+            if (Yii::$app->has('queue') && empty($return)) {
+                Yii::$app->queue->push(new \console\jobs\SendTelegramJob([
+                    'route' => $route,
+                    'params' => $params,
+                    'bot_token' => $bot_token,
+                ]));
+            } else {
 
-        $client = new Client(['baseUrl' => $base_url]);
+                $client = new Client(['baseUrl' => $base_url]);
 
-        $request = $client->createRequest()
-            ->setFormat(Client::FORMAT_JSON)
-            ->setMethod('POST')
-            ->addHeaders([
-                'Content-type' => 'application/json',
-                'Accept' => 'application/json',
-            ])
-            ->setData($params);
+                $request = $client->createRequest()
+                    ->setFormat(Client::FORMAT_JSON)
+                    ->setMethod('POST')
+                    ->addHeaders([
+                        'Content-type' => 'application/json',
+                        'Accept' => 'application/json',
+                    ])
+                    ->setData($params);
 
-        $response = $request->send();
+                $response = $request->send();
 
-        if (empty($response->data['ok'])) {
-            _send_error('sendTelegramData not Send message', json_encode(['params' => $params, 'response' => $response->data]));
-            if (LOG_DEBUG_SITE) {
-                Yii::warning("\n\n\nsendTelegramData not Send message");
-                Yii::warning($params);
-                Yii::warning($response->data);
+                if (empty($response->data['ok'])) {
+                    _send_error('sendTelegramData not Send message', json_encode(['params' => $params, 'response' => $response->data]));
+                    if (LOG_DEBUG_SITE) {
+                        Yii::warning("\n\n\nsendTelegramData not Send message");
+                        Yii::warning($params);
+                        Yii::warning($response->data);
+                    }
+                }
+                //        set_history($request, $response->data, $method.'_after_send', $params);
+                return $response->data;
             }
+
+        } catch (\Throwable $e) {
+            Yii::error("sendTelegramData queue error: " . $e->getMessage(), 'queue');
         }
-        //        set_history($request, $response->data, $method.'_after_send', $params);
-        return $response->data;
+
+        // Faqat Queue ishlaganda hech narsa qaytarmaydi
+        return true;
     }
 }
 
@@ -1066,9 +1083,8 @@ if (!function_exists('_send_error')) {
         Yii::warning($title);
         Yii::warning($message);
         Yii::warning($exception);
-        d($title);
-        d($message);
-        d($exception);
+        d(['title' => $title, 'message' => $message, 'exception' => $exception]);
+        return true;
     }
 }
 

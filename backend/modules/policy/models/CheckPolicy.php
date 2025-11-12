@@ -1,4 +1,5 @@
 <?php
+
 namespace backend\modules\policy\models;
 
 use backend\modules\policy\models\HandBookIns;
@@ -38,10 +39,11 @@ class CheckPolicy extends Model
     public function rules()
     {
         return [
-            [['policy_series', 'policy_number'], 'required', 'message' => Yii::t('validation','Необходимо заполнить')],
-//            ['policy_series', 'in', 'range' => self::getPolicySeriesList()],
+            [['policy_series', 'policy_number'], 'required', 'message' => Yii::t('validation', 'Необходимо заполнить')],
+            //            ['policy_series', 'in', 'range' => self::getPolicySeriesList()],
             [
-                ['reCaptcha'], \himiklab\yii2\recaptcha\ReCaptchaValidator3::className(),
+                ['reCaptcha'],
+                \himiklab\yii2\recaptcha\ReCaptchaValidator3::className(),
                 'secret' => '6LciwvQcAAAAAGwkAIfZLdXzHYwPmkwIhf5pjHOp', // unnecessary if reСaptcha is already configured
                 'threshold' => 0.5,
                 'action' => 'homepage',
@@ -56,15 +58,15 @@ class CheckPolicy extends Model
     public function attributeLabels()
     {
         return [
-            'policy_series' => Yii::t('policy','Policy series'),
-            'policy_number' => Yii::t('policy','Policy number'),
+            'policy_series' => Yii::t('policy', 'Policy series'),
+            'policy_number' => Yii::t('policy', 'Policy number'),
         ];
     }
 
     /**
      * @return string[]
      */
-    public static function getPolicySeriesList ()
+    public static function getPolicySeriesList()
     {
         $result = [];
         $array = HandBookIns::getPolicySeriesList();
@@ -73,8 +75,8 @@ class CheckPolicy extends Model
                 $result[$item] = $item;
             }
         } else {
-            $title = Yii::t('policy','Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
-            _send_error($title, json_encode($result,JSON_UNESCAPED_UNICODE));
+            $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+            _send_error($title, json_encode($result, JSON_UNESCAPED_UNICODE));
             throw new BadRequestHttpException($title);
         }
         return $result;
@@ -98,8 +100,8 @@ class CheckPolicy extends Model
         ]);
         $responseReturn = $handBookService->sendRequestIns();
         if (empty($responseReturn)) {
-            $title = Yii::t('policy','Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
-            _send_error($title, json_encode([$responseReturn],JSON_UNESCAPED_UNICODE));
+            $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+            _send_error($title, json_encode([$responseReturn], JSON_UNESCAPED_UNICODE));
             throw new BadRequestHttpException($title);
         }
 
@@ -111,43 +113,51 @@ class CheckPolicy extends Model
     {
         $response = [
             'status' => false,
-            'message' => Yii::t('frontend','Transaction not found'),
+            'message' => Yii::t('frontend', 'Transaction not found'),
         ];
+        $model_id = null;
 
         if (!empty($h)) {
             $_h = $h;
             $id_model = _model_decrypt($_h);
             if (!empty($id_model['id']) && !empty($id_model['formName'])) {
-                $modelClassName = 'backend\modules\policy\models\\'.$id_model['formName'];
+                $modelClassName = 'backend\modules\policy\models\\' . $id_model['formName'];
                 $model = $modelClassName::findOne($id_model['id']);
                 /* @var $model PolicyOsgo */
                 if (!empty($model->policyOrder) && ($model->policyOrder->payment_status != PaymentTransaction::STATUS_PAYMENT_PAID)) {
                     if ($id_model['formName'] == "PolicyOsgo"  || $id_model['formName'] == "PolicyAccident" || $id_model['formName'] == "PolicyTravel") {
                         if ($model->company_id == Company::COMPANY_NEO) {
-                            return self::_checkPaymentNeo($model);
-                        } elseif($model->company_id == Company::COMPANY_KS) {
-                            return self::_checkPaymentKs($model);
-                        } elseif($model->company_id == Company::COMPANY_KAFOLAT) {
-                            return self::_checkPaymentKafolat($model);
-                        } elseif($model->company_id == Company::COMPANY_MY) {
-                            return self::_checkPaymentMy($model);
-                        } elseif($model->company_id == Company::COMPANY_ALSKOM) {
-                            return self::_checkPaymentAlskom($model);
-                        } elseif($model->company_id == Company::COMPANY_SEMURG) {
-                            return self::_checkPaymentSemurg($model);
-                        }  elseif($model->company_id == Company::COMPANY_EUROASIA) {
-                            return self::_checkPaymentEAI($model);
+                            $response = self::_checkPaymentNeo($model);
+                        } elseif ($model->company_id == Company::COMPANY_KS) {
+                            $response = self::_checkPaymentKs($model);
+                        } elseif ($model->company_id == Company::COMPANY_KAFOLAT) {
+                            $response = self::_checkPaymentKafolat($model);
+                        } elseif ($model->company_id == Company::COMPANY_MY) {
+                            $response = self::_checkPaymentMy($model);
+                        } elseif ($model->company_id == Company::COMPANY_ALSKOM) {
+                            $response = self::_checkPaymentAlskom($model);
+                        } elseif ($model->company_id == Company::COMPANY_SEMURG) {
+                            $response = self::_checkPaymentSemurg($model);
+                        } elseif ($model->company_id == Company::COMPANY_EUROASIA) {
+                            $response = self::_checkPaymentEAI($model);
                         } else {
-                            return self::_checkPaymentKs($model);
+                            $response = self::_checkPaymentKs($model);
                         }
                     }
                 } elseif (!empty($model->policyOrder) && ($model->policyOrder->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID)) {
                     $response['status'] = true;
-                    $response['message'] = Yii::t('frontend','Transaction success');
+                    $response['message'] = Yii::t('frontend', 'Transaction success');
                 }
             }
 
+            if (!empty($response['status']) && !empty($id_model['formName']) && ($id_model['formName'] == "PolicyOsgo")) {
+
+                Yii::$app->queue->push(new \console\jobs\DownloadPolicyPdfJob([
+                    'policyId' => $id_model['id'] ?? 0,
+                ]))->ttr(60)->attempts(3);
+            }
         }
+
 
         return $response;
     }
@@ -156,7 +166,7 @@ class CheckPolicy extends Model
     {
         $response = [
             'status' => false,
-            'message' => Yii::t('frontend','Transaction not found'),
+            'message' => Yii::t('frontend', 'Transaction not found'),
         ];
 
         if (!empty($model)) {
@@ -192,18 +202,18 @@ class CheckPolicy extends Model
                             $model->ins_policy_id = !empty($data['POLICY_ID']) ? trim($data['POLICY_ID']) : $model->ins_policy_id;
                             $model->policy_series = trim($data['POLICY_SERY']);
                             $model->policy_number = trim($data['POLICY_NUMBER']);
-                        } elseif(!empty($data['STATUS_PAYMENT']) && $data['STATUS_PAYMENT'] == PaymentTransaction::STATUS_PAYMENT_PAID && empty($data['POLICY_SERY'])) {
+                        } elseif (!empty($data['STATUS_PAYMENT']) && $data['STATUS_PAYMENT'] == PaymentTransaction::STATUS_PAYMENT_PAID && empty($data['POLICY_SERY'])) {
                             sleep(10);
                             $data = $handBookService->sendRequestIns();
                             if (!empty($data['POLICY_SERY']) && !empty($data['POLICY_NUMBER'])) {
                                 $model->ins_policy_id = !empty($data['POLICY_ID']) ? trim($data['POLICY_ID']) : $model->ins_policy_id;
                                 $model->policy_series = trim($data['POLICY_SERY']);
                                 $model->policy_number = trim($data['POLICY_NUMBER']);
-                            } elseif(!empty($data['STATUS_PAYMENT']) && $data['STATUS_PAYMENT'] == PaymentTransaction::STATUS_PAYMENT_PAID && ($data['STATUS_POLICY'] == PolicyOsgo::STATUS_GIVEN) && empty($data['POLICY_SERY'])) {
+                            } elseif (!empty($data['STATUS_PAYMENT']) && $data['STATUS_PAYMENT'] == PaymentTransaction::STATUS_PAYMENT_PAID && ($data['STATUS_POLICY'] == PolicyOsgo::STATUS_GIVEN) && empty($data['POLICY_SERY'])) {
                                 $title = "CheckController actionCheckPayment policy number is EMPTY";
                                 Yii::warning("\n\n\n{$title}");
                                 Yii::warning($data);
-//                                    _send_error($title,json_encode($data, JSON_UNESCAPED_UNICODE));
+                                //                                    _send_error($title,json_encode($data, JSON_UNESCAPED_UNICODE));
                             }
                         }
                         $model->ins_log = json_encode($data);
@@ -214,7 +224,7 @@ class CheckPolicy extends Model
                             $title = "CheckController actionCheckPayment modelPolicy policy number not saved";
                             Yii::warning("\n\n\n{$title}");
                             Yii::warning($model->errors);
-                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            _send_error($title, json_encode($model->errors, JSON_UNESCAPED_UNICODE));
                         }
                         if (!empty($data['STATUS_PAYMENT']) && ($data['STATUS_PAYMENT'] != $model->policyOrder->payment_status) && !empty($data['STATUS_POLICY'])) {
                             $model->policyOrder->payment_status = $data['STATUS_PAYMENT'];
@@ -225,24 +235,22 @@ class CheckPolicy extends Model
                                 $title = "CheckController actionCheckPayment order status not saved";
                                 Yii::warning("\n\n\n{$title}");
                                 Yii::warning($model->policyOrder->errors);
-                                _send_error($title,json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
+                                _send_error($title, json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
                             }
                         }
                         if ($model->policyOrder->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID) {
                             $response['status'] = true;
-                            $response['message'] = Yii::t('frontend','Transaction success');
+                            $response['message'] = Yii::t('frontend', 'Transaction success');
                         }
                     } elseif (!empty($data['ERROR'])) {
                         $response['ERROR'] = $data['ERROR'];
-                        $response['ERROR_MESSAGE'] = !empty($data['ERROR_MESSAGE']) ? $data['ERROR_MESSAGE'] : Yii::t('policy','Data not found by pinfl');
+                        $response['ERROR_MESSAGE'] = !empty($data['ERROR_MESSAGE']) ? $data['ERROR_MESSAGE'] : Yii::t('policy', 'Data not found by pinfl');
                     } elseif (!empty($data['result'])) {
-                       $response['ERROR'] = $data['result'];
-                       $response['ERROR_MESSAGE'] = !empty($data['result_message']) ? $data['result_message'] : Yii::t('policy','Data not found by pinfl');
+                        $response['ERROR'] = $data['result'];
+                        $response['ERROR_MESSAGE'] = !empty($data['result_message']) ? $data['result_message'] : Yii::t('policy', 'Data not found by pinfl');
                     }
-
                 }
             }
-
         }
 
         return $response;
@@ -252,7 +260,7 @@ class CheckPolicy extends Model
     {
         $response = [
             'status' => false,
-            'message' => Yii::t('frontend','Transaction not found'),
+            'message' => Yii::t('frontend', 'Transaction not found'),
         ];
 
         if (!empty($model)) {
@@ -296,7 +304,7 @@ class CheckPolicy extends Model
                             $title = "CheckController actionCheckPayment modelPolicy policy number not saved";
                             Yii::warning("\n\n\n{$title}");
                             Yii::warning($model->errors);
-                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            _send_error($title, json_encode($model->errors, JSON_UNESCAPED_UNICODE));
                         } else {
                             $model->policyOrder->payment_status = PaymentTransaction::STATUS_PAYMENT_PAID;
                             if (!empty($data_result['PAYMENT_TYPE'])) {
@@ -306,21 +314,19 @@ class CheckPolicy extends Model
                                 $title = "CheckController actionCheckPayment order status not saved";
                                 Yii::warning("\n\n\n{$title}");
                                 Yii::warning($model->policyOrder->errors);
-                                _send_error($title,json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
+                                _send_error($title, json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
                             }
                         }
                         if ($model->policyOrder->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID) {
                             $response['status'] = true;
-                            $response['message'] = Yii::t('frontend','Transaction success');
+                            $response['message'] = Yii::t('frontend', 'Transaction success');
                         }
                     } elseif (!empty($data['ERROR'])) {
                         $response['ERROR'] = $data['ERROR'];
-                        $response['ERROR_MESSAGE'] = !empty($data['ERROR_MESSAGE']) ? $data['ERROR_MESSAGE'] : Yii::t('policy','Data not found by pinfl');
+                        $response['ERROR_MESSAGE'] = !empty($data['ERROR_MESSAGE']) ? $data['ERROR_MESSAGE'] : Yii::t('policy', 'Data not found by pinfl');
                     }
-
                 }
             }
-
         }
 
         return $response;
@@ -330,7 +336,7 @@ class CheckPolicy extends Model
     {
         $response = [
             'status' => false,
-            'message' => Yii::t('frontend','Transaction not found'),
+            'message' => Yii::t('frontend', 'Transaction not found'),
         ];
 
         if (!empty($model)) {
@@ -344,7 +350,7 @@ class CheckPolicy extends Model
                         $handBookService->setBaseUrl($companyModel->base_url_api);
                         $handBookService->setLogin($companyModel->login);
                         $handBookService->setPassword($companyModel->password);
-                        $method = HandBookIns::METHOD_OSGO_MY_GET_CHECK_ANKETA_STATUS.'/'.$model->uuid_fond;
+                        $method = HandBookIns::METHOD_OSGO_MY_GET_CHECK_ANKETA_STATUS . '/' . $model->uuid_fond;
                         $handBookService->setMethod($method);
                     } else {
                         $handBookService->setBaseUrl(EBASE_URL_INS);
@@ -374,7 +380,7 @@ class CheckPolicy extends Model
                             $title = "CheckController actionCheckPayment modelPolicy policy number not saved";
                             Yii::warning("\n\n\n{$title}");
                             Yii::warning($model->errors);
-                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            _send_error($title, json_encode($model->errors, JSON_UNESCAPED_UNICODE));
                         } else {
                             $model->policyOrder->payment_status = PaymentTransaction::STATUS_PAYMENT_PAID;
                             if (!empty($data_result['PAYMENT_TYPE'])) {
@@ -384,21 +390,19 @@ class CheckPolicy extends Model
                                 $title = "CheckController actionCheckPayment order status not saved";
                                 Yii::warning("\n\n\n{$title}");
                                 Yii::warning($model->policyOrder->errors);
-                                _send_error($title,json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
+                                _send_error($title, json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
                             }
                         }
                         if ($model->policyOrder->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID) {
                             $response['status'] = true;
-                            $response['message'] = Yii::t('frontend','Transaction success');
+                            $response['message'] = Yii::t('frontend', 'Transaction success');
                         }
                     } elseif (!empty($data['ERROR'])) {
                         $response['ERROR'] = $data['ERROR'];
-                        $response['ERROR_MESSAGE'] = !empty($data['ERROR_MESSAGE']) ? $data['ERROR_MESSAGE'] : Yii::t('policy','Data not found by pinfl');
+                        $response['ERROR_MESSAGE'] = !empty($data['ERROR_MESSAGE']) ? $data['ERROR_MESSAGE'] : Yii::t('policy', 'Data not found by pinfl');
                     }
-
                 }
             }
-
         }
 
         return $response;
@@ -408,7 +412,7 @@ class CheckPolicy extends Model
     {
         $response = [
             'status' => false,
-            'message' => Yii::t('frontend','Transaction not found'),
+            'message' => Yii::t('frontend', 'Transaction not found'),
         ];
 
         if (!empty($model)) {
@@ -422,7 +426,7 @@ class CheckPolicy extends Model
                         $handBookService->setBaseUrl($companyModel->base_url_api);
                         $handBookService->setLogin($companyModel->login);
                         $handBookService->setPassword($companyModel->password);
-                        $method = HandBookIns::METHOD_OSGO_MY_GET_CHECK_ANKETA_STATUS.'/'.$model->uuid_fond;
+                        $method = HandBookIns::METHOD_OSGO_MY_GET_CHECK_ANKETA_STATUS . '/' . $model->uuid_fond;
                         $handBookService->setMethod($method);
                     } else {
                         $handBookService->setBaseUrl(EBASE_URL_INS);
@@ -456,7 +460,7 @@ class CheckPolicy extends Model
                             $title = "CheckController actionCheckPayment modelPolicy policy number not saved";
                             Yii::warning("\n\n\n{$title}");
                             Yii::warning($model->errors);
-                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            _send_error($title, json_encode($model->errors, JSON_UNESCAPED_UNICODE));
                         } else {
                             $model->policyOrder->payment_status = PaymentTransaction::STATUS_PAYMENT_PAID;
                             if (!empty($data_result['PAYMENT_TYPE'])) {
@@ -466,21 +470,19 @@ class CheckPolicy extends Model
                                 $title = "CheckController actionCheckPayment order status not saved";
                                 Yii::warning("\n\n\n{$title}");
                                 Yii::warning($model->policyOrder->errors);
-                                _send_error($title,json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
+                                _send_error($title, json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
                             }
                         }
                         if ($model->policyOrder->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID) {
                             $response['status'] = true;
-                            $response['message'] = Yii::t('frontend','Transaction success');
+                            $response['message'] = Yii::t('frontend', 'Transaction success');
                         }
                     } elseif (!empty($data['ERROR'])) {
                         $response['ERROR'] = $data['ERROR'];
-                        $response['ERROR_MESSAGE'] = !empty($data['ERROR_MESSAGE']) ? $data['ERROR_MESSAGE'] : Yii::t('policy','Data not found by pinfl');
+                        $response['ERROR_MESSAGE'] = !empty($data['ERROR_MESSAGE']) ? $data['ERROR_MESSAGE'] : Yii::t('policy', 'Data not found by pinfl');
                     }
-
                 }
             }
-
         }
 
         return $response;
@@ -490,7 +492,7 @@ class CheckPolicy extends Model
     {
         $response = [
             'status' => false,
-            'message' => Yii::t('frontend','Transaction not found'),
+            'message' => Yii::t('frontend', 'Transaction not found'),
         ];
 
         if (!empty($model)) {
@@ -504,7 +506,7 @@ class CheckPolicy extends Model
                         $handBookService->setBaseUrl($companyModel->base_url_api);
                         $handBookService->setLogin($companyModel->login);
                         $handBookService->setPassword($companyModel->password);
-                        $method = HandBookIns::METHOD_OSGO_SEMURG_GET_CHECK_ANKETA_STATUS.'/'.$model->uuid_fond;
+                        $method = HandBookIns::METHOD_OSGO_SEMURG_GET_CHECK_ANKETA_STATUS . '/' . $model->uuid_fond;
                         $handBookService->setMethod($method);
                     } else {
                         $handBookService->setBaseUrl(EBASE_URL_INS);
@@ -538,7 +540,7 @@ class CheckPolicy extends Model
                             $title = "CheckController actionCheckPayment modelPolicy policy number not saved";
                             Yii::warning("\n\n\n{$title}");
                             Yii::warning($model->errors);
-                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            _send_error($title, json_encode($model->errors, JSON_UNESCAPED_UNICODE));
                         } else {
                             $model->policyOrder->payment_status = PaymentTransaction::STATUS_PAYMENT_PAID;
                             if (!empty($data_result['PAYMENT_TYPE'])) {
@@ -548,21 +550,19 @@ class CheckPolicy extends Model
                                 $title = "CheckController actionCheckPayment order status not saved";
                                 Yii::warning("\n\n\n{$title}");
                                 Yii::warning($model->policyOrder->errors);
-                                _send_error($title,json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
+                                _send_error($title, json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
                             }
                         }
                         if ($model->policyOrder->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID) {
                             $response['status'] = true;
-                            $response['message'] = Yii::t('frontend','Transaction success');
+                            $response['message'] = Yii::t('frontend', 'Transaction success');
                         }
                     } elseif (!empty($data['ERROR'])) {
                         $response['ERROR'] = $data['ERROR'];
-                        $response['ERROR_MESSAGE'] = !empty($data['ERROR_MESSAGE']) ? $data['ERROR_MESSAGE'] : Yii::t('policy','Data not found by pinfl');
+                        $response['ERROR_MESSAGE'] = !empty($data['ERROR_MESSAGE']) ? $data['ERROR_MESSAGE'] : Yii::t('policy', 'Data not found by pinfl');
                     }
-
                 }
             }
-
         }
 
         return $response;
@@ -572,7 +572,7 @@ class CheckPolicy extends Model
     {
         $response = [
             'status' => false,
-            'message' => Yii::t('frontend','Transaction not found'),
+            'message' => Yii::t('frontend', 'Transaction not found'),
         ];
 
         if (!empty($model)) {
@@ -612,7 +612,7 @@ class CheckPolicy extends Model
                             $title = "CheckController actionCheckPayment modelPolicy policy number not saved";
                             Yii::warning("\n\n\n{$title}");
                             Yii::warning($model->errors);
-                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            _send_error($title, json_encode($model->errors, JSON_UNESCAPED_UNICODE));
                         } else {
                             $model->policyOrder->payment_status = PaymentTransaction::STATUS_PAYMENT_PAID;
                             if (!empty($data_result['PAYMENT_TYPE'])) {
@@ -622,21 +622,19 @@ class CheckPolicy extends Model
                                 $title = "CheckController actionCheckPayment order status not saved";
                                 Yii::warning("\n\n\n{$title}");
                                 Yii::warning($model->policyOrder->errors);
-                                _send_error($title,json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
+                                _send_error($title, json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
                             }
                         }
                         if ($model->policyOrder->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID) {
                             $response['status'] = true;
-                            $response['message'] = Yii::t('frontend','Transaction success');
+                            $response['message'] = Yii::t('frontend', 'Transaction success');
                         }
                     } elseif (!empty($data['ERROR'])) {
                         $response['ERROR'] = $data['ERROR'];
-                        $response['ERROR_MESSAGE'] = !empty($data['ERROR_MESSAGE']) ? $data['ERROR_MESSAGE'] : Yii::t('policy','Data not found by pinfl');
+                        $response['ERROR_MESSAGE'] = !empty($data['ERROR_MESSAGE']) ? $data['ERROR_MESSAGE'] : Yii::t('policy', 'Data not found by pinfl');
                     }
-
                 }
             }
-
         }
 
         return $response;
@@ -646,7 +644,7 @@ class CheckPolicy extends Model
     {
         $response = [
             'status' => false,
-            'message' => Yii::t('frontend','Transaction not found'),
+            'message' => Yii::t('frontend', 'Transaction not found'),
         ];
 
         if (!empty($model)) {
@@ -661,7 +659,7 @@ class CheckPolicy extends Model
                         $handBookService->setHeaders([
                             ['key' => 'Authorization', 'value' => $companyModel->token],
                         ]);
-                        $method = HandBookIns::METHOD_OSGO_EAI_GET_CHECK_ANKETA_STATUS.'/'.$model->ins_policy_id;
+                        $method = HandBookIns::METHOD_OSGO_EAI_GET_CHECK_ANKETA_STATUS . '/' . $model->ins_policy_id;
                         $handBookService->setMethod($method);
                     } else {
                         $handBookService->setBaseUrl(EBASE_URL_INS);
@@ -671,21 +669,21 @@ class CheckPolicy extends Model
                     $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
 
                     $data = $handBookService->sendRequestIns();
-                    if (!empty($data) && is_array($data) && !empty($data['data']['policy_number']) && strlen($data['data']['policy_number'])>4) {
+                    if (!empty($data) && is_array($data) && !empty($data['data']['policy_number']) && strlen($data['data']['policy_number']) > 4) {
                         $data_result = $data['data'];
                         if (!empty($data_result['policy_number'])) {
                             $policy_info = explodePolicyNumber($data_result['policy_number']);
                             $model->policy_series = trim($policy_info['POLICY_SERY']);
                             $model->policy_number = trim($policy_info['POLICY_NUMBER']);
                             $model->uuid_fond = !empty($data_result['external_id']) ? trim($data_result['external_id']) : $model->uuid_fond;
-                            $model->status = ($data_result['status']=='active') ? PolicyOsgo::STATUS_GIVEN : PolicyOsgo::STATUS_NEW;
+                            $model->status = ($data_result['status'] == 'active') ? PolicyOsgo::STATUS_GIVEN : PolicyOsgo::STATUS_NEW;
                         }
                         $model->ins_log = json_encode($data);
                         if (!$model->save(false)) {
                             $title = "CheckController actionCheckPayment modelPolicy policy number not saved";
                             Yii::warning("\n\n\n{$title}");
                             Yii::warning($model->errors);
-                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            _send_error($title, json_encode($model->errors, JSON_UNESCAPED_UNICODE));
                         } else {
                             $model->policyOrder->payment_status = PaymentTransaction::STATUS_PAYMENT_PAID;
                             if (!empty($data_result['PAYMENT_TYPE'])) {
@@ -695,24 +693,21 @@ class CheckPolicy extends Model
                                 $title = "CheckController actionCheckPayment order status not saved";
                                 Yii::warning("\n\n\n{$title}");
                                 Yii::warning($model->policyOrder->errors);
-                                _send_error($title,json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
+                                _send_error($title, json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
                             }
                         }
                         if ($model->policyOrder->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID) {
                             $response['status'] = true;
-                            $response['message'] = Yii::t('frontend','Transaction success');
+                            $response['message'] = Yii::t('frontend', 'Transaction success');
                         }
                     } elseif (!empty($data['error'])) {
                         $response['ERROR'] = $data['error'];
-                        $response['ERROR_MESSAGE'] = !empty($data['error']) ? $data['error'] : Yii::t('policy','Data not found by pinfl');
+                        $response['ERROR_MESSAGE'] = !empty($data['error']) ? $data['error'] : Yii::t('policy', 'Data not found by pinfl');
                     }
-
                 }
             }
-
         }
 
         return $response;
     }
-
 }
