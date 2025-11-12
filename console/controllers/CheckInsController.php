@@ -81,7 +81,7 @@ class CheckInsController extends Controller
             foreach ($models as $model) {
                 $_h_tmp = _model_encrypt($model);
 
-                Yii::$app->queue->delay(rand(1, 5))->push(new \console\jobs\CheckAnketaStatusJob([
+                Yii::$app->queue->push(new \console\jobs\CheckAnketaStatusJob([
                     'hash' => $_h_tmp,
                 ]));
             }

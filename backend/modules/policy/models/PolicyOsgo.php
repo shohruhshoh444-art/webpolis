@@ -1878,7 +1878,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 'text' => $text,
                 'parse_mode' => 'HTML'
             ], BOT_TOKENT_SALE, 'policy_buy_osgo');
-            if (empty($res['ok']) && ($res['error_code'] == 403 || $res['error_code'] == 404)) {
+            if (empty($res['ok']) && !empty($res['error_code']) && ($res['error_code'] == 403 || $res['error_code'] == 404)) {
                 $this->botUser->status = BotUser::STATUS_INACTIVE;
                 if (!$this->botUser->save(false)) {
                     _send_error('Policy botUser model saqlashda xatolik', json_encode(['error' => $this->botUser->errors], JSON_UNESCAPED_UNICODE));
