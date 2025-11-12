@@ -460,6 +460,7 @@ class OsgoController extends Controller
                     }
                     if ($flag) {
                         $transaction->commit();
+//                        $model->savePolicyOrder();
                         return $this->redirect(['osgo/approve', 'h' => _model_encrypt($model)], 301);
                     } else {
                         $session->addFlash('error', $model->errors);
