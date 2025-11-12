@@ -1066,9 +1066,8 @@ if (!function_exists('_send_error')) {
         Yii::warning($title);
         Yii::warning($message);
         Yii::warning($exception);
-        d($title);
-        d($message);
-        d($exception);
+        d(['title' => $title, 'message' => $message, 'exception' => $exception]);
+        return true;
     }
 }
 
