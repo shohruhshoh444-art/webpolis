@@ -154,7 +154,7 @@ class CheckPolicy extends Model
 
                 Yii::$app->queue->push(new \console\jobs\DownloadPolicyPdfJob([
                     'policyId' => $id_model['id'] ?? 0,
-                ]))->ttr(60)->attempts(3);
+                ]))->ttr(60)->attempts(3)->priority(100);
             }
         }
 
