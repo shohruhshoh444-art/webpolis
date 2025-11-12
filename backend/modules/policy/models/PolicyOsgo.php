@@ -1799,7 +1799,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     {
         $policy_pdf_link = null;
         $policy_number = !empty($this->fullPolicyNumber) ? $this->fullPolicyNumber : '<b>' . Yii::t('policy', 'Polis nomer topilmadi.') . '</b>';
-        $policy_link = !empty($this->uuid_fond) ? '<a href="' . $this->getDownloadPolicyPdfLocalUrl() . '">' . $policy_number . '</a>' : '<b>' . $policy_number . '</b>';
+        $policy_link = !empty($this->uuid_fond) ? '<a href="' . $this->downloadPolicyPdfLocalUrl . '">' . $policy_number . '</a>' : '<b>' . $policy_number . '</b>';
         $text = Yii::t('policy', "🌐 {website}.\n WEBPOLIS{buy_message}.\n Telefon: {phone}.\n Summasi: {amount_uzs} UZS.\n {payment_info}\n Polis: {policy}.\n Vaqti: {time}\n", [
             'website' => Yii::$app->name,
             'buy_message' => $only_bot ? '' : ' ' . Yii::t('policy', 'sotib olindi'),
@@ -1877,6 +1877,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             $text .= "\n🌐 {$full_str}";
         }
 
+        Yii::warning($text_bot_user);
         if (!$only_bot) {
             $res = sendTelegramData('sendMessage', [
                 'chat_id' => $this->bot_group_chat_id,
