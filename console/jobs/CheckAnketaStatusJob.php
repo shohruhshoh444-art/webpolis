@@ -15,9 +15,9 @@ class CheckAnketaStatusJob extends BaseObject implements JobInterface
     {
         $response = CheckPolicy::_checkPayment($this->hash);
 
-        Yii::info("QUEUE run for {$this->hash}", 'queue');
+        Yii::warning("QUEUE run for {$this->hash}", 'queue');
         if (!empty($response['status'])) {
-            Yii::info("Policy ID {$this->hash} updated successfully", 'queue');
+            Yii::warning("Policy ID {$this->hash} updated successfully", 'queue');
         }
     }
 }
