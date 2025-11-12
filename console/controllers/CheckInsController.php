@@ -81,7 +81,7 @@ class CheckInsController extends Controller
             foreach ($models as $model) {
                 $_h_tmp = _model_encrypt($model);
 
-                Yii::$app->queue->delay(rand(1, 10))->push(new \console\jobs\CheckAnketaStatusJob([
+                Yii::$app->queue->delay(rand(1, 5))->push(new \console\jobs\CheckAnketaStatusJob([
                     'hash' => $_h_tmp,
                 ]));
             }
@@ -165,17 +165,17 @@ class CheckInsController extends Controller
             ->andWhere(['>', 'created_at', $a_day_ago])
             ->all();
         $counter = 0;
-        if (!empty($models)) {
-            foreach ($models as $model) {
-                if (!empty($model->policyOrder)) {
-                    $_h_tmp = _model_encrypt($model);
-                    $response = CheckPolicy::_checkPayment($_h_tmp);
-                    if (!empty($response['status'])) {
-                        $counter++;
-                    }
-                }
-            }
-        }
+//        if (!empty($models)) {
+//            foreach ($models as $model) {
+//                if (!empty($model->policyOrder)) {
+//                    $_h_tmp = _model_encrypt($model);
+//                    $response = CheckPolicy::_checkPayment($_h_tmp);
+//                    if (!empty($response['status'])) {
+//                        $counter++;
+//                    }
+//                }
+//            }
+//        }
 
         $appName = Yii::$app->name;
         $message = "{$appName}\nCRON job worked\n{$counter} items updated\n";
