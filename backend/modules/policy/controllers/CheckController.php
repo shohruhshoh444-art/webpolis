@@ -112,7 +112,17 @@ class CheckController extends Controller
             $_h = !empty($post['h']) ? $post['h'] : '';
             $id_model = _model_decrypt($_h);
             if (!empty($id_model['id']) && !empty($id_model['formName'])) {
-                $response = CheckPolicy::_checkPayment($_h);
+                $modelClassName = 'backend\modules\policy\models\\'.$id_model['formName'];
+                $model = $modelClassName::findOne($id_model['id']);
+                /* @var $model PolicyOsgo */
+                if (!empty($model->policyOrder) && ($model->policyOrder->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID)) {
+                    $response['status'] = true;
+                    $response['message'] = Yii::t('frontend','Transaction success');
+                } else {
+                    Yii::$app->queue->priority(70)->push(new \console\jobs\CheckAnketaStatusJob([
+                        'hash' => $h,
+                    ]));
+                }
             }
 
         }
