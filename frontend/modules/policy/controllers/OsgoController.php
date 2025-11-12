@@ -467,9 +467,9 @@ class OsgoController extends Controller
                         //                        return $this->redirect(['/payment/payment/index', 'h' => _model_encrypt($model)], 301);
                     }
                 } catch (Exception $e) {
+                    $transaction->rollBack();
                     _send_error($title_error_catch, ['message' => $e->getMessage(),'line' => $e->getLine(),'file' => $e->getFile(),]);
                     $session->addFlash('error', $title_error);
-                    $transaction->rollBack();
                 }
             } else {
                 $session->addFlash('error', $model->errors);
