@@ -1016,6 +1016,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             }
         } // TODO check app region info
 
+        if (empty($this->region_id) && !empty($this->owner_region) && ($region = HandbookFondRegion::_getByInsId($this->owner_region))) {
+            $this->region_id = !empty($region->territory_id) ? $region->territory_id : $this->region_id;
+        }
+
+
     }
 
     /**
@@ -3626,11 +3631,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             return false;
         }
         $this->vehicle_gov_number = preg_replace('/\s+/', '', $this->vehicle_gov_number);
-
-        if (empty($this->region_id) && !empty($this->owner_region) && ($region = HandbookFondRegion::_getByInsId($this->owner_region))) {
-            $this->region_id = !empty($region->territory_id) ? $region->territory_id : $this->region_id;
-        }
-
 
         if ($insert && empty($this->ref_user_id)) {
 
