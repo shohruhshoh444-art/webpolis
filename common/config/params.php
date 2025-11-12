@@ -12,8 +12,8 @@ return [
     'tg.BotUrl' => "https://t.me/webpolisbot",
     'frontendUrl' => 'https://webpolis.uz',
     'watermark' => [
-        1 => 'themes/v1/pdf/1-page.jpg',
-        2 => 'themes/v1/pdf/2-page.jpg',
+        1 => '/themes/v1/pdf/1-page.jpg',
+        2 => '/themes/v1/pdf/2-page.jpg',
     ],
     'multiLanguages' => true,
 ];
