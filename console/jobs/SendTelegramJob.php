@@ -30,6 +30,8 @@ class SendTelegramJob extends BaseObject implements JobInterface
                 ->setData($this->params)
                 ->send();
 
+            set_history($base_url, [$response->data], $this->route.'_before_send',$this->params);
+
             if (empty($response->data['ok'])) {
                 Yii::warning("Telegram message not sent: " . json_encode([
                         'params' => $this->params,
