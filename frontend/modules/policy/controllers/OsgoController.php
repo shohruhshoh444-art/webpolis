@@ -470,6 +470,12 @@ class OsgoController extends Controller
                     $transaction->rollBack();
                     _send_error($title_error_catch, ['message' => $e->getMessage(),'line' => $e->getLine(),'file' => $e->getFile(),]);
                     $session->addFlash('error', $title_error);
+
+                    Yii::error([
+                        'title' => $title_error,
+                        'exception' => $e->getMessage(),
+                        'trace' => $e->getTraceAsString(),
+                    ], 'osgo_debug');
                 }
             } else {
                 $session->addFlash('error', $model->errors);
