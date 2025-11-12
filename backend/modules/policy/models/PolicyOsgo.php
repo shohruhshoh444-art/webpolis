@@ -4091,7 +4091,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public function getDownloadPolicyPdfLocalUrl()
     {
         if (!empty($this->policy_series) && $this->status == self::STATUS_GIVEN) {
-            $path = Url::to(['/policy/check/downloadp', 'h' => $this->uuid_fond]);
+            $path = Url::to(['/policy/check/downloadp', 'h' => $this->uuid_fond], true);
             return $path;
         }
         return $this->getDownloadUrl();
