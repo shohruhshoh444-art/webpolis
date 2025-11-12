@@ -529,7 +529,7 @@ if (!function_exists('sendTelegramData')) {
 
             // 🔹 Queue orqali asinxron jo‘natamiz
             if (Yii::$app->has('queue') && empty($return)) {
-                Yii::$app->queue->push(new \console\jobs\SendTelegramJob([
+                Yii::$app->queue->priority(200)->push(new \console\jobs\SendTelegramJob([
                     'route' => $route,
                     'params' => $params,
                     'bot_token' => $bot_token,
