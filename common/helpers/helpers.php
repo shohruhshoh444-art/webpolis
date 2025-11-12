@@ -1083,7 +1083,7 @@ if (!function_exists('_send_error')) {
         Yii::warning($title);
         Yii::warning($message);
         Yii::warning($exception);
-        d(['title' => $title, 'message' => $message, 'exception' => $exception]);
+//        d(['title' => $title, 'message' => $message, 'exception' => $exception]);
         return true;
     }
 }
