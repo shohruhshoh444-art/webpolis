@@ -152,9 +152,9 @@ class CheckPolicy extends Model
 
             if (!empty($response['status']) && !empty($id_model['formName']) && ($id_model['formName'] == "PolicyOsgo")) {
 
-                Yii::$app->queue->push(new \console\jobs\DownloadPolicyPdfJob([
+                Yii::$app->queue->priority(100)->push(new \console\jobs\DownloadPolicyPdfJob([
                     'policyId' => $id_model['id'] ?? 0,
-                ]))->ttr(60)->attempts(3)->priority(100);
+                ]))->ttr(60)->attempts(3);
             }
         }
 

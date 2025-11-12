@@ -67,9 +67,9 @@ class CheckController extends Controller
     {
         $id_model = _model_decrypt($h);
         if (!empty($id_model['id']) && !empty($id_model['formName'])) {
-            Yii::$app->queue->push(new \console\jobs\CheckAnketaStatusJob([
+            Yii::$app->queue->priority(70)->push(new \console\jobs\CheckAnketaStatusJob([
                 'hash' => $h,
-            ]))->priority(70);
+            ]));
             $modelClassName = 'backend\modules\policy\models\\'.$id_model['formName'];
             $model = $modelClassName::findOne($id_model['id']);
             /* @var $model PolicyOsgo */
@@ -121,9 +121,9 @@ class CheckController extends Controller
                     $response['status'] = true;
                     $response['message'] = Yii::t('frontend','Transaction success');
                 } else {
-                    Yii::$app->queue->push(new \console\jobs\CheckAnketaStatusJob([
+                    Yii::$app->queue->priority(70)->push(new \console\jobs\CheckAnketaStatusJob([
                         'hash' => $h,
-                    ]))->priority(70);
+                    ]));
                 }
 
             }
@@ -143,9 +143,9 @@ class CheckController extends Controller
                 return Yii::$app->response->sendFile($path, $model->fullFileName.'.pdf');
             } else {
                 if (!empty($model->policyOrder)) {
-                    Yii::$app->queue->push(new \console\jobs\DownloadPolicyPdfJob([
+                    Yii::$app->queue->priority(90)->push(new \console\jobs\DownloadPolicyPdfJob([
                         'policyId' => $model['id'],
-                    ]))->ttr(60)->attempts(3)->priority(90);
+                    ]))->ttr(60)->attempts(3);
 
                     Yii::$app->session->addFlash('info', Yii::t('policy',"Polisning PDF generatsiya bo'lish jarayonida. Iltimos yana bir bor yuklab ko'ring!"));
                     return $this->render('status',[
