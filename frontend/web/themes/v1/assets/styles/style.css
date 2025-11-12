@@ -298,6 +298,10 @@ a {
     left: 35px;
 }
 
+.calculate-bg{
+    background: linear-gradient(0deg, var(--bg-gradient-pink), transparent);
+}
+
 .kalkulator-polis {
     background: white;
     display: flex;
