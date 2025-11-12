@@ -1878,7 +1878,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 'text' => $text,
                 'parse_mode' => 'HTML'
             ], BOT_TOKENT_SALE, 'policy_buy_osgo');
-            if (empty($res['ok']) && ($res['error_code'] == 403 || $res['error_code'] == 404)) {
+            if (empty($res['ok']) && !empty($res['error_code']) && ($res['error_code'] == 403 || $res['error_code'] == 404)) {
                 $this->botUser->status = BotUser::STATUS_INACTIVE;
                 if (!$this->botUser->save(false)) {
                     _send_error('Policy botUser model saqlashda xatolik', json_encode(['error' => $this->botUser->errors], JSON_UNESCAPED_UNICODE));
@@ -2276,6 +2276,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
         $handBookService->setMethod(HandBookIns::METHOD_OSGO_NEO_POST_CREATE_ANKETA);
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+        $handBookService->setTimeout(HandBookIns::HTTP_CLIENT_TIMEOUT_MAX);
         if (!empty($data)) {
             $handBookService->setParams($data);
             $data = $handBookService->sendRequestIns();
@@ -3462,6 +3463,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
         $handBookService->setMethod(HandBookIns::METHOD_OSGO_EAI_POST_CREATE_ANKETA);
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+        $handBookService->setTimeout(HandBookIns::HTTP_CLIENT_TIMEOUT_MAX);
         if (!empty($data)) {
 //            dd($handBookService);
             $handBookService->setParams($data);
@@ -3949,6 +3951,27 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         return $this->downloadPolicyFondUrlView;
     }
 
+
+    /**
+     * @return string
+     * @throws \yii\base\Exception
+     */
+    public function getDownloadedPolicyPdf()
+    {
+        $h = str_replace(' ', '-', $this->fullFileName);
+        $folder = self::UPLOAD_POLICY_FOLDER;
+        $ext = self::UPLOAD_POLICY_EXT;
+        $generateName = $h . ".{$ext}";
+        $path = Yii::getAlias('@uploadsPath') . $folder . $generateName;
+
+        // 1. Agar fayl allaqachon mavjud bo‘lsa, to‘g‘ridan-to‘g‘ri qaytar
+        if (is_file($path) && filesize($path) > 1) {
+            return $path;
+        }
+
+        return null;
+    }
+
     /**
      * @return string
      * @throws \yii\base\Exception
@@ -3974,13 +3997,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'id' => $this->uuid_fond
         ];
         $baseUrl .= "?" . http_build_query($params);
-//            $path = $baseUrl;
-//            return $path;
 
         // 3. Faqat bitta HTTP so‘rov qilish
         $context = stream_context_create([
             'http' => [
-                'timeout' => 30 // tarmoq sekin bo‘lsa kutishni cheklash
+                'timeout' => 25 // tarmoq sekin bo‘lsa kutishni cheklash
             ]
         ]);
 
@@ -4016,7 +4037,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
                 // Agar mavjud bo'lsa o'ziga mos watermark, bo'lmasa defaultini oladi
                 $watermarkImage = Yii::$app->params['watermark'][$i] ?? Yii::$app->params['watermark'][2];
-                Yii::warning($watermarkImage);
                 // Har bir sahifaga alohida watermark rasm qo‘yish
                 if (!empty($watermarkImage)) {
                     if ($i == 1) {

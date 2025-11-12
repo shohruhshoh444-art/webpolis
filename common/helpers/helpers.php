@@ -513,41 +513,58 @@ if (!function_exists('set_history')) {
     }
 }
 
+
 if (!function_exists('sendTelegramData')) {
     /**
      * @param string $route
      * @param array $params
      * @param string $method
      */
-    function sendTelegramData($route = '', $params = [], $bot_token = BOT_TOKENT_SALE, $method = 'POST')
+    function sendTelegramData($route = '', $params = [], $bot_token = BOT_TOKENT_SALE, $method = 'POST', $return = false)
     {
-        $base_url = 'https://api.telegram.org/bot' . $bot_token . '/' . $route;
+        try {
+            $base_url = 'https://api.telegram.org/bot' . $bot_token . '/' . $route;
 
-        //        set_history($base_url, [], $method.'_before_send',$params);
+            // 🔹 Queue orqali asinxron jo‘natamiz
+            if (Yii::$app->has('queue') && empty($return)) {
+                Yii::$app->queue->push(new \console\jobs\SendTelegramJob([
+                    'route' => $route,
+                    'params' => $params,
+                    'bot_token' => $bot_token,
+                ]));
+            } else {
 
-        $client = new Client(['baseUrl' => $base_url]);
+                $client = new Client(['baseUrl' => $base_url]);
 
-        $request = $client->createRequest()
-            ->setFormat(Client::FORMAT_JSON)
-            ->setMethod('POST')
-            ->addHeaders([
-                'Content-type' => 'application/json',
-                'Accept' => 'application/json',
-            ])
-            ->setData($params);
+                $request = $client->createRequest()
+                    ->setFormat(Client::FORMAT_JSON)
+                    ->setMethod('POST')
+                    ->addHeaders([
+                        'Content-type' => 'application/json',
+                        'Accept' => 'application/json',
+                    ])
+                    ->setData($params);
 
-        $response = $request->send();
+                $response = $request->send();
 
-        if (empty($response->data['ok'])) {
-            _send_error('sendTelegramData not Send message', json_encode(['params' => $params, 'response' => $response->data]));
-            if (LOG_DEBUG_SITE) {
-                Yii::warning("\n\n\nsendTelegramData not Send message");
-                Yii::warning($params);
-                Yii::warning($response->data);
+                if (empty($response->data['ok'])) {
+                    _send_error('sendTelegramData not Send message', json_encode(['params' => $params, 'response' => $response->data]));
+                    if (LOG_DEBUG_SITE) {
+                        Yii::warning("\n\n\nsendTelegramData not Send message");
+                        Yii::warning($params);
+                        Yii::warning($response->data);
+                    }
+                }
+                //        set_history($request, $response->data, $method.'_after_send', $params);
+                return $response->data;
             }
+
+        } catch (\Throwable $e) {
+            Yii::error("sendTelegramData queue error: " . $e->getMessage(), 'queue');
         }
-        //        set_history($request, $response->data, $method.'_after_send', $params);
-        return $response->data;
+
+        // Faqat Queue ishlaganda hech narsa qaytarmaydi
+        return true;
     }
 }
 
@@ -1062,63 +1079,12 @@ if (!function_exists('_send_error')) {
 
     function _send_error($title, $message, $exception = [], $app = null)
     {
-        $blackWords = ['YandexBot', 'TwitterBot', 'apple-touch-icon', 'e-bazar.uz', '/mp/page/service_center', '/category/95ed', '/frontend/web/uploads/', '/themes/mp/assets/fonts/'];
-        $userAgent = ((Yii::$app->id != 'app-console') && !empty(Yii::$app->request->userAgent)) ? Yii::$app->request->userAgent : null;
-        $url = ((Yii::$app->id != 'app-console') && !empty(Yii::$app->request->absoluteUrl)) ? Yii::$app->request->absoluteUrl : null;
-        $referrer = ((Yii::$app->id != 'app-console') && !empty(Yii::$app->request->referrer)) ? Yii::$app->request->referrer : null;
-        $noNeedError = false;
-        foreach ($blackWords as $blackWord) {
-            $str_tmp = $array = array($userAgent, $url, $referrer);
-            $str_tmp = implode(',', $str_tmp);
-            $blackWord_ar = explode($blackWord, $str_tmp);
-            if (count($blackWord_ar) >= 2) {
-                $noNeedError = true;
-            }
-        }
-        if (!$noNeedError) {
-
-            $dateFormat = "D d M Y H:i:s";
-            $date = date($dateFormat);
-
-            $query = ((Yii::$app->id != 'app-console') && !empty(Yii::$app->request->queryParams)) ? Yii::$app->request->queryParams : null;
-            $app_id = Yii::$app->controller->module->id;
-
-            $userIP = ((Yii::$app->id != 'app-console') && !empty(Yii::$app->request->userIP)) ? Yii::$app->request->userIP : null;
-            $userHost = ((Yii::$app->id != 'app-console') && !empty(Yii::$app->request->userHost)) ? Yii::$app->request->userHost : null;
-            $method = ((Yii::$app->id != 'app-console') && !empty(Yii::$app->request->method)) ? Yii::$app->request->method : null;
-
-            $app_name = Yii::$app->name;
-            $message_ = "<b>{$app_name}</b>";
-            $message_ .= "<b>{$title}</b>: in <b>{$app_id}</b> on <b>{$date}</b>\n";
-            $message_ .= '<a href="' . $url . '">' . $url . '</a>' . "\n";
-            $message_ .= "<pre>{$message}</pre>\n";
-            $message_ .= '<pre>' . jsonPrettyPrint($exception) . '</pre>' . "\n";
-            $message_ .= '<pre>' . jsonPrettyPrint($query) . '</pre>' . "\n";
-
-            if ((Yii::$app->id != 'app-console') && !empty(Yii::$app->user->identity['id'])) {
-                $user_id = Yii::$app->user->identity['id'];
-                $user_name = Yii::$app->user->identity['username'];
-                $user_info = "<i>id:</i> <b>{$user_id}</b> <i>username:</i> <b>{$user_name}</b>\n";
-            } else {
-                $user_info = "<b>Guest</b>\n";
-            }
-            $message_ .= "\nUser: " . $user_info;
-            if ($referrer) {
-                $message_ .= "Referrer: " . '<a href="' . $referrer . '">' . $referrer . '</a>' . "\n";
-            }
-            $message_ .= "Method: <pre>{$method}</pre>" . "\n";
-            $message_ .= "userAgent: <pre>{$userAgent}</pre>" . "\n";
-            $message_ .= "userIP: <pre>{$userIP}</pre>" . "\n";
-            if ($userHost) {
-                $message_ .= "userHost: <pre>{$userHost}</pre>" . "\n";
-            }
-
-            sendTelegramData('sendMessage', [
-                'chat_id' => CHAT_ID_ME,
-                'text' => $message_,
-                'parse_mode' => 'HTML'
-            ]);
-        }
+        Yii::warning("\n\n_send_error\n\n");
+        Yii::warning($title);
+        Yii::warning($message);
+        Yii::warning($exception);
+        d(['title' => $title, 'message' => $message, 'exception' => $exception]);
+        return true;
     }
 }
 

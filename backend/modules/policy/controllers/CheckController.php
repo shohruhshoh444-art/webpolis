@@ -126,9 +126,19 @@ class CheckController extends Controller
         if (!empty($h)) {
 
             $model = PolicyOsgo::findOne(['uuid_fond' => $h]);
-            if (($path = $model->getDownloadPolicyPdf())) {
+            if (($path = $model->getDownloadedPolicyPdf())) {
                 return Yii::$app->response->sendFile($path, $model->fullFileName.'.pdf');
             } else {
+                if (!empty($model->policyOrder)) {
+                    Yii::$app->queue->push(new \console\jobs\DownloadPolicyPdfJob([
+                        'policyId' => $model['id'],
+                    ]))->ttr(60)->attempts(3)->priority(90);
+                    Yii::$app->session->addFlash('info', Yii::t('policy',"Polisning PDF generatsiya bo'lish jarayonida. Iltimos yana bir bor yuklab ko'ring!"));
+                    return $this->render('status',[
+                        'model' => $model,
+                        'h' => $h,
+                    ]);
+                }
                 throw new \yii\web\NotFoundHttpException(Yii::t('policy','Policy is not found!'));
             }
         }
