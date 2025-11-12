@@ -525,6 +525,8 @@ if (!function_exists('sendTelegramData')) {
         try {
             $base_url = 'https://api.telegram.org/bot' . $bot_token . '/' . $route;
 
+            set_history($base_url, [], $method.'_before_send_tg',$params);
+
             // 🔹 Queue orqali asinxron jo‘natamiz
             if (Yii::$app->has('queue') && empty($return)) {
                 Yii::$app->queue->push(new \console\jobs\SendTelegramJob([
