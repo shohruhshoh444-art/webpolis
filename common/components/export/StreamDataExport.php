@@ -37,7 +37,7 @@ class StreamDataExport
         foreach ($dataReader as $row) { // 1,000-row buffered fetch
             $exportRow = [];
             foreach ($columns as $column) {
-                if (is_array($column) && empty($column['visible'])) {
+                if (is_array($column) && isset($column['visible']) && !$column['visible']) {
                     continue;
                 }
 
@@ -72,13 +72,13 @@ class StreamDataExport
 
     /**
      * @param array $columns
-     * @return \OpenSpout\Writer\Common\Entity\Row
+     * @return \OpenSpout\Common\Entity\Row
      */
     private static function createHeaderRow(array $columns): \OpenSpout\Common\Entity\Row
     {
         $headerValues = [];
         foreach ($columns as $column) {
-            if (is_array($column) && empty($column['visible'])) {
+            if (is_array($column) && isset($column['visible']) && !$column['visible']) {
                 continue;
             }
             $headerValues[] = self::getHeaderValue($column);
@@ -116,11 +116,11 @@ class StreamDataExport
         }
 
         if (is_array($column) && isset($column['attribute'])) {
-            return $model->{$column['attribute']};
+            return $model[$column['attribute']] ?? '';
         }
 
         if (is_string($column)) {
-            return $model->{$column};
+            return $model[$column] ?? '';
         }
 
         return '';
