@@ -307,7 +307,7 @@ a {
     transform: translateY(-110px);
     box-shadow: var(--shadow-main);
     width: 1186px;
-    margin-top: 48px;
+    margin-top: 150px;
 }
 
 .kalkulator-title {
@@ -1202,9 +1202,9 @@ a {
         display: none;
     }
 
-    .kalkulator-polis {
+    /* .kalkulator-polis {
         transform: translateY(-50px);
-    }
+    } */
 
     .kalkulator-input input {
         width: 160px !important;
@@ -1355,9 +1355,9 @@ a {
         width: 100%;
     }
 
-    .kalkulator-polis {
+    /* .kalkulator-polis {
         transform: translateY(-50px);
-    }
+    } */
 
     .flex-columns {
         flex-direction: column;

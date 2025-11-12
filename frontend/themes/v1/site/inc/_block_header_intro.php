@@ -12,7 +12,7 @@ use yii\helpers\Url;
 
 ?>
 <!--====================| INTRO |====================-->
-<div class="header-bg">
+<div class="header-bg d-none">
     <div class="container-lg position-relative container-fluid d-xl-flex justify-content-center" id="menu-icon">
         <div id="carouselExampleSlidesOnly" class="carousel slide" data-bs-ride="carousel">
             <div class="carousel-indicators d-flex align-items-center">
