@@ -1028,6 +1028,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             }
         } // TODO check app region info
 
+        if (empty($this->region_id) && !empty($this->owner_region) && ($region = HandbookFondRegion::_getByInsId($this->owner_region))) {
+            $this->region_id = !empty($region->territory_id) ? $region->territory_id : $this->region_id;
+        }
+
+
     }
 
     /**
@@ -1806,7 +1811,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     {
         $policy_pdf_link = null;
         $policy_number = !empty($this->fullPolicyNumber) ? $this->fullPolicyNumber : '<b>' . Yii::t('policy', 'Polis nomer topilmadi.') . '</b>';
-        $policy_link = !empty($this->uuid_fond) ? '<a href="' . $this->downloadPolicyFondUrl . '?id=' . $this->uuid_fond . '">' . $policy_number . '</a>' : '<b>' . $policy_number . '</b>';
+        $policy_link = !empty($this->uuid_fond) ? '<a href="' . $this->downloadPolicyPdfLocalUrl . '">' . $policy_number . '</a>' : '<b>' . $policy_number . '</b>';
         $text = Yii::t('policy', "🌐 {website}.\n WEBPOLIS{buy_message}.\n Telefon: {phone}.\n Summasi: {amount_uzs} UZS.\n {payment_info}\n Polis: {policy}.\n Vaqti: {time}\n", [
             'website' => Yii::$app->name,
             'buy_message' => $only_bot ? '' : ' ' . Yii::t('policy', 'sotib olindi'),
@@ -1884,6 +1889,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             $text .= "\n🌐 {$full_str}";
         }
 
+        Yii::warning($text_bot_user);
         if (!$only_bot) {
             $res = sendTelegramData('sendMessage', [
                 'chat_id' => $this->bot_group_chat_id,
@@ -3639,11 +3645,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
         $this->vehicle_gov_number = preg_replace('/\s+/', '', $this->vehicle_gov_number);
 
-        if (empty($this->region_id) && !empty($this->owner_region) && ($region = HandbookFondRegion::_getByInsId($this->owner_region))) {
-            $this->region_id = !empty($region->territory_id) ? $region->territory_id : $this->region_id;
-        }
-
-
         if ($insert && empty($this->ref_user_id)) {
 
             // REFERRAL USERNI ANIQLASH
@@ -3674,7 +3675,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public function afterSave($insert, $changedAttributes)
     {
         parent::afterSave($insert, $changedAttributes);
-        return $this->savePolicyOrder();
+        $this->savePolicyOrder();
+        return true;
     }
 
     public function savePolicyOrder($force = false)
@@ -3734,7 +3736,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             }
 
 
-            if (!$model->save()) {
+            if (!$model->save(false)) {
                 $title = 'Policy osgo order save error';
                 _send_error($title, json_encode(['error' => $model->errors], JSON_UNESCAPED_UNICODE));
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
@@ -3774,7 +3776,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             }
 
 
-            if (!$model->save()) {
+            if (!$model->save(false)) {
                 $title = 'Policy osgo order save error';
                 _send_error($title, json_encode(['error' => $model->errors], JSON_UNESCAPED_UNICODE));
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
@@ -3800,6 +3802,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         //            Yii::warning($this->policyOrder->attributes);
         //            Yii::warning("\n\n\n$force\n\n");
         //        }
+        Yii::warning([
+            'user_id' => $user_id,
+            'parent_user_id' => $parent_user_id,
+        ], 'policy_order_debug');
+
         return true;
     }
 
@@ -4096,7 +4103,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public function getDownloadPolicyPdfLocalUrl()
     {
         if (!empty($this->policy_series) && $this->status == self::STATUS_GIVEN) {
-            $path = Url::to(['/policy/check/downloadp', 'h' => $this->uuid_fond]);
+            $path = Url::to(['/policy/check/downloadp', 'h' => $this->uuid_fond], 'https');
             return $path;
         }
         return $this->getDownloadUrl();

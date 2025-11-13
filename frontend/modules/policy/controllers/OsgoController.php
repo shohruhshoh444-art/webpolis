@@ -460,16 +460,22 @@ class OsgoController extends Controller
                     }
                     if ($flag) {
                         $transaction->commit();
+//                        $model->savePolicyOrder();
                         return $this->redirect(['osgo/approve', 'h' => _model_encrypt($model)], 301);
                     } else {
                         $session->addFlash('error', $model->errors);
-                        dd($model->errors);
                         //                        return $this->redirect(['/payment/payment/index', 'h' => _model_encrypt($model)], 301);
                     }
                 } catch (Exception $e) {
-                    _send_error($title_error_catch, $e->getMessage());
-                    $session->addFlash('error', $title_error);
                     $transaction->rollBack();
+                    _send_error($title_error_catch, ['message' => $e->getMessage(),'line' => $e->getLine(),'file' => $e->getFile(),]);
+                    $session->addFlash('error', $title_error);
+
+                    Yii::error([
+                        'title' => $title_error,
+                        'exception' => $e->getMessage(),
+                        'trace' => $e->getTraceAsString(),
+                    ], 'osgo_debug');
                 }
             } else {
                 $session->addFlash('error', $model->errors);
