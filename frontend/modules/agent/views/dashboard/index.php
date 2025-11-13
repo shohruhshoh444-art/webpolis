@@ -28,7 +28,7 @@ use yii\web\View;
  * @var $granularity string
  */
 
-$this->title = Yii::t('menu_items', 'Report');
+$this->title = !empty($role_name) ? Yii::t('menu_items', 'Report') : Yii::t('menu_items', 'Dashboard');
 $this->params['customer'] = true;
 $this->params['breadcrumbs'][] = $this->title;
 
@@ -590,6 +590,9 @@ $unreadCount = count($user->getNotifications(true));
 ?>
 
 <!-- Page Header -->
+<?php if (!empty($role_name)):?>
+
+<?php endif; ?>
 <div class="mt-md-4 mt-2">
     <div class="report-header d-flex justify-content-between">
         <div>
