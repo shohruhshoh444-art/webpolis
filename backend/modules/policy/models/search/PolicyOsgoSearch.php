@@ -31,7 +31,7 @@ class PolicyOsgoSearch extends PolicyOsgo
             [['start_date', 'end_date', 'policy_series', 'policy_number', 'owner_orgname', 'owner_first_name', 'owner_last_name', 'owner_middle_name', 'owner_birthday', 'owner_pinfl', 'owner_inn', 'owner_pass_sery', 'owner_pass_num', 'owner_pass_issued_by', 'owner_pass_issue_date', 'owner_region', 'owner_district', 'app_first_name', 'app_last_name', 'app_middle_name', 'app_birthday', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_pass_issued_by', 'app_pass_issue_date', 'app_phone', 'app_email', 'app_region', 'app_district', 'app_address', 'app_gender', 'vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'tech_pass_issue_date', 'vehicle_model_name', 'vehicle_body_number', 'vehicle_engine_number', 'source', 'uuid_fond', 'ins_log'], 'safe'],
             [['amount_uzs', 'amount_usd'], 'number'],
             [['owner_is_driver', 'owner_is_applicant'], 'boolean'],
-            [['created_at', 'updated_at', 'created_date', 'company_id', 'dateRange', ], 'safe'],
+            [['created_at', 'updated_at', 'created_date', 'company_id', 'dateRange',], 'safe'],
             [['payment_type', 'payment_status'], 'safe'],
         ];
     }
@@ -52,13 +52,15 @@ class PolicyOsgoSearch extends PolicyOsgo
      *
      * @return ActiveDataProvider
      */
-    public function search($params,$productType = 'osgo')
+    public function search($params, $productType = 'osgo', $returnQuery = false, $useAliases = false)
     {
-        $query = PolicyOsgo::find()->andWhere(['product_type' => $productType]);
-        $null = new Expression('NULL');
+        $query = PolicyOsgo::find()
+            ->andWhere(['product_type' => $productType]);
+        $tableAlias = $useAliases ? 'policy' : 'policy_osgo';
+        $orderAlias = $useAliases ? 'po' : 'policy_order';
 
         if (!\Yii::$app->user->can('accessAdministrator')) {
-            $query->andWhere(['!=', 'policy_osgo.status', self::STATUS_DELETED]);
+            $query->andWhere(['!=', $tableAlias . '.status', self::STATUS_DELETED]);
         }
         $currentUserId = Yii::$app->user->id;
         $currentUserRole = User::getRoleName($currentUserId);
@@ -71,30 +73,30 @@ class PolicyOsgoSearch extends PolicyOsgo
 
             $query->andWhere([
                 'or',
-                ['policy_osgo.created_by' => $currentUserId],
-                ['policy_osgo.created_by' => $subAgentIds]
+                [$tableAlias . '.created_by' => $currentUserId],
+                [$tableAlias . '.created_by' => $subAgentIds]
             ]);
         } elseif ($currentUserRole === User::USER_ROLE_AGENT) {
-            $query->andWhere(['policy_osgo.created_by' => $currentUserId]);
+            $query->andWhere([$tableAlias . '.created_by' => $currentUserId]);
         }
         // add conditions that should always apply here
         $query->joinWith(['policyOrder']);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
-            'sort'=> ['defaultOrder' => ['id' => SORT_DESC]],
+            'sort' => ['defaultOrder' => ['id' => SORT_DESC]],
         ]);
 
         // Lets do the same with country now
         $dataProvider->sort->attributes['payment_type'] = [
-            'asc' => ['policy_order.payment_type' => SORT_ASC],
-            'desc' => ['policy_order.payment_type' => SORT_DESC],
+            'asc' => [$orderAlias . '.payment_type' => SORT_ASC],
+            'desc' => [$orderAlias . '.payment_type' => SORT_DESC],
         ];
 
         // Lets do the same with country now
         $dataProvider->sort->attributes['payment_status'] = [
-            'asc' => ['policy_order.payment_status' => SORT_ASC],
-            'desc' => ['policy_order.payment_status' => SORT_DESC],
+            'asc' => [$orderAlias . '.payment_status' => SORT_ASC],
+            'desc' => [$orderAlias . '.payment_status' => SORT_DESC],
         ];
 
         $this->load($params);
@@ -124,37 +126,40 @@ class PolicyOsgoSearch extends PolicyOsgo
 
                 $query->andWhere([
                     'or',
-                    ['policy_osgo.created_by' => $this->created_by], // O‘zi yaratganlar
-                    ['policy_osgo.created_by' => $subAgentIds] // Uning sub-agentlari yaratganlar
+                    [$tableAlias . '.created_by' => $this->created_by], // O‘zi yaratganlar
+                    [$tableAlias . 'policy_osgo.created_by' => $subAgentIds] // Uning sub-agentlari yaratganlar
                 ]);
 
                 // Agar `sub_agent` filteri ham tanlangan bo‘lsa, faqat shu sub_agent ma’lumotlarini olib kelamiz
                 if ($this->sub_agent && ($user_sub_agent = User::findOne(['username' => $this->sub_agent]))) {
-                    $query->andWhere(['policy_osgo.created_by' => $user_sub_agent->id]);
+                    $query->andWhere([$tableAlias . '.created_by' => $user_sub_agent->id]);
                 }
             } else {
                 // Agar user agent bo‘lmasa, faqat `created_by` bo‘yicha filtr
-                $query->andWhere(['policy_osgo.created_by' => $this->created_by]);
+                $query->andWhere([$tableAlias . '.created_by' => $this->created_by]);
             }
         } elseif ($this->sub_agent && ($user_sub_agent = User::findOne(['username' => $this->sub_agent]))) {
-                $query->andWhere(['policy_osgo.created_by' => $user_sub_agent->id]);
-            }
+            $query->andWhere([$tableAlias . '.created_by' => $user_sub_agent->id]);
+        }
 
         if (!empty($this->dateRange)) {
             list($this->pickerStartDate, $this->pickerEndDate) = explode(Yii::t('app', ' dan '), $this->dateRange);
             $query->andFilterWhere([
-                'between', "policy_order.created_at", strtotime($this->pickerStartDate . ' 00:00:00'), strtotime($this->pickerEndDate . ' 23:59:59')
+                'between',
+                $orderAlias . ".created_at",
+                strtotime($this->pickerStartDate . ' 00:00:00'),
+                strtotime($this->pickerEndDate . ' 23:59:59')
             ]);
         }
 
         // grid filtering conditions
         $query->andFilterWhere([
-            'policy_osgo.id' => $this->id,
+            $tableAlias . '.id' => $this->id,
             'start_date' => $this->start_date,
             'end_date' => $this->end_date,
             'amount_uzs' => $this->amount_uzs,
             'amount_usd' => $this->amount_usd,
-            'policy_osgo.company_id' => $this->company_id,
+            $tableAlias . '.company_id' => $this->company_id,
             'region_id' => $this->region_id,
             'period_id' => $this->period_id,
             'driver_limit_id' => $this->driver_limit_id,
@@ -176,13 +181,13 @@ class PolicyOsgoSearch extends PolicyOsgo
             'vehicle_issue_year' => $this->vehicle_issue_year,
             'ins_anketa_id' => $this->ins_anketa_id,
             'ins_policy_id' => $this->ins_policy_id,
-            'policy_osgo.status' => $this->status,
-            'policy_osgo.updated_by' => $this->updated_by,
+            $tableAlias . '.status' => $this->status,
+            $tableAlias . '.updated_by' => $this->updated_by,
         ])
-            ->andFilterWhere(["to_timestamp(policy_order.created_at)::date" => $this->created_at])
+            ->andFilterWhere(["to_timestamp($orderAlias.created_at)::date" => $this->created_at])
             ->andFilterWhere([
-                'policy_order.payment_type' => $this->payment_type,
-                'policy_order.payment_status' => $this->payment_status,
+                "$orderAlias.payment_type" => $this->payment_type,
+                "$orderAlias.payment_status" => $this->payment_status,
             ]);
 
         $query->andFilterWhere(['ilike', 'policy_series', $this->policy_series])
@@ -222,7 +227,10 @@ class PolicyOsgoSearch extends PolicyOsgo
             ->andFilterWhere(['ilike', 'ins_log', $this->ins_log])
             ->andFilterWhere(['ilike', 'created_date', $this->created_date]);
 
-        return $dataProvider;
+        if ($returnQuery) {
+            return $query;
+        }
 
+        return $dataProvider;
     }
 }
