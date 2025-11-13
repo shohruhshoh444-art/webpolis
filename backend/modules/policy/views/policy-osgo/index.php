@@ -430,65 +430,65 @@ $gridColumns = [
 
                         <?php $controller_name = Yii::$app->controller->id; ?>
                         <?php $report_name = 'Report_osago_' . '_' . $searchModel->dateRange; ?>
-                            <?php echo ExportMenu::widget([
-                                'dataProvider' => $dataProvider,
-                                'bsVersion' => '3.x',
-                                'asDropdown' => false,
-                                'columns' => $gridColumns,
-                                'filename' => $report_name,
-                                'exportConfig' => [
-                                    ExportMenu::FORMAT_HTML => false,
-                                    ExportMenu::FORMAT_TEXT => false,
-                                    ExportMenu::FORMAT_PDF => false,
-                                    ExportMenu::FORMAT_CSV => false,
-                                    ExportMenu::FORMAT_EXCEL => false,
-                                    ExportMenu::FORMAT_EXCEL_X => [
-                                        'label' => '<i class="fa fa-download"></i>&nbsp&nbsp&nbsp' . Yii::t('policy', 'Yuklab olish'),
-                                        'icon' => 'file-code-o',
-                                        'iconOptions' => ['class' => 'text-danger'],
-                                        'linkOptions' => [
-                                            'class' => 'btn btn-danger disabled',
-                                            'target' => '_blank'
-                                        ],
-                                        'alertMsg' => 'The export file will be generated for download.',
-                                        'showConfirmAlert' => false,
-                                        //                                        'batchSize' => PolicyOsgo::EXCEL_BATCH_SIZE, // Har n ta yozuvda alohida yuklab olish
-                                    ]
-                                ],
-                            ]); ?>
-                        </div>
+                        <?php echo ExportMenu::widget([
+                            'dataProvider' => $dataProvider,
+                            'bsVersion' => '3.x',
+                            'asDropdown' => false,
+                            'columns' => $gridColumns,
+                            'filename' => $report_name,
+                            'exportConfig' => [
+                                ExportMenu::FORMAT_HTML => false,
+                                ExportMenu::FORMAT_TEXT => false,
+                                ExportMenu::FORMAT_PDF => false,
+                                ExportMenu::FORMAT_CSV => false,
+                                ExportMenu::FORMAT_EXCEL => false,
+                                ExportMenu::FORMAT_EXCEL_X => [
+                                    'label' => '<i class="fa fa-download"></i>&nbsp&nbsp&nbsp' . Yii::t('policy', 'Yuklab olish'),
+                                    'icon' => 'file-code-o',
+                                    'iconOptions' => ['class' => 'text-danger'],
+                                    'linkOptions' => [
+                                        'class' => 'btn btn-danger disabled',
+                                        'target' => '_blank'
+                                    ],
+                                    'alertMsg' => 'The export file will be generated for download.',
+                                    'showConfirmAlert' => false,
+                                    //                                        'batchSize' => PolicyOsgo::EXCEL_BATCH_SIZE, // Har n ta yozuvda alohida yuklab olish
+                                ]
+                            ],
+                        ]); ?>
+                    </div>
 
-                        <div class="action-buttons" style="margin-top: 10px;">
-                            <div class="btn-group">
-                                <button type="button" class="btn btn-info dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    Export large data
-                                </button>
-                                <div class="dropdown-menu">
-                                    <?= Html::a('XLSX', Url::current(['export-large', 'format' => 'xlsx']), ['class' => 'dropdown-item']) ?>
-                                    <?= Html::a('CSV', Url::current(['export-large', 'format' => 'csv']), ['class' => 'dropdown-item']) ?>
-                                </div>
+                    <div class="action-buttons" style="margin-top: 10px;">
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-info dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <?= Yii::t('policy', 'Yuklab olish') ?>
+                            </button>
+                            <div class="dropdown-menu">
+                                <?= Html::a('XLSX', Url::current(['export-large', 'format' => 'xlsx']), ['class' => 'dropdown-item']) ?>
+                                <?= Html::a('CSV', Url::current(['export-large', 'format' => 'csv']), ['class' => 'dropdown-item']) ?>
                             </div>
                         </div>
-
                     </div>
 
                 </div>
+
             </div>
         </div>
     </div>
+</div>
 
-    <?php // echo $this->render('_search', ['model' => $searchModel]); 
-    ?>
+<?php // echo $this->render('_search', ['model' => $searchModel]); 
+?>
 
 
-    <div class="table-responsive">
-        <?= GridView::widget([
-            'dataProvider' => $dataProvider,
-            'filterModel' => $searchModel,
-            'columns' => $gridColumns,
-        ]); ?>
+<div class="table-responsive">
+    <?= GridView::widget([
+        'dataProvider' => $dataProvider,
+        'filterModel' => $searchModel,
+        'columns' => $gridColumns,
+    ]); ?>
 
-    </div>
+</div>
 
 </div>
 <style>
