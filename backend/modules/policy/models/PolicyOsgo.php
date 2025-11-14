@@ -3855,7 +3855,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      * Status Name
      * @return string
      */
-    public static function getStatusName($status)
+    public function getStatusName()
     {
         $array = [
             self::STATUS_NEW => '<span class="text-bold text-warning">' . self::getStatusArray(self::STATUS_NEW) . '</span>',
@@ -3867,7 +3867,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             $array[self::STATUS_DELETED] = '<span class="text-bold text-red">' . self::getStatusArray(self::STATUS_DELETED) . '</span>';
         }
 
-        return isset($array[$status]) ? $array[$status] : $status;
+        return isset($array[$this->status]) ? $array[$this->status] : $this->status;
     }
 
 
