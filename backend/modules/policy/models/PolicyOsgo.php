@@ -557,9 +557,14 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
 
         if ($this->checkVehicleDataAuto()) {
-            $message = $providerOut['ERROR_MESSAGE'] ?? Yii::t('frontend', 'Проверьте еще раз');
+            if (!empty($providerOut['ERROR']) && $providerOut['ERROR'] == 404) {
+                $message = Yii::t('policy', 'Kiritilgan ma‘lumotlar bo‘yicha natija topilmadi. Iltimos ma‘lumotlarni qaytadan tekshiring!');
+            } else {
+                $message = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+            }
+            Yii::$app->session->addFlash('error', $message);
             if ($attribute == 'vehicle_gov_number') {
-                $this->addError($attribute, $message);
+                $this->addError($attribute, ' ');
             } else {
                 $this->addError($attribute, Yii::t('frontend', 'Проверьте еще раз'));
             }

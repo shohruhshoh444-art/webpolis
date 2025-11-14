@@ -31,7 +31,7 @@ use yii2mod\notify\BootstrapNotify;
                     <?php if (!empty($this->title)): ?>
                         <h1 class="main-title mt-3 text-center <?= !empty($this->params['customer']) ? 'd-none' : ''; ?>"><?= $this->title ?></h1>
                     <?php endif; ?>
-                    <?= CustomAlert::widget() ?>
+                    <?= \lavrentiev\widgets\toastr\NotificationFlash::widget() ?>
                     <?= $content ?>
                 </div>
 
@@ -40,7 +40,7 @@ use yii2mod\notify\BootstrapNotify;
                 ['class' => 'header-nav-logo', 'alt' => 'logo']),
                 [Yii::$app->homeUrl],
                 ['class' => 'd-flex align-items-center justify-content-center column-gap-2 mb-3']) ?>
-            <?= CustomAlert::widget() ?>
+            <?= \lavrentiev\widgets\toastr\NotificationFlash::widget() ?>
             <?= $content ?>
         <?php endif;?>
     </section>
