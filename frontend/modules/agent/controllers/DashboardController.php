@@ -164,24 +164,32 @@ class DashboardController extends Controller
 
         $referral_url = User::getReferralUrl($userID);
 
-        return $this->render('index', [
-            'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
-            'data_agent' => $data_agent,
-            'referral_url' => $referral_url,
-            'companies' => $companies,
-            'companyData' => $companyData,  // YANGI: kampaniya ma'lumotlari
-            'activeProducts' => $activeProducts,        // YANGI
-            'productTitles' => $productTitles,          // YANGI
-            // 🔧 CHART QISMI: Chart va stats ma'lumotlari
-            'range' => $range_val,
-            'granularity' => $granularity,
-            'charts' => [
-                'line' => $lineChartData,
-                'bar' => $barChartData,
-                'pie' => $pieChartData,
-            ],
-        ]);
+        $role_name = User::getRoleName();
+        if (!empty($role_name)) {
+            return $this->render('index', [
+                'searchModel' => $searchModel,
+                'dataProvider' => $dataProvider,
+                'data_agent' => $data_agent,
+                'referral_url' => $referral_url,
+                'companies' => $companies,
+                'companyData' => $companyData,  // YANGI: kampaniya ma'lumotlari
+                'activeProducts' => $activeProducts,        // YANGI
+                'productTitles' => $productTitles,          // YANGI
+                // 🔧 CHART QISMI: Chart va stats ma'lumotlari
+                'range' => $range_val,
+                'granularity' => $granularity,
+                'charts' => [
+                    'line' => $lineChartData,
+                    'bar' => $barChartData,
+                    'pie' => $pieChartData,
+                ],
+                'role_name' => $role_name,
+            ]);
+        } else {
+            return $this->render('index_1', [
+                'role_name' => $role_name,
+            ]);
+        }
     }
     public function actionFile()
     {

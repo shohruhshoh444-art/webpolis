@@ -92,13 +92,13 @@ class CheckInsController extends Controller
         $message = "{$appName}\nCRON job worked\n for {$count} items\n";
         $message .= "{$appName}\nQueue job created\n{$count} items queued\n";
 
-        if ($count) {
-            sendTelegramData('sendMessage', [
-                'chat_id' => CHAT_ID_ME,
-                'text' => $message,
-                'parse_mode' => 'HTML'
-            ]);
-        }
+//        if ($count) {
+//            sendTelegramData('sendMessage', [
+//                'chat_id' => CHAT_ID_ME,
+//                'text' => $message,
+//                'parse_mode' => 'HTML'
+//            ]);
+//        }
 
         echo $message;
 

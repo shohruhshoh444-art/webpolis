@@ -112,7 +112,17 @@ class CheckController extends Controller
             $_h = !empty($post['h']) ? $post['h'] : '';
             $id_model = _model_decrypt($_h);
             if (!empty($id_model['id']) && !empty($id_model['formName'])) {
-                $response = CheckPolicy::_checkPayment($_h);
+                $modelClassName = 'backend\modules\policy\models\\'.$id_model['formName'];
+                $model = $modelClassName::findOne($id_model['id']);
+                /* @var $model PolicyOsgo */
+                if (!empty($model->policyOrder) && ($model->policyOrder->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID)) {
+                    $response['status'] = true;
+                    $response['message'] = Yii::t('frontend','Transaction success');
+                } else {
+                    Yii::$app->queue->priority(70)->push(new \console\jobs\CheckAnketaStatusJob([
+                        'hash' => $h,
+                    ]));
+                }
             }
 
         }
@@ -130,14 +140,20 @@ class CheckController extends Controller
                 return Yii::$app->response->sendFile($path, $model->fullFileName.'.pdf');
             } else {
                 if (!empty($model->policyOrder)) {
-                    Yii::$app->queue->push(new \console\jobs\DownloadPolicyPdfJob([
+                    Yii::$app->queue->priority(90)->push(new \console\jobs\DownloadPolicyPdfJob([
                         'policyId' => $model['id'],
-                    ]))->ttr(60)->attempts(3)->priority(90);
-                    Yii::$app->session->addFlash('info', Yii::t('policy',"Polisning PDF generatsiya bo'lish jarayonida. Iltimos yana bir bor yuklab ko'ring!"));
-                    return $this->render('status',[
-                        'model' => $model,
-                        'h' => $h,
-                    ]);
+                    ]));
+                    sleep(5);
+                    $model->refresh();
+                    if (($path = $model->getDownloadedPolicyPdf())) {
+                        return Yii::$app->response->sendFile($path, $model->fullFileName.'.pdf');
+                    } else {
+                        Yii::$app->session->addFlash('info', Yii::t('policy',"Polis PDF generatsiya bo'lish jarayonida. Iltimos yana bir bor yuklab ko'ring!"));
+                        return $this->render('status',[
+                            'model' => $model,
+                            'h' => $h,
+                        ]);
+                    }
                 }
                 throw new \yii\web\NotFoundHttpException(Yii::t('policy','Policy is not found!'));
             }

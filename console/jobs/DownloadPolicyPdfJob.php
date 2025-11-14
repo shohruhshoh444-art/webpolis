@@ -13,6 +13,8 @@ class DownloadPolicyPdfJob extends BaseObject implements JobInterface
 {
     /** @var int */
     public $policyId;
+    public $ttr = 60;
+    public $attempts = 3;
 
     public function execute($queue)
     {

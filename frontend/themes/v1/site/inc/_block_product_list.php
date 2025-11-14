@@ -37,99 +37,102 @@ if (!empty($product_list_online)) {
 
 <?php if (!empty($activeOnlineProducts)): ?>
     <!--==================== ONLINE INSURANCE PRODUCTS | Nav Tabs ====================-->
-    <div class="container-lg container-fluid ps-0 pe-0 d-flex justify-content-center position-relative">
-        <div class="bottom-image">
-            <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/rectangle.svg" class="z-n1 position-absolute"
-                 alt="">
-        </div>
-
-        <div class="kalkulator-polis d-flex align-items-center flex-column position-relative z-3">
-            <div class="group-image position-absolute">
-                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/Group 4.svg" alt="">
+    <div class="calculate-bg">
+        <div class="container-lg container-fluid ps-0 pe-0 d-flex justify-content-center position-relative">
+            <div class="bottom-image">
+                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/rectangle.svg" class="z-1 position-absolute"
+                    alt="">
             </div>
 
-            <div class="kalkulator-title pt-5 mb-4">
-                <h1 class="fw-bold"><?= Yii::t('frontend', 'Kalkulyator') ?></h1>
-            </div>
+            <div class="kalkulator-polis d-flex align-items-center flex-column position-relative z-3">
+                <div class="group-image position-absolute">
+                    <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/Group 4.svg" alt="">
+                </div>
 
-            <!-- Nav Tabs - Asl maket dizayni -->
-            <div class="kalkulator-button mb-3">
-                <?php foreach ($activeOnlineProducts as $key => $item): ?>
-                    <?php
-                    $isOsago = ($item->slug === 'osgo');
-                    $hasCalcLink = !empty($item->calc_link) && $item->calc_link !== '#';
-                    $isActive = $isOsago; // OSAGO har doim active
+                <div class="kalkulator-title pt-5 mb-4">
+                    <h1 class="fw-bold"><?= Yii::t('frontend', 'Kalkulyator') ?></h1>
+                </div>
 
-                    // Subtitle ni ishlatish
-                    $navTitle = !empty($item->title) ? $item->title : $item->subtitle;
+                <!-- Nav Tabs - Asl maket dizayni -->
+                <div class="kalkulator-button mb-3">
+                    <?php foreach ($activeOnlineProducts as $key => $item): ?>
+                        <?php
+                        $isOsago = ($item->slug === 'osgo');
+                        $hasCalcLink = !empty($item->calc_link) && $item->calc_link !== '#';
+                        $isActive = $isOsago; // OSAGO har doim active
 
-                    // Badge logika
-                    $badgeText = '';
-                    $badgeClass = '';
-                    if ($item->status == InsuranceProduct::STATUS_INACTIVE) {
-                        // Status 0 - Техник ишлар
-                        $badgeText = Yii::t('frontend', 'Техник ишлар');
-                        $badgeClass = 'bg-warning text-dark';
-                    } elseif ($item->status == InsuranceProduct::STATUS_ACTIVE && !$hasCalcLink) {
-                        // Status 1 ammo calc_link yo'q - Скоро!
-                        $badgeText = Yii::t('frontend', 'Скоро!');
-                        $badgeClass = 'bg-danger text-white';
-                    }
-                    ?>
+                        // Subtitle ni ishlatish
+                        $navTitle = !empty($item->title) ? $item->title : $item->subtitle;
 
-                    <?php if ($isOsago): ?>
-                        <!-- OSAGO - Tab button -->
-                        <button id="btn-osago"
-                                class="bg-transparent btn-option fw-medium mb-3 <?= $isActive ? 'active' : '' ?>"
-                                data-bs-toggle="tab"
-                                data-bs-target="#osgo-tab-pane"
-                                type="button"
-                                role="tab"
-                                aria-controls="osgo-tab-pane"
-                                aria-selected="<?= $isActive ? 'true' : 'false' ?>">
-                            <?= $navTitle ?>
-                        </button>
-                    <?php else: ?>
-                        <!-- Boshqa productlar - Link button with badge -->
-                        <div class="position-relative d-inline-block">
-                            <button id="btn-<?= $item->slug ?>"
-                                    class="bg-transparent fw-medium mb-3 <?= (!$hasCalcLink) ? 'opacity-50' : '' ?>"
-                                <?php if ($hasCalcLink): ?>
-                                    onclick="window.open('<?= $item->calc_link ?>', '_blank')"
-                                <?php endif; ?>
-                            >
+                        // Badge logika
+                        $badgeText = '';
+                        $badgeClass = '';
+                        if ($item->status == InsuranceProduct::STATUS_INACTIVE) {
+                            // Status 0 - Техник ишлар
+                            $badgeText = Yii::t('frontend', 'Техник ишлар');
+                            $badgeClass = 'bg-warning text-dark';
+                        } elseif ($item->status == InsuranceProduct::STATUS_ACTIVE && !$hasCalcLink) {
+                            // Status 1 ammo calc_link yo'q - Скоро!
+                            $badgeText = Yii::t('frontend', 'Скоро!');
+                            $badgeClass = 'bg-danger text-white';
+                        }
+                        ?>
+
+                        <?php if ($isOsago): ?>
+                            <!-- OSAGO - Tab button -->
+                            <button id="btn-osago"
+                                    class="bg-transparent btn-option fw-medium mb-3 <?= $isActive ? 'active' : '' ?>"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#osgo-tab-pane"
+                                    type="button"
+                                    role="tab"
+                                    aria-controls="osgo-tab-pane"
+                                    aria-selected="<?= $isActive ? 'true' : 'false' ?>">
                                 <?= $navTitle ?>
                             </button>
-                            <?php if ($badgeText): ?>
-                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill <?= $badgeClass ?> fs-9">
-                                        <?= $badgeText ?>
-                                    </span>
-                            <?php endif; ?>
+                        <?php else: ?>
+                            <!-- Boshqa productlar - Link button with badge -->
+                            <div class="position-relative d-inline-block">
+                                <button id="btn-<?= $item->slug ?>"
+                                        class="bg-transparent fw-medium mb-3 <?= (!$hasCalcLink) ? 'opacity-50' : '' ?>"
+                                    <?php if ($hasCalcLink): ?>
+                                        onclick="window.open('<?= $item->calc_link ?>', '_blank')"
+                                    <?php endif; ?>
+                                >
+                                    <?= $navTitle ?>
+                                </button>
+                                <?php if ($badgeText): ?>
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill <?= $badgeClass ?> fs-9">
+                                            <?= $badgeText ?>
+                                        </span>
+                                <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </div>
+
+                <!-- Tab Content -->
+                <div class="tab-content" id="insuranceProductTabsContent">
+                    <?php if ($osgoProduct): ?>
+                        <div class="tab-pane fade show active"
+                            id="osgo-tab-pane"
+                            role="tabpanel"
+                            aria-labelledby="osgo-tab">
+                            <!-- OSAGO Form Content -->
+                            <?= $this->render('@frontend/modules/policy/views/osgo/_form_osgo', [
+                                'model' => $model,
+                                'companies' => $companies,
+                                'result' => $result,
+                            ]) ?>
                         </div>
                     <?php endif; ?>
-                <?php endforeach; ?>
-            </div>
 
-            <!-- Tab Content -->
-            <div class="tab-content" id="insuranceProductTabsContent">
-                <?php if ($osgoProduct): ?>
-                    <div class="tab-pane fade show active"
-                         id="osgo-tab-pane"
-                         role="tabpanel"
-                         aria-labelledby="osgo-tab">
-                        <!-- OSAGO Form Content -->
-                        <?= $this->render('@frontend/modules/policy/views/osgo/_form_osgo', [
-                            'model' => $model,
-                            'companies' => $companies,
-                            'result' => $result,
-                        ]) ?>
-                    </div>
-                <?php endif; ?>
-
-                <!-- Boshqa productlar uchun tab content yo'q - ular link orqali boshqa sahifaga olib ketadi -->
+                    <!-- Boshqa productlar uchun tab content yo'q - ular link orqali boshqa sahifaga olib ketadi -->
+                </div>
             </div>
         </div>
     </div>
+
 
     <!-- Loading Overlay for Tab Content -->
     <div class="overlay" id="tabLoadingOverlay" style="display: none;">
