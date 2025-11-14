@@ -14,6 +14,7 @@ use yii2mod\notify\BootstrapNotify;
 <main style="min-height:50vh;">
     <?php if ((is_front())): ?>
         <?= $content ?>
+        <?= \lavrentiev\widgets\toastr\NotificationFlash::widget() ?>
     <?php else: ?>
     <section class="other-inner-page px-xxl-4 px-3 <?= !empty($this->params['parent-line-class']) ?  $this->params['parent-line-class'] : '' ?> py-3"
                            style="background-color: #efefef;min-height: 100vh">
