@@ -54,7 +54,8 @@ $menu_front_header = Menus::findOne(['key' => 'front_header', 'status' => Menus:
                             <?=Yii::t('frontend','Biz bilan bog‘lanish')?>
                         </button>
                         </a><br><br>
-                        <a href="<?= Url::to(['/rule/privacy'])?>" style="color: var(--primary-red);font-size: 20px;"><?=Yii::t('frontend','Maxfiylik siyosati')?></a>
+                        <a href="<?= Url::to(['/rule/privacy'])?>" target="_blank" style="color: var(--primary-red);font-size: 20px;"><?=Yii::t('frontend','Maxfiylik siyosati')?></a><br>
+                        <a href="<?= Url::to(['/rule/offer'])?>" target="_blank" style="color: var(--primary-red);font-size: 20px;"><?=Yii::t('frontend','Ommaviy oferta')?></a>
                     </div>
 
                     <div class="col-xl-4 col-12 mb-5">
