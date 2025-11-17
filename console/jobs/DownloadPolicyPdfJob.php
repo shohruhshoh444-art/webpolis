@@ -6,6 +6,7 @@ use backend\modules\policy\models\PolicyOsgo;
 use Yii;
 use yii\base\BaseObject;
 use yii\db\Expression;
+use yii\mutex\Mutex;
 use yii\queue\JobInterface;
 use Throwable;
 
@@ -18,6 +19,16 @@ class DownloadPolicyPdfJob extends BaseObject implements JobInterface
 
     public function execute($queue)
     {
+        /** @var Mutex $mutex */
+        $mutex = Yii::$app->mutex;
+        $lockName = 'download_pdf_' . $this->policyId;
+
+        // Agar allaqachon boshqa job ishlayotgan bo'lsa, exit
+        if (!$mutex->acquire($lockName, 60)) { // 60 sekund lock
+            Yii::info("Policy {$this->policyId} is already being processed", 'queue');
+            return;
+        }
+
         try {
             /* @var $model PolicyOsgo */
             $null = new Expression('NULL');
@@ -29,6 +40,13 @@ class DownloadPolicyPdfJob extends BaseObject implements JobInterface
 
             if (!$model) {
                 Yii::warning("Policy ID {$this->policyId} not found", 'queue');
+                return;
+            }
+
+            // PDF faylni yaratish / yuklab olish
+            $path = $model->getDownloadedPolicyPdf();
+            if (is_file($path) && filesize($path) > 1) {
+                Yii::info("Policy PDF already created: {$path}, Policy ID {$this->policyId}", 'queue');
                 return;
             }
 
