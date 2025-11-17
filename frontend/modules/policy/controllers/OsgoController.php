@@ -602,6 +602,8 @@ class OsgoController extends Controller
             $session->remove('session_osgo_applicant');
             $session->remove('model_osgo_drivers');
 
+            $message = Yii::t('policy', 'Anketa muaffaqiyatli yaratildi');;
+            $session->addFlash('success', $message);
             return $this->redirect(['/payment/payment/index', 'h' => _model_encrypt($model), 'p' => $p], 301);
         } else {
             return $this->redirect(['osgo/form', 'h' => _model_encrypt($model)], 301);

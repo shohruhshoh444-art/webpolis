@@ -448,21 +448,7 @@ $(function () {
                     overlay.hide();
                     console.log(response);
                     if (response.ERROR > 0) {
-                        swal.fire({
-                            title: response.ERROR_MESSAGE, /*response.ERROR_MESSAGE*/
-                            iconHtml: '<img src=/themes/v1/assets/images/svg/alert.svg>',
-                            customClass: {
-                                icon: 'no-border'
-                            },
-                            timer: 70000,
-                            confirmButtonText: 'Повторить',
-                            footer: "<button class='swal-button swal-button--cancel'><a class='text-light' href='https://t.me/webpolis_support'>Служба поддержки</a></button>",
-                            showCloseButton: true,
-                        }).then((result) => {
-                            if (result.isConfirmed) {
-                                $("#check-vehicle").trigger("click");
-                            }
-                        });
+                        toastr["error"](response.ERROR_MESSAGE)
                         /*alert(response.ERROR_MESSAGE);*/
                     } else if ((response.ERROR == 0) && response) {
                         data = response;
@@ -665,21 +651,7 @@ $(function () {
                     overlay.hide();
                     console.log(response);
                     if (response.ERROR > 0) {
-                        swal.fire({
-                            title: response.ERROR_MESSAGE, /*response.ERROR_MESSAGE*/
-                            iconHtml: '<img src=/themes/v1/assets/images/svg/alert.svg>',
-                            customClass: {
-                                icon: 'no-border'
-                            },
-                            timer: 70000,
-                            confirmButtonText: 'Повторить',
-                            footer: "<button class='swal-button swal-button--cancel'><a class='text-light' href='https://t.me/webpolis_support'>Служба поддержки</a></button>",
-                            showCloseButton: true,
-                        }).then((result) => {
-                            if (result.isConfirmed) {
-                                $("#check-vehicle").trigger("click");
-                            }
-                        });
+                        toastr["error"](response.ERROR_MESSAGE)
                         /*alert(response.ERROR_MESSAGE);*/
                     } else if ((response.ERROR == 0) && response) {
                         data = response;
@@ -827,21 +799,7 @@ $(function () {
                 success: function (response) {
                     overlay.hide();
                     if (response.ERROR > 0) {
-                        swal.fire({
-                            title: response.ERROR_MESSAGE, /*response.ERROR_MESSAGE*/
-                            iconHtml: '<img src=/themes/v1/assets/images/svg/alert.svg>',
-                            customClass: {
-                                icon: 'no-border'
-                            },
-                            timer: 70000,
-                            confirmButtonText: 'Повторить',
-                            footer: "<button class='swal-button swal-button--cancel'><a class='text-light' href='https://t.me/webpolis_support'>Служба поддержки</a></button>",
-                            showCloseButton: true,
-                        }).then((result) => {
-                            if (result.isConfirmed) {
-                                $("#check-vehicle").trigger("click");
-                            }
-                        });
+                        toastr["error"](response.ERROR_MESSAGE)
                     } else if ((response.ERROR == 0) && response) {
                         data = response;
                         if (driver_id == null) {

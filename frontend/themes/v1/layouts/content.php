@@ -14,6 +14,7 @@ use yii2mod\notify\BootstrapNotify;
 <main style="min-height:50vh;">
     <?php if ((is_front())): ?>
         <?= $content ?>
+        <?= \lavrentiev\widgets\toastr\NotificationFlash::widget() ?>
     <?php else: ?>
     <section class="other-inner-page px-xxl-4 px-3 <?= !empty($this->params['parent-line-class']) ?  $this->params['parent-line-class'] : '' ?> py-3"
                            style="background-color: #efefef;min-height: 100vh">
@@ -31,7 +32,7 @@ use yii2mod\notify\BootstrapNotify;
                     <?php if (!empty($this->title)): ?>
                         <h1 class="main-title mt-3 text-center <?= !empty($this->params['customer']) ? 'd-none' : ''; ?>"><?= $this->title ?></h1>
                     <?php endif; ?>
-                    <?= CustomAlert::widget() ?>
+                    <?= \lavrentiev\widgets\toastr\NotificationFlash::widget() ?>
                     <?= $content ?>
                 </div>
 
@@ -40,7 +41,7 @@ use yii2mod\notify\BootstrapNotify;
                 ['class' => 'header-nav-logo', 'alt' => 'logo']),
                 [Yii::$app->homeUrl],
                 ['class' => 'd-flex align-items-center justify-content-center column-gap-2 mb-3']) ?>
-            <?= CustomAlert::widget() ?>
+            <?= \lavrentiev\widgets\toastr\NotificationFlash::widget() ?>
             <?= $content ?>
         <?php endif;?>
     </section>
