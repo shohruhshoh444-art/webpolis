@@ -44,7 +44,8 @@
         "kartik-v/yii2-widget-datepicker": "^1.4",
         "yiisoft/yii2-queue": "^2.3",
         "openspout/openspout": "^3.7",
-        "lavrentiev/yii2-toastr": "^2.0"
+        "lavrentiev/yii2-toastr": "^2.0",
+        "yiisoft/yii-console": "^1.0"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",
