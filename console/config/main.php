@@ -41,11 +41,6 @@ return [
                     'levels' => ['error', 'warning', 'info'],
                 ],
                 // Console target
-                [
-                    'class' => 'yii\log\ConsoleTarget',
-                    'levels' => ['error', 'warning', 'info'],
-                    'exportInterval' => 1, // har bir logni tezda chiqarish
-                ],
             ],
         ],
     ],

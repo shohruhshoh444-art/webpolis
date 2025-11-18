@@ -20,14 +20,10 @@ class DownloadPolicyPdfJob extends BaseObject implements JobInterface
     public function execute($queue)
     {
         /** @var Mutex $mutex */
-        $mutex = Yii::$app->mutex;
+    
         $lockName = 'download_pdf_' . $this->policyId;
 
         // Agar allaqachon boshqa job ishlayotgan bo'lsa, exit
-        if (!$mutex->acquire($lockName, 60)) { // 60 sekund lock
-            Yii::info("Policy {$this->policyId} is already being processed", 'queue');
-            return;
-        }
 
         try {
             /* @var $model PolicyOsgo */
