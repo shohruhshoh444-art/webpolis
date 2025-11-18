@@ -46,9 +46,6 @@ return [
                 ],
             ],
         ],
-        'mutex' => [
-            'class' => yii\mutex\PgsqlMutex::class,
-        ],
     ],
     'params' => $params,
 ];
