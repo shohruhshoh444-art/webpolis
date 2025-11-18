@@ -3897,6 +3897,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     {
         //        $file = tmpfile();
         $folder = self::UPLOAD_POLICY_FOLDER;
+        $folder .= date('Y-m-d', $this->created_at).'/';
         $ext = self::UPLOAD_POLICY_EXT;
         $directory = Yii::getAlias('@uploadsPath' . $folder);
         if (!is_dir($directory)) {
@@ -3913,25 +3914,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         return null;
     }
 
-    public static function generatePolicyFolderFile2($h)
-    {
-        $folder = self::UPLOAD_POLICY_FOLDER;
-        $ext = self::UPLOAD_POLICY_EXT;
-        $directory = Yii::getAlias('@uploadsPath' . $folder);
-        if (!is_dir($directory)) {
-            \yii\helpers\FileHelper::createDirectory($directory);
-        }
-
-        $h = str_replace(' ', '-', $h);
-        $generateName = $h . ".{$ext}";
-        $path = Yii::getAlias('@uploadsPath') . $folder . $generateName;
-
-        $path_tmp = Yii::getAlias('@uploadsUrl') . $folder . $generateName;
-        if ($out = fopen($path, 'w+')) {
-            return $out;
-        }
-        return null;
-    }
 
     public function getDownloadPolicyFondUrl()
     {
@@ -3964,6 +3946,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     {
         $h = str_replace(' ', '-', $this->fullFileName);
         $folder = self::UPLOAD_POLICY_FOLDER;
+        $folder .= date('Y-m-d', $this->created_at).'/';
         $ext = self::UPLOAD_POLICY_EXT;
         $generateName = $h . ".{$ext}";
         $path = Yii::getAlias('@uploadsPath') . $folder . $generateName;
@@ -3984,6 +3967,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     {
         $h = str_replace(' ', '-', $this->fullFileName);
         $folder = self::UPLOAD_POLICY_FOLDER;
+        $folder .= date('Y-m-d', $this->created_at).'/';
         $ext = self::UPLOAD_POLICY_EXT;
         $generateName = $h . ".{$ext}";
         $path = Yii::getAlias('@uploadsPath') . $folder . $generateName;
@@ -4004,6 +3988,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     {
         $h = str_replace(' ', '-', $this->fullFileName);
         $folder = self::UPLOAD_POLICY_FOLDER;
+        $folder .= date('Y-m-d', $this->created_at).'/';
         $ext = self::UPLOAD_POLICY_EXT;
         $generateName = $h . ".{$ext}";
         $path = Yii::getAlias('@uploadsPath') . $folder . $generateName;

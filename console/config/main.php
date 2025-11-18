@@ -34,19 +34,20 @@ return [
         ],
     ],
     'components' => [
+        'cache' => [
+            'class' => 'yii\caching\FileCache',
+            'keyPrefix' => 'advanced_console_cache', // qo‘shib qo‘yish kerak
+        ],
         'log' => [
             'targets' => [
                 [
                     'class' => 'yii\log\FileTarget',
                     'levels' => ['error', 'warning', 'info'],
                 ],
-                // Console target
-                [
-                    'class' => 'yii\log\ConsoleTarget',
-                    'levels' => ['error', 'warning', 'info'],
-                    'exportInterval' => 1, // har bir logni tezda chiqarish
-                ],
             ],
+        ],
+        'mutex' => [
+            'class' => yii\mutex\PgsqlMutex::class,
         ],
     ],
     'params' => $params,

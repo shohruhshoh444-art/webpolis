@@ -140,10 +140,8 @@ class CheckController extends Controller
                 return Yii::$app->response->sendFile($path, $model->fullFileName.'.pdf');
             } else {
                 if (!empty($model->policyOrder)) {
-                    Yii::$app->queue->priority(90)->push(new \console\jobs\DownloadPolicyPdfJob([
-                        'policyId' => $model['id'],
-                    ]));
-                    sleep(5);
+                    \console\jobs\DownloadPolicyPdfJob::pushUnique($model->id);
+                    sleep(3);
                     $model->refresh();
                     if (($path = $model->getDownloadedPolicyPdf())) {
                         return Yii::$app->response->sendFile($path, $model->fullFileName.'.pdf');
