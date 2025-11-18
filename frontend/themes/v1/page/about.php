@@ -57,18 +57,22 @@ $this->params['container_class'] = 'about-page';
         <?php if (!empty($modelItems)): ?>
             <section style="background-color: #F3F6FF;" class="py-lg-5 py-4">
                 <div class="container" style="display: flex">
+                    <div class="row align-items-stretch">
                     <?php foreach ($modelItems as $item): ?>
-                        <div class="d-flex justify-content-center align-items-center flex-column">
+                        <div class="col-4 ">
+                            <div class="d-flex align-items-center flex-column h-100">
                             <h2 class="fw-bold mb-3 text-center" style="font-size: 2rem; font-weight: 700;">
                                 <?= $item->title; ?>
                             </h2>
                             <p class="mb-4 text-center" style="max-width: 500px;">
                                 <?= $item->summary; ?>
                             </p>
-                            <img class="object-fit-contain" width="400" height="400"
+                            <img class="object-fit-contain w-100"
                                  src="<?= $item->image; ?>" alt="<?= $item->title; ?>">
+                            </div>
                         </div>
                     <?php endforeach; ?>
+                    </div>
                 </div>
             </section>
         <?php endif; ?>
