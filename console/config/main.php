@@ -46,6 +46,13 @@ return [
                 ],
             ],
         ],
+        'urlManager' => [
+            'class' => yii\web\UrlManager::class,
+            'hostInfo' => 'https://webpolis.uz',
+            'baseUrl' => '/',
+            'enablePrettyUrl' => true,
+            'showScriptName' => false,
+        ],
     ],
     'params' => $params,
 ];
