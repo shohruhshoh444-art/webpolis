@@ -3438,7 +3438,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 'organization' => [
                     'inn' => $this->owner_inn,
                 ],
-                'phone_number' => clear_phone_full($this->app_phone),
                 "type" => 'organization',
             ];
         } else {
