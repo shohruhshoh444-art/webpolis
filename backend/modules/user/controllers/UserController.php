@@ -41,6 +41,7 @@ class UserController extends Controller
                 'class' => VerbFilter::className(),
                 'actions' => [
                     'delete' => ['POST'],
+                    'bulk-delete' => ['POST'],
                 ],
             ],
         ];
@@ -61,6 +62,120 @@ class UserController extends Controller
         ]);
     }
 
+    public function actionAllFiles()
+    {
+        $model = new UserFiles();
+
+        if (Yii::$app->request->isPost) {
+            $post = Yii::$app->request->post('UserFiles');
+
+            $userIds = (new \yii\db\Query())
+                ->select('user_id')
+                ->from('auth_assignment')
+                ->where(['item_name' => 'agent'])
+                ->column();
+
+            $users = User::find()->where(['id' => $userIds])->all();
+
+            $existingFileMap = [];
+            if (!empty($userIds)) {
+                $existingFiles = UserFiles::find()
+                    ->where(['user_id' => $userIds])
+                    ->select(['user_id', 'file_path'])
+                    ->asArray()
+                    ->all();
+
+                foreach ($existingFiles as $file) {
+                    $existingFileMap[$file['user_id']][] = $file['file_path'];
+                }
+            }
+
+            $log = [];
+
+            if (!empty($post['file_path'])) {
+                foreach ($post['file_path'] as $key => $filePath) {
+                    if (empty($filePath) || empty($post['file_name'][$key])) {
+                        continue;
+                    }
+
+                    $fileName = $post['file_name'][$key];
+                    $added = 0;
+                    $skipped = 0;
+
+                    foreach ($users as $user) {
+                        $exists = isset($existingFileMap[$user->id]) && in_array($filePath, $existingFileMap[$user->id]);
+
+                        if (!$exists) {
+                            $file = new UserFiles();
+                            $file->user_id = $user->id;
+                            $file->file_name = $fileName;
+                            $file->file_path = $filePath;
+
+                            if ($file->save(false)) {
+                                $added++;
+                            }
+                        } else {
+                            $skipped++;
+                        }
+                    }
+
+                    $log[] = Yii::t('backend', '{file} → Qo‘shildi: {added}, O‘tkazib yuborildi: {skipped}', [
+                        'file' => $fileName,
+                        'added' => $added,
+                        'skipped' => $skipped
+                    ]);
+                }
+            }
+
+            $message = '<div class="alert alert-success"><b>' . Yii::t('backend', 'Operatsiya natijasi:') . '</b><ul>';
+            foreach ($log as $row) {
+                $message .= "<li>{$row}</li>";
+            }
+            $message .= '</ul></div>';
+
+            Yii::$app->session->setFlash('success', $message);
+            return $this->redirect(['all-files']);
+        }
+
+        $allFiles = UserFiles::find()->select(['file_name', 'file_path'])->distinct()->all();
+
+        return $this->render('all-files', [
+            'model' => $model,
+            'allFiles' => $allFiles,
+        ]);
+    }
+
+
+
+    public function actionBulkDelete()
+    {
+        $filePaths = Yii::$app->request->post('file_paths', []);
+
+        if (empty($filePaths)) {
+            Yii::$app->session->setFlash('error', Yii::t('backend', "Hech narsa tanlanmagan."));
+            return $this->redirect(['all-files']);
+        }
+
+        $models = UserFiles::findAll(['file_path' => $filePaths]);
+        $deletedCount = 0;
+
+        foreach ($models as $model) {
+            $fullPath = Yii::getAlias('@webroot/' . $model->file_path);
+
+            if ($model->delete()) {
+                if (file_exists($fullPath)) {
+                    @unlink($fullPath);
+                }
+                $deletedCount++;
+            }
+        }
+
+        Yii::$app->session->setFlash('success', Yii::t('backend', '{count} ta fayl o‘chirildi.', [
+            'count' => $deletedCount
+        ]));
+
+        return $this->redirect(['all-files']);
+    }
     /**
      * Displays a single User model.
      * @param integer $id
