@@ -74,4 +74,5 @@ $this->params['container_class'] = 'page-si';
             this.value = this.value.replace(/[^0-9]/g, '').slice(0, 12);
         });
     });
+
 </script>
