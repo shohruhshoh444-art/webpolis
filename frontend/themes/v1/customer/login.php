@@ -27,9 +27,7 @@ $this->params['container_class'] = 'page-si';
                             'options' => ['class' => 'form-group myInput'],
                         ])->textInput([
                             'placeholder' => $label,
-                            'class' => 'form-control form-control-lg rounded-3',
-                            'inputmode' => 'numeric',
-                            'pattern' => '[0-9]{1,12}',
+                            'class' => 'form-control form-control-lg rounded-3 only-numbers',
                             'maxlength' => 12,
                         ])->label(false) ?>
                     </div>
@@ -68,3 +66,12 @@ $this->params['container_class'] = 'page-si';
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        let input = document.querySelector('.only-numbers');
+        input.addEventListener('input', function () {
+            this.value = this.value.replace(/[^0-9]/g, '').slice(0, 12);
+        });
+    });
+</script>
