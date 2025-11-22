@@ -26,9 +26,11 @@ $this->params['container_class'] = 'page-si';
                         <?= $form->field($model, 'username', [
                             'options' => ['class' => 'form-group myInput'],
                         ])->textInput([
-                            'autofocus' => true,
                             'placeholder' => $label,
-                            'class' => 'form-control form-control-lg rounded-3'
+                            'class' => 'form-control form-control-lg rounded-3',
+                            'inputmode' => 'numeric',
+                            'pattern' => '[0-9]{1,12}',
+                            'maxlength' => 12,
                         ])->label(false) ?>
                     </div>
                     <div class="my-3">
