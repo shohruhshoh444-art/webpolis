@@ -21,7 +21,10 @@ return [
             'as log' => \yii\queue\LogBehavior::class,
             'channel' => 'default',
             'tableName' => '{{%queue}}',
-            'mutex' => \yii\mutex\PgsqlMutex::class
+            'mutex' => \yii\mutex\PgsqlMutex::class,
+            'ttr' => 3600,       // HAR BIR JOB uchun default
+            'attempts' => 3,     // Retry soni
+            'retryInterval' => 30,
         ],
         'i18n' => [
             'translations' => [
