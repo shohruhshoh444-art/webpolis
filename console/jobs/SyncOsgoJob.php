@@ -242,8 +242,6 @@ class SyncOsgoJob extends BaseObject implements JobInterface
 
                 'pass_sery' => $drv['pass_sery'],
                 'pass_num'  => $drv['pass_num'],
-                'pass_issued_by' => $drv['pass_issued_by'],
-                'pass_issue_date' => $drv['pass_issue_date'],
 
                 'license_series' => $drv['license_series'],
                 'license_number' => $drv['license_number'],
@@ -253,6 +251,14 @@ class SyncOsgoJob extends BaseObject implements JobInterface
                 'created_at' => time(),
 
             ];
+
+            if (!empty($drv['pass_issued_by'])) {
+                $insertData ['pass_issued_by'] = $drv['pass_issued_by'];
+            }
+
+            if (!empty($drv['pass_issue_date'])) {
+                $insertData ['pass_issue_date'] = $drv['pass_issue_date'];
+            }
 
             // driver → SUBJECT
             $db->createCommand()->upsert(
