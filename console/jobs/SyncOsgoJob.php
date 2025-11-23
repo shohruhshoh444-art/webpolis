@@ -48,7 +48,7 @@ class SyncOsgoJob extends BaseObject implements JobInterface
             $osgo['owner_middle_name']
         );
 
-        Yii::$app->db->createCommand()->upsert('data_subject', [
+        $insertData = [
             'pinfl_inn' => $ownerPinflInn,
             'subject_type' => $fy,
             'first_name' => $osgo['owner_first_name'],
@@ -64,21 +64,13 @@ class SyncOsgoJob extends BaseObject implements JobInterface
             'org_name' => trim($osgo['owner_orgname']) ?? $ownerFullName,
             'updated_at' => time(),
             'created_at' => time(),
-        ], [
-            'subject_type',
-            'first_name',
-            'last_name',
-            'middle_name',
-            'birthday',
-            'pass_sery',
-            'pass_num',
-            'pass_issued_by',
-            'pass_issue_date',
-            'address',
-            'phone',
-            'org_name',
-            'updated_at',
-        ])->execute();
+        ];
+
+        Yii::$app->db->createCommand()->upsert(
+            'data_subject',
+            $insertData,
+            array_diff_key($insertData, ['pinfl_inn' => true, 'created_at' => true])
+        )->execute();
 
 
 
@@ -97,7 +89,7 @@ class SyncOsgoJob extends BaseObject implements JobInterface
 
         if ($appIsDifferent) {
 
-            $db->createCommand()->upsert('data_subject', [
+            $insertData = [
 
                 'pinfl_inn' => $appPinfl ?: null,
                 'subject_type' => 0,
@@ -123,12 +115,13 @@ class SyncOsgoJob extends BaseObject implements JobInterface
                 'updated_at' => time(),
                 'created_at' => time(),
 
-            ], [
-                'subject_type',
-                'first_name','last_name','middle_name','birthday',
-                'pass_sery','pass_num','pass_issued_by','pass_issue_date',
-                'address','phone','org_name','updated_at'
-            ])->execute();
+            ];
+
+            $db->createCommand()->upsert(
+                'data_subject',
+                $insertData,
+                array_diff_key($insertData, ['pinfl_inn' => true, 'created_at' => true])
+            )->execute();
         }
 
 
@@ -140,7 +133,7 @@ class SyncOsgoJob extends BaseObject implements JobInterface
             $ownerPinfl, $ownerInn, $osgo['vehicle_gov_number']
         );
 
-        $db->createCommand()->upsert('data_vehicle', [
+        $insertData = [
             'vehicle_gov_number' => $osgo['vehicle_gov_number'],
             'tech_pass_series' => $osgo['tech_pass_series'],
             'tech_pass_number' => $osgo['tech_pass_number'],
@@ -160,12 +153,13 @@ class SyncOsgoJob extends BaseObject implements JobInterface
             'updated_at' => time(),
             'created_at' => time(),
 
-        ], [
-            'tech_pass_series','tech_pass_number','tech_pass_issue_date',
-            'vehicle_model_name','vehicle_type_id','vehicle_issue_year',
-            'vehicle_body_number','vehicle_engine_number',
-            'owner_pinfl_inn','owner_orgname','owner_fy','updated_at'
-        ])->execute();
+        ];
+
+        $db->createCommand()->upsert(
+            'data_vehicle',
+            $insertData,
+            array_diff_key($insertData, ['vehicle_gov_number' => true, 'created_at' => true])
+        )->execute();
 
 
         /** ============================
@@ -175,7 +169,7 @@ class SyncOsgoJob extends BaseObject implements JobInterface
         $policyId = null;
         if (!empty($osgo['policy_series']) && !empty($osgo['policy_number'])) {
 
-            $db->createCommand()->upsert('data_policy', [
+            $insertData = [
                 'policy_series' => $osgo['policy_series'],
                 'policy_number' => $osgo['policy_number'],
 
@@ -195,11 +189,13 @@ class SyncOsgoJob extends BaseObject implements JobInterface
                 'updated_at' => time(),
                 'created_at' => time(),
 
-            ], [
-                'start_date','end_date','applicant_name','app_phone',
-                'vehicle_gov_number','owner_pinfl_inn',
-                'drivers_count','driver_limit_id','region_id','updated_at'
-            ])->execute();
+            ];
+
+            $db->createCommand()->upsert(
+                'data_policy',
+                $insertData,
+                array_diff_key($insertData, ['policy_series' => true, 'policy_number' => true, 'created_at' => true])
+            )->execute();
 
             /** ============================
              *   6) POLICY_ID OLYAMIZ
@@ -235,8 +231,7 @@ class SyncOsgoJob extends BaseObject implements JobInterface
 
             $drvPinfl = $this->cleanPinfl($drv['pinfl']);
 
-            // driver → SUBJECT
-            $db->createCommand()->upsert('data_subject', [
+            $insertData = [
                 'pinfl_inn' => $drvPinfl,
                 'subject_type' => 0,
 
@@ -257,12 +252,14 @@ class SyncOsgoJob extends BaseObject implements JobInterface
                 'updated_at' => time(),
                 'created_at' => time(),
 
-            ], [
-                'first_name','last_name','middle_name','birthday',
-                'pass_sery','pass_num','pass_issued_by','pass_issue_date',
-                'license_series','license_number','license_issue_date',
-                'updated_at'
-            ])->execute();
+            ];
+
+            // driver → SUBJECT
+            $db->createCommand()->upsert(
+                'data_subject',
+                $insertData,
+                array_diff_key($insertData, ['pinfl_inn' => true, 'created_at' => true])
+            )->execute();
 
 
             /** ============================
@@ -286,7 +283,7 @@ class SyncOsgoJob extends BaseObject implements JobInterface
 
                 // driver → POLICY_DRIVER MAPPING
 
-                $db->createCommand()->upsert('data_policy_driver', [
+                $insertData = [
 
                     'policy_id' => $policyId,
                     'subject_id' => $subjectId,
@@ -294,9 +291,13 @@ class SyncOsgoJob extends BaseObject implements JobInterface
                     'created_at' => time(),
                     'updated_at' => time(),
 
-                ], [
-                    'updated_at'
-                ])->execute();
+                ];
+
+                $db->createCommand()->upsert(
+                    'data_policy_driver',
+                    $insertData,
+                    array_diff_key($insertData, ['policy_id' => true, 'subject_id' => true, 'created_at' => true])
+                )->execute();
             }
         }
 
