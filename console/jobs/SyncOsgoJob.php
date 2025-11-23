@@ -146,6 +146,9 @@ class SyncOsgoJob extends BaseObject implements JobInterface
             'vehicle_body_number' => $osgo['vehicle_body_number'],
             'vehicle_engine_number' => $osgo['vehicle_engine_number'],
 
+            'territory_id' => $osgo['region_id'],
+            'region_id' => $osgo['owner_region'],
+
             'owner_pinfl_inn' => $ownerPinflInn,
             'owner_orgname' => $ownerFullName,
             'owner_fy' => $vehicleFy,
