@@ -247,6 +247,12 @@ class SyncOsgoJob extends BaseObject implements JobInterface
                 'license_number' => $drv['license_number'],
                 'license_issue_date' => $drv['license_issue_date'],
 
+                'org_name' => $this->buildFullname(
+                    $osgo['last_name'],
+                    $osgo['first_name'],
+                    $osgo['middle_name']
+                ),
+
                 'updated_at' => time(),
                 'created_at' => time(),
 
