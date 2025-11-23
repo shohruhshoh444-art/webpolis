@@ -23,10 +23,11 @@ class DataVehicleJob extends BaseObject implements JobInterface
             Yii::warning($res);
 
             $time_end = date('d.m.Y H:i:s');
-            $text = "Start: {$time_start}\n";
+            $text = "DataVehicleJob\n";
+            $text .= "Start: {$time_start}\n";
             if (is_array($res)) {
-                $text .= implode(', ', array_keys($res));
-                $text .= implode(', ', $res);
+                $text .= implode(', ', array_keys($res))."\n";
+                $text .= implode(', ', $res)."\n";
             }
             $text .= "End: {$time_end}\n";
             $res = sendTelegramData('sendMessage', [
