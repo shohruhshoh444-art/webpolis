@@ -304,7 +304,6 @@ class SyncOsgoJob extends BaseObject implements JobInterface
                     'subject_id' => $subjectId,
 
                     'created_at' => time(),
-                    'updated_at' => time(),
 
                 ];
 

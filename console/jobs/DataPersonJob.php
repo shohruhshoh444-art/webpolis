@@ -14,10 +14,6 @@ class DataPersonJob extends BaseObject implements JobInterface
 {
     /** @var string */
     public $filePath;
-    /** @var int TTR (job maksimal ishlash vaqti sekundlarda) */
-    public $ttr = 3600;
-    /** @var int Retry attempts */
-    public $attempts = 3;
 
     public function execute($queue)
     {
