@@ -24,7 +24,6 @@ return [
             'mutex' => \yii\mutex\PgsqlMutex::class,
             'ttr' => 3600,       // HAR BIR JOB uchun default
             'attempts' => 3,     // Retry soni
-            'retryInterval' => 30,
         ],
         'i18n' => [
             'translations' => [
