@@ -472,7 +472,6 @@ class Posts extends ActiveRecord
             ],
             'video_url' => [
                 PostCategories::KEY_VIDEO_FOR_AGENT,
-                PostCategories::KEY_FILES,
             ],
             'send_sms' => [
                 PostCategories::KEY_ANNOUNCEMENT
@@ -553,7 +552,6 @@ class Posts extends ActiveRecord
             ],
             'updated_at' => [],
             'end_date' => [
-                PostCategories::KEY_FILES,
                 PostCategories::KEY_KONKURS, // ← BU QATOR QO'SHILADI
                 PostCategories::KEY_ANNOUNCEMENT,
                 PostCategories::KEY_VIDEO_FOR_AGENT,

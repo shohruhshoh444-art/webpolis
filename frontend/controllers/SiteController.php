@@ -5,6 +5,8 @@ namespace frontend\controllers;
 use backend\models\insurance\InsuranceProduct;
 use backend\models\post\Posts;
 use backend\modules\telegram\models\BotUser;
+use common\components\CsvPolicyImportService;
+use common\components\PolicyDriverImportService;
 use Yii;
 use backend\modules\policy\models\Provider;
 use backend\models\comment\Comments;
@@ -685,6 +687,20 @@ class SiteController extends Controller
         return $this->render('app_links', [
             'menuItems' => $reply_markup,
         ]);
+    }
+
+    public function actionImportData()
+    {
+        $import = new CsvPolicyImportService();
+        $res = $import->importFromFile('/uploads/template/25-1-vehicle.xlsx');
+        dd($res);
+    }
+
+    public function actionImportDataPerson()
+    {
+        $import = new PolicyDriverImportService();
+        $res = $import->importFromFile('/uploads/template/25-1-passport.xlsx');
+        dd($res);
     }
 
 }

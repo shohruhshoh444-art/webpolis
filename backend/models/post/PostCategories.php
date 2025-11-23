@@ -98,6 +98,9 @@ class PostCategories extends ActiveRecord
     const KEY_VIDEO_FOR_AGENT = 'add_video';
     const KEY_PUBLIC_OFFERS = 'public_offers';
 
+    const KEY_DATA_VEHICLE = 'data_vehicle';
+    const KEY_DATA_PERSON = 'data_person';
+
 
     const ACTIVE_CHILD_LIMIT = 4;
     const ACTIVE_CHILD_LIMIT_INFORMER = 3;
@@ -401,6 +404,9 @@ class PostCategories extends ActiveRecord
             self::KEY_VIDEO_FOR_AGENT => self::KEY_VIDEO_FOR_AGENT,
             // getKeyListArray() method ga qo'shing
             self::KEY_KONKURS => self::KEY_KONKURS,
+
+            self::KEY_DATA_VEHICLE => self::KEY_DATA_VEHICLE,
+            self::KEY_DATA_PERSON => self::KEY_DATA_PERSON,
         ];
 
         return $key === null ? $array : $array[$key];
@@ -453,6 +459,8 @@ class PostCategories extends ActiveRecord
                 self::KEY_BUSINESS_PLAN => self::KEY_BUSINESS_PLAN,
                 self::KEY_PROGRESS_REPORT => self::KEY_PROGRESS_REPORT,
                 self::KEY_AUDIT_REPORT => self::KEY_AUDIT_REPORT,
+                self::KEY_DATA_VEHICLE => self::KEY_DATA_VEHICLE,
+                self::KEY_DATA_PERSON => self::KEY_DATA_PERSON,
             ],
             self::KEY_BRANCHES => [self::KEY_BRANCHES],
             self::KEY_FAQ => [self::KEY_FAQ],

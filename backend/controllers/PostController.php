@@ -6,6 +6,8 @@ use backend\models\post\ContestWinnerSearch;
 use backend\models\post\PostRegions;
 use common\actions\AgentListAction;
 use common\actions\UserListAction;
+use console\jobs\DataPersonJob;
+use console\jobs\DataVehicleJob;
 use Yii;
 use yii\data\ActiveDataProvider;
 use yii\db\Exception;
@@ -252,6 +254,18 @@ class PostController extends Controller
                 $model->published_date = date('Y-m-d', strtotime($model->published_date));
             }
             if ($model->save()) {
+
+                if ($modelCategory->key == PostCategories::KEY_DATA_VEHICLE) {
+                    Yii::$app->queue->push(new DataVehicleJob([
+                        'filePath' => $model->file
+                    ]));
+                }
+                if ($modelCategory->key == PostCategories::KEY_DATA_PERSON) {
+                    Yii::$app->queue->push(new DataPersonJob([
+                        'filePath' => $model->file
+                    ]));
+                }
+
                 if (!empty($model->regions) && is_array($model->regions)) {
                     foreach ($model->regions as $regionId) {
                         $postRegion = new PostRegions();

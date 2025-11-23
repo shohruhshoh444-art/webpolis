@@ -1198,9 +1198,28 @@ if (!function_exists('clear_phone_full')) {
     function clear_phone_full($phone)
     {
         $number = preg_replace('/\D/', '', $phone);
+
         if ($number && ctype_digit($number) && strlen($number) === 9) {
             $number = '998' . $number;
         }
+
+        if (!$number) return null;
+
+        // Agar 12 xonadan uzun bo‘lsa — oxirgi 12 tasini olamiz
+        if (strlen($number) > 12) {
+            $number = substr($number, -12);
+        }
+
+        // Agar 9 xonali bo‘lsa → 998 qo‘shamiz
+        if (strlen($number) === 9) {
+            $number = '998' . $number;
+        }
+
+        // Agar hali ham 12 xonali bo‘lmasa → noto‘g‘ri
+        if (strlen($number) !== 12) {
+            return $number;
+        }
+
         return $number;
     }
 }
@@ -1237,7 +1256,7 @@ if (!function_exists('_generate_error')) {
 
     /**
      * @param $errors
-     * @return array
+     * @return array|string
      */
     function _generate_error($errors = [])
     {
@@ -1247,7 +1266,13 @@ if (!function_exists('_generate_error')) {
             foreach ($errors as $model_error) {
                 if (is_array($model_error)) {
                     foreach ($model_error as $error) {
-                        $flash_errors[$index++] = $error;
+                        if (is_array($error)) {
+                            foreach ($error as $error_in) {
+                                $flash_errors[$index++] = $error_in;
+                            }
+                        } else {
+                            $flash_errors[$index++] = $error;
+                        }
                     }
                 } else {
                     $flash_errors[$index++] = $model_error;
@@ -1255,6 +1280,9 @@ if (!function_exists('_generate_error')) {
             }
         } else {
             $flash_errors = [$errors];
+        }
+        if (is_array($flash_errors)) {
+            return implode(", ", $flash_errors);
         }
         return $flash_errors;
     }
@@ -1626,4 +1654,40 @@ if (!function_exists('getFirstNonZeroValueFromArray')){
 
         return $nonZeroValue;
     }
+}
+
+if (!function_exists('detectOwnerTypeSmart')){
+
+    function detectOwnerTypeSmart(?string $pinfl, ?string $inn, ?string $gov)
+    {
+        $FIZ = \backend\modules\policy\models\PolicyOsgo::LEGAL_TYPE_FIZ; // physical
+        $YUR = \backend\modules\policy\models\PolicyOsgo::LEGAL_TYPE_YUR; // legal
+
+        // 1) PINFL 14 xonali bo‘lsa → 100% fiz
+        $pinfl = preg_replace('/\D/', '', (string)$pinfl);
+        if ($pinfl && strlen($pinfl) === 14) return $FIZ;
+
+        $gov = strtoupper(trim((string)$gov));
+
+        // 2) gov_number patternlari
+        if (preg_match('/^[0-9]{2}[A-Z][0-9]{3}[A-Z]{2}$/', $gov)) return $FIZ;
+        if (preg_match('/^[0-9]{5}[A-Z]{3}$/', $gov)) return $YUR;
+        if (preg_match('/^[A-Z]{3}[0-9]{3}$/', $gov)) return $YUR;
+
+        if (preg_match('/^[0-9]{2}[A-Z][0-9]{6}$/', $gov)) {
+            $third = substr($gov, 2, 1);
+            if ($third == 'M') return $YUR;
+            if ($third == 'H') return $FIZ;
+            if ($inn) return $YUR;
+            return $FIZ;
+        }
+
+        // 3) INN bo‘lsa → yuridik
+        if ($inn) return $YUR;
+
+
+        // default
+        return $FIZ;
+    }
+
 }

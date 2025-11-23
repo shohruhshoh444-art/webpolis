@@ -14,10 +14,10 @@ class IntegrationNotifier
     /**
      * Integratsiya response monitoring
      *
-     * @param int $errorCode Response code
+     * @param $errorCode Response code
      * @param string $serviceName Xizmat nomi (telegram xabar uchun)
      */
-    public static function checkAndNotify(int $errorCode, string $serviceName = 'Integration')
+    public static function checkAndNotify($errorCode = 0, string $serviceName = 'Integration')
     {
         $errorCodes = [503,];
         $settingKey = 'napp_' . md5($serviceName); // unique key per service

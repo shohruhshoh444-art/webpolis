@@ -136,7 +136,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                         echo Html::hiddenInput('owner_last_name', $model->app_last_name, ['id' => 'owner_last_name']);
                                                         echo Html::hiddenInput('owner_first_name', $model->app_first_name, ['id' => 'owner_first_name']);
                                                         echo Html::hiddenInput('owner_middle_name', $model->app_middle_name, ['id' => 'owner_middle_name']);
-                                                        echo Html::hiddenInput('owner_address', $model->app_address, ['id' => 'owner_address']);
+//                                                        echo Html::hiddenInput('owner_address', $model->app_address, ['id' => 'owner_address']);
                                                         echo Html::hiddenInput('owner_fy', $model->owner_fy, ['id' => 'owner_fy']);
                                                         ?>
                                                     </div>

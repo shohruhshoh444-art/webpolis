@@ -13,6 +13,7 @@ use common\components\behaviors\AuthorBehavior;
 use common\library\payment\models\PaymentTransaction;
 use common\models\Settings;
 use common\models\User;
+use console\jobs\SyncOsgoJob;
 use DateTime;
 use Mpdf\Mpdf;
 use Yii;
@@ -3438,7 +3439,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 'organization' => [
                     'inn' => $this->owner_inn,
                 ],
-                'phone_number' => clear_phone_full($this->app_phone),
                 "type" => 'organization',
             ];
         } else {
@@ -3681,6 +3681,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     {
         parent::afterSave($insert, $changedAttributes);
         $this->savePolicyOrder();
+        Yii::$app->queue->push(new SyncOsgoJob([
+            'policyOsgoId' => $this->id,
+        ]));
+
         return true;
     }
 
