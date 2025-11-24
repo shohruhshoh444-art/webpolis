@@ -391,6 +391,27 @@ class Provider
             ];
         }
 
+        if (!empty($subject) && (empty($subject['address']) || empty($subject['org_name'])) && !empty($subject['pinfl_inn'])) {
+            $didox_data = self::_getDidoxTinData(trim($subject['pinfl_inn']));
+            if (!empty($didox_data['address']) || !empty($didox_data['fullName'])) {
+                $newAddress = $didox_data['address'];
+                $newOrgname = $didox_data['fullName'];
+
+                // 1. $subject massiviga yangi addressni yuklash (joriy so'rov uchun)
+                $subject['address'] = $newAddress;
+                $subject['org_name'] = $newOrgname;
+
+                // 2. data_subject jadvalini yangilash
+                \Yii::$app->db->createCommand()
+                    ->update(
+                        'data_subject',
+                        ['address' => $newAddress, 'org_name' => $newOrgname],
+                        ['id' => $subject['id']] // 'id' maydoni bo'yicha yangilash
+                    )
+                    ->execute();
+            }
+        }
+
         /** ---------------------------------------------------------
          * Response tayyorlash
          * --------------------------------------------------------- */
@@ -898,6 +919,28 @@ class Provider
 
         // Agar subject topilgan bo‘lsa — egasining ma'lumotlarini qo‘shish
         if (!empty($subject)) {
+
+            if ((empty($subject['address']) || empty($subject['org_name'])) && !empty($subject['pinfl_inn'])) {
+                $didox_data = self::_getDidoxTinData(trim($subject['pinfl_inn']));
+                if (!empty($didox_data['address']) || !empty($didox_data['fullName'])) {
+                    $newAddress = $didox_data['address'];
+                    $newOrgname = $didox_data['fullName'];
+
+                    // 1. $subject massiviga yangi addressni yuklash (joriy so'rov uchun)
+                    $subject['address'] = $newAddress;
+                    $subject['org_name'] = $newOrgname;
+
+                    // 2. data_subject jadvalini yangilash
+                    \Yii::$app->db->createCommand()
+                        ->update(
+                            'data_subject',
+                            ['address' => $newAddress, 'org_name' => $newOrgname],
+                            ['id' => $subject['id']] // 'id' maydoni bo'yicha yangilash
+                        )
+                        ->execute();
+                }
+            }
+
             $response['FIRST_NAME']        = $subject['first_name'] ?? null;
             $response['LAST_NAME']         = $subject['last_name'] ?? null;
             $response['MIDDLE_NAME']       = $subject['middle_name'] ?? null;
@@ -1158,6 +1201,27 @@ class Provider
                 'ERROR' => 404,
                 'ERROR_MESSAGE' => 'Фуқаро локал базадан топилмади.'
             ];
+        }
+
+        if (!empty($subject) && (empty($subject['address']) || empty($subject['org_name'])) && !empty($subject['pinfl_inn'])) {
+            $didox_data = self::_getDidoxTinData(trim($subject['pinfl_inn']));
+            if (!empty($didox_data['address']) || !empty($didox_data['fullName'])) {
+                $newAddress = $didox_data['address'];
+                $newOrgname = $didox_data['fullName'];
+
+                // 1. $subject massiviga yangi addressni yuklash (joriy so'rov uchun)
+                $subject['address'] = $newAddress;
+                $subject['org_name'] = $newOrgname;
+
+                // 2. data_subject jadvalini yangilash
+                \Yii::$app->db->createCommand()
+                    ->update(
+                        'data_subject',
+                        ['address' => $newAddress, 'org_name' => $newOrgname],
+                        ['id' => $subject['id']] // 'id' maydoni bo'yicha yangilash
+                    )
+                    ->execute();
+            }
         }
 
         /** ------------------------------------------------------
@@ -1430,7 +1494,6 @@ class Provider
             }
         }
 
-        Yii::warning($response);
 
         return $response;
     }

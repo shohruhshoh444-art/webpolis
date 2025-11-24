@@ -98,15 +98,23 @@ $isKonkurs = ($model->category_key === 'konkurs' || ($modelCategory && $modelCat
         </div>
         <div class="col-lg-6 col-md-10">
             <?php if (in_array($model->category_key, $visible_field_in_types['file']) || Yii::$app->user->can('administrator')): ?>
-
+            <?php
+            if ($modelCategory->key == PostCategories::KEY_DATA_VEHICLE || $modelCategory->key == PostCategories::KEY_DATA_PERSON) {
+                $label = $model->getAttributeLabel('CSV file yuklash (; csv nuqta vergulli formatda bo`lishi kerak)');
+                $path = '/category/files/data';
+            } else {
+                $label = $model->getAttributeLabel('file');
+                $path = '/category/files';
+            }
+                ?>
                 <?= $form->field($model, 'file')->widget(InputFile::className(), [
                     'controller' => 'elfinder',
-                    'path' => '/category/files',
+                    'path' => $path,
                     'template' => '<div class="input-group">{input}<span class="input-group-btn">{button}</span></div>',
                     'options' => ['class' => 'form-control'],
                     'buttonOptions' => ['class' => 'btn btn-warning'],
                     'buttonName' => '<i class="fas fa-camera"></i>',
-                ]) ?>
+                ])->label($label) ?>
             <?php endif; ?>
         </div>
 

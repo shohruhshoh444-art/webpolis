@@ -33,7 +33,7 @@ class CsvPolicyImportService extends Component
         ini_set('max_execution_time', '0');
 
         // Memory oshirish
-        ini_set('memory_limit', '2048M');
+//        ini_set('memory_limit', '2048M');
 
         $this->db = $this->db ?: Yii::$app->db;
     }
@@ -50,7 +50,7 @@ class CsvPolicyImportService extends Component
         }
 
         $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-        if (!in_array($ext, ['xls', 'xlsx', 'csv'])) {
+        if (!in_array($ext, ['csv'])) {
             throw new \RuntimeException("Unsupported extension: $ext");
         }
 
@@ -73,10 +73,12 @@ class CsvPolicyImportService extends Component
         $inserted = $updated = $skipped = 0;
         $batch = [];
 
-        while (($row = fgetcsv($handle, 0, ',', '"')) !== false) {
+        while (($row = fgetcsv($handle, 0, ';', '"')) !== false) {
             if ($header === null) {
                 $header = $row;
                 $map = $this->mapHeader($header);
+                Yii::warning($header);
+                Yii::warning($map);
                 continue;
             }
             $parsed = $this->parseRow($row, $map);
@@ -256,7 +258,11 @@ class CsvPolicyImportService extends Component
         // dates
         if (!empty($out['start_date'])) $out['start_date'] = $this->normalizeDate($out['start_date']);
         if (!empty($out['end_date'])) $out['end_date'] = $this->normalizeDate($out['end_date']);
-        if (!empty($out['tech_pass_issue_date'])) $out['tech_pass_issue_date'] = $this->normalizeDate($out['tech_pass_issue_date']);
+        if (!empty($out['tech_pass_issue_date'])) {
+            $out['tech_pass_issue_date'] = $this->normalizeDate($out['tech_pass_issue_date']);
+        } else {
+            $out['tech_pass_issue_date'] = null;
+        }
 
         // region/territory via prefix of gov number
         $gov = $out['vehicle_gov_number'] ?? null;
@@ -470,7 +476,7 @@ class CsvPolicyImportService extends Component
      * Process parsed batch of rows.
      * This prepares arrays for bulk upsert: subjects, vehicles, policies.
      */
-    protected function processBatch(array $batch)
+    public function processBatch(array $batch)
     {
         $inserted = $updated = 0;
 

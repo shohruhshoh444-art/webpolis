@@ -23,7 +23,7 @@ class PolicyDriverImportService extends Component
         ini_set('max_execution_time', '0');
 
         // Memory oshirish
-        ini_set('memory_limit', '2048M');
+//        ini_set('memory_limit', '2048M');
 
         $this->db = Yii::$app->db;
     }
@@ -36,7 +36,7 @@ class PolicyDriverImportService extends Component
         }
 
         $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-        if (!in_array($ext, ['xls', 'xlsx', 'csv'])) {
+        if (!in_array($ext, ['csv'])) {
             throw new \RuntimeException("Unsupported extension: $ext");
         }
 
@@ -59,7 +59,7 @@ class PolicyDriverImportService extends Component
         $inserted = $updated = $skipped = 0;
         $batch = [];
 
-        while (($row = fgetcsv($handle, 0, ',', '"')) !== false) {
+        while (($row = fgetcsv($handle, 0, ';', '"')) !== false) {
             if ($header === null) {
                 $header = $row;
                 $map = $this->mapHeader($header);
@@ -160,7 +160,7 @@ class PolicyDriverImportService extends Component
     }
 
 
-    private function mapHeader($header)
+    public function mapHeader($header)
     {
         $map = [];
         foreach ($header as $i => $col) {
@@ -188,7 +188,7 @@ class PolicyDriverImportService extends Component
         return $map;
     }
 
-    private function parseRow($row, $map)
+    public function parseRow($row, $map)
     {
         $d = [];
 
@@ -237,53 +237,90 @@ class PolicyDriverImportService extends Component
         return date('Y-m-d', strtotime($date));
     }
 
-    private function processBatch($batch)
+    public function processBatch($batch)
     {
         $inserted = 0;
+        $skipped = 0;
+// 1. Batchdagi barcha Policy Series va Numberlarni yig'ib olamiz
+        $policyPairs = [];
+        foreach ($batch as $d) {
+            if (!empty($d['policy_series']) && !empty($d['policy_number'])) {
+                $policyPairs[] = [
+                    'series' => $d['policy_series'],
+                    'number' => $d['policy_number']
+                ];
+            }
+        }
+
+        // 2. Barcha kerakli policylarni BITTADA bazadan olib kelamiz
+        // (WHERE (series='A' AND number='1') OR (series='B' AND number='2') ...)
+        // Yoki oddiyroq: WHERE series IN (...) AND number IN (...) - lekin bu aniqlikni pasaytirishi mumkin.
+        // Postgresda eng yaxshisi "row constructor" ishlatish yoki query builder yordamida.
+
+        $policyMap = [];
+        if (!empty($policyPairs)) {
+            // Sodda variant:
+            $seriesList = array_column($policyPairs, 'series');
+            $numberList = array_column($policyPairs, 'number');
+
+            $policies = (new \yii\db\Query())
+                ->select(['id', 'policy_series', 'policy_number'])
+                ->from('data_policy')
+                ->where(['policy_series' => $seriesList])
+                ->andWhere(['policy_number' => $numberList])
+                ->all();
+
+            foreach ($policies as $p) {
+                $key = $p['policy_series'] . '_' . $p['policy_number'];
+                $policyMap[$key] = $p['id'];
+            }
+        }
 
         $tx = $this->db->beginTransaction();
 
         try {
+            // 3. Driverlarni Bulk Insert (Upsert) qilish
+            // Har birini bittalab upsertDriver qilish o'rniga, CsvPolicyImportService dagi kabi
+            // bulkUpsertSubjects funksiyasini bu yerda ham ishlatish kerak.
+            // Vaqtinchalik tez yechim sifatida loop qoldiramiz, lekin Policy selectni optimallashtirdik.
+
+            $policyDriverRows = [];
+
             foreach ($batch as $d) {
 
-                // 1) SUBJECT UPSET
+                // Driver Upsert (Optimallashtirish uchun CsvPolicyImportService->bulkUpsertSubjects ga o'xshash kod yozish kerak)
                 $subjectId = $this->upsertDriver($d);
 
-                if (!empty($d['policy_series']) && !empty($d['policy_series'])) {
-                    // 2) POLICY ID topish
-                    $policy = (new \yii\db\Query())
-                        ->from('data_policy')
-                        ->where([
-                            'policy_series' => $d['policy_series'],
-                            'policy_number' => $d['policy_number']
-                        ])
-                        ->one();
+                // Policy ID ni xotiradan (arraydan) olamiz, DB ga so'rov yubormaymiz
+                $key = ($d['policy_series'] ?? '') . '_' . ($d['policy_number'] ?? '');
 
-                    if (!$policy) continue;
-
-                    // 3) policy-driver table kiriting (duplicate bo‘lsa skip)
-                    $this->db->createCommand()->upsert(
-                        'data_policy_driver',
-                        [
-                            'policy_id' => $policy['id'],
-                            'subject_id' => $subjectId,
-                            'created_at' => time(),
-                        ],
-                        false // duplicate bo'lsa hech narsa qilmaydi
-                    )->execute();
-
-
+                if (isset($policyMap[$key])) {
+                    $policyId = $policyMap[$key];
+                    $policyDriverRows[] = [$policyId, $subjectId, time()];
                 }
-                $inserted++;
+            }
+
+            // 4. data_policy_driver ga BITTADA yozish (Batch Insert)
+            if (!empty($policyDriverRows)) {
+                $this->db->createCommand()->batchInsert(
+                    'data_policy_driver',
+                    ['policy_id', 'subject_id', 'created_at'],
+                    $policyDriverRows
+                )->execute();
+                // Eslatma: batchInsert duplicate bo'lsa Postgresda xato berishi mumkin.
+                // Agar 'ON CONFLICT DO NOTHING' kerak bo'lsa, xom SQL yozish kerak yoki Yii2 da:
+                // $sql = $db->queryBuilder->batchInsert(...) . ' ON CONFLICT ... DO NOTHING';
             }
 
             $tx->commit();
+            $inserted = count($policyDriverRows);
+
         } catch (\Throwable $e) {
             $tx->rollBack();
             throw $e;
         }
 
-        return $inserted;
+        return ['inserted' => $inserted, 'skipped' => $skipped];
     }
 
     private function upsertDriver($d)

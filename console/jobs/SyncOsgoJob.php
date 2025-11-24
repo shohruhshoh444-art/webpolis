@@ -310,7 +310,7 @@ class SyncOsgoJob extends BaseObject implements JobInterface
                 $db->createCommand()->upsert(
                     'data_policy_driver',
                     $insertData,
-                    array_diff_key($insertData, ['policy_id' => true, 'subject_id' => true, 'created_at' => true])
+                    false
                 )->execute();
             }
         }
@@ -334,35 +334,4 @@ class SyncOsgoJob extends BaseObject implements JobInterface
         return trim(implode(' ', array_filter([$last,$first,$mid])));
     }
 
-    private function detectOwnerTypeSmart($pinfl,$inn,$gov){
-
-        $FIZ = \backend\modules\policy\models\PolicyOsgo::LEGAL_TYPE_FIZ; // physical
-        $YUR = \backend\modules\policy\models\PolicyOsgo::LEGAL_TYPE_YUR; // legal
-
-        // 1) PINFL 14 xonali bo‘lsa → 100% fiz
-        $pinfl = preg_replace('/\D/', '', (string)$pinfl);
-        if ($pinfl && strlen($pinfl) === 14) return $FIZ;
-
-        $gov = strtoupper(trim((string)$gov));
-
-        // 2) gov_number patternlari
-        if (preg_match('/^[0-9]{2}[A-Z][0-9]{3}[A-Z]{2}$/', $gov)) return $FIZ;
-        if (preg_match('/^[0-9]{5}[A-Z]{3}$/', $gov)) return $YUR;
-        if (preg_match('/^[A-Z]{3}[0-9]{3}$/', $gov)) return $YUR;
-
-        if (preg_match('/^[0-9]{2}[A-Z][0-9]{6}$/', $gov)) {
-            $third = substr($gov, 2, 1);
-            if ($third == 'M') return $YUR;
-            if ($third == 'H') return $FIZ;
-            if ($inn) return $YUR;
-            return $FIZ;
-        }
-
-        // 3) INN bo‘lsa → yuridik
-        if ($inn) return $YUR;
-
-
-        // default
-        return $FIZ;
-    }
 }

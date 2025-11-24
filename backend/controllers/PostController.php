@@ -6,13 +6,13 @@ use backend\models\post\ContestWinnerSearch;
 use backend\models\post\PostRegions;
 use common\actions\AgentListAction;
 use common\actions\UserListAction;
-use console\jobs\DataPersonJob;
-use console\jobs\DataVehicleJob;
+use console\jobs\DataImportMasterJob;
 use Yii;
 use yii\data\ActiveDataProvider;
 use yii\db\Exception;
 use yii\db\StaleObjectException;
 use yii\imagine\Image;
+use yii\web\BadRequestHttpException;
 use yii\web\Controller;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
@@ -255,14 +255,21 @@ class PostController extends Controller
             }
             if ($model->save()) {
 
-                if ($modelCategory->key == PostCategories::KEY_DATA_VEHICLE) {
-                    Yii::$app->queue->push(new DataVehicleJob([
-                        'filePath' => $model->file
-                    ]));
-                }
-                if ($modelCategory->key == PostCategories::KEY_DATA_PERSON) {
-                    Yii::$app->queue->push(new DataPersonJob([
-                        'filePath' => $model->file
+                if ($modelCategory->key == PostCategories::KEY_DATA_VEHICLE || $modelCategory->key == PostCategories::KEY_DATA_PERSON) {
+
+                    $filePath = Yii::getAlias('@rootDir') . $model->file;
+                    if (!is_file($filePath)) {
+                        throw new BadRequestHttpException("File not found: $filePath");
+                    }
+
+                    $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+                    if (!in_array($ext, ['csv'])) {
+                        throw new BadRequestHttpException("Unsupported extension: $ext");
+                    }
+
+                    Yii::$app->queue->priority(10000)->push(new DataImportMasterJob([
+                        'filePath' => $model->file,
+                        'type' => ($modelCategory->key == PostCategories::KEY_DATA_VEHICLE) ? 'vehicle' : 'person'
                     ]));
                 }
 

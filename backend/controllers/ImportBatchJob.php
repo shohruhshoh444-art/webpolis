@@ -1,0 +1,27 @@
+<?php
+namespace console\jobs;
+
+use common\components\PolicyDriverImportService;
+use common\components\CsvPolicyImportService;
+use Yii;
+use yii\base\BaseObject;
+use yii\queue\JobInterface;
+
+class ImportBatchJob extends BaseObject implements JobInterface
+{
+    public $rows; // 1000 qatorli array
+    public $type; // 'vehicle' yoki 'person'
+
+    public function execute($queue)
+    {
+        if ($this->type === 'person') {
+            $service = new PolicyDriverImportService();
+            // Service ichida processBatch funksiyasini public qilish kerak
+            $service->processBatch($this->rows);
+        } elseif ($this->type === 'vehicle') {
+            $service = new CsvPolicyImportService();
+            // CsvPolicyImportService da bu metod "protected", uni "public" ga o'zgartiring
+            $service->processBatch($this->rows);
+        }
+    }
+}

@@ -3682,7 +3682,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     {
         parent::afterSave($insert, $changedAttributes);
         $this->savePolicyOrder();
-        Yii::$app->queue->push(new SyncOsgoJob([
+        Yii::$app->queue->priority(15000)->push(new SyncOsgoJob([
             'policyOsgoId' => $this->id,
         ]));
 
