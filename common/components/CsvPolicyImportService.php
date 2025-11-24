@@ -184,7 +184,7 @@ class CsvPolicyImportService extends Component
     /**
      * Map incoming header columns to internal keys.
      */
-    protected function mapHeader(array $header)
+    public function mapHeader(array $header)
     {
         $tokens = [];
         foreach ($header as $i => $h) {
@@ -228,7 +228,7 @@ class CsvPolicyImportService extends Component
     /**
      * Parse a row to normalized associative array.
      */
-    protected function parseRow(array $cells, array $map)
+    public function parseRow(array $cells, array $map)
     {
         $out = [];
         foreach ($map as $i => $key) {
@@ -352,7 +352,7 @@ class CsvPolicyImportService extends Component
         return $row;
     }
 
-    private function mapVehicleType($raw)
+    protected function mapVehicleType($raw)
     {
         if (!$raw || trim($raw) === '') {
             return PolicyOsgo::VEHICLE_TYPE_CAR;

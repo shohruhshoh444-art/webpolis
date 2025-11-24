@@ -214,7 +214,7 @@ class PolicyDriverImportService extends Component
         return $d;
     }
 
-    private function buildFullName($last, $first, $middle)
+    public function buildFullName($last, $first, $middle)
     {
         $parts = array_filter([
             trim($last ?? ''),
