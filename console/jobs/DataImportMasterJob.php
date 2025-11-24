@@ -108,7 +108,7 @@ class DataImportMasterJob extends BaseObject implements JobInterface
             ], BOT_TOKENT_SALE, "{$this->type}_send_telegram");
 
         } catch (Throwable $e) {
-            Yii::error("DataVehicleJob error: " . $e->getMessage(), 'queue');
+            Yii::error("DataImportMasterJob error: " . $e->getMessage(), 'queue');
         }
     }
 }

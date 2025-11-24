@@ -9,7 +9,9 @@ use yii\queue\JobInterface;
 
 class ImportBatchJob extends BaseObject implements JobInterface
 {
+    /** @var array */
     public $rows; // 1000 qatorli array
+    /** @var string */
     public $type; // 'vehicle' yoki 'person'
 
     public function execute($queue)
