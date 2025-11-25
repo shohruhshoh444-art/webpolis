@@ -296,6 +296,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
     const EXCEL_BATCH_SIZE = 1000;
 
+    const PDF_MAX_SIZE = (290 * 1024);
+
     public $okonx_list = [];
 
     public $_vehicleTypesList;
@@ -3977,9 +3979,31 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $generateName = $h . ".{$ext}";
         $path = Yii::getAlias('@uploadsPath') . $folder . $generateName;
 
-        // 1. Agar fayl allaqachon mavjud bo‘lsa, to‘g‘ridan-to‘g‘ri qaytar
-        if (is_file($path) && filesize($path) > 1) {
-            return $path;
+
+        // Maksimal ruxsat etilgan hajm: 290 KB (baytda)
+        $maxSizeInBytes = PolicyOsgo::PDF_MAX_SIZE;
+
+        // 1. Agar fayl mavjud bo'lsa, tekshiramiz
+        if (is_file($path)) {
+            $fileSize = filesize($path);
+
+            // 2. Agar fayl hajmi ruxsat etilgan chegaradan oshib ketsa (>= 290 KB)
+            if ($fileSize >= $maxSizeInBytes) {
+
+                // Faylni o'chirish
+                if (@unlink($path)) {
+                    Yii::warning("Policy PDF size exceeded (>=290Kb). File deleted: {$path}", 'queue');
+                } else {
+                    Yii::error("Could not delete Policy PDF with exceeded size: {$path}", 'queue');
+                }
+
+                // Fayl o'chirilganligi sababli, pastga o'tib null qaytaramiz (yoki keyingi if sharti bajarilmaydi)
+            }
+            // 3. Agar fayl mavjud bo'lsa VA hajmi 1 baytdan katta va cheklangan hajmga yetmasa (ya'ni, yaroqli bo'lsa)
+            elseif ($fileSize > 1) {
+                return $path; // Yaroqli fayl manzilini qaytaramiz
+            }
+            // Agar fayl mavjud bo'lsa, lekin hajmi 1 bayt yoki undan kichik bo'lsa, bu yerda ham null qaytadi.
         }
 
         return null;
@@ -3999,10 +4023,32 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $path = Yii::getAlias('@uploadsPath') . $folder . $generateName;
         $path_file = Yii::getAlias('@uploadsUrl') . $folder . $generateName;
 
-        // 1. Agar fayl allaqachon mavjud bo‘lsa, to‘g‘ridan-to‘g‘ri qaytar
-        if (is_file($path) && filesize($path) > 1) {
-            return $path;
+        // Maksimal ruxsat etilgan hajm: 290 KB (baytda)
+        $maxSizeInBytes = PolicyOsgo::PDF_MAX_SIZE;
+
+        // 1. Agar fayl mavjud bo'lsa, tekshiramiz
+        if (is_file($path)) {
+            $fileSize = filesize($path);
+
+            // 2. Agar fayl hajmi ruxsat etilgan chegaradan oshib ketsa (>= 290 KB)
+            if ($fileSize >= $maxSizeInBytes) {
+
+                // Faylni o'chirish
+                if (@unlink($path)) {
+                    Yii::warning("Policy PDF size exceeded (>=290Kb). File deleted: {$path}", 'queue');
+                } else {
+                    Yii::error("Could not delete Policy PDF with exceeded size: {$path}", 'queue');
+                }
+
+                // Fayl o'chirilganligi sababli, pastga o'tib null qaytaramiz (yoki keyingi if sharti bajarilmaydi)
+            }
+            // 3. Agar fayl mavjud bo'lsa VA hajmi 1 baytdan katta va cheklangan hajmga yetmasa (ya'ni, yaroqli bo'lsa)
+            elseif ($fileSize > 1) {
+                return $path; // Yaroqli fayl manzilini qaytaramiz
+            }
+            // Agar fayl mavjud bo'lsa, lekin hajmi 1 bayt yoki undan kichik bo'lsa, bu yerda ham null qaytadi.
         }
+
 
         $this->generatePolicyFolderFile();
 

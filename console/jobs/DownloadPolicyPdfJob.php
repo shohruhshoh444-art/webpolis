@@ -38,7 +38,7 @@ class DownloadPolicyPdfJob extends BaseObject implements JobInterface
 
                 // PDF faylni yaratish / yuklab olish
                 $path = $model->getDownloadedPolicyPdf();
-                if (is_file($path) && filesize($path) > 1) {
+                if (is_file($path) && (filesize($path) > 1 && filesize($path) < 290)) {
                     Yii::info("Policy PDF already created: {$path}, Policy ID {$this->policyId}", 'queue');
                     return;
                 }
