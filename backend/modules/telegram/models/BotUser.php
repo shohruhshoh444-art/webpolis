@@ -392,11 +392,38 @@ class BotUser extends \yii\db\ActiveRecord
 
     public static function getAboutInfo()
     {
-        $model = Pages::find()->where(['url' => 'about_bot'])->one();
+        $model = Pages::find()->where(['url' => 'about'])->one();
         $message = null;
         if (!empty($model->body)) {
+            $body = $model->body;
+
+            // --- 1. KERAKSIZ HTML TAGLARNI O'CHIRISH (Safest way) ---
+            // Faqat Telegram qo'llab-quvvatlaydigan taglarni qoldiramiz.
+            // Qolgan barcha taglar o'chiriladi.
+            $allowedTags = '<b>,<i>,<u>,<s>,<code>,<pre>,<a>,<br>,<p>,<hr>';
+            $body = strip_tags($body, $allowedTags);
+
+            // --- 2. HTML ENTITY LARNI ALMASHTIRISH ---
+            // HTML entitiylarni (masalan, &nbsp;, &lt;) to'g'ri symbollarga almashtirish
+            $body = html_entity_decode($body, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+            // --- 3. BLOK ELEMENTLARNI YANGI QATORGA ALMASHTIRISH ---
+            // <p> va <div> kabi blok elementlarni \n\n (ikki marta yangi qator) ga almashtirish
+            $body = str_ireplace(['</p>', '</div>', '<hr>'], "\n\n", $body);
+            $body = str_ireplace(['<br>', '<br/>', '<br />'], "\n", $body);
+
+            // --- 4. Qayta Filtrlash (Qolgan keraksiz taglarni o'chirish) ---
+            // Yuqoridagi almashtirishlardan keyin, agar <p> dan boshqa tag qolgan bo'lsa, uni olib tashlaymiz
+            $body = strip_tags($body, '<b>,<i>,<u>,<s>,<code>,<pre>,<a>');
+
+            // --- 5. ORTIQCHA BO'SH JOY/QATORLARNI TOZALASH ---
+            // Ko'p marta ketma-ket kelgan \n ni 2 ta \n qilib qoldirish
+            $body = preg_replace("/\n\s*\n/", "\n\n", $body);
+
+
             $message = "<b>".$model->name."</b>"."\n"."\n";
-            $message .= $model->body;
+            $message .= trim($body); // Bosh va oxiridagi bo'sh joylarni olib tashlaymiz
+
             return $message;
         }
         return $message;
