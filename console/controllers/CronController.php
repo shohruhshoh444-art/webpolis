@@ -24,7 +24,8 @@ class CronController extends Controller
      */
     public function actionSyncMissedPolicies()
     {
-        $limitDate = '2026-01-01 00:00:00'; // Job qo'shilgan sanadan oldingi sanani kiriting
+        $limitDate = '2025-11-26 00:00:00'; // Job qo'shilgan sanadan oldingi sanani kiriting
+        $limitTimestamp = strtotime($limitDate);
         // Yoki policy_osgo tabloda 'is_synced' / 'queue_status' kabi ustun bo'lsa, shundan foydalanish kerak!
 
         $message_1 = "Queue ga yozilmagan OSGO policylarini tekshirish boshlandi...\n";
@@ -32,26 +33,37 @@ class CronController extends Controller
         echo $message_1;
         $i = 0;
 
-        // DIQQAT: Query::each() ishlatilmoqda - bu RAMni to'ldirmaydi!
-        (new Query())
+        //---------------------------------------------------------
+        // !!! each() o'rniga all() ni sinab ko'rish
+        //---------------------------------------------------------
+
+        $query = (new \yii\db\Query())
             ->select(['id'])
             ->from('policy_osgo')
-            // MISOL SHART: Faqat 'created_at' shu sanadan oldin bo'lgan yozuvlar
-            ->where(['<', 'created_at', strtotime($limitDate)])
-            // Qanday shart bo'lsa ham, shu yerda yoziladi
-            //->andWhere(['is_queued' => false]) // Agar tabloda shunday ustun bo'lsa, eng yaxshisi shu
-            ->each(1000, function ($row) use (&$i) {
+            // Real shartni qayta tiklaymiz:
+            ->where(['<', 'created_at', $limitTimestamp])
+            // DIQQAT: Katta jadvallarda samaradorlik uchun ORDER BY sharti zarur.
+            // Agar ID avto-increment bo'lsa, shu orqali saralash eng yaxshisidir.
+            ->orderBy(['id' => SORT_ASC]);
+            //->limit(5); // Faqat 10 ta yozuvni sinov uchun olamiz
+
+        // batch(1000) har safar 1000 tadan yozuvni yuklaydi
+        foreach ($query->batch(1000, Yii::$app->db) as $rows) {
+            foreach ($rows as $row) {
 
                 // Har bir Policy ID uchun alohida Job yaratib Queuega tashlaymiz
                 Yii::$app->queue->priority(20000)->push(new SyncOsgoJob([
                     'policyOsgoId' => $row['id'],
-                ])); //
+                ]));
 
                 $i++;
-                if ($i % 5000 === 0) {
-                    echo "Pushed $i jobs so far...\n";
-                }
-            });
+            }
+
+            // Jarayon uzoq davom etsa, har 5000 tadan keyin holatni ekranga chop etish
+            if ($i % 5000 === 0) {
+                echo "Pushed $i jobs so far...\n";
+            }
+        }
 
         $message_1 = "Jami $i ta Policy SyncOsgoJob ga joylandi.\n";
         Yii::info($message_1);
