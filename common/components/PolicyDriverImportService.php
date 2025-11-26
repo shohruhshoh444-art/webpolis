@@ -263,12 +263,12 @@ class PolicyDriverImportService extends Component
             }
 
             // Debug: Qancha kalit yig'ildi?
-             Yii::warning("Policy Keys Count: " . count($policyKeys));
+//             Yii::warning("Policy Keys Count: " . count($policyKeys));
 
             // Bitta so'rov bilan ID larni olish
             $policyIdMap = $this->getPolicyIdsByKeys($policyKeys);
             // Debug: Bazadan nechta ID qaytdi?
-             Yii::warning("Policy IDs Found in DB: " . count($policyIdMap));
+//             Yii::warning("Policy IDs Found in DB: " . count($policyIdMap));
 
             // 5. Policy-Driver bog'liqligini tayyorlash
             if (!empty($policyKeys) && !empty($policyIdMap)) {
@@ -306,13 +306,11 @@ class PolicyDriverImportService extends Component
                 }
 
                 // 6. Relationlarni Bulk Insert qilish
-                Yii::warning("bulkInsertRelations check");
+//                Yii::warning("bulkInsertRelations check");
                 if (!empty($relations)) {
-                    Yii::warning("bulkInsertRelations checked");
+//                    Yii::warning("bulkInsertRelations checked");
                     $this->bulkInsertRelations(array_values($relations));
                     $inserted = count($relations);
-                }else {
-                    Yii::warning("Relations array is EMPTY. Check if Policies exist in DB.");
                 }
             }
 
@@ -437,7 +435,7 @@ class PolicyDriverImportService extends Component
      */
     protected function bulkInsertRelations($rows)
     {
-        Yii::warning("bulkInsertRelations start");
+//        Yii::warning("bulkInsertRelations start");
         if (empty($rows)) return;
 
         // data_policy_driver jadvalida unique constraint bo'lishi kerak
@@ -454,7 +452,7 @@ class PolicyDriverImportService extends Component
         $sql .= " ON CONFLICT DO NOTHING";
 
         $this->db->createCommand($sql)->execute();
-        Yii::warning("bulkInsertRelations end");
+//        Yii::warning("bulkInsertRelations end");
     }
 
     // Yordamchi metodlar

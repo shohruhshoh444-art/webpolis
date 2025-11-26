@@ -69,7 +69,7 @@ class CronController extends Controller
             ->each(1000, function ($row) use (&$i) {
 
                 // Har bir Policy ID uchun alohida Job yaratib Queuega tashlaymiz
-                Yii::$app->queue->priority(15000)->push(new SyncOsgoJob([
+                Yii::$app->queue->priority(20000)->push(new SyncOsgoJob([
                     'policyOsgoId' => $row['id'],
                 ])); //
 

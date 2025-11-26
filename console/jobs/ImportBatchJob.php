@@ -29,7 +29,13 @@ class ImportBatchJob extends BaseObject implements JobInterface
         }
         if ($this->isLast) {
             $time_end = date('d.m.Y H:i:s');
-            Yii::info("DataImportMasterJobOut ImportBatchJob Finished: {$time_end}");
+            $text = "DataImportMasterJobOut ImportBatchJob {$this->type} Finished: {$time_end}";
+            $res = sendTelegramData('sendMessage', [
+                'chat_id' => CHAT_ID_ME,
+                'text' => $text,
+                'parse_mode' => 'HTML'
+            ], BOT_TOKENT_SALE, "{$this->type}_send_telegram");
+            Yii::info($text);
         }
     }
 }
