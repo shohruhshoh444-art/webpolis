@@ -11,6 +11,8 @@ class PolicyDriverImportService extends Component
 {
     public $db;
     public $batchSize = 500;
+    // Xotirada saqlash va tezkor qidirish uchun
+    protected $policyCache = [];
     public $bindParamChunk = 500; // rows per single bulk upsert (to avoid too large SQL)
     public $cacheTtl = 86400; // 1 day
 
@@ -214,6 +216,248 @@ class PolicyDriverImportService extends Component
         return $d;
     }
 
+    /**
+     * ASOSIY LOGIKA: BATCH INSERT ON CONFLICT
+     */
+    public function processBatch($batch)
+    {
+        $inserted = 0;
+        $skipped = 0;
+        if (empty($batch)) {
+            return ['inserted' => $inserted, 'skipped' => $skipped];
+        }
+
+        $tx = $this->db->beginTransaction();
+        try {
+            // 1. Unikal Haydovchilarni ajratib olish (PINFL bo'yicha)
+            // Batch ichida bir xil PINFL bir necha marta kelishi mumkin, oxirgisini olamiz
+            $driversMap = [];
+            foreach ($batch as $row) {
+                $pinfl = $row['pinfl_inn'];
+                $driversMap[$pinfl] = $row;
+            }
+
+            // 2. Sorting (DEADLOCK oldini olish uchun juda muhim!)
+            // Agar hamma workerlar PINFL ni o'sish tartibida yangilasa, deadlock bo'lmaydi.
+            ksort($driversMap);
+
+            // 3. Driverlarni Bulk Upsert qilish va ID larini olish
+            $subjectIdMap = $this->bulkUpsertDrivers($driversMap);
+
+            // 4. Policylarni aniqlash (Series + Number bo'yicha ID larni topish)
+            $policyKeys = [];
+            foreach ($batch as $row) {
+                if (!empty($row['policy_series']) && !empty($row['policy_number'])) {
+                    // Tozalash va standartlashtirish
+                    $s = isset($row['policy_series']) ? strtoupper(trim($row['policy_series'])) : '';
+                    $n = isset($row['policy_number']) ? trim($row['policy_number']) : '';
+
+                    if ($s !== '' && $n !== '') {
+                        $key = $s . '::' . $n;
+                        $policyKeys[$key] = [
+                            'series' => $s,
+                            'number' => $n
+                        ];
+                    }
+                }
+            }
+
+            // Debug: Qancha kalit yig'ildi?
+             Yii::warning("Policy Keys Count: " . count($policyKeys));
+
+            // Bitta so'rov bilan ID larni olish
+            $policyIdMap = $this->getPolicyIdsByKeys($policyKeys);
+            // Debug: Bazadan nechta ID qaytdi?
+             Yii::warning("Policy IDs Found in DB: " . count($policyIdMap));
+
+            // 5. Policy-Driver bog'liqligini tayyorlash
+            if (!empty($policyKeys) && !empty($policyIdMap)) {
+
+                $relations = [];
+                foreach ($batch as $row) {
+                    if (!empty($row['policy_series']) && !empty($row['policy_number'])) {
+
+                        $pinfl = $row['pinfl_inn']; // Bu yerda ham trim bo'lishi kerak, lekin parseRow da qilingan deb umid qilamiz
+
+                        // Keyni xuddi tepadagidek yasaymiz
+                        $s = isset($row['policy_series']) ? strtoupper(trim($row['policy_series'])) : '';
+                        $n = isset($row['policy_number']) ? trim($row['policy_number']) : '';
+                        $policyKey = $s . '::' . $n;
+
+                        $subjectId = $subjectIdMap[$pinfl] ?? null;
+                        $policyId = $policyIdMap[$policyKey] ?? null;
+
+                        // LOG: Qaysi biri topilmayapti? (Faqat test uchun yoqing, logni to'ldirib yuboradi)
+
+                        if (!$subjectId || !$policyId) {
+                            Yii::warning("Skip Relation: PINFL=$pinfl (SubID: " . ($subjectId ?? 'NULL') . "), Policy=$policyKey (PolID: " . ($policyId ?? 'NULL') . ")");
+                        }
+
+
+                        if ($subjectId && $policyId) {
+                            $relKey = $policyId . '-' . $subjectId;
+                            $relations[$relKey] = [
+                                'policy_id' => $policyId,
+                                'subject_id' => $subjectId,
+                                'created_at' => time()
+                            ];
+                        }
+                    }
+                }
+
+                // 6. Relationlarni Bulk Insert qilish
+                Yii::warning("bulkInsertRelations check");
+                if (!empty($relations)) {
+                    Yii::warning("bulkInsertRelations checked");
+                    $this->bulkInsertRelations(array_values($relations));
+                    $inserted = count($relations);
+                }else {
+                    Yii::warning("Relations array is EMPTY. Check if Policies exist in DB.");
+                }
+            }
+
+
+            $tx->commit();
+        } catch (\Throwable $e) {
+            $tx->rollBack();
+            throw $e;
+        }
+
+        return ['inserted' => $inserted, 'skipped' => $skipped];
+    }
+    /**
+     * Driverlarni Bulk Upsert qilish
+     */
+    protected function bulkUpsertDrivers($driversMap)
+    {
+        if (empty($driversMap)) return [];
+
+        $table = 'data_subject';
+        $rows = array_values($driversMap);
+
+        // Qaysi ustunlarni yozamiz/yangilaymiz
+        $columns = [
+            'pinfl_inn', 'subject_type', 'org_name', 'first_name', 'last_name', 'middle_name',
+            'birthday', 'pass_sery', 'pass_num', 'pass_issued_by', 'pass_issue_date',
+            'license_series', 'license_number', 'license_issue_date', 'resident_id',
+            'updated_at', 'created_at'
+        ];
+
+        // SQL Query tayyorlash
+        $params = [];
+        $values = [];
+
+        foreach ($rows as $index => $row) {
+            $fullName = $this->buildFullName($row['last_name'], $row['first_name'], $row['middle_name']);
+
+            $placeholders = [];
+            foreach ($columns as $col) {
+                $paramName = ":p{$index}_{$col}";
+
+                // Qiymatlarni moslash
+                $val = null;
+                if ($col === 'org_name') $val = $fullName;
+                elseif ($col === 'subject_type') $val = PolicyOsgo::LEGAL_TYPE_FIZ;
+                elseif ($col === 'updated_at' || $col === 'created_at') $val = time();
+                else $val = $row[$col] ?? null;
+
+                $params[$paramName] = $val;
+                $placeholders[] = $paramName;
+            }
+            $values[] = "(" . implode(", ", $placeholders) . ")";
+        }
+
+        // ON CONFLICT qismi
+        // pinfl_inn unique ekanligiga ishonch hosil qiling
+        $updateCols = [];
+        foreach ($columns as $col) {
+            if ($col === 'pinfl_inn' || $col === 'created_at') continue;
+            $updateCols[] = "\"$col\" = EXCLUDED.\"$col\"";
+        }
+        $updateSql = implode(", ", $updateCols);
+
+        $sql = "INSERT INTO {$table} (" . implode(", ", $columns) . ") 
+                VALUES " . implode(", ", $values) . "
+                ON CONFLICT (pinfl_inn) DO UPDATE SET {$updateSql}
+                RETURNING id, pinfl_inn";
+
+        // Execute va ID larni map qilish
+        $result = $this->db->createCommand($sql, $params)->queryAll();
+
+        $idMap = [];
+        foreach ($result as $r) {
+            $idMap[$r['pinfl_inn']] = $r['id'];
+        }
+
+        return $idMap;
+    }
+
+    /**
+     * Policy ID larni bitta so'rovda olish
+     */
+    protected function getPolicyIdsByKeys($policyKeys)
+    {
+        if (empty($policyKeys)) return [];
+
+        // Oddiy "WHERE (series='A' AND number='1') OR ..." so'rovi optimallashtirilmagan bo'lishi mumkin.
+        // Shuning uchun Tuple comparison yoki WHERE IN ishlatamiz.
+        // Postgresda eng yaxshisi Row Constructor: WHERE (policy_series, policy_number) IN (('A', '1'), ('B', '2'))
+
+        $tuples = [];
+        $params = [];
+        $i = 0;
+        foreach ($policyKeys as $pk) {
+            $pS = ":s$i";
+            $pN = ":n$i";
+            $params[$pS] = $pk['series'];
+            $params[$pN] = $pk['number'];
+            $tuples[] = "($pS, $pN)";
+            $i++;
+        }
+
+        if (empty($tuples)) return [];
+
+        $sql = "SELECT id, policy_series, policy_number 
+                FROM data_policy 
+                WHERE (policy_series, policy_number) IN (" . implode(", ", $tuples) . ")";
+
+        $rows = $this->db->createCommand($sql, $params)->queryAll();
+
+        $map = [];
+        foreach ($rows as $r) {
+            $key = $r['policy_series'] . '::' . $r['policy_number'];
+            $map[$key] = $r['id'];
+        }
+
+        return $map;
+    }
+
+    /**
+     * Relationlarni bulk insert qilish
+     */
+    protected function bulkInsertRelations($rows)
+    {
+        Yii::warning("bulkInsertRelations start");
+        if (empty($rows)) return;
+
+        // data_policy_driver jadvalida unique constraint bo'lishi kerak
+        // (masalan: policy_id, subject_id ustunlariga)
+        // Agar constraint yo'q bo'lsa, oddiy INSERT duplicate xato berishi mumkin.
+
+        $sql = $this->db->getQueryBuilder()->batchInsert(
+            'data_policy_driver',
+            ['policy_id', 'subject_id', 'created_at'],
+            $rows
+        );
+
+        // Postgres uchun duplicate ignore qilish
+        $sql .= " ON CONFLICT DO NOTHING";
+
+        $this->db->createCommand($sql)->execute();
+        Yii::warning("bulkInsertRelations end");
+    }
+
+    // Yordamchi metodlar
     public function buildFullName($last, $first, $middle)
     {
         $parts = array_filter([
@@ -237,140 +481,6 @@ class PolicyDriverImportService extends Component
         return date('Y-m-d', strtotime($date));
     }
 
-    public function processBatch($batch)
-    {
-        $inserted = 0;
-        $skipped = 0;
-// 1. Batchdagi barcha Policy Series va Numberlarni yig'ib olamiz
-        $policyPairs = [];
-        foreach ($batch as $d) {
-            if (!empty($d['policy_series']) && !empty($d['policy_number'])) {
-                $policyPairs[] = [
-                    'series' => $d['policy_series'],
-                    'number' => $d['policy_number']
-                ];
-            }
-        }
-
-        // 2. Barcha kerakli policylarni BITTADA bazadan olib kelamiz
-        // (WHERE (series='A' AND number='1') OR (series='B' AND number='2') ...)
-        // Yoki oddiyroq: WHERE series IN (...) AND number IN (...) - lekin bu aniqlikni pasaytirishi mumkin.
-        // Postgresda eng yaxshisi "row constructor" ishlatish yoki query builder yordamida.
-
-        $policyMap = [];
-        if (!empty($policyPairs)) {
-            // Sodda variant:
-            $seriesList = array_column($policyPairs, 'series');
-            $numberList = array_column($policyPairs, 'number');
-
-            $policies = (new \yii\db\Query())
-                ->select(['id', 'policy_series', 'policy_number'])
-                ->from('data_policy')
-                ->where(['policy_series' => $seriesList])
-                ->andWhere(['policy_number' => $numberList])
-                ->all();
-
-            foreach ($policies as $p) {
-                $key = $p['policy_series'] . '_' . $p['policy_number'];
-                $policyMap[$key] = $p['id'];
-            }
-        }
-
-        $tx = $this->db->beginTransaction();
-
-        try {
-            // 3. Driverlarni Bulk Insert (Upsert) qilish
-            // Har birini bittalab upsertDriver qilish o'rniga, CsvPolicyImportService dagi kabi
-            // bulkUpsertSubjects funksiyasini bu yerda ham ishlatish kerak.
-            // Vaqtinchalik tez yechim sifatida loop qoldiramiz, lekin Policy selectni optimallashtirdik.
-
-            $policyDriverRows = [];
-
-            foreach ($batch as $d) {
-
-                // Driver Upsert (Optimallashtirish uchun CsvPolicyImportService->bulkUpsertSubjects ga o'xshash kod yozish kerak)
-                $subjectId = $this->upsertDriver($d);
-
-                // Policy ID ni xotiradan (arraydan) olamiz, DB ga so'rov yubormaymiz
-                $key = ($d['policy_series'] ?? '') . '_' . ($d['policy_number'] ?? '');
-
-                if (isset($policyMap[$key])) {
-                    $policyId = $policyMap[$key];
-                    $policyDriverRows[] = [$policyId, $subjectId, time()];
-                }
-            }
-
-            // 4. data_policy_driver ga BITTADA yozish (Batch Insert)
-            if (!empty($policyDriverRows)) {
-                $this->db->createCommand()->batchInsert(
-                    'data_policy_driver',
-                    ['policy_id', 'subject_id', 'created_at'],
-                    $policyDriverRows
-                )->execute();
-                // Eslatma: batchInsert duplicate bo'lsa Postgresda xato berishi mumkin.
-                // Agar 'ON CONFLICT DO NOTHING' kerak bo'lsa, xom SQL yozish kerak yoki Yii2 da:
-                // $sql = $db->queryBuilder->batchInsert(...) . ' ON CONFLICT ... DO NOTHING';
-            }
-
-            $tx->commit();
-            $inserted = count($policyDriverRows);
-
-        } catch (\Throwable $e) {
-            $tx->rollBack();
-            throw $e;
-        }
-
-        return ['inserted' => $inserted, 'skipped' => $skipped];
-    }
-
-    private function upsertDriver($d)
-    {
-        // mavjud haydovchini topamiz
-        $existing = (new \yii\db\Query())
-            ->from('data_subject')
-            ->where(['pinfl_inn' => $d['pinfl_inn']])
-            ->one();
-
-        $fullName = $this->buildFullName(
-            $d['last_name'] ?? null,
-            $d['first_name'] ?? null,
-            $d['middle_name'] ?? null
-        );
-
-        $data = [
-            'subject_type' => PolicyOsgo::LEGAL_TYPE_FIZ, // jismoniy shaxs
-            'org_name' => $fullName,
-            'first_name' => $d['first_name'],
-            'last_name' => $d['last_name'],
-            'middle_name' => $d['middle_name'],
-            'birthday' => $d['birthday'],
-            'pass_sery' => $d['pass_sery'],
-            'pass_num' => $d['pass_num'],
-            'pass_issued_by' => $d['pass_issued_by'],
-            'pass_issue_date' => $d['pass_issue_date'],
-            'license_series' => $d['license_series'],
-            'license_number' => $d['license_number'],
-            'license_issue_date' => $d['license_issue_date'],
-            'resident_id' => $d['resident_id'],
-            'updated_at' => time(),
-        ];
-
-        if ($existing) {
-            $this->db->createCommand()->update(
-                'data_subject',
-                $data,
-                ['id' => $existing['id']]
-            )->execute();
-
-            return $existing['id'];
-        }
-
-        $data['created_at'] = time();
-        $data['pinfl_inn'] = $d['pinfl_inn'];
-
-        $this->db->createCommand()->insert('data_subject', $data)->execute();
-        return $this->db->getLastInsertID();
-    }
 }
 
 class ChunkReadFilter implements \PhpOffice\PhpSpreadsheet\Reader\IReadFilter

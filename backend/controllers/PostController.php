@@ -267,7 +267,8 @@ class PostController extends Controller
                         throw new BadRequestHttpException("Unsupported extension: $ext");
                     }
 
-                    Yii::$app->queue->priority(10000)->push(new DataImportMasterJob([
+                    $priority = ($modelCategory->key == PostCategories::KEY_DATA_VEHICLE) ? 10000 : 15000;
+                    Yii::$app->queue->priority($priority)->push(new DataImportMasterJob([
                         'filePath' => $model->file,
                         'type' => ($modelCategory->key == PostCategories::KEY_DATA_VEHICLE) ? 'vehicle' : 'person'
                     ]));

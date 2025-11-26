@@ -71,7 +71,8 @@ class DataImportMasterJob extends BaseObject implements JobInterface
 
                 // Batch to'lsa, Queuega otamiz
                 if (count($batch) >= $batchSize) {
-                    Yii::$app->queue->priority(5000)->push(new ImportBatchJob([
+                    $priority = ($this->type == 'vehicle') ? 4000 : 16000;
+                    Yii::$app->queue->priority($priority)->push(new ImportBatchJob([
                         'rows' => $batch,
                         'type' => $this->type
                     ]));

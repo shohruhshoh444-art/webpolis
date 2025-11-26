@@ -251,9 +251,9 @@ class SyncOsgoJob extends BaseObject implements JobInterface
                 'license_issue_date' => $drv['license_issue_date'],
 
                 'org_name' => $this->buildFullname(
-                    $osgo['last_name'],
-                    $osgo['first_name'],
-                    $osgo['middle_name']
+                    $drv['last_name'],
+                    $drv['first_name'],
+                    $drv['middle_name']
                 ),
 
                 'updated_at' => time(),
@@ -262,11 +262,11 @@ class SyncOsgoJob extends BaseObject implements JobInterface
             ];
 
             if (!empty($drv['pass_issued_by'])) {
-                $insertData ['pass_issued_by'] = $drv['pass_issued_by'];
+                $insertData['pass_issued_by'] = $drv['pass_issued_by'];
             }
 
             if (!empty($drv['pass_issue_date'])) {
-                $insertData ['pass_issue_date'] = $drv['pass_issue_date'];
+                $insertData['pass_issue_date'] = $drv['pass_issue_date'];
             }
 
             // driver → SUBJECT

@@ -721,7 +721,7 @@ class SiteController extends Controller
         Yii::warning($res);
 
         $time_end = date('d.m.Y H:i:s');
-        $text = "DataVehicleJob\n";
+        $text = "ImportDataPerson\n";
         $text .= "Start: {$time_start}\n";
         if (is_array($res)) {
             $text .= implode(', ', array_keys($res))."\n";

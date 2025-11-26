@@ -548,6 +548,10 @@ class CsvPolicyImportService extends Component
                 }
             }
 
+            // 1. Sorting (DEADLOCK oldini olish uchun juda muhim!)
+            // Agar hamma workerlar PINFL ni o'sish tartibida yangilasa, deadlock bo'lmaydi.
+            ksort($subjectRows);
+
             // Bulk upsert subjects (by pinfl/inn)
             $subjectIdMap = $this->bulkUpsertSubjects(array_values($subjectRows));
 
