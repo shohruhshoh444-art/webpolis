@@ -55,7 +55,8 @@ class CronController extends Controller
         $limitDate = '2026-01-01 00:00:00'; // Job qo'shilgan sanadan oldingi sanani kiriting
         // Yoki policy_osgo tabloda 'is_synced' / 'queue_status' kabi ustun bo'lsa, shundan foydalanish kerak!
 
-        Yii::info("Queue ga yozilmagan OSGO policylarini tekshirish boshlandi...");
+        $message_1 = "Queue ga yozilmagan OSGO policylarini tekshirish boshlandi...";
+        Yii::info($message_1);
         $i = 0;
 
         // DIQQAT: Query::each() ishlatilmoqda - bu RAMni to'ldirmaydi!
@@ -79,7 +80,8 @@ class CronController extends Controller
                 }
             });
 
-        Yii::info("Jami $i ta Policy SyncOsgoJob ga joylandi.");
+        $message_1 = "Jami $i ta Policy SyncOsgoJob ga joylandi.";
+        Yii::info($message_1);
         return static::EXIT_CODE_NORMAL;
     }
 
