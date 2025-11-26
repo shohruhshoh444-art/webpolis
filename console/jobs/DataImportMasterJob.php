@@ -24,7 +24,12 @@ class DataImportMasterJob extends BaseObject implements JobInterface
             $time_start = date('d.m.Y H:i:s');
 
             // CSV uchun RAM ko'p kerak emas, lekin vaqt kerak bo'lishi mumkin
-            set_time_limit(0);
+
+            @set_time_limit(0);
+            ini_set('max_execution_time', '0');
+
+            // Memory oshirish
+            ini_set('memory_limit', '2048M');
 
             $absolutePath = Yii::getAlias('@rootDir') . $this->filePath;
 
