@@ -23,6 +23,8 @@ class DataImportMasterJob extends BaseObject implements JobInterface
 
             $time_start = date('d.m.Y H:i:s');
 
+            Yii::info("DataImportMasterJobOut Started: {$time_start}");
+
             // CSV uchun RAM ko'p kerak emas, lekin vaqt kerak bo'lishi mumkin
 
             @set_time_limit(0);
@@ -95,7 +97,8 @@ class DataImportMasterJob extends BaseObject implements JobInterface
             if (!empty($batch)) {
                 Yii::$app->queue->priority(5000)->push(new ImportBatchJob([
                     'rows' => $batch,
-                    'type' => $this->type
+                    'type' => $this->type,
+                    'isLast' => ($this->type === 'person') ?? false,
                 ]));
             }
 
@@ -112,6 +115,7 @@ class DataImportMasterJob extends BaseObject implements JobInterface
                 'text' => $text,
                 'parse_mode' => 'HTML'
             ], BOT_TOKENT_SALE, "{$this->type}_send_telegram");
+            Yii::info("DataImportMasterJobOut Finished: {$time_end}");
 
         } catch (Throwable $e) {
             Yii::error("DataImportMasterJob error: " . $e->getMessage(), 'queue');
