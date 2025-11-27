@@ -206,23 +206,50 @@ $gridColumns = [
         'visible' => (Yii::$app->user->can('administrator')),
     ],
 
+
     [
         'label' => Yii::t('policy', 'Download Policy'),
         'format' => 'raw',
         'value' => function (PolicyOsgo $model) {
-            $policy_pdf_link = ['/policy/check/downloadp', 'h' => $model->uuid_fond];
-            return $policy_pdf_link ? Html::a(
-                '<i class="bx bx-download"></i>&nbsp'.Yii::t('policy', 'Download') ,
-                $policy_pdf_link,
-                [
-                    'class' => 'btn btn-sm text-white d-flex align-items-center justify-content-center',
-                    'target' => '_blank',
-                    'data-pjax' => '0',
-                    'style' => 'background-color: rgba(182, 55, 52, 1); color: white',
-                ]
-            ) : '';
+
+            $order = $model->policyOrder ?? null;
+
+            if ($order && $order->payment_status != PaymentTransaction::STATUS_PAYMENT_PAID) {
+
+                $dataToEncrypt = $model->id . '|PolicyOsgo';
+                $encryptedId = encrypt_decrypt($dataToEncrypt, 'encrypt');
+                $statusUrl = \yii\helpers\Url::to(['status', 'h' => $encryptedId]);
+
+                return '<a href="' . $statusUrl . '"
+       class="btn btn-sm mt-2"
+       title="' . Yii::t('policy', 'To‘lovni tekshirish') . '"
+       data-pjax="0"
+       style="padding: 6px 8px; font-size: 12px; line-height: 1.2; display: inline-flex; align-items: center; background-color: rgba(182, 55, 52, 1); color: white">
+        ' . Yii::t('policy', 'Not paid') . '
+        <i class="fa fa-refresh" aria-hidden="true" style="margin-left: 2px"></i>
+    </a>';
+            }
+
+            if ($order && $order->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID) {
+
+                $policy_pdf_link = $model->downloadPolicyFondUrlView ?? null;
+
+                return $policy_pdf_link ? Html::a(
+                    Yii::t('policy', 'Download'),
+                    $policy_pdf_link,
+                    [
+                        'class' => 'btn btn-sm text-white d-flex align-items-center justify-content-center',
+                        'target' => '_blank',
+                        'data-pjax' => '0',
+                        'style' => 'background-color: rgba(182, 55, 52, 1); color: white',
+                    ]
+                ) : '';
+            }
+
+            return '';
         },
     ],
+
 
     [
         'label' => Yii::t('policy', 'Yangilash'),
@@ -239,23 +266,23 @@ $gridColumns = [
         },
         'visible' => in_array($productType, [PolicyOsgo::PRODUCT_TYPE_OSGO]),
     ],
-    [
-        'format' => 'raw',
-        'filter' => PolicyOsgo::getStatusArray(),
-        'value' => function (PolicyOsgo $model) {
-
-            if (in_array($model->status, [PolicyOsgo::STATUS_NEW])) {
-                $dataToEncrypt = $model->id . '|PolicyOsgo';
-                $encryptedId = encrypt_decrypt($dataToEncrypt, 'encrypt');
-                $statusUrl = \yii\helpers\Url::to(['/policy/check/status', 'h' => $encryptedId]);
-                $statusIcon = ' <a href="' . $statusUrl . '" class="text-primary" title="To\'lovni tekshirish" style="margin-left: 10px;">
-                <i class="fa fa-refresh"></i>
-            </a>';
-                return $statusIcon;
-            }
-            return '';
-        },
-    ],
+//    [
+//        'format' => 'raw',
+//        'filter' => PolicyOsgo::getStatusArray(),
+//        'value' => function (PolicyOsgo $model) {
+//
+//            if (in_array($model->status, [PolicyOsgo::STATUS_NEW])) {
+//                $dataToEncrypt = $model->id . '|PolicyOsgo';
+//                $encryptedId = encrypt_decrypt($dataToEncrypt, 'encrypt');
+//                $statusUrl = \yii\helpers\Url::to(['/policy/check/status', 'h' => $encryptedId]);
+//                $statusIcon = ' <a href="' . $statusUrl . '" class="text-primary" title="To\'lovni tekshirish" style="margin-left: 10px;">
+//                <i class="fa fa-refresh"></i>
+//            </a>';
+//                return $statusIcon;
+//            }
+//            return '';
+//        },
+//    ],
 
     //'updated_at',
 ];

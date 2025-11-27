@@ -141,7 +141,6 @@ class DashboardController extends Controller
             ])
             ->from('policy_order po')
             ->where(['po.user_id' => $userID])
-            ->andWhere(['po.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID])
             ->andWhere([
                 'between', "po.created_at",
                 strtotime($startDate . ' 00:00:00'),

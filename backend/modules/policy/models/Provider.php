@@ -440,7 +440,7 @@ class Provider
         ];
 
         $data['LICENSE_SERIA'] = $subject['license_series'] ?? null;
-        $data['LICENSE_NUMBER'] = isset($subject['license_number']) ? str_pad($subject['license_number'], 7, '0', STR_PAD_LEFT) : null;
+        $data['LICENSE_NUMBER'] = !empty($subject['license_number']) ? str_pad($subject['license_number'], 7, '0', STR_PAD_LEFT) : null;
         $data['ISSUE_DATE'] = !empty($subject['license_issue_date']) ? date("d.m.Y", strtotime($subject['license_issue_date'])) : null;
 
         /** ---------------------------------------------------------
