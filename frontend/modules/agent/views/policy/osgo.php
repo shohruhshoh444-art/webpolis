@@ -220,30 +220,33 @@ $gridColumns = [
                 $encryptedId = encrypt_decrypt($dataToEncrypt, 'encrypt');
                 $statusUrl = \yii\helpers\Url::to(['status', 'h' => $encryptedId]);
 
-                return '<a href="' . $statusUrl . '"
-       class="btn btn-sm mt-2"
-       title="' . Yii::t('policy', 'To‘lovni tekshirish') . '"
-       data-pjax="0"
-       style="padding: 6px 8px; font-size: 12px; line-height: 1.2; display: inline-flex; align-items: center; background-color: rgba(182, 55, 52, 1); color: white">
-        ' . Yii::t('policy', 'Not paid') . '
-        <i class="fa fa-refresh" aria-hidden="true" style="margin-left: 2px"></i>
-    </a>';
+                return Html::a(
+                    '<i class="fa fa-refresh" aria-hidden="true" style="margin-right: 4px"></i> ' . Yii::t('policy', 'Not paid'),
+                    $statusUrl,
+                    [
+                        'class' => 'btn btn-sm text-white d-flex align-items-center justify-content-center',
+                        'data-pjax' => '0',
+                        'style' => 'background-color: rgba(182, 55, 52, 1); color: white; padding: 6px 8px; font-size: 12px; line-height: 1.2;',
+                        'title' => Yii::t('policy', 'To‘lovni tekshirish')
+                    ]
+                );
+
             }
 
             if ($order && $order->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID) {
 
-                $policy_pdf_link = $model->downloadPolicyFondUrlView ?? null;
+                $policy_pdf_link = Url::to(['/policy/check/downloadp', 'h' => $model->uuid_fond]);
 
-                return $policy_pdf_link ? Html::a(
-                    Yii::t('policy', 'Download'),
+                return Html::a(
+                    '<i class="bx bx-download"></i>&nbsp' . Yii::t('policy', 'Download'),
                     $policy_pdf_link,
                     [
                         'class' => 'btn btn-sm text-white d-flex align-items-center justify-content-center',
                         'target' => '_blank',
                         'data-pjax' => '0',
-                        'style' => 'background-color: rgba(182, 55, 52, 1); color: white',
+                        'style' => 'background-color: rgba(182, 55, 52, 1); color: white; padding: 6px 8px; font-size: 12px; line-height: 1.2;',
                     ]
-                ) : '';
+                );
             }
 
             return '';
