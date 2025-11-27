@@ -211,6 +211,8 @@ class PolicyDriverImportService extends Component
         // ✔ Sanalar normalize
         $d['pass_issue_date'] = $this->normalizeDate($d['pass_issue_date']);
         $d['birthday'] = $this->normalizeDate($d['birthday']);
+        $d['pass_num'] = !empty($d['pass_num']) ? str_pad($d['pass_num'], 7, '0', STR_PAD_LEFT) : null;
+        $d['license_number'] = !empty($d['license_number']) ? str_pad($d['license_number'], 7, '0', STR_PAD_LEFT) : null;
         $d['license_issue_date'] = !empty($d['license_issue_date']) ? $this->normalizeDate($d['license_issue_date']) : null;
 
         return $d;
