@@ -290,6 +290,7 @@ $gridColumns = [
     //'updated_at',
 ];
 ?>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <div class="policy-osgo-index">
     <div class="d-flex justify-content-end">
         <a href="<?= Url::to(['/policy/'.$productType.'/calculate']);?>" style="background-color: rgba(182, 55, 52, 1); color: white" class="btn mt-auto">
