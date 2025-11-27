@@ -245,6 +245,7 @@ class PolicyDriverImportService extends Component
 
             // 3. Driverlarni Bulk Upsert qilish va ID larini olish
             $subjectIdMap = $this->bulkUpsertDrivers($driversMap);
+            $inserted = count($subjectIdMap);
 
             // 4. Policylarni aniqlash (Series + Number bo'yicha ID larni topish)
             $policyKeys = [];
@@ -312,7 +313,6 @@ class PolicyDriverImportService extends Component
                 if (!empty($relations)) {
 //                    Yii::warning("bulkInsertRelations checked");
                     $this->bulkInsertRelations(array_values($relations));
-                    $inserted = count($relations);
                 }
             }
 

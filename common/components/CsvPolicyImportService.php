@@ -560,6 +560,7 @@ class CsvPolicyImportService extends Component
 
             // Bulk upsert vehicles (by vehicle_gov_number when present, else by body/engine fallback)
             $vehicleIdMap = $this->bulkUpsertVehicles(array_values($vehicleRows), $subjectIdMap);
+            $inserted = count($vehicleIdMap);
 
             // Bulk upsert policies (resolve vehicle_id and owner_id using maps)
             $policyResults = $this->bulkUpsertPolicies(array_values($policyRows), $vehicleIdMap, $subjectIdMap);
@@ -567,7 +568,6 @@ class CsvPolicyImportService extends Component
             $tx->commit();
 
             // Count results
-            $inserted = $policyResults['inserted'];
             $updated = $policyResults['updated'];
         } catch (\Exception $e) {
             $tx->rollBack();
