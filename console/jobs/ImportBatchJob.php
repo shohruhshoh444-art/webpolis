@@ -25,6 +25,9 @@ class ImportBatchJob extends BaseObject implements JobInterface
 
     public function execute($queue)
     {
+
+        $cacheValItem = Yii::$app->cache->get($this->cacheKeyItem);
+
         // 1. Asosiy Import jarayoni (Bulk Insert)
         $service = ($this->type == 'vehicle') ? new CsvPolicyImportService() : new PolicyDriverImportService();
         $res = $service->processBatch($this->rows);
@@ -32,15 +35,11 @@ class ImportBatchJob extends BaseObject implements JobInterface
         // 2. Counterdan 1 ni ayiramiz
         // decrement metodi yangi qiymatni qaytaradi
         if (Yii::$app->cache->exists($this->cacheKey)) {
-            $cacheVal = Yii::$app->cache->get($this->cacheKey);
-            $cacheVal -= 1;
-            Yii::$app->cache->set($this->cacheKey, $cacheVal, 1800);
+            DataImportMasterJob::decrementCache($this->cacheKey);
         }
 
         if (!empty($res['inserted']) && Yii::$app->cache->exists($this->cacheKeyItem)) {
-            $cacheValItem = Yii::$app->cache->get($this->cacheKeyItem);
-            $cacheValItem += intval($res['inserted']);
-            Yii::$app->cache->set($this->cacheKeyItem, $cacheValItem, 1800);
+            DataImportMasterJob::incrementCache($this->cacheKeyItem, intval($res['inserted']));
         }
 
         // 3. Agar qolganlar soni 0 bo'lsa -> DEMAK TUGADI
@@ -86,4 +85,5 @@ class ImportBatchJob extends BaseObject implements JobInterface
 
         Yii::info("Import successfully finished for Post ID: {$postId}");
     }
+
 }

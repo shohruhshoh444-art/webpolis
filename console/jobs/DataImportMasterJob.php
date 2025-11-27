@@ -86,7 +86,7 @@ class DataImportMasterJob extends BaseObject implements JobInterface
                 if (count($batch) >= $batchSize) {
 
                     // 1. Counter ni oshiramiz (+1)
-                    $this->incrementCache($cacheKey);
+                    self::incrementCache($cacheKey);
 
                     $priority = ($this->type == 'vehicle') ? 4000 : 16000;
                     Yii::$app->queue->priority($priority)->push(new ImportBatchJob([
@@ -111,7 +111,7 @@ class DataImportMasterJob extends BaseObject implements JobInterface
             if (!empty($batch)) {
 
                 // 1. Counter ni oshiramiz (+1)
-                $this->incrementCache($cacheKey);
+                self::incrementCache($cacheKey);
 
                 Yii::$app->queue->priority(5000)->push(new ImportBatchJob([
                     'rows' => $batch,
@@ -128,7 +128,7 @@ class DataImportMasterJob extends BaseObject implements JobInterface
             // DIQQAT: Master o'z ishini tugatdi, endi "Master Lock" (1) ni olib tashlaymiz.
             // Agar workerlar allaqachon tugagan bo'lsa, bu  yerda 0 ga tushadi.
             // Agar workerlar hali ishlayotgan bo'lsa, 1 ga kamayadi va workerlar davom etadi.
-            $remaining = $this->decrementCache($cacheKey);
+            $remaining = self::decrementCache($cacheKey);
 
             // Agar Master eng oxirgi bo'lib tugatsa (juda kamdan-kam holat, lekin bo'lishi mumkin)
             // Finalize qilish kerak bo'ladi. Lekin odatda workerlar sekinroq ishlaydi.
@@ -159,15 +159,15 @@ class DataImportMasterJob extends BaseObject implements JobInterface
     }
 
     // Helper funksiyalar (ImportBatchJob da ham shunday ishlatish kerak)
-    private function incrementCache($key) {
+    public static function incrementCache($key, $count = 1) {
         $val = Yii::$app->cache->get($key);
         $val = ($val === false) ? 0 : $val;
-        $val++;
+        $val += $count;
         Yii::$app->cache->set($key, $val, 3600);
         return $val;
     }
 
-    private function decrementCache($key) {
+    public static function decrementCache($key) {
         $val = Yii::$app->cache->get($key);
         if ($val !== false) {
             $val--;
