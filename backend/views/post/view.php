@@ -102,11 +102,11 @@ $this->params['breadcrumbs'][] = $this->title;
                             'format' => 'raw',
                             'value' => function($model) {
                                 if ($model->import_status == Posts::STATUS_ACTIVE) {
-                                    return '<span class="badge badge-warning"><i class="fa fa-spinner fa-spin"></i> Jarayonda...</span>';
+                                    return '<span class="text-warning"><i class="fa fa-spinner fa-spin"></i> Jarayonda...</span>';
                                 } elseif ($model->import_status == Posts::STATUS_DONE) {
-                                    return '<span class="badge badge-success">✅ Yakunlangan ('.$model->import_count.' ta yuklandi)</span>';
+                                    return '<span class="text-success">✅ Yakunlangan ('.$model->import_count.' ta yuklandi)</span>';
                                 }
-                                return '<span class="badge badge-secondary">Yangi</span>';
+                                return '<span class="text-secondary">Yangi</span>';
                             },
                             'visible' => (Yii::$app->user->can('accessAdmin') && in_array($model->key, [PostCategories::KEY_DATA_PERSON,PostCategories::KEY_DATA_VEHICLE])),
                         ],
