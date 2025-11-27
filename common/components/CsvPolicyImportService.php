@@ -258,6 +258,9 @@ class CsvPolicyImportService extends Component
         // dates
         if (!empty($out['start_date'])) $out['start_date'] = $this->normalizeDate($out['start_date']);
         if (!empty($out['end_date'])) $out['end_date'] = $this->normalizeDate($out['end_date']);
+
+        $out['tech_pass_number'] = !empty($out['tech_pass_number']) ? str_pad($out['tech_pass_number'], 7, '0', STR_PAD_LEFT) : null;
+
         if (!empty($out['tech_pass_issue_date'])) {
             $out['tech_pass_issue_date'] = $this->normalizeDate($out['tech_pass_issue_date']);
         } else {
