@@ -4,6 +4,7 @@ namespace console\jobs;
 use backend\models\post\Posts;
 use common\components\PolicyDriverImportService;
 use common\components\CsvPolicyImportService;
+use Throwable;
 use Yii;
 use yii\base\BaseObject;
 use yii\queue\JobInterface;
@@ -26,26 +27,43 @@ class ImportBatchJob extends BaseObject implements JobInterface
     public function execute($queue)
     {
 
-        $cacheValItem = Yii::$app->cache->get($this->cacheKeyItem);
+        try {
 
-        // 1. Asosiy Import jarayoni (Bulk Insert)
-        $service = ($this->type == 'vehicle') ? new CsvPolicyImportService() : new PolicyDriverImportService();
-        $res = $service->processBatch($this->rows);
+            $cacheValItem = Yii::$app->cache->get($this->cacheKeyItem);
 
-        // 2. Counterdan 1 ni ayiramiz
-        // decrement metodi yangi qiymatni qaytaradi
-        if (Yii::$app->cache->exists($this->cacheKey)) {
-            DataImportMasterJob::decrementCache($this->cacheKey);
-        }
+            // 1. Asosiy Import jarayoni (Bulk Insert)
+            $service = ($this->type == 'vehicle') ? new CsvPolicyImportService() : new PolicyDriverImportService();
+            $res = $service->processBatch($this->rows);
 
-        if (!empty($res['inserted']) && Yii::$app->cache->exists($this->cacheKeyItem)) {
-            DataImportMasterJob::incrementCache($this->cacheKeyItem, intval($res['inserted']));
-        }
+            // 2. Counterdan 1 ni ayiramiz
+            // decrement metodi yangi qiymatni qaytaradi
+            if (Yii::$app->cache->exists($this->cacheKey)) {
+                DataImportMasterJob::decrementCache($this->cacheKey);
+            }
 
-        // 3. Agar qolganlar soni 0 bo'lsa -> DEMAK TUGADI
-        $remaining = Yii::$app->cache->get($this->cacheKey);
-        if ($remaining === 0 || $remaining === false) {
-            self::finalizeImport($this->postId, $this->cacheKey, $this->cacheKeyItem, $this->type, $this->timeStart);
+            if (!empty($res['inserted']) && Yii::$app->cache->exists($this->cacheKeyItem)) {
+                DataImportMasterJob::incrementCache($this->cacheKeyItem, intval($res['inserted']));
+            }
+
+            // 3. Agar qolganlar soni 0 bo'lsa -> DEMAK TUGADI
+            $remaining = Yii::$app->cache->get($this->cacheKey);
+            if ($remaining === 0 || $remaining === false) {
+                self::finalizeImport($this->postId, $this->cacheKey, $this->cacheKeyItem, $this->type, $this->timeStart);
+            }
+        } catch (Throwable $e) {
+            $message = "ImportBatchJob error: " . $e->getMessage()."\n";
+            $message .= "File: " . $e->getFile()."\n";
+            $message .= "Line: " . $e->getLine() ."\n\n";
+            $message .= "@Shohrux_505 \n";
+
+            // Bu funksiyangiz orqali
+            sendTelegramData('sendMessage', [
+                'chat_id' => CHAT_ID_ME, // Yoki moderator ID si
+                'text' => $message,
+                'parse_mode' => 'HTML'
+            ], BOT_TOKENT_SALE, 'import_error_notification');
+
+            Yii::error("ImportBatchJob error: " . $e->getMessage(), 'queue');
         }
 
 
