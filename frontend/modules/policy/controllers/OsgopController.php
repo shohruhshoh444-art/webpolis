@@ -79,7 +79,7 @@ class OsgopController extends Controller
      */
     public function actionIndex()
     {
-        return $this->redirect(['osgop/form'], 301);
+        return $this->redirect(['osgop/calculate'], 301);
     }
 
     /**
@@ -93,37 +93,72 @@ class OsgopController extends Controller
             $code = 'g-ad';
         }
         if (!empty($code)) {
-            $full_url = SourceCounter::counterSource($code);
+            SourceCounter::counterSource($code);
         }
-        return $this->redirect(['osgop/form'], 301);
 
+        $modelOsgo = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_SITE_STEP_CALC_FRONT, 'product_type' => PolicyOsgo::PRODUCT_TYPE_OSGOP]);
+        $modelOsgo->_loadDefaultValues();
 
-    }
-
-    /**
-     * @throws NotFoundHttpException
-     * @throws BadRequestHttpException
-     */
-    public function actionForm($h=null, $code=null)
-    {
+        $companies = Company::find()->where(['status_osgop' => Company::STATUS_ACTIVE])->orderBy(['weight' => SORT_ASC])->all();
+        $result = null;
+        $type = 'osgop';
         $session = Yii::$app->session;
         if (!$session->isActive) $session->open();
 
-        if (empty($code) && !empty(Yii::$app->request->get('gclid'))) {
-            $code = 'g-ad';
+        unset($session['model_osgop_calc'], $session['model_osgop_vehicle']);
+
+        if ($modelOsgo->load(Yii::$app->request->post()) && Yii::$app->request->isAjax && $modelOsgo->validate()) {
+
+            $items = [
+                'tech_pass_series' => mb_strtoupper($modelOsgo->tech_pass_series),
+                'tech_pass_number' => mb_strtoupper($modelOsgo->tech_pass_number),
+                'vehicle_gov_number' => mb_strtoupper($modelOsgo->vehicle_gov_number),
+            ];
+
+            $out = PolicyOsgo::_getTechPassDataOsgop($items, $modelOsgo);
+            if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
+                $modelOsgo->vehicle_seats_count = $out['SEATS'] ?? null;
+                $modelOsgo->period = $out['PERIOD'] ?? PolicyOsgo::PERIOD_12;
+
+                $result['osgop'] = $modelOsgo->calculatePremPriceOsgop();
+//                $result['osgop_neo'] = $modelOsgo->calculatePremPriceOsgopNeo();
+            } else {
+                $modelOsgo->addError('vehicle_gov_number', Yii::t('policy', 'Transport vositasi topilmadi'));
+            }
+
+            if (!empty($result['osgop']['prem'])) {
+                $session_osgop_calc = $modelOsgo->attributes;
+                $session['model_osgop_calc'] = json_encode($session_osgop_calc);
+
+
+            } else {
+                $result = null;
+            }
+            return $this->renderAjax('calculate', [
+                'modelOsgo' => $modelOsgo,
+                'companies' => $companies,
+                'result' => $result,
+                'type' => $type,
+            ]);
         }
 
-        if (!empty($code)) {
-            $full_url = SourceCounter::counterSource($code);
-        }
+        return $this->render('calculate', [
+            'modelOsgo' => $modelOsgo,
+            'companies' => $companies,
+            'result' => $result,
+            'type' => $type,
+        ]);
+    }
 
+    public function actionForm($h = null, $cid = null)
+    {
+        $session = Yii::$app->session;
+        if (!$session->isActive) $session->open();
         $model = null;
-
         $modelPage = $this->findPage('osgop_anketa');
-
         if (!empty($h)) {
             $id_model = _model_decrypt($h);
-            $modelClassName = 'backend\modules\policy\models\\'.$id_model['formName'];
+            $modelClassName = 'backend\\modules\\policy\\models\\' . $id_model['formName'];
             $model = $modelClassName::findOne($id_model['id']);
             /* @var $model PolicyOsgo */
             if (!empty($model) && empty($model->ins_anketa_id)) {
@@ -139,26 +174,15 @@ class OsgopController extends Controller
             if ($session->has('model_osgop_calc')) {
                 $session_model = $session->get('model_osgop_calc');
                 if (!empty($session_model)) {
-                    $attrs = json_decode($session_model);
+                    $attrs = json_decode($session_model, true);
                     $model->attributes = (array)$attrs;
-
-                    $cur_date = date('d.m.Y');
-                    if (strtotime($model->start_date) < strtotime($cur_date)) {
-                        $session->remove('model_osgop_calc');
-                    }
-                    $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
+                    $model->company_id = $cid;
                     $model->setAppPhone();
-
                 }
             } else {
-                $model->_loadDefaultValues();
-                $model->period = PolicyOsgo::PERIOD_12;
+                return $this->redirect(['osgop/calculate']);
             }
-            $model->product_type = PolicyOsgo::PRODUCT_TYPE_OSGOP;
-
         }
-        $model->company_id = Company::COMPANY_KS;
-
         if (!empty(Yii::$app->session->get('b_u_id'))) {
             $bot_user_id = Yii::$app->session->get('b_u_id');
             $botModel = BotUser::findOne($bot_user_id);
@@ -171,8 +195,8 @@ class OsgopController extends Controller
         if (!empty(Yii::$app->session->get('source_id'))) {
             $model->source = Yii::$app->session->get('source_id');
         }
+        $model->calculatePremPriceOsgop();
 
-        $model->calculatePremPriceOsgopAlskom();
 
         if (!empty($model->app_birthday)) {
             $model->app_birthday = date('d.m.Y', strtotime($model->app_birthday));
@@ -182,9 +206,24 @@ class OsgopController extends Controller
             $model->start_date = date('d.m.Y', strtotime($model->start_date));
             $model->end_date = date('d.m.Y', strtotime($model->end_date));
         }
-        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+        // DEBUG LOGS
+        Yii::warning('POST Data: ' . json_encode(Yii::$app->request->post()));
+        
+        if ($model->load(Yii::$app->request->post())) {
+            Yii::warning('Model loaded. Scenario: ' . $model->scenario);
+            Yii::warning('App Address after load: ' . $model->app_address);
+            Yii::warning('Owner Address after load: ' . $model->owner_address);
+            
+            // CRITICAL FIX: Set owner_address from app_address BEFORE validation
+            if (!empty($model->app_address)) {
+                $model->owner_address = $model->app_address;
+            }
+            Yii::warning('Owner Address after fix: ' . $model->owner_address);
+
+            if ($model->validate()) {
             $model->product_type = PolicyOsgo::PRODUCT_TYPE_OSGOP;
-            $model->calculatePremPriceOsgopAlskom();
+            $model->calculatePremPriceOsgop();
+
             if ($session->has('model_osgop_vehicle') && !empty($session['model_osgop_vehicle'])) {
                 $tmp_is_pensioner = $model->owner_is_pensioner;
                 $model->attributes = $session['model_osgop_vehicle'];
@@ -201,7 +240,9 @@ class OsgopController extends Controller
                     $model->owner_birthday = !empty($model->owner_birthday) ? date('Y-m-d', strtotime($model->owner_birthday)) : null;
                     $model->start_date = date('Y-m-d', strtotime($model->start_date));
                     $model->app_phone = clear_phone_full($model->app_phone);
-                    $model->app_address = ($model->owner_address);
+                    
+
+                    
                     if ($model->owner_is_applicant && $model->owner_fy == PolicyOsgo::LEGAL_TYPE_FIZ) {
                         $model->app_first_name = mb_strtoupper($model->owner_first_name);
                         $model->app_last_name = mb_strtoupper($model->owner_last_name);
@@ -224,36 +265,21 @@ class OsgopController extends Controller
                         $model->app_region = !empty($model->app_region) ? $model->app_region : ($model->owner_region);
                         $model->app_district = !empty($model->app_district) ? $model->app_district : $model->owner_district;
                     }
-                    if ($flag = $model->save(false)) {
+                    if ($model->save(false)) {
                         $transaction->commit();
-                        unset($session['model_osgop_calc'],$session['model_travel_ins_amount']);
-                        return $this->redirect(['osgop/approve', 'h' => _model_encrypt($model)], 301);
+                        unset($session['model_osgop_calc'], $session['model_osgop_vehicle']);
+                        return $this->redirect(['osgop/approve', 'h' => _model_encrypt($model)]);
                     } else {
-                        $session->addFlash('error', $model->errors);
-                        dd($model->errors);
-//                        return $this->redirect(['/payment/payment/index', 'h' => _model_encrypt($model)], 301);
+                        $transaction->rollBack();
+                        $session->addFlash('error', $error_message . ': ' . _generate_error($model->errors));
                     }
                 } catch (Exception $e) {
-                    $title = 'Osgop model exception';
-                    _send_error($title,$e->getMessage());
-                    Yii::warning("\n\nOSGOP ERRORS Exception\n\n");
-                    Yii::warning($e);
-                    $session->addFlash('error', $error_message);
                     $transaction->rollBack();
                 }
             } else {
-                Yii::warning("\n\nOSGOP ERRORS AFTER TRANSACTION\n\n");
-                Yii::warning($model->errors);
-                $session->addFlash('error', _generate_error($model->errors));
-//                _send_error('OSGOP FORM SAVE VALIDATION TRY',json_encode($model->errors));
-
+                $session->addFlash('error', $error_message . ': ' . _generate_error($model->errors));
             }
-        } elseif ($model->load(Yii::$app->request->post())) {
-            Yii::warning("\n\nOSGOP ERRORS AFTER POST\n\n");
-            Yii::warning($model->errors);
-            $session->addFlash('error', _generate_error($model->errors));
-//            _send_error('OSGOP FORM SAVE VALIDATION',json_encode($model->errors));
-
+        }
         }
 
         if (!empty($model->app_birthday)) {
@@ -280,7 +306,10 @@ class OsgopController extends Controller
         if (empty($h)) {
             return $this->redirect(['osgop/form'], 301);
         }
-        $model = $this->findModelHash($h);
+        $decrypted_data = $this->findModelHash($h, true);
+        $model = $decrypted_data['model'];
+//        $is_neo = $decrypted_data['is_neo'];
+
         $modelPage = $this->findPage('osgop_approve');
         $modelPaymentForm = new PaymentForm();
         if (!empty($model->ins_anketa_id)) {
@@ -292,13 +321,14 @@ class OsgopController extends Controller
             return $this->redirect(['osgop/form'], 301);
         }
         return $this->render('approve', [
-            'model' => $this->findModelHash($h),
+            'model' => $model,
             'modelPage' => $modelPage,
             'modelPaymentForm' => $modelPaymentForm,
+//            'is_neo' => $is_neo,
         ]);
     }
 
-    public function actionConfirm($h, $p=null)
+    public function actionConfirm($h, $p = null)
     {
         $model = $this->findModelHash($h);
         if ($model->saveInsAnketaOsgop()) {
@@ -331,7 +361,7 @@ class OsgopController extends Controller
             $model->product_type = PolicyOsgo::PRODUCT_TYPE_OSGOP;
             $post = Yii::$app->request->post()['PolicyOsgo'];
             $model->region_id = !empty($post['region_id']) ? $post['region_id'] : $model->region_id;
-            $out = $model->calculatePremPriceOsgopAlskom();
+            $out = $model->calculatePremPriceOsgop();
         }
         return $out;
 
@@ -539,13 +569,19 @@ class OsgopController extends Controller
      * @return PolicyOsgo|mixed
      * @throws NotFoundHttpException
      */
-    protected function findModelHash($h)
+    protected function findModelHash($h, $return_decrypted_data = false)
     {
         $id_model = _model_decrypt($h);
 
         if (!empty($id_model['id']) && !empty($id_model['formName'])) {
             $modelClassName = 'backend\modules\policy\models\\'.$id_model['formName'];
             if (($model = $modelClassName::findOne($id_model['id'])) !== null) {
+                if ($return_decrypted_data) {
+                    return [
+                        'model' => $model,
+//                        'is_neo' => $id_model['is_neo'],
+                    ];
+                }
                 return $model;
             }
         }

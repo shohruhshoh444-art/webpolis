@@ -23,11 +23,9 @@ if (!empty($modelPage->image)) {
 } else {
     $this->params['meta_image'] = $logo;
 }
-// Safe checks for meta properties
-if (!empty($modelPage) && !empty($modelPage->meta_keywords))
+if (!empty($modelPage->meta_keywords))
     $this->params['meta_keywords'] = $modelPage->meta_keywords;
-
-if (!empty($modelPage) && !empty($modelPage->meta_description))
+if (!empty($modelPage->meta_description))
     $this->params['meta_description'] = $modelPage->meta_description;
 
 ?>
@@ -52,3 +50,16 @@ if (!empty($modelPage) && !empty($modelPage->meta_description))
             </div>
         </div>
 </section>
+
+<?php
+$JS = <<<JS
+$(document).ready(function() {
+    if ($('#check-vehicle').hasClass('check')) {
+        $('#policyosgo-tech_pass_number').trigger('keyup');
+    } else if ($('#check-vehicle').length) {
+        $('#policyosgo-tech_pass_number').trigger('keyup');
+    }
+});
+JS;
+$this->registerJs($JS);
+?>
