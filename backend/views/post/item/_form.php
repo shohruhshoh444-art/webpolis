@@ -269,7 +269,13 @@ $isKonkurs = ($model->category_key === 'konkurs' || ($modelCategory && $modelCat
         <div class="clearfix"></div>
         <div class="col-lg-5 col-md-6 col-sm-12">
             <?php if (in_array($model->category_key, $visible_field_in_types['published_date']) || Yii::$app->user->can('administrator')): ?>
-                <?php echo $form->field($model, 'published_date')->input('date') ?>
+
+                <?php
+                if (empty($model->published_date)) {
+                    $model->published_date = date('Y-m-d');
+                }
+                echo $form->field($model, 'published_date')->input('date');
+                ?>
             <?php endif; ?>
         </div>
         <div class="col-lg-5 col-md-6 col-sm-12">

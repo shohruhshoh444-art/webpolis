@@ -1,5 +1,6 @@
 <?php
 
+use backend\models\post\PostCategories;
 use yii\helpers\Html;
 use yii\widgets\Pjax;
 use yii\grid\GridView;
@@ -13,7 +14,7 @@ use backend\modules\admin\components\Helper;
 /* @var $dataProvider yii\data\ActiveDataProvider */
 
 $this->title = $model->name;
-if (Helper::checkRoute('index')) {
+if (Helper::checkRoute('index') && (Yii::$app->user->can('administrator'))) {
     $this->params['breadcrumbs'][] = ['label' => Yii::t('views', 'Post Categories'), 'url' => ['index']];
 }
 $this->params['breadcrumbs'][] = $this->title;
@@ -51,7 +52,7 @@ $this->params['breadcrumbs'][] = $this->title;
             </div>
         </div>
 
-        <h3><?= Html::encode(Yii::t('views', 'Posts')) ?></h3>
+        <h3><?= Html::encode($this->title) ?></h3>
 
         <?php if (Helper::checkRoute('create-item') && Yii::$app->user->can('accessAdmin')): ?>
             <p>
@@ -95,6 +96,19 @@ $this->params['breadcrumbs'][] = $this->title;
                             'format' => 'date',
                             'filter' => false,
                             'visible' => (Yii::$app->user->can('accessAdmin')),
+                        ],
+                        [
+                            'attribute' => 'import_status',
+                            'format' => 'raw',
+                            'value' => function($model) {
+                                if ($model->import_status == Posts::STATUS_ACTIVE) {
+                                    return '<span class="text-warning"><i class="fa fa-spinner fa-spin"></i> Jarayonda...</span>';
+                                } elseif ($model->import_status == Posts::STATUS_DONE) {
+                                    return '<span class="text-success">✅ Yakunlangan ('.$model->import_count.' ta yuklandi)</span>';
+                                }
+                                return '<span class="text-secondary">Yangi</span>';
+                            },
+                            'visible' => (Yii::$app->user->can('accessAdmin') && in_array($model->key, [PostCategories::KEY_DATA_PERSON,PostCategories::KEY_DATA_VEHICLE])),
                         ],
                         [
                             'attribute' => 'end_date',

@@ -1898,8 +1898,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             $text .= "\n🌐 {$full_str}";
         }
 
-        Yii::warning($text_bot_user);
-        if (!$only_bot) {
+        if (!$only_bot && 0) {
             $res = sendTelegramData('sendMessage', [
                 'chat_id' => $this->bot_group_chat_id,
                 'text' => $text,

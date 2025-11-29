@@ -257,6 +257,10 @@ class PostController extends Controller
 
                 if ($modelCategory->key == PostCategories::KEY_DATA_VEHICLE || $modelCategory->key == PostCategories::KEY_DATA_PERSON) {
 
+                    $model->updateAttributes(['import_status' => Posts::STATUS_ACTIVE]);
+
+                    Yii::$app->session->addFlash('success', "Yuklash jarayoni boshlandi");
+
                     $filePath = Yii::getAlias('@rootDir') . $model->file;
                     if (!is_file($filePath)) {
                         throw new BadRequestHttpException("File not found: $filePath");
@@ -270,8 +274,11 @@ class PostController extends Controller
                     $priority = ($modelCategory->key == PostCategories::KEY_DATA_VEHICLE) ? 10000 : 15000;
                     Yii::$app->queue->priority($priority)->push(new DataImportMasterJob([
                         'filePath' => $model->file,
+                        'postId' => $model->id,
                         'type' => ($modelCategory->key == PostCategories::KEY_DATA_VEHICLE) ? 'vehicle' : 'person'
                     ]));
+                    sleep(5);
+
                 }
 
                 if (!empty($model->regions) && is_array($model->regions)) {

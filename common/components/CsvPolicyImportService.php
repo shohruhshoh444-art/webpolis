@@ -251,6 +251,38 @@ class CsvPolicyImportService extends Component
             $out['pinfl_inn'] = $clean === '' ? null : $clean;
         }
 
+        if (!empty($out['start_date'])) {
+            // Birthday formatini bazaga mos formatga o‘tkazamiz
+            $dt = \DateTime::createFromFormat('d.m.Y', $out['start_date']);
+            if (!$dt) {
+                return null;
+            }
+        }
+
+        if (!empty($out['end_date'])) {
+            // Birthday formatini bazaga mos formatga o‘tkazamiz
+            $dt = \DateTime::createFromFormat('d.m.Y', $out['end_date']);
+            if (!$dt) {
+                return null;
+            }
+        }
+
+        if (!empty($out['tech_pass_issue_date'])) {
+            // Birthday formatini bazaga mos formatga o‘tkazamiz
+            $dt = \DateTime::createFromFormat('d.m.Y', $out['tech_pass_issue_date']);
+            if (!$dt) {
+                return null;
+            }
+        }
+
+        if (!empty($out['tech_pass_number']) && is_numeric($out['tech_pass_number'])) {
+            return null;
+        }
+
+        if (!empty($out['vehicle_issue_year']) && is_numeric($out['vehicle_issue_year'])) {
+            return null;
+        }
+
         // vehicle_type_id mapping
         $typeRaw = $out['vehicle_type_id'] ?? null;
         $out['vehicle_type_id'] = $this->mapVehicleType($typeRaw);
@@ -560,6 +592,7 @@ class CsvPolicyImportService extends Component
 
             // Bulk upsert vehicles (by vehicle_gov_number when present, else by body/engine fallback)
             $vehicleIdMap = $this->bulkUpsertVehicles(array_values($vehicleRows), $subjectIdMap);
+            $inserted = count($vehicleIdMap);
 
             // Bulk upsert policies (resolve vehicle_id and owner_id using maps)
             $policyResults = $this->bulkUpsertPolicies(array_values($policyRows), $vehicleIdMap, $subjectIdMap);
@@ -567,7 +600,6 @@ class CsvPolicyImportService extends Component
             $tx->commit();
 
             // Count results
-            $inserted = $policyResults['inserted'];
             $updated = $policyResults['updated'];
         } catch (\Exception $e) {
             $tx->rollBack();
