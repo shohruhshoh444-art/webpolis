@@ -29,51 +29,78 @@ $this->params['breadcrumbs'][] = $this->title;
             <div class="flex-center-block mb-3">
                 <div class="policy-driver-view calculator-card mt-5 overflow-hidden">
                     <div class="table-responsive">
-                        <table class="table table-striped table-bordered detail-view bg-white">
-                            <tr>
-                                <th colspan="2" class="text-center fs-md"><?=Yii::t('policy','Ваши данные')?></th>
-                            </tr>
-                            <tr>
-                                <th>
-                                    <?=Yii::t('policy','Полное имя')?>
-                                </th>
-                                <td>
-                                    <?= $model->appFullName; ?>
-                                </td>
-                            </tr>
-                            <tr>
-                                <th>
-                                    <?=Yii::t('policy','Паспорт / ID карта')?>
-                                </th>
-                                <td>
-                                    <?= $model->appFullPassNumber; ?>
-                                </td>
-                            </tr>
-                            <tr>
-                                <th>
-                                    <?=Yii::t('policy','ПИНФЛ')?>
-                                </th>
-                                <td>
-                                    <?= $model->app_pinfl; ?>
-                                </td>
-                            </tr>
-                            <tr>
-                                <th>
-                                    <?=Yii::t('policy','Номер телефона')?>
-                                </th>
-                                <td>
-                                    <?= mask_to_phone_format($model->app_phone); ?>
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <th>
-                                    <?= $model->getAttributeLabel('app_address')?>
-                                </th>
-                                <td>
-                                    <?= $model->app_address; ?>
-                                </td>
-                            </tr>
+                        <table class="table table-striped table-bordered detail-view bg-white rounded-4 overflow-hidden">
+                            <thead>
+                                <tr>
+                                    <th colspan="2" class="text-center fs-5 fw-bold bg-light text-dark py-3"><?=Yii::t('policy','Ваши данные')?></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th class="fw-bold text-dark">
+                                        <?=Yii::t('policy','Полное имя')?>
+                                    </th>
+                                    <td class="text-muted">
+                                        <?= $model->appFullName; ?>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="fw-bold text-dark">
+                                        <?=Yii::t('policy','Паспорт / ID карта')?>
+                                    </th>
+                                    <td class="text-muted">
+                                        <?= $model->appFullPassNumber; ?>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="fw-bold text-dark">
+                                        <?=Yii::t('policy','ПИНФЛ')?>
+                                    </th>
+                                    <td class="text-muted">
+                                        <?= $model->app_pinfl; ?>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="fw-bold text-dark">
+                                        <?=Yii::t('policy','Номер телефона')?>
+                                    </th>
+                                    <td class="text-muted">
+                                        <?= mask_to_phone_format($model->app_phone); ?>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="fw-bold text-dark">
+                                        <?= $model->getAttributeLabel('app_address')?>
+                                    </th>
+                                    <td class="text-muted">
+                                        <?= $model->app_address; ?>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="fw-bold text-dark">
+                                        <?= $model->getAttributeLabel('app_birthday')?>
+                                    </th>
+                                    <td class="text-muted">
+                                        <?= $model->app_birthday; ?>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="fw-bold text-dark">
+                                        <?= Yii::t('policy', 'Hudud')?>
+                                    </th>
+                                    <td class="text-muted">
+                                        <?= $model->region->shortName . ', ' . $model->district->shortName; ?>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="fw-bold text-dark">
+                                        <?= Yii::t('policy', 'Amal qilish muddati')?>
+                                    </th>
+                                    <td class="text-muted">
+                                        <?= $model->start_date . ' - ' . $model->end_date; ?>
+                                    </td>
+                                </tr>
+                            </tbody>
                         </table>
                     </div>
 
@@ -82,7 +109,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             <?= Html::a(Yii::t('policy', 'Изменить данные'), ['/policy/accident/form', 'h' => _model_encrypt($model)], ['class' => 'cursor-pointer btn btn-secondary mt-md-2 w-100 mt-2 run-loader']) ?>
                         </div>
                         <div class="col-sm-6 field col-12  modal__field ms-auto order-1 order-md-2 px-0Mb pe-sm-0"><!--modal__field-col-->
-                            <?= Html::a(Yii::t('policy', 'Перейти к оплате'), ['/policy/accident/confirm', 'h' => _model_encrypt($model)], ['class' => 'cursor-pointer  btn btn-success mt-md-2 w-100 mt-2 submitForm pay_link run-loader']) ?>
+                            <?= Html::a(Yii::t('policy', 'Перейти к оплате'), ['/policy/accident/confirm', 'h' => _model_encrypt($model)], ['class' => 'cursor-pointer  btn btn-danger mt-md-2 w-100 mt-2 submitForm pay_link run-loader']) ?>
                         </div>
                     </div>
                 </div>
