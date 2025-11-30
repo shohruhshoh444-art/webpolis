@@ -222,7 +222,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             foreach ($payment_type_list as $key => $item) {
                                 $divId = 'qrcode-' . $key;
                                 $url = addslashes($item['url']);
-                                $js .= "new QRCode(document.getElementById('$divId'), {text: '$url', width: 200, height: 200});\n";
+                                $js .= "new QRCode(document.getElementById('$divId'), {text: '$url', width: 100, height: 100});\n";
                             }
                             $this->registerJs($js);
                             $_id = $h;
