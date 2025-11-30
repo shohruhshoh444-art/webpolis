@@ -6,11 +6,13 @@ use backend\models\post\ContestWinnerSearch;
 use backend\models\post\PostRegions;
 use common\actions\AgentListAction;
 use common\actions\UserListAction;
+use console\jobs\DataImportMasterJob;
 use Yii;
 use yii\data\ActiveDataProvider;
 use yii\db\Exception;
 use yii\db\StaleObjectException;
 use yii\imagine\Image;
+use yii\web\BadRequestHttpException;
 use yii\web\Controller;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
@@ -252,6 +254,33 @@ class PostController extends Controller
                 $model->published_date = date('Y-m-d', strtotime($model->published_date));
             }
             if ($model->save()) {
+
+                if ($modelCategory->key == PostCategories::KEY_DATA_VEHICLE || $modelCategory->key == PostCategories::KEY_DATA_PERSON) {
+
+                    $model->updateAttributes(['import_status' => Posts::STATUS_ACTIVE]);
+
+                    Yii::$app->session->addFlash('success', "Yuklash jarayoni boshlandi");
+
+                    $filePath = Yii::getAlias('@rootDir') . $model->file;
+                    if (!is_file($filePath)) {
+                        throw new BadRequestHttpException("File not found: $filePath");
+                    }
+
+                    $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+                    if (!in_array($ext, ['csv'])) {
+                        throw new BadRequestHttpException("Unsupported extension: $ext");
+                    }
+
+                    $priority = ($modelCategory->key == PostCategories::KEY_DATA_VEHICLE) ? 10000 : 15000;
+                    Yii::$app->queue->priority($priority)->push(new DataImportMasterJob([
+                        'filePath' => $model->file,
+                        'postId' => $model->id,
+                        'type' => ($modelCategory->key == PostCategories::KEY_DATA_VEHICLE) ? 'vehicle' : 'person'
+                    ]));
+                    sleep(5);
+
+                }
+
                 if (!empty($model->regions) && is_array($model->regions)) {
                     foreach ($model->regions as $regionId) {
                         $postRegion = new PostRegions();

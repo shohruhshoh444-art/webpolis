@@ -275,7 +275,7 @@ class OsgoController extends ActiveController
             'pass_series' => $params['passportSeries'],
             'pass_number' => $params['passportNumber'],
         ];
-        $data = Provider::_getPassPersonalIDDataKSV2($_params);
+        $data = Provider::_getPassPersonalIDData($_params);
         if (empty($data['ERROR_MESSAGE']) && !($data['ERROR'] > 0) && !empty($data['LAST_NAME_LATIN']) && !empty($data['FIRST_NAME_LATIN']) && !empty($data['MIDDLE_NAME_LATIN']))
         {
             foreach ($data as &$value) {
@@ -397,7 +397,7 @@ class OsgoController extends ActiveController
                 'pass_number' => $params['passportNumber'],
             ];
 
-            $data2 = Provider::_getPassPersonalIDDataKSV2($_params2);
+            $data2 = Provider::_getPassPersonalIDData($_params2);
             if (empty($data2['ERROR_MESSAGE']) && !($data2['ERROR'] > 0) && !empty($data2['LAST_NAME_LATIN']) && !empty($data2['FIRST_NAME_LATIN']) && !empty($data2['MIDDLE_NAME_LATIN']))
             {
                 $response = array_merge($response,[

@@ -37,7 +37,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                         'class' => 'field__input form-control  get-calc-ajax',
                         'item' => function ($index, $label, $name, $checked, $value) {
                             $checked = $checked ? 'checked' : '';
-                            return "<label class='checkbox ms-1'><input type='radio' {$checked} name='{$name}' value='{$value}'><i class='ml-05'></i>{$label}</label>";
+                            return "<label class='checkbox ms-1'><input type='radio' style='accent-color: #dc3545;' {$checked} name='{$name}' value='{$value}'><span class='ms-1'>{$label}</span></label>";
                         }
                     ]) ?>
                 </div>
@@ -48,7 +48,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                         'class' => 'field__input form-control  get-calc-ajax',
                         'item' => function ($index, $label, $name, $checked, $value) {
                             $checked = $checked ? 'checked' : '';
-                            return "<label class='checkbox ms-1'><input type='radio' {$checked} name='{$name}' value='{$value}'><i class='ml-05'></i>{$label}</label>";
+                            return "<label class='checkbox ms-1'><input type='radio' style='accent-color: #dc3545;' {$checked} name='{$name}' value='{$value}'><span class='ms-1'>{$label}</span></label>";
                         }
                     ]) ?>
                 </div>
@@ -60,7 +60,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                             'class' => 'field__input form-control  get-calc-ajax',
                             'item' => function ($index, $label, $name, $checked, $value) {
                                 $checked = $checked ? 'checked' : '';
-                                return "<label class='checkbox ms-1'><input type='radio' {$checked} name='{$name}' value='{$value}'><i class='ml-05'></i>{$label}</label>";
+                                return "<label class='checkbox ms-1'><input type='radio' style='accent-color: #dc3545;' {$checked} name='{$name}' value='{$value}'><span class='ms-1'>{$label}</span></label>";
                             }
                         ]) ?>
                     </div>
@@ -72,7 +72,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                         'class' => 'field__input form-control  get-calc-ajax',
                         'item' => function ($index, $label, $name, $checked, $value) {
                             $checked = $checked ? 'checked' : '';
-                            return "<label class='checkbox ms-1'><input type='radio' {$checked} name='{$name}' value='{$value}'><i class='ml-05'></i>{$label}</label>";
+                            return "<label class='checkbox ms-1'><input type='radio' style='accent-color: #dc3545;' {$checked} name='{$name}' value='{$value}'><span class='ms-1'>{$label}</span></label>";
                         }
                     ]) ?>
                 </div>
@@ -179,7 +179,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                     $lang = _lang();
                     $offer_link = Url::to(['/rule/osgo']);
                     $offer_label = Yii::t('policy', '«Пользовательского соглашения»');
-                    $offer_label = '<a href="'.$offer_link.'" data-pjax="0" class="offer" type="button" data-toggle="" data-target="#offerModal" target="_blank"><i>'.$offer_label.'</i></a>';
+                    $offer_label = '<a href="'.$offer_link.'" data-pjax="0" class="offer text-danger fw-bold" type="button" data-toggle="" data-target="#offerModal" target="_blank"><i>'.$offer_label.'</i></a>';
                     $label_complate = Yii::t('policy', '{label} {link}',['label' => $label, 'link' => $offer_label]);
                     $template = '{input} {error}{hint}';
                     echo $form->field($model, 'offer', [
@@ -195,7 +195,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
             <div class="field modal__field">
                 <div class="page-footer-button">
                     <div class="form-group">
-                        <?= Html::submitButton(Yii::t('policy', 'Apply'), ['class' => 's-custom-btn s-custom-primary btn--sm s-custom-btn--icon text-capitalize submitFormOsgo', 'disabled' => false]) ?>
+                        <?= Html::submitButton(Yii::t('policy', 'Apply'), ['class' => 'btn btn-danger btn--sm s-custom-btn--icon text-capitalize submitFormOsgo', 'disabled' => false]) ?>
                     </div>
                 </div>
             </div>

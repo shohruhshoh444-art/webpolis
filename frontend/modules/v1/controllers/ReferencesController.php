@@ -56,7 +56,7 @@ class ReferencesController extends ActiveController
 
         $behaviors['authenticator'] = [
             'class' => HttpBearerAuth::className(),
-            'except' => ['get-api-info','get-webview-links','get-latest-news','get-policy-series','get-offices','get-clients','get-partners','check-policy','check-policy','online-support',],
+            'optional' => ['get-api-info','get-webview-links','get-latest-news','get-policy-series','get-offices','get-clients','get-partners','get-oferta','get-public-offers','get-page','check-policy','check-policy','online-support',],
         ];
 
         return $behaviors;
@@ -223,7 +223,21 @@ class ReferencesController extends ActiveController
             default:
                 $data = Pages::find()->andWhere(['url' => 'privacy', 'status' => Pages::STATUS_ACTIVE])->one();
         }
-        return _response_out('Oferta',$data->body);
+        if (!empty($data->body)) {
+            return _response_out('Oferta',$data->body);
+        }
+        return _response_out('Oferta','');
+    }
+
+    public function actionGetPage($slug = 'about')
+    {
+        /**@var $data Pages */
+        $data = Pages::find()->andWhere(['url' => $slug, 'status' => Pages::STATUS_ACTIVE])->one();
+        if (!empty($data->id)) {
+            return _response_out($data->name,$data->body);
+        } else {
+            return _response_out(Yii::t('frontend','Slug not found'), Yii::t('frontend','Slug not found'), false, 404);
+        }
     }
 
     /**

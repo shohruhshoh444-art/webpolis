@@ -223,6 +223,27 @@ $isShow = !empty($result['osgo']['prem']);
 
         </div>
     </div>
+
+    <?php
+// Bu script Pjax tashqarisida bo‘lishini tekshirish kerak
+    $flashes = Yii::$app->session->getAllFlashes();
+    $js = '';
+    foreach ($flashes as $type => $messages) {
+        if (is_array($messages)) {
+            foreach ($messages as $message) {
+                $js .= "toastr['$type']('$message');";
+            }
+        } else {
+            $js .= "toastr['$type']('$messages');";
+        }
+    }
+
+    $this->registerJs("
+    $(document).off('pjax:end.toastr').on('pjax:end.toastr', function() {
+        $js
+    });
+");
+    ?>
     <?php Pjax::end(); ?>
 <?php endif; ?>
 

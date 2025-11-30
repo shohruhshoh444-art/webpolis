@@ -5,6 +5,8 @@ namespace frontend\controllers;
 use backend\models\insurance\InsuranceProduct;
 use backend\models\post\Posts;
 use backend\modules\telegram\models\BotUser;
+use common\components\CsvPolicyImportService;
+use common\components\PolicyDriverImportService;
 use Yii;
 use backend\modules\policy\models\Provider;
 use backend\models\comment\Comments;
@@ -111,8 +113,9 @@ class SiteController extends Controller
                 'class' => 'yii\web\ErrorAction',
             ],
             'captcha' => [
-                'class' => 'yii\captcha\CaptchaAction',
-                'fixedVerifyCode' => YII_ENV_TEST ? 'testme' : null,
+                'class' => 'frontend\components\NumericCaptchaAction',
+                'minLength' => 4,
+                'maxLength' => 4,
             ],
             'auth' => [
                 'class' => 'yii\authclient\AuthAction',
@@ -684,6 +687,54 @@ class SiteController extends Controller
         return $this->render('app_links', [
             'menuItems' => $reply_markup,
         ]);
+    }
+
+    public function actionImportData()
+    {
+        $time_start = date('d.m.Y H:i:s');
+        $import = new CsvPolicyImportService();
+        $res = $import->importFromFile('/uploads/template/25-1-vehicle.csv');
+        Yii::warning($res);
+
+        $time_end = date('d.m.Y H:i:s');
+        $text = "DataVehicleJob\n";
+        $text .= "Start: {$time_start}\n";
+        if (is_array($res)) {
+            $text .= implode(', ', array_keys($res))."\n";
+            $text .= implode(', ', $res)."\n";
+        }
+        $text .= "End: {$time_end}\n";
+        $res = sendTelegramData('sendMessage', [
+            'chat_id' => CHAT_ID_ME,
+            'text' => $text,
+            'parse_mode' => 'HTML'
+        ], BOT_TOKENT_SALE, 'datapersonjob_send_telegram');
+        d($text);
+        dd($res);
+    }
+
+    public function actionImportDataPerson()
+    {
+        $time_start = date('d.m.Y H:i:s');
+        $import = new PolicyDriverImportService();
+        $res = $import->importFromFile('/uploads/template/25-1-passport.csv');
+        Yii::warning($res);
+
+        $time_end = date('d.m.Y H:i:s');
+        $text = "ImportDataPerson\n";
+        $text .= "Start: {$time_start}\n";
+        if (is_array($res)) {
+            $text .= implode(', ', array_keys($res))."\n";
+            $text .= implode(', ', $res)."\n";
+        }
+        $text .= "End: {$time_end}\n";
+        $res = sendTelegramData('sendMessage', [
+            'chat_id' => CHAT_ID_ME,
+            'text' => $text,
+            'parse_mode' => 'HTML'
+        ], BOT_TOKENT_SALE, 'datapersonjob_send_telegram');
+        d($text);
+        dd($res);
     }
 
 }

@@ -449,10 +449,10 @@ class OsgoController extends Controller
                                     $modelItem->attributes = $session_osgo_drivers[$index];
                                 }
                                 if (!($flag = $modelItem->save(false))) {
+                                    Yii::warning($modelItem->errors);
+                                    $session->addFlash('error', _generate_error($modelItem->errors));
                                     $transaction->rollBack();
                                     break;
-                                } else {
-                                    $session->addFlash('error', $modelItem->errors);
                                 }
                                 $count_child_model++;
                             }
@@ -463,7 +463,7 @@ class OsgoController extends Controller
 //                        $model->savePolicyOrder();
                         return $this->redirect(['osgo/approve', 'h' => _model_encrypt($model)], 301);
                     } else {
-                        $session->addFlash('error', $model->errors);
+                        $session->addFlash('error', _generate_error($model->errors));
                         //                        return $this->redirect(['/payment/payment/index', 'h' => _model_encrypt($model)], 301);
                     }
                 } catch (Exception $e) {
@@ -478,10 +478,12 @@ class OsgoController extends Controller
                     ], 'osgo_debug');
                 }
             } else {
-                $session->addFlash('error', $model->errors);
+                Yii::warning($model->errors);
+                $session->addFlash('error', _generate_error($model->errors));
             }
         } elseif ($model->load(Yii::$app->request->post())) {
-            $session->addFlash('error', $model->errors);
+            Yii::warning($model->errors);
+            $session->addFlash('error', _generate_error($model->errors));
         } else {
             $model->calculatePremPrice();
         }
@@ -602,6 +604,8 @@ class OsgoController extends Controller
             $session->remove('session_osgo_applicant');
             $session->remove('model_osgo_drivers');
 
+            $message = Yii::t('policy', 'Anketa muaffaqiyatli yaratildi');;
+            $session->addFlash('success', $message);
             return $this->redirect(['/payment/payment/index', 'h' => _model_encrypt($model), 'p' => $p], 301);
         } else {
             return $this->redirect(['osgo/form', 'h' => _model_encrypt($model)], 301);

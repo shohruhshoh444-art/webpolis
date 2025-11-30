@@ -206,23 +206,53 @@ $gridColumns = [
         'visible' => (Yii::$app->user->can('administrator')),
     ],
 
+
     [
         'label' => Yii::t('policy', 'Download Policy'),
         'format' => 'raw',
         'value' => function (PolicyOsgo $model) {
-            $policy_pdf_link = ['/policy/check/downloadp', 'h' => $model->uuid_fond];
-            return $policy_pdf_link ? Html::a(
-                '<i class="bx bx-download"></i>&nbsp'.Yii::t('policy', 'Download') ,
-                $policy_pdf_link,
-                [
-                    'class' => 'btn btn-sm text-white d-flex align-items-center justify-content-center',
-                    'target' => '_blank',
-                    'data-pjax' => '0',
-                    'style' => 'background-color: rgba(182, 55, 52, 1); color: white',
-                ]
-            ) : '';
+
+            $order = $model->policyOrder ?? null;
+
+            if ($order && $order->payment_status != PaymentTransaction::STATUS_PAYMENT_PAID) {
+
+                $dataToEncrypt = $model->id . '|PolicyOsgo';
+                $encryptedId = encrypt_decrypt($dataToEncrypt, 'encrypt');
+                $statusUrl = \yii\helpers\Url::to(['status', 'h' => $encryptedId]);
+
+                return Html::a(
+                    '<i class="fa fa-refresh" aria-hidden="true" style="margin-right: 4px"></i> ' . Yii::t('policy', 'Not paid'),
+                    $statusUrl,
+                    [
+                        'class' => 'btn btn-sm text-white d-flex align-items-center justify-content-center',
+                        'data-pjax' => '0',
+                        'style' => 'background-color: rgba(182, 55, 52, 1); color: white; padding: 6px 8px; font-size: 12px; line-height: 1.2;',
+                        'title' => Yii::t('policy', 'To‘lovni tekshirish')
+                    ]
+                );
+
+            }
+
+            if ($order && $order->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID) {
+
+                $policy_pdf_link = Url::to(['/policy/check/downloadp', 'h' => $model->uuid_fond]);
+
+                return Html::a(
+                    '<i class="bx bx-download"></i>&nbsp' . Yii::t('policy', 'Download'),
+                    $policy_pdf_link,
+                    [
+                        'class' => 'btn btn-sm text-white d-flex align-items-center justify-content-center',
+                        'target' => '_blank',
+                        'data-pjax' => '0',
+                        'style' => 'background-color: rgba(182, 55, 52, 1); color: white; padding: 6px 8px; font-size: 12px; line-height: 1.2;',
+                    ]
+                );
+            }
+
+            return '';
         },
     ],
+
 
     [
         'label' => Yii::t('policy', 'Yangilash'),
@@ -239,27 +269,28 @@ $gridColumns = [
         },
         'visible' => in_array($productType, [PolicyOsgo::PRODUCT_TYPE_OSGO]),
     ],
-    [
-        'format' => 'raw',
-        'filter' => PolicyOsgo::getStatusArray(),
-        'value' => function (PolicyOsgo $model) {
-
-            if (in_array($model->status, [PolicyOsgo::STATUS_NEW])) {
-                $dataToEncrypt = $model->id . '|PolicyOsgo';
-                $encryptedId = encrypt_decrypt($dataToEncrypt, 'encrypt');
-                $statusUrl = \yii\helpers\Url::to(['/policy/check/status', 'h' => $encryptedId]);
-                $statusIcon = ' <a href="' . $statusUrl . '" class="text-primary" title="To\'lovni tekshirish" style="margin-left: 10px;">
-                <i class="fa fa-refresh"></i>
-            </a>';
-                return $statusIcon;
-            }
-            return '';
-        },
-    ],
+//    [
+//        'format' => 'raw',
+//        'filter' => PolicyOsgo::getStatusArray(),
+//        'value' => function (PolicyOsgo $model) {
+//
+//            if (in_array($model->status, [PolicyOsgo::STATUS_NEW])) {
+//                $dataToEncrypt = $model->id . '|PolicyOsgo';
+//                $encryptedId = encrypt_decrypt($dataToEncrypt, 'encrypt');
+//                $statusUrl = \yii\helpers\Url::to(['/policy/check/status', 'h' => $encryptedId]);
+//                $statusIcon = ' <a href="' . $statusUrl . '" class="text-primary" title="To\'lovni tekshirish" style="margin-left: 10px;">
+//                <i class="fa fa-refresh"></i>
+//            </a>';
+//                return $statusIcon;
+//            }
+//            return '';
+//        },
+//    ],
 
     //'updated_at',
 ];
 ?>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <div class="policy-osgo-index">
     <div class="d-flex justify-content-end">
         <a href="<?= Url::to(['/policy/'.$productType.'/calculate']);?>" style="background-color: rgba(182, 55, 52, 1); color: white" class="btn mt-auto">

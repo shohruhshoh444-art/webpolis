@@ -140,14 +140,18 @@ class CheckController extends Controller
                 return Yii::$app->response->sendFile($path, $model->fullFileName.'.pdf');
             } else {
                 if (!empty($model->policyOrder)) {
-                    Yii::$app->queue->priority(90)->push(new \console\jobs\DownloadPolicyPdfJob([
-                        'policyId' => $model['id'],
-                    ]))->ttr(60)->attempts(3);
-                    Yii::$app->session->addFlash('info', Yii::t('policy',"Polisning PDF generatsiya bo'lish jarayonida. Iltimos yana bir bor yuklab ko'ring!"));
-                    return $this->render('status',[
-                        'model' => $model,
-                        'h' => $h,
-                    ]);
+                    \console\jobs\DownloadPolicyPdfJob::pushUnique($model->id);
+                    sleep(3);
+                    $model->refresh();
+                    if (($path = $model->getDownloadedPolicyPdf())) {
+                        return Yii::$app->response->sendFile($path, $model->fullFileName.'.pdf');
+                    } else {
+                        Yii::$app->session->addFlash('info', Yii::t('policy',"Polis PDF generatsiya bo'lish jarayonida. Iltimos yana bir bor yuklab ko'ring!"));
+                        return $this->render('status',[
+                            'model' => $model,
+                            'h' => $h,
+                        ]);
+                    }
                 }
                 throw new \yii\web\NotFoundHttpException(Yii::t('policy','Policy is not found!'));
             }

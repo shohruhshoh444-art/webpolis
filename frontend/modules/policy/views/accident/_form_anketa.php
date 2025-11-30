@@ -79,7 +79,7 @@ $startSumInsurance = PolicyAccident::START_SUM_INSURANCE;
                                         <div class="col-md-2 col-3 series-two-things-right-last-btn">
                                             <label class="invisible main-form-label">hide</label>
                                             <button type="button" id="check-applicant"
-                                                    class="ms-auto check-button btn btn-primary d-flex align-items-center justify-content-center anketa__check <?= ($model->isNewRecord) ? 'check' : 'clear' ?>">
+                                                    class="ms-auto check-button btn btn-danger d-flex align-items-center justify-content-center anketa__check <?= ($model->isNewRecord) ? 'check' : 'clear' ?>">
                                                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
                                                      xmlns="http://www.w3.org/2000/svg" class="check-icon">
                                                     <path fill-rule="evenodd" clip-rule="evenodd"
@@ -134,8 +134,8 @@ $startSumInsurance = PolicyAccident::START_SUM_INSURANCE;
                                     </div>
                                 </div>
                             </div>
-                            <div id="applicant-info" class="mt-3">
 
+                            <div id="applicant-info" class="mt-4">
                                 <div class="app-name-address-info">
                                     <div class="row custom-row--sm">
                                         <div class="col-md-4 col-12 field">
@@ -173,8 +173,8 @@ $startSumInsurance = PolicyAccident::START_SUM_INSURANCE;
                                         </div>
                                     </div>
                                 </div>
-
                             </div>
+
                             <div id="owner-info" class="row custom-row--sm mt-3">
                                 <div class="col-12  owner-region-info">
                                     <div class="row custom-row--sm">
@@ -211,6 +211,7 @@ $startSumInsurance = PolicyAccident::START_SUM_INSURANCE;
                                     </div>
                                 </div>
                             </div>
+
                             <div class="row mt-3">
                                 <div id="owner-info" class="col-12">
                                     <div class="row">
@@ -244,77 +245,79 @@ $startSumInsurance = PolicyAccident::START_SUM_INSURANCE;
                                     </div>
                                 </div>
 
-                                <div class="price-range-block row custom-row--sm mt-3">
-                                    <?php $price_cur = $model->amount_uzs ?: 0 ?>
-                                    <div class="col-12 ">
-                                        <div class="field  modal__field mt-0 mb-0">
-                                            <?php $label = $model->getAttributeLabel('amount_uzs'); ?>
-                                            <div class="form-group ">
-                                                <?php $label = $model->getAttributeLabel('amount_uzs'); ?>
-                                                <label class="control-label small label-color my-1 ms-2"><?= $label ?></label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 ">
-                                        <div class="row">
-                                            <div class="field col-md-6 col-12">
-                                                <div class="form-group">
-                                                    <div class="d-flex justify-content-between">
-                                                        <p id="min-range" align="left" class="control-label mb-0">
-                                                            <?= number_format($minSumInsurance, 0, '.', ' ') ?>
-                                                        </p>
-                                                        <p id="max-range" align="right" class="control-label mb-0">
-                                                            <?= number_format($maxSumInsurance, 0, '.', ' ') ?>
-                                                        </p>
-                                                    </div>
-                                                    <input type="range" min="<?= $minSumInsurance ?>"
-                                                           max="<?= $maxSumInsurance ?>" id="price-range"
-                                                           class="get-calc-ajax" value="<?= $model->amount_uzs ?: 0 ?>">
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6 col-12 mt-2">
+                                <div class="col-12 mt-3">
+                                    <div class="price-range-block row custom-row--sm">
+                                        <?php $price_cur = $model->amount_uzs ?: 0 ?>
+                                        <div class="col-12 ">
+                                            <div class="field  modal__field mt-0 mb-0">
                                                 <?php $label = $model->getAttributeLabel('amount_uzs'); ?>
                                                 <div class="form-group ">
-                                                    <input type="text" id="range-input-price"
-                                                           class="form-control field__input get-calc-ajax"
-                                                           value="<?= number_format($price_cur, 0, '.', ' ') ?>">
+                                                    <?php $label = $model->getAttributeLabel('amount_uzs'); ?>
+                                                    <label class="control-label small label-color my-1 ms-2"><?= $label ?></label>
                                                 </div>
                                             </div>
                                         </div>
+                                        <div class="col-12 ">
+                                            <div class="row">
+                                                <div class="field col-md-6 col-12">
+                                                    <div class="form-group">
+                                                        <div class="d-flex justify-content-between">
+                                                            <p id="min-range" align="left" class="control-label mb-0">
+                                                                <?= number_format($minSumInsurance, 0, '.', ' ') ?>
+                                                            </p>
+                                                            <p id="max-range" align="right" class="control-label mb-0">
+                                                                <?= number_format($maxSumInsurance, 0, '.', ' ') ?>
+                                                            </p>
+                                                        </div>
+                                                        <input type="range" min="<?= $minSumInsurance ?>"
+                                                               max="<?= $maxSumInsurance ?>" id="price-range"
+                                                               class="get-calc-ajax" value="<?= $model->amount_uzs ?: 0 ?>">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 col-12 mt-2">
+                                                    <?php $label = $model->getAttributeLabel('amount_uzs'); ?>
+                                                    <div class="form-group ">
+                                                        <input type="text" id="range-input-price"
+                                                               class="form-control field__input get-calc-ajax"
+                                                               value="<?= number_format($price_cur, 0, '.', ' ') ?>">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <?php $label = $model->getAttributeLabel('amount_uzs'); ?>
+                                        <?= Html::activeHiddenInput($model, 'amount_uzs', ['min' => 1, 'max' => 100, 'class' => 'form-control field__input get-calc-ajax', 'readonly' => true]) ?>
+
                                     </div>
 
-                                    <?php $label = $model->getAttributeLabel('amount_uzs'); ?>
-                                    <?= Html::activeHiddenInput($model, 'amount_uzs', ['min' => 1, 'max' => 100, 'class' => 'form-control field__input get-calc-ajax', 'readonly' => true]) ?>
-
-                                </div>
-
-                                <div id="driver-info" class="">
-                                    <div class="row mt-2 mb-3">
-                                        <div class="col-sm-6 col-12">
-                                            <?php $label = $model->getAttributeLabel('start_date'); ?>
-                                            <?= $form->field($model, 'start_date', ['options' => ['class' => 'form-group']])
-                                                ->textInput(['type' => 'text',
-                                                    'maxlength' => 10,
-                                                    'autocomplete' => 'off',
-                                                    'class' => 'field__input form-control mask-date',
-                                                    'min' => date('Y-m-d'),
-                                                    'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
-                                                ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                    <div id="driver-info" class="">
+                                        <div class="row mt-2 mb-3">
+                                            <div class="col-sm-6 col-12">
+                                                <?php $label = $model->getAttributeLabel('start_date'); ?>
+                                                <?= $form->field($model, 'start_date', ['options' => ['class' => 'form-group']])
+                                                    ->textInput(['type' => 'text',
+                                                        'maxlength' => 10,
+                                                        'autocomplete' => 'off',
+                                                        'class' => 'field__input form-control mask-date',
+                                                        'min' => date('Y-m-d'),
+                                                        'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
+                                                    ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                            </div>
+                                            <div class="col-sm-6 col-12">
+                                                <?php $label = $model->getAttributeLabel('end_date'); ?>
+                                                <?= $form->field($model, 'end_date', ['options' => ['class' => 'form-group']])
+                                                    ->textInput(['type' => 'text',
+                                                        'maxlength' => 10,
+                                                        'autocomplete' => 'off',
+                                                        'readonly' => true,
+                                                        'disabled' => true,
+                                                        'class' => 'field__input  form-control mask-date disabled readonly',
+                                                        'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
+                                                    ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                            </div>
                                         </div>
-                                        <div class="col-sm-6 col-12">
-                                            <?php $label = $model->getAttributeLabel('end_date'); ?>
-                                            <?= $form->field($model, 'end_date', ['options' => ['class' => 'form-group']])
-                                                ->textInput(['type' => 'text',
-                                                    'maxlength' => 10,
-                                                    'autocomplete' => 'off',
-                                                    'readonly' => true,
-                                                    'disabled' => true,
-                                                    'class' => 'field__input  form-control mask-date disabled readonly',
-                                                    'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
-                                                ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
-                                        </div>
+
                                     </div>
-
                                 </div>
                             </div>
                         </div>
@@ -344,7 +347,7 @@ $startSumInsurance = PolicyAccident::START_SUM_INSURANCE;
                         <div class="calculator-card__label fs-7 fw-normal text-muted">
                             <?= Yii::t('policy', 'Sug\'urta mukofoti'); ?>
                         </div>
-                        <div class="calculator-card__value fs-8 fw-bold text-primary">
+                        <div class="calculator-card__value fs-8 fw-bold text-danger">
                             <span id="policy_price"><?= number_format($model->amount_uzs, 2, '.', ' ') ?> </span>
                             <span class="currency"><?= Yii::t('policy', 'сўм'); ?></span>
                         </div>
@@ -354,7 +357,7 @@ $startSumInsurance = PolicyAccident::START_SUM_INSURANCE;
                         <div class="calculator-card__label fs-7 fw-normal text-muted">
                             <?php echo Yii::t('policy', 'Суғурта суммаси'); ?>
                         </div>
-                        <div class="calculator-card__value fs-8 fw-bold text-primary">
+                        <div class="calculator-card__value fs-8 fw-bold text-danger">
                             <span id="policy_gift_price">
                                 <?php echo number_format($model->_ins_amount, 2, '.', ' ') ?></span>
                             <span class="currency">
@@ -379,7 +382,7 @@ $startSumInsurance = PolicyAccident::START_SUM_INSURANCE;
                         $lang = _lang();
                         $offer_link = Url::to(['/rules/view', 'slug' => 'accident']);
                         $offer_label = Yii::t('policy', '«Пользовательского соглашения»');
-                        $offer_label = '<a href="' . $offer_link . '" data-pjax="0" class="offer text-primary" type="button" data-toggle="" data-target="#offerModal" target="_blank"><i>' . $offer_label . '</i></a>';
+                        $offer_label = '<a href="' . $offer_link . '" data-pjax="0" class="offer text-danger fw-bold" type="button" data-toggle="" data-target="#offerModal" target="_blank"><i>' . $offer_label . '</i></a>';
                         $label_complate = Yii::t('policy', '{label} {link}', ['label' => $label, 'link' => $offer_label]);
                         $template = '{input} {error}{hint}';
                         echo $form->field($model, 'offer', [
@@ -387,6 +390,7 @@ $startSumInsurance = PolicyAccident::START_SUM_INSURANCE;
                         ])->checkbox([
                             'label' => $label_complate,
                             'class' => 'accent-color fs-3',
+                            'style' => 'accent-color: #dc3545;',
                         ])->label($label_complate);
                         ?>
 

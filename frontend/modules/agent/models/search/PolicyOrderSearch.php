@@ -47,7 +47,7 @@ class PolicyOrderSearch extends PolicyOrder
      */
     public function search($params)
     {
-        $query = PolicyOrder::find()->andWhere(['payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
+        $query = PolicyOrder::find();
         if (!Yii::$app->user->isGuest)
         {
             $userID = Yii::$app->user->id;

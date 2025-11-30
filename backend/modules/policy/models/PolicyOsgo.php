@@ -13,6 +13,7 @@ use common\components\behaviors\AuthorBehavior;
 use common\library\payment\models\PaymentTransaction;
 use common\models\Settings;
 use common\models\User;
+use console\jobs\SyncOsgoJob;
 use DateTime;
 use Mpdf\Mpdf;
 use Yii;
@@ -295,6 +296,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
     const EXCEL_BATCH_SIZE = 1000;
 
+    const PDF_MAX_SIZE = (290 * 1024);
+
     public $okonx_list = [];
 
     public $_vehicleTypesList;
@@ -387,12 +390,13 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'driver_limit_id',], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC_FRONT, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['vehicle_type_id', '_use_territory_id', 'region_id', 'period_id', 'driver_limit_id', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'tech_pass_issue_date',  'vehicle_model_name', 'vehicle_issue_year', 'driver_limit_id', 'vehicle_body_number', 'vehicle_engine_number', 'vehicle_type_id', 'region_id', 'owner_fy', 'owner_birthday', 'owner_first_name', 'owner_last_name', 'owner_middle_name', 'owner_region', 'owner_district', 'app_phone', 'company_id', 'amount_uzs', 'start_date'], 'required', 'on' => self::SCENARIO_SITE_API, 'message' => Yii::t('validation', 'Необходимо заполнить')],
-            [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'vehicle_model_name', 'vehicle_type_id', 'region_id', 'vehicle_issue_year', 'app_phone', 'period', 'owner_address', 'owner_orgname', 'vehicle_seats_count', 'start_date', 'end_date', 'license_seria', 'license_number', 'license_begindate', 'license_enddate', 'license_typecode',], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
+            [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'vehicle_model_name', 'vehicle_type_id', 'region_id', 'vehicle_issue_year', 'app_phone', 'owner_address', 'period', 'owner_orgname', 'vehicle_seats_count', 'start_date', 'end_date', 'license_seria', 'license_number', 'license_begindate', 'license_enddate', 'license_typecode',], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['start_date', 'end_date', 'created_by'], 'safe', 'on' => self::SCENARIO_SITE_STEP_FORM],
             [['owner_inn', 'owner_orgname', 'owner_address', 'owner_region', 'owner_district', 'owner_oked', 'org_okonx', 'org_annual_salary', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOR_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['app_phone',], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['company_id', 'start_date', 'end_date', 'owner_birthday', 'owner_region', 'owner_district', 'owner_is_driver', 'owner_is_pensioner', 'owner_pass_issue_date', 'app_birthday', 'app_pass_issue_date', 'app_inn', 'app_orgname', 'tech_pass_issue_date', 'vehicle_type_id', 'owner_fy', 'app_region', 'app_district', 'bot_user_id', 'ins_agent_id', 'is_document', 'pay_link_payme', 'pay_link_click', 'pay_link_uzum', 'pay_link_paynet', 'vehicle_owner_type', 'ref_user_id',], 'safe'],
-            [['vehicle_gov_number',], 'validateVehicleNumber', 'on' => self::SCENARIO_SITE_STEP_CALC_FRONT],
+            [['vehicle_gov_number', ], 'validateVehicleNumber', 'on' => self::SCENARIO_SITE_STEP_CALC_FRONT],
+            [['owner_address', ], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить'),],
             [
                 ['start_date',],
                 'date',
@@ -504,7 +508,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             [['uuid_fond', 'ins_log'], 'string'],
             [['policy_series', 'policy_number', 'owner_orgname', 'owner_first_name', 'owner_last_name', 'owner_middle_name', 'owner_pinfl', 'owner_inn', 'owner_pass_sery', 'owner_pass_num', 'owner_pass_issued_by', 'app_first_name', 'app_last_name', 'app_middle_name', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_pass_issued_by', 'app_phone', 'app_email', 'app_address', 'app_gender', 'vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'vehicle_model_name', 'vehicle_body_number', 'vehicle_engine_number', 'source'], 'string', 'max' => 255],
 
-            [['region_id', 'created_by', 'accident_id', 'okonx_list', 'product_type', 'owner_address', 'vehicle_seats_count', 'period', 'vehicle_marka_id','country' ], 'safe'],
+            [['region_id', 'created_by', 'accident_id', 'okonx_list', 'product_type', 'owner_address', 'vehicle_seats_count', 'period', 'vehicle_marka_id', 'country'], 'safe'],
 
             ['offer', 'boolean'],
             ['offer', 'required', 'requiredValue' => true, 'message' => Yii::t('validation', 'Это поле обязательно для заполнения.'), 'on' => self::SCENARIO_SITE_STEP_CALC],
@@ -557,11 +561,16 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
 
         if ($this->checkVehicleDataAuto()) {
-            $message = $providerOut['ERROR_MESSAGE'] ?? Yii::t('frontend', 'Проверьте еще раз');
-            if ($attribute == 'vehicle_gov_number') {
-                $this->addError($attribute, $message);
+            if (!empty($providerOut['ERROR']) && $providerOut['ERROR'] == 404) {
+                $message = Yii::t('policy', 'Kiritilgan ma‘lumotlar bo‘yicha natija topilmadi. Iltimos ma‘lumotlarni qaytadan tekshiring!');
             } else {
-                $this->addError($attribute, Yii::t('frontend','Проверьте еще раз'));
+                $message = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+            }
+            Yii::$app->session->addFlash('error', $message);
+            if ($attribute == 'vehicle_gov_number') {
+                $this->addError($attribute, ' ');
+            } else {
+                $this->addError($attribute, Yii::t('frontend', 'Проверьте еще раз'));
             }
         }
     }
@@ -679,20 +688,20 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $this->owner_is_driver = 0;
 
         $phone_def = '+998';
-//        if (!empty(Yii::$app->session->get('b_u_id'))) {
-//            $bot_user_id = Yii::$app->session->get('b_u_id');
-//            $botModel = BotUser::findOne($bot_user_id);
-//            if (!empty($botModel->ref_user_id)) {
-//                $this->created_by = $botModel->ref_user_id;
-//                $this->ref_user_id = $botModel->ref_user_id;
-//            } elseif (!empty($botModel->phone)) {
-//                //                $phone_def = '+'.clear_phone_full($botModel->phone);
-//                $user = User::find()->where(['username' => clear_phone_full($botModel->phone)])->limit(1)->one();
-//                if (!empty($user->id)) {
-//                    $this->created_by = $user->id;
-//                }
-//            }
-//        }
+        //        if (!empty(Yii::$app->session->get('b_u_id'))) {
+        //            $bot_user_id = Yii::$app->session->get('b_u_id');
+        //            $botModel = BotUser::findOne($bot_user_id);
+        //            if (!empty($botModel->ref_user_id)) {
+        //                $this->created_by = $botModel->ref_user_id;
+        //                $this->ref_user_id = $botModel->ref_user_id;
+        //            } elseif (!empty($botModel->phone)) {
+        //                //                $phone_def = '+'.clear_phone_full($botModel->phone);
+        //                $user = User::find()->where(['username' => clear_phone_full($botModel->phone)])->limit(1)->one();
+        //                if (!empty($user->id)) {
+        //                    $this->created_by = $user->id;
+        //                }
+        //            }
+        //        }
         //        $this->app_phone = (!Yii::$app->user->isGuest && is_numeric(clear_phone_full(Yii::$app->user->identity['username']))) ? Yii::$app->user->identity['username'] : $phone_def;
         $this->app_phone = $phone_def;
         $this->vehicle_gov_number = LOCAL_DOMAIN ? '50N902LA' : null;
@@ -726,8 +735,16 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
             // 3. Noto'g'ri pattern'lar
             $invalidPatterns = [
-                '111111111', '222222222', '333333333', '444444444', '555555555',
-                '666666666', '777777777', '888888888', '999999999', '000000000'
+                '111111111',
+                '222222222',
+                '333333333',
+                '444444444',
+                '555555555',
+                '666666666',
+                '777777777',
+                '888888888',
+                '999999999',
+                '000000000'
             ];
 
             if (in_array($phoneNumber, $invalidPatterns)) {
@@ -878,6 +895,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Company::className(), ['id' => 'company_id']);
     }
+    public function getRegion()
+    {
+        return $this->hasOne(HandbookFondRegion::class, ['id' => 'region_id']);
+    }
 
     /**
      * @return \yii\db\ActiveQuery
@@ -926,7 +947,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             /** @var PolicyOsgoDriver $policyDriver */
             foreach ($this->policyOsgoDrivers as $key => $policyDriver) {
                 $drivers_info[] = [
-                    'full_name' => $policyDriver->fullName ? : '',
+                    'full_name' => $policyDriver->fullName ?: '',
                     'relation_name' => (string)$policyDriver->_getRelationshipName() ?: '',
                 ];
             }
@@ -1068,7 +1089,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      * @return array|mixed
      * @throws BadRequestHttpException
      */
-    public function calculatePremPrice($driver_items= [])
+    public function calculatePremPrice($driver_items = [])
     {
         $response = [];
         $prem = $this->amount_uzs ?? 0;
@@ -1545,7 +1566,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      * @param $item
      * @return array|mixed
      */
-    public function _getDiscountList($item = null)
+    public static function _getDiscountList($item = null)
     {
         $arr = [
             self::DISCOUNT_TYPE_NO => Yii::t('policy', 'БЕЗ ЛЬГОТ'),
@@ -1780,7 +1801,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      */
     public function confirmPayment()
     {
-                $this->sendNewPolicyInfoMessage();
+        $this->sendNewPolicyInfoMessage();
         //        $this->policyAccident->savePolicy();
     }
 
@@ -1877,8 +1898,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             $text .= "\n🌐 {$full_str}";
         }
 
-        Yii::warning($text_bot_user);
-        if (!$only_bot) {
+        if (!$only_bot && 0) {
             $res = sendTelegramData('sendMessage', [
                 'chat_id' => $this->bot_group_chat_id,
                 'text' => $text,
@@ -2001,11 +2021,240 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
         return false;
     }
+    public function saveInsAnketaOsgop()
+    {
+            if ($this->company_id == Company::COMPANY_KS) {
+                return $this->sendAnketaOsgopKs();
+            } elseif ($this->company_id == Company::COMPANY_ALSKOM) {
+                return $this->sendAnketaOsgopAlskom();
+            }
+        return false;
+    }
 
     /**
      * @return bool|void
      * @throws BadRequestHttpException
      */
+    public function sendAnketaOsgopKs()
+    {
+        if (empty($this->ins_anketa_id) && empty($this->policy_number)) {
+            $data = [
+                'regnumber' => $this->vehicle_gov_number,
+                'texpsery' => $this->tech_pass_series,
+                'texpnumber' => $this->tech_pass_number,
+                'marka' => $this->vehicle_marka_id,
+                'model' => $this->vehicle_model_id,
+                'vmodel' => $this->vehicle_model_name,
+                'type' => $this->vehicle_type_id,
+                'texpdate' => date('d.m.Y',strtotime($this->tech_pass_issue_date)),
+                'year' => $this->vehicle_issue_year,
+                'kuzov' => $this->vehicle_body_number,
+                'dvigatel' => $this->vehicle_engine_number,
+                'region_id' => $this->owner_region,
+                'seats' => $this->vehicle_seats_count,
+                'owner_fy' => $this->owner_fy,
+                'owner_pinfl' => $this->owner_pinfl,
+                'owner_birthdate' => date('d.m.Y',strtotime($this->owner_birthday)),
+                'owner_pasp_sery' => $this->owner_pass_sery,
+                'owner_pasp_num' => $this->owner_pass_num,
+                'owner_surname' => $this->owner_last_name,
+                'owner_name' => $this->owner_first_name,
+                'owner_patronym' => $this->owner_middle_name,
+                'owner_oblast' => $this->owner_region,
+                'owner_rayon' => $this->owner_district,
+                'owner_address' => $this->owner_address,
+                'owner_inn' => $this->owner_inn,
+                'owner_oked' => $this->owner_oked,
+                'owner_orgname' => $this->owner_orgname,
+                'applicant_isowner' => !empty($this->owner_is_applicant) ? 1 : 0,
+                'owner_phone' => clear_phone_full($this->app_phone),
+                'period' => $this->getPeriodIns(),
+                'contract_begin' => date('d.m.Y',strtotime($this->start_date)),
+                'dog_num' => $this->id,
+                'dog_date' => date('d.m.Y',strtotime($this->start_date)),
+            ];
+            if (empty($this->owner_is_applicant)) {
+                $applicant_info = [
+                    'appl_fizyur' => '0',
+                    'appl_pinfl' => $this->app_pinfl,
+                    'appl_birthdate' => date('d.m.Y',strtotime($this->app_birthday)),
+                    'appl_pasp_sery' => $this->app_pass_sery,
+                    'appl_pasp_num' => $this->app_pass_num,
+                    'appl_surname' => $this->app_last_name,
+                    'appl_name' => $this->app_first_name,
+                    'appl_patronym' => $this->app_middle_name,
+                    'appl_oblast' => $this->app_region,
+                    'appl_rayon' => $this->app_district,
+                    'appl_address' => $this->app_address,
+                    'appl_oked' => !empty($this->app_oked) ? $this->app_oked : '',
+                    'appl_inn' => !empty($this->app_inn) ? $this->app_inn : '',
+                    'appl_orgname' => !empty($this->appl_orgname) ? $this->appl_orgname : '',
+                ];
+                $data = array_merge($data,$applicant_info);
+            }
+
+            $handBookService = new HandBookIns();
+            $handBookService->setBaseUrl(EBASE_URL_INS_V1);
+            $handBookService->setBearer(EBASE_URL_INS_V1_TOKEN);
+            $handBookService->setMethod(HandBookIns::METHOD_OSGOP_POST_CREATE_ANKETA);
+            $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+
+            if (!empty($this->ins_agent_id) && (!empty(Settings::getValueByKey(Settings::KEY_REFERRAL_AGENT)))) {
+                $insAgentModel = InsAgent::findOne(['id' => $this->ins_agent_id]);
+                if (!empty($insAgentModel->token)) {
+                    $handBookService->setBearer(trim($insAgentModel->token));
+                }
+            } elseif (($this->owner_is_pensioner == PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER) && (empty($this->source)) && ($filter_r = HandBookIns::filterNewData($this->app_phone, $this->driver_limit_id, $this->region_id))) {
+                if (is_numeric($filter_r)) {
+                    $this->ins_agent_id = intval($filter_r);
+                    $insAgentModel = InsAgent::findOne(['id' => $this->ins_agent_id]);
+                    if (!empty($insAgentModel->token)) {
+                        $handBookService->setBearer(trim($insAgentModel->token));
+                    }
+                }
+            }
+
+            if (!empty($data)) {
+                $handBookService->setParams($data);
+                $data = $handBookService->sendRequestIns();
+                if (!empty($data['result']) && !empty($data['result_message']) && ($data['result_message'] == 'Authorization incorrect')) {
+                    $this->ins_agent_id = 63;
+                    $insAgentModel = InsAgent::findOne(['id' => $this->ins_agent_id]);
+                    if (!empty($insAgentModel->token)) {
+                        $handBookService->setBearer(trim($insAgentModel->token));
+                    } else {
+                        $handBookService->setBearer(null);
+                    }
+                    $data = $handBookService->sendRequestIns();
+                }
+                if (!empty($data['anketa_id']) && !empty($data['uuid'])) {
+                    $response = $data;
+                    $this->ins_log = json_encode($data);
+                    $this->ins_anketa_id = $response['anketa_id'] ?: null;
+                    $this->uuid_fond = $response['uuid'] ?: null;
+                    if (!empty($data['doc_anketa_id'])) {
+                        $this->policyAccident->ins_anketa_id = $data['doc_anketa_id'];
+                        if (!$this->policyAccident->save(false)) {
+                            _send_error('Policy policyAccident model saqlashda xatolik', json_encode(['error' => $this->policyAccident->errors], JSON_UNESCAPED_UNICODE));
+                            if (LOG_DEBUG_SITE) {
+                                $session = Yii::$app->session;
+                                if (!$session->isActive) $session->open();
+                                $session->addFlash('error', _generate_error($this->policyAccident->errors));
+                            }
+                        }
+                    }
+                    if (!$this->save(false)) {
+                        _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
+                        if (LOG_DEBUG_SITE) {
+                            $session = Yii::$app->session;
+                            if (!$session->isActive) $session->open();
+                            $session->addFlash('error', _generate_error($this->errors));
+                        }
+                    }
+                    return true;
+                } elseif (!empty($data['anketa_id'])) {
+                    $this->ins_log = json_encode($data);
+
+                    if (!empty($data['doc_anketa_id'])) {
+                        $this->policyAccident->ins_anketa_id = $data['doc_anketa_id'];
+                        if (!$this->policyAccident->save(false)) {
+                            _send_error('Policy policyAccident model saqlashda xatolik', json_encode(['error' => $this->policyAccident->errors], JSON_UNESCAPED_UNICODE));
+                            if (LOG_DEBUG_SITE) {
+                                $session = Yii::$app->session;
+                                if (!$session->isActive) $session->open();
+                                $session->addFlash('error', _generate_error($this->policyAccident->errors));
+                            }
+                        }
+                    }
+                    if (!$this->save(false)) {
+                        _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
+                        if (LOG_DEBUG_SITE) {
+                            $session = Yii::$app->session;
+                            if (!$session->isActive) $session->open();
+                            $session->addFlash('error', _generate_error($this->errors));
+                        }
+                    }
+                    $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+                    $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik uuid bosh qaytdi');
+                    $this->_tmp_message = $title;
+                    _send_error($titleLog, json_encode($data,JSON_UNESCAPED_UNICODE));
+                    $session = Yii::$app->session;
+                    if (!$session->isActive) $session->open();
+                    $session->addFlash('error', $title);
+//                    throw new BadRequestHttpException($title);
+
+                } elseif (!empty($data['error_code']) && !empty($data['error_text'])) {
+                    $this->ins_log = json_encode($data);
+                    if (!$this->save(false)) {
+                        _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
+                        if (LOG_DEBUG_SITE) {
+                            $session = Yii::$app->session;
+                            if (!$session->isActive) $session->open();
+                            $session->addFlash('error', _generate_error($this->errors));
+                        }
+                    }
+                    $title = $data['error_text'];
+                    $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik error_message bor');
+                    $this->_tmp_message = $title;
+//                    _send_error($titleLog, json_encode($data,JSON_UNESCAPED_UNICODE));
+                    $session = Yii::$app->session;
+                    if (!$session->isActive) $session->open();
+                    $session->addFlash('error', $title);
+
+                } elseif (!empty($data['error_code']) && !empty($data['error_text'])) {
+                    $this->ins_log = json_encode($data);
+                    if (!$this->save(false)) {
+                        _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
+                        if (LOG_DEBUG_SITE) {
+                            $session = Yii::$app->session;
+                            if (!$session->isActive) $session->open();
+                            $session->addFlash('error', _generate_error($this->errors));
+                        }
+                    }
+                    $title = $data['error_text'];
+                    $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik error_message bor');
+                    $this->_tmp_message = $title;
+//                    _send_error($titleLog, json_encode($data,JSON_UNESCAPED_UNICODE));
+                    $session = Yii::$app->session;
+                    if (!$session->isActive) $session->open();
+                    $session->addFlash('error', $title);
+
+                } else {
+                    $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+                    $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
+                    $this->_tmp_message = $title;
+                    _send_error($titleLog, json_encode($data,JSON_UNESCAPED_UNICODE));
+
+                    $session = Yii::$app->session;
+                    if (!$session->isActive) $session->open();
+
+                    if (!empty($data['error_text']) && !empty($data['error_code'])) {
+                        $session->addFlash('error', $data['error_text']);
+                    } else {
+                        $session->addFlash('error', $title);
+                    }
+                    $this->ins_log = json_encode($data);
+                    if (!$this->save(false)) {
+                        _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
+                        if (LOG_DEBUG_SITE) {
+                            $session = Yii::$app->session;
+                            if (!$session->isActive) $session->open();
+                            $session->addFlash('error', _generate_error($this->errors));
+                        }
+                    }
+//                    throw new BadRequestHttpException($title);
+
+                }
+            } else {
+//            $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+//            _send_error($title, $title);
+//            throw new BadRequestHttpException($title);
+            }
+        }
+
+        return false;
+    }
+
     public function sendAnketaKs()
     {
         $drivers = null;
@@ -3217,7 +3466,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'insurancePremium' => $this->amount_uzs,
             'insuranceLiability' => PolicyOsgo::INSURANCE_SUM,
             'useTerritoryId' => $this->_getUseTerritoryId($regionId),
-            ];
+        ];
         $data['cost'] = $cost;
 
         $drivers = [];
@@ -3283,7 +3532,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $handBookService->setMethod(HandBookIns::METHOD_OSGO_ALSKOM_POST_CREATE_ANKETA);
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
         if (!empty($data)) {
-//            dd($handBookService);
+            //            dd($handBookService);
             $handBookService->setParams($data);
             $data = $handBookService->sendRequestIns();
             if (empty($data['data']['contractId']) && empty($data['data']['uuid'])) {
@@ -3421,7 +3670,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 'organization' => [
                     'inn' => $this->owner_inn,
                 ],
-                'phone_number' => clear_phone_full($this->app_phone),
                 "type" => 'organization',
             ];
         } else {
@@ -3664,6 +3912,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     {
         parent::afterSave($insert, $changedAttributes);
         $this->savePolicyOrder();
+        Yii::$app->queue->priority(15000)->push(new SyncOsgoJob([
+            'policyOsgoId' => $this->id,
+        ]));
+
         return true;
     }
 
@@ -3880,6 +4132,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     {
         //        $file = tmpfile();
         $folder = self::UPLOAD_POLICY_FOLDER;
+        $folder .= date('Y-m-d', $this->created_at).'/';
         $ext = self::UPLOAD_POLICY_EXT;
         $directory = Yii::getAlias('@uploadsPath' . $folder);
         if (!is_dir($directory)) {
@@ -3896,25 +4149,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         return null;
     }
 
-    public static function generatePolicyFolderFile2($h)
-    {
-        $folder = self::UPLOAD_POLICY_FOLDER;
-        $ext = self::UPLOAD_POLICY_EXT;
-        $directory = Yii::getAlias('@uploadsPath' . $folder);
-        if (!is_dir($directory)) {
-            \yii\helpers\FileHelper::createDirectory($directory);
-        }
-
-        $h = str_replace(' ', '-', $h);
-        $generateName = $h . ".{$ext}";
-        $path = Yii::getAlias('@uploadsPath') . $folder . $generateName;
-
-        $path_tmp = Yii::getAlias('@uploadsUrl') . $folder . $generateName;
-        if ($out = fopen($path, 'w+')) {
-            return $out;
-        }
-        return null;
-    }
 
     public function getDownloadPolicyFondUrl()
     {
@@ -3947,6 +4181,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     {
         $h = str_replace(' ', '-', $this->fullFileName);
         $folder = self::UPLOAD_POLICY_FOLDER;
+        $folder .= date('Y-m-d', $this->created_at).'/';
         $ext = self::UPLOAD_POLICY_EXT;
         $generateName = $h . ".{$ext}";
         $path = Yii::getAlias('@uploadsPath') . $folder . $generateName;
@@ -3967,13 +4202,36 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     {
         $h = str_replace(' ', '-', $this->fullFileName);
         $folder = self::UPLOAD_POLICY_FOLDER;
+        $folder .= date('Y-m-d', $this->created_at).'/';
         $ext = self::UPLOAD_POLICY_EXT;
         $generateName = $h . ".{$ext}";
         $path = Yii::getAlias('@uploadsPath') . $folder . $generateName;
 
-        // 1. Agar fayl allaqachon mavjud bo‘lsa, to‘g‘ridan-to‘g‘ri qaytar
-        if (is_file($path) && filesize($path) > 1) {
-            return $path;
+
+        // Maksimal ruxsat etilgan hajm: 290 KB (baytda)
+        $maxSizeInBytes = PolicyOsgo::PDF_MAX_SIZE;
+
+        // 1. Agar fayl mavjud bo'lsa, tekshiramiz
+        if (is_file($path)) {
+            $fileSize = filesize($path);
+
+            // 2. Agar fayl hajmi ruxsat etilgan chegaradan oshib ketsa (>= 290 KB)
+            if ($fileSize >= $maxSizeInBytes) {
+
+                // Faylni o'chirish
+                if (@unlink($path)) {
+                    Yii::warning("Policy PDF size exceeded (>=290Kb). File deleted: {$path}", 'queue');
+                } else {
+                    Yii::error("Could not delete Policy PDF with exceeded size: {$path}", 'queue');
+                }
+
+                // Fayl o'chirilganligi sababli, pastga o'tib null qaytaramiz (yoki keyingi if sharti bajarilmaydi)
+            }
+            // 3. Agar fayl mavjud bo'lsa VA hajmi 1 baytdan katta va cheklangan hajmga yetmasa (ya'ni, yaroqli bo'lsa)
+            elseif ($fileSize > 1) {
+                return $path; // Yaroqli fayl manzilini qaytaramiz
+            }
+            // Agar fayl mavjud bo'lsa, lekin hajmi 1 bayt yoki undan kichik bo'lsa, bu yerda ham null qaytadi.
         }
 
         return null;
@@ -3987,15 +4245,38 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     {
         $h = str_replace(' ', '-', $this->fullFileName);
         $folder = self::UPLOAD_POLICY_FOLDER;
+        $folder .= date('Y-m-d', $this->created_at).'/';
         $ext = self::UPLOAD_POLICY_EXT;
         $generateName = $h . ".{$ext}";
         $path = Yii::getAlias('@uploadsPath') . $folder . $generateName;
         $path_file = Yii::getAlias('@uploadsUrl') . $folder . $generateName;
 
-        // 1. Agar fayl allaqachon mavjud bo‘lsa, to‘g‘ridan-to‘g‘ri qaytar
-        if (is_file($path) && filesize($path) > 1) {
-            return $path;
+        // Maksimal ruxsat etilgan hajm: 290 KB (baytda)
+        $maxSizeInBytes = PolicyOsgo::PDF_MAX_SIZE;
+
+        // 1. Agar fayl mavjud bo'lsa, tekshiramiz
+        if (is_file($path)) {
+            $fileSize = filesize($path);
+
+            // 2. Agar fayl hajmi ruxsat etilgan chegaradan oshib ketsa (>= 290 KB)
+            if ($fileSize >= $maxSizeInBytes) {
+
+                // Faylni o'chirish
+                if (@unlink($path)) {
+                    Yii::warning("Policy PDF size exceeded (>=290Kb). File deleted: {$path}", 'queue');
+                } else {
+                    Yii::error("Could not delete Policy PDF with exceeded size: {$path}", 'queue');
+                }
+
+                // Fayl o'chirilganligi sababli, pastga o'tib null qaytaramiz (yoki keyingi if sharti bajarilmaydi)
+            }
+            // 3. Agar fayl mavjud bo'lsa VA hajmi 1 baytdan katta va cheklangan hajmga yetmasa (ya'ni, yaroqli bo'lsa)
+            elseif ($fileSize > 1) {
+                return $path; // Yaroqli fayl manzilini qaytaramiz
+            }
+            // Agar fayl mavjud bo'lsa, lekin hajmi 1 bayt yoki undan kichik bo'lsa, bu yerda ham null qaytadi.
         }
+
 
         $this->generatePolicyFolderFile();
 
@@ -4556,7 +4837,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      * @return bool
      * @throws BadRequestHttpException
      */
-    public function saveInsAnketaOsgop()
+    public function sendAnketaOsgopAlskom()
     {
         if (empty($this->ins_anketa_id) && empty($this->policy_number)) {
             $data = [
@@ -4657,6 +4938,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             if (!empty($data)) {
                 $handBookService->setParams($data);
                 $data = $handBookService->sendRequestIns();
+                dd($data);
                 $data = $data['data'];
 
                 if (!empty($data['contractID']) && !empty($data['contractUUID'])) {
@@ -5113,8 +5395,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     {
         $data = [
             self::VEHICLE_OWNER_TYPE_SPECIAL => Yii::t('policy', "Maxsus texnika"),
-//            self::VEHICLE_OWNER_TYPE_LBG_SP => Yii::t('policy', "СП, ЛБП, ИП ёки посольство"),
-//            self::VEHICLE_OWNER_TYPE_FOREIGN => Yii::t('policy', "Chet el transporti"),
+            //            self::VEHICLE_OWNER_TYPE_LBG_SP => Yii::t('policy', "СП, ЛБП, ИП ёки посольство"),
+            //            self::VEHICLE_OWNER_TYPE_FOREIGN => Yii::t('policy', "Chet el transporti"),
         ];
 
         if (!empty($type)) {
@@ -5428,14 +5710,14 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'vehicle_model_name' => $params['vmodel'] ?? null,
             'vehicle_gov_number' => $params['renumber'] ?? null,
             'vehicle_type_id' => $params['type'] ?? null,
-            'tech_pass_issue_date' => !empty($params['texpdate']) ? date('Y-m-d',strtotime($params['texpdate'])) : null,
+            'tech_pass_issue_date' => !empty($params['texpdate']) ? date('Y-m-d', strtotime($params['texpdate'])) : null,
             'vehicle_issue_year' => $params['year'] ?? null,
             'vehicle_body_number' => $params['kuzov'] ?? null,
             'vehicle_engine_number' => $params['dvigatel'] ?? null,
             'region_id' => $params['use_territory'] ?? null,
             'owner_fy' => $params['owner_fy'] ?? null,
             'owner_pinfl' => $params['owner_pinfl'] ?? null,
-            'owner_birthday' => !empty($params['owner_birthdate']) ? date('Y-m-d',strtotime($params['owner_birthdate'])) : null,
+            'owner_birthday' => !empty($params['owner_birthdate']) ? date('Y-m-d', strtotime($params['owner_birthdate'])) : null,
             'owner_pass_sery' => !empty($params['owner_pasp_sery']) ? mb_strtoupper($params['owner_pasp_sery']) : null,
             'owner_pass_num' => $params['owner_pasp_num'] ?? null,
             'owner_last_name' => !empty($params['owner_surname']) ? mb_strtoupper($params['owner_surname']) : null,
@@ -5449,10 +5731,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'owner_orgname' => !empty($params['owner_orgname']) ? mb_strtoupper($params['owner_orgname']) : null,
             'owner_is_applicant' => !empty($params['applicant_isowner']) ? 1 : 0,
             'app_pinfl' => (!empty($params['appl_pinfl'])) ? $params['appl_pinfl'] : $params['owner_pinfl'],
-            'app_birthday' => !empty($params['appl_birthdate']) ? date('Y-m-d',strtotime($params['appl_birthdate'])) : date('Y-m-d',strtotime($params['owner_birthdate'])),
+            'app_birthday' => !empty($params['appl_birthdate']) ? date('Y-m-d', strtotime($params['appl_birthdate'])) : date('Y-m-d', strtotime($params['owner_birthdate'])),
             'app_pass_sery' => !empty($params['appl_pasp_sery']) ? mb_strtoupper($params['appl_pasp_sery']) : mb_strtoupper($params['owner_pasp_sery']),
             'app_pass_num' => !empty($params['appl_pasp_num']) ? mb_strtoupper($params['appl_pasp_num']) : mb_strtoupper($params['owner_pasp_num']),
-            'app_last_name' =>!empty($params['appl_surname']) ? mb_strtoupper($params['appl_surname']) : mb_strtoupper($params['owner_surname']),
+            'app_last_name' => !empty($params['appl_surname']) ? mb_strtoupper($params['appl_surname']) : mb_strtoupper($params['owner_surname']),
             'app_first_name' => !empty($params['appl_name']) ? mb_strtoupper($params['appl_name']) : mb_strtoupper($params['owner_name']),
             'app_middle_name' => !empty($params['appl_patronym']) ? mb_strtoupper($params['appl_patronym']) : mb_strtoupper($params['owner_patronym']),
             'app_region' => !empty($params['appl_oblast']) ? mb_strtoupper($params['appl_oblast']) : mb_strtoupper($params['owner_oblast']),
@@ -5460,7 +5742,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'driver_limit_id' => $params['driver_limit'] ?? self::DRIVER_UNLIMITED,
             'period_id' => $params['period_id'] ?? self::PERIOD_12_MONTH,
             'app_phone' => $params['owner_phone'] ?? null,
-            'start_date' => !empty($params['contract_begin']) ? date('d.m.Y',strtotime($params['contract_begin'])) : null,
+            'start_date' => !empty($params['contract_begin']) ? date('d.m.Y', strtotime($params['contract_begin'])) : null,
             'opl_type' => $params['opl_type'] ?? null,
             'discount_id' => $params['discount'] ?? self::DEFAULT_DISCOUNT,
         ];
@@ -5523,10 +5805,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
         if ($flag) {
             $this->refresh();
-//            if ($this->_isEnabledOsgoLimited()) {
-//                $this->generateAccidentForm();
-//                $this->refresh();
-//            }
+            //            if ($this->_isEnabledOsgoLimited()) {
+            //                $this->generateAccidentForm();
+            //                $this->refresh();
+            //            }
             if ($this->saveInsAnketa()) {
                 $transaction->commit();
                 return [
@@ -5576,7 +5858,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
 
         return $_use_territory_id_by_car_number ?? $this->region_id;
-
     }
 
     /**
@@ -5587,17 +5868,17 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
     public function getDownloadLink(): ?string
     {
-        $policy_number = !empty($this->fullPolicyNumber) ? $this->fullPolicyNumber : '<b>'.Yii::t('policy', 'Polis nomer topilmadi.').'</b>';
-        if (!empty($this->uuid_fond)){
-            return '<a target="_blank" href="'.$this->getDownloadUrl().'">'.$policy_number.'</a>';
+        $policy_number = !empty($this->fullPolicyNumber) ? $this->fullPolicyNumber : '<b>' . Yii::t('policy', 'Polis nomer topilmadi.') . '</b>';
+        if (!empty($this->uuid_fond)) {
+            return '<a target="_blank" href="' . $this->getDownloadUrl() . '">' . $policy_number . '</a>';
         }
         return null;
     }
 
     public function getDownloadUrl(): ?string
     {
-        if (!empty($this->uuid_fond)){
-            return ($this->updated_at < strtotime('2025-04-01' . ' 00:00:00')) ? 'http://polis.e-osgo.uz/site/export-to-pdf?id='.$this->uuid_fond : 'https://ersp.e-osgo.uz/site/export-to-pdf?id='.$this->uuid_fond;
+        if (!empty($this->uuid_fond)) {
+            return ($this->updated_at < strtotime('2025-04-01' . ' 00:00:00')) ? 'http://polis.e-osgo.uz/site/export-to-pdf?id=' . $this->uuid_fond : 'https://ersp.e-osgo.uz/site/export-to-pdf?id=' . $this->uuid_fond;
         }
         return null;
     }
@@ -5605,7 +5886,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public function getPayLink(): string
     {
         $h = _model_encrypt($this);
-        return '/policy/osgo/approve?h='.$h;
+        return '/policy/osgo/approve?h=' . $h;
     }
 
     public static function cancelledPolicyStatusList(): array
@@ -5634,8 +5915,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
     public function isPolicyActive(): bool
     {
-        if (!empty($this->end_date))
-        {
+        if (!empty($this->end_date)) {
             return (strtotime($this->end_date) > time() && $this->status == self::STATUS_GIVEN);
         }
         return false;
@@ -5643,9 +5923,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
     public function isPolicyPeriodActive(): bool
     {
-        if (!empty($this->end_date))
-        {
-            return (strtotime($this->end_date) > time() );
+        if (!empty($this->end_date)) {
+            return (strtotime($this->end_date) > time());
         }
         return false;
     }
@@ -5656,11 +5935,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             return null;
         $number = mb_substr(str_replace(' ', '', $this->vehicle_gov_number), -6);
         $letters = str_split($number);
-        if (!is_numeric($letters[0]))
-        {
-            return mb_substr($number,0,1).' '.mb_substr($number,1,3).' '.mb_substr($number,-2);
+        if (!is_numeric($letters[0])) {
+            return mb_substr($number, 0, 1) . ' ' . mb_substr($number, 1, 3) . ' ' . mb_substr($number, -2);
         } else {
-            return mb_substr($number,0,3). ' ' . mb_substr($number,-3);
+            return mb_substr($number, 0, 3) . ' ' . mb_substr($number, -3);
         }
     }
 
@@ -5671,12 +5949,12 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
     public function getCarRegionPrefix(): string
     {
-        return mb_substr(str_replace(' ','',$this->vehicle_gov_number),0,2);
+        return mb_substr(str_replace(' ', '', $this->vehicle_gov_number), 0, 2);
     }
 
     public function getLinkForPay(): string
     {
-        return Url::to(['policy/osgo/pay','d' => _data_encrypt($this->id)]);
+        return Url::to(['policy/osgo/pay', 'd' => _data_encrypt($this->id)]);
     }
 
 
@@ -5686,62 +5964,62 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $policy = $this;
         $image = ($policy['company']['logo'] ?? Company::COMPANY_DEFAULT_LOGO);
         $uuid = $policy['id'];
-        $hash = _model_encrypt(null,['id' => $uuid, 'formName' => 'PolicyOsgo']);
+        $hash = _model_encrypt(null, ['id' => $uuid, 'formName' => 'PolicyOsgo']);
         return  [
-            'id' => function() {
+            'id' => function () {
                 return $this->id;
             },
-            'status' => function() {
+            'status' => function () {
                 return $this['status'];
             },
-            'showHomePage' => function() {
+            'showHomePage' => function () {
                 return !empty($this->is_show_home) ?: false;
             },
-            'policy_type' => function() {
+            'policy_type' => function () {
                 return HandBookIns::TYPE_OSGO;
             },
-            'anketa_id' => function() {
+            'anketa_id' => function () {
                 return (string)$this['ins_anketa_id'] ?: '';
             },
-            'payment_sum' => function() {
-            return (string) $this['amount_uzs'];
+            'payment_sum' => function () {
+                return (string) $this['amount_uzs'];
             },
-            'app_full_name' => function() {
-                return (string)$this->appFullName ? : '';
+            'app_full_name' => function () {
+                return (string)$this->appFullName ?: '';
             },
-            'insurance_sum' => function() {
+            'insurance_sum' => function () {
                 return (string) PolicyOsgo::INSURANCE_SUM;
             },
-            'policy' => function() {
-                return $this['policy_series'].$this['policy_number'];
+            'policy' => function () {
+                return $this['policy_series'] . $this['policy_number'];
             },
-            'links' => function() {
+            'links' => function () {
                 return !empty($this->getDownloadPolicyPdfLocalUrl()) ? $this->getDownloadPolicyPdfLocalUrl() : $this->getDownloadUrl();
             },
-            'start_date' => function() {
-                return date('d.m.Y',strtotime($this['start_date']));
+            'start_date' => function () {
+                return date('d.m.Y', strtotime($this['start_date']));
             },
-            'end_date' => function() {
-                return date('d.m.Y',strtotime($this['end_date']));
+            'end_date' => function () {
+                return date('d.m.Y', strtotime($this['end_date']));
             },
-            'marka' => function() {
+            'marka' => function () {
                 return $this['vehicle_model_name'] ?: '';
             },
-            'gov_number' => function() {
+            'gov_number' => function () {
                 return $this['vehicle_gov_number'] ?: '';
             },
-            'drivers' => function() {
+            'drivers' => function () {
                 return !empty($this->policyOsgoDriversApiInfo) ? $this->policyOsgoDriversApiInfo : [];
             },
-            'company' => function() use ($image) {
+            'company' => function () use ($image) {
                 return [
                     'company_id' => $this['company_id'] ?? 0,
                     'company_name' => (string)$this['company']['name'] ?? $this['company_name'],
-                    'company_image' =>(string) substr($image,1),
+                    'company_image' => (string) substr($image, 1),
                 ];
             },
-            'created_at' => function() {
-                return !empty($this['created_at']) ? date('Y-m-d H:i:s',$this['created_at']) : '';
+            'created_at' => function () {
+                return !empty($this['created_at']) ? date('Y-m-d H:i:s', $this['created_at']) : '';
             }
         ];
     }
@@ -5759,31 +6037,29 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $policy = $this;
         $image = ($policy['company']['logo'] ?? Company::COMPANY_DEFAULT_LOGO);
         $uuid = $policy['id'];
-        $hash = _model_encrypt(null,['id' => $uuid, 'formName' => 'PolicyOsgo']);
+        $hash = _model_encrypt(null, ['id' => $uuid, 'formName' => 'PolicyOsgo']);
         return  [
             'id' => $uuid,
             'status' => $policy['status'],
-            'showHomePage' => (boolean)$policy->is_show_home ?: false,
+            'showHomePage' => (bool)$policy->is_show_home ?: false,
             'policy_type' => HandBookIns::TYPE_OSGO,
             'anketa_id' => (string)$policy['ins_anketa_id'] ?: '',
-            'payment_sum' =>(string) $policy['amount_uzs'],
+            'payment_sum' => (string) $policy['amount_uzs'],
             'app_full_name' => (string)$policy->appFullName ?: '',
-            'insurance_sum' =>(string) PolicyOsgo::INSURANCE_SUM,
-            'policy' => $policy['policy_series'].$policy['policy_number'],
+            'insurance_sum' => (string) PolicyOsgo::INSURANCE_SUM,
+            'policy' => $policy['policy_series'] . $policy['policy_number'],
             'company' => [
                 'company_id' => $policy['company_id'] ?? 0,
                 'company_name' => (string)$policy['company']['name'] ?? $policy['company_name'],
-                'company_image' =>(string) substr($image,1),
+                'company_image' => (string) substr($image, 1),
             ],
             'links' => !empty($policy->getDownloadPolicyPdfLocalUrl()) ? $policy->getDownloadPolicyPdfLocalUrl() : Url::base(true),
-            'start_date' => date('d.m.Y',strtotime($policy['start_date'])),
-            'end_date' => date('d.m.Y',strtotime($policy['end_date'])),
+            'start_date' => date('d.m.Y', strtotime($policy['start_date'])),
+            'end_date' => date('d.m.Y', strtotime($policy['end_date'])),
             'marka' => $policy['vehicle_model_name'] ?: '',
             'gov_number' => $policy['vehicle_gov_number'] ?: '',
             'drivers' => !empty($policy->policyOsgoDriversApiInfo) ? $policy->policyOsgoDriversApiInfo : [],
-            'created_at' => !empty($policy['created_at']) ? date('Y-m-d H:i:s',$policy['created_at']) : ''
+            'created_at' => !empty($policy['created_at']) ? date('Y-m-d H:i:s', $policy['created_at']) : ''
         ];
     }
-
-
 }

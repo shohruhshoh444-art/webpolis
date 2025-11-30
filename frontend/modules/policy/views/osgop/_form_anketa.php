@@ -95,7 +95,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                                                 <!--pb-0  ms-auto-->
                                                 <label class="control-label small label-color my-1 ms-2 invisible ">btn</label>
                                                 <button type="button" id="check-vehicle"
-                                                        class="ms-auto check-button btn btn-primary d-flex align-items-center justify-content-center anketa__check <?= ($model->isNewRecord) ? 'check' : 'clear' ?>">
+                                                        class="ms-auto check-button btn btn-danger d-flex align-items-center justify-content-center anketa__check <?= ($model->isNewRecord) ? 'check' : 'clear' ?>">
                                                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
                                                          xmlns="http://www.w3.org/2000/svg" class="check-icon me-0">
                                                         <path fill-rule="evenodd" clip-rule="evenodd"
@@ -137,7 +137,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                                 </div>
                             </div>
                             <div id="vehicle-info"
-                                 class="row custom-row--sm mt-5 <?= ($model->isNewRecord) ? 'd-none' : '' ?>">
+                                 class="row custom-row--sm mt-5 <?= (empty($model->vehicle_gov_number)) ? 'd-none' : '' ?>">
 
                                 <div class="col-12">
                                     <div class="row custom-row--sm">
@@ -261,7 +261,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                             </div>
                             <div class="row custom-row--sm mt-5">
                                 <div id="owner-info"
-                                     class="col-12 <?= ($model->isNewRecord) ? 'd-none' : '' ?>">
+                                     class="col-12 <?= (empty($model->vehicle_gov_number)) ? 'd-none' : '' ?>">
                                     <div class="row custom-row--sm">
                                         <p class="col-12 contact-us-page__label mb-0 text-bold">
                                             <?= Yii::t('policy', 'Данные собственника транспортного средства') ?>
@@ -325,7 +325,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                                                             echo Html::hiddenInput('owner_last_name', $model->app_last_name, ['id' => 'owner_last_name']);
                                                             echo Html::hiddenInput('owner_first_name', $model->app_first_name, ['id' => 'owner_first_name']);
                                                             echo Html::hiddenInput('owner_middle_name', $model->app_middle_name, ['id' => 'owner_middle_name']);
-                                                            echo Html::hiddenInput('owner_address', $model->app_address, ['id' => 'owner_address']);
+
                                                             echo Html::hiddenInput('owner_inn', $model->owner_inn, ['id' => 'owner_inn']);
                                                             echo Html::activeHiddenInput($model, 'owner_fy', ['id' => 'owner_fy', 'value' => $model->owner_fy ? $model->owner_fy : 0]);
                                                             ?>
@@ -350,7 +350,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                                             </div>
                                         </div>
                                         <div class="col-md-12 col-12">
-                                            <div class="row">
+                                            <div class="row custom-row--sm">
                                                 <div class="col-md-12 col-12">
                                                     <?php $label = $model->getAttributeLabel('owner_address'); ?>
                                                     <?= $form->field($model, 'owner_address', ['options' => ['class' => 'form-group']])
@@ -358,8 +358,8 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                                                             'autocomplete' => 'off',
                                                             'class' => 'field__input form-control',
                                                             'oninput' => 'this.value = this.value.toUpperCase()',
-                                                            'placeholder' => Yii::t('policy', '')
-                                                        ])->label($label, ['class' => 'control-label main-form-label my-2']) ?>
+                                                            'placeholder' => Yii::t('policy', 'owner_address')
+                                                        ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
                                                 </div>
                                             </div>
                                         </div>
@@ -476,7 +476,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                                 </div>
 
                                 <div id="applicant-info"
-                                     class="<?= ($model->owner_is_applicant || $model->isNewRecord) ? 'd-none' : ''; ?>">
+                                     class="<?= ($model->owner_is_applicant || empty($model->vehicle_gov_number)) ? 'd-none' : ''; ?>">
 
                                     <p class="contact-us-page__label text-bold"><?= Yii::t('policy', 'Applicant information') ?></p>
 
@@ -486,7 +486,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                                             <?= $form->field($model, 'app_birthday', ['options' => ['class' => 'form-group']])
                                                 ->textInput(['type' => 'text',
                                                     'maxlength' => true,
-                                                    'readonly' => !empty($model->app_birthday),
+                                                    'readonly' => false,
                                                     'autocomplete' => 'off',
                                                     'class' => 'field__input form-control mask-birthday app_birthday on-change-app-info',
                                                     'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
@@ -500,7 +500,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                                                         'type' => 'text',
                                                         'maxlength' => 2,
                                                         'autocomplete' => 'off',
-                                                        'readonly' => !empty($model->app_pass_sery),
+                                                        'readonly' => false,
                                                         'class' => 'field__input form-control on-change-app-info',
                                                         'oninput' => 'this.value = this.value.toUpperCase()',
                                                         'placeholder' => Yii::t('policy', 'AA'),
@@ -511,7 +511,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                                                     <?php $label = $model->getAttributeLabel('app_pass_num'); ?>
                                                     <?= $form->field($model, 'app_pass_num', ['options' => ['class' => 'form-group']])->textInput([
                                                         'maxlength' => 7,
-                                                        'readonly' => !empty($model->app_pass_num),
+                                                        'readonly' => false,
                                                         'class' => 'field__input form-control only_number on-change-app-info',
                                                         'placeholder' => Yii::t('policy', '0000001'),
                                                     ])->label($label, ['class' => 'control-label small label-color my-1 ms-2 invisible']) ?>
@@ -519,7 +519,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                                                 <div class="col-xl-2 col-md-2 col-3 series-two-things-right-last-btn">
                                                     <label class="invisible main-form-label">hide</label>
                                                     <button type="button" id="check-applicant"
-                                                            class="ms-auto check-button btn btn-primary d-flex align-items-center justify-content-center anketa__check <?= ($model->isNewRecord) ? 'check' : 'clear' ?>">
+                                                            class="ms-auto check-button btn btn-danger d-flex align-items-center justify-content-center anketa__check <?= ($model->isNewRecord) ? 'check' : 'clear' ?>">
                                                         <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
                                                              xmlns="http://www.w3.org/2000/svg" class="check-icon">
                                                             <path fill-rule="evenodd" clip-rule="evenodd"
@@ -626,7 +626,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
 
                                 </div>
 
-                                <div id="driver-info" class=" <?= ($model->isNewRecord) ? 'd-none' : ''; ?>">
+                                <div id="driver-info" class=" <?= (empty($model->vehicle_gov_number)) ? 'd-none' : ''; ?>">
 
                                     <div class="row">
                                         <div class="col-sm-4 col-12">
@@ -701,7 +701,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                             <?= Yii::t('policy', 'Регион регистрации ТС') ?>
                         </div>
                         <div class="calculator-card__value fw-bold">
-                            <span id="calc_region_name text-muted"><?= $model->_getUseTerritoryList($model->region_id) ?></span>
+<!--                            <span id="calc_region_name text-muted">--><?php //= $model->_getUseTerritoryList($model->region_id) ?><!--</span>-->
                         </div>
                     </div>
 
@@ -720,7 +720,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                         <div class="calculator-card__label fw-bold fs-7">
                             <?= Yii::t('policy', 'Полис нархи'); ?>
                         </div>
-                        <div class="calculator-card__value fs-8 fw-bold text-primary">
+                        <div class="calculator-card__value fs-8 fw-bold text-danger">
                             <span id="policy_price"><?= $model->amount_uzs ? number_format($model->amount_uzs, 2, '.', ' ') : 0 ?> </span>
                             <span class="currency"><?= Yii::t('policy', 'сўм'); ?></span>
                         </div>
@@ -734,31 +734,26 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
 
             <?php $submit_enbled = true; ?>
             <?php if ($submit_enbled): ?>
-                <div id="submit-button" class="flex-column <?= ($model->isNewRecord) ? 'd-none' : ''; ?> mt-3">
-                    <?php
-                    $isAgent = Yii::$app->user->can('agent');
-                    $this->registerJsVar('isAgent', $isAgent); // JavaScriptga uzatamiz
-                    ?>
-                    <?php if (!$isAgent): ?>
-                        <div class="page-footer-button mt-2">
-                            <?php
-                            $label = $model->getAttributeLabel('offer');
-                            $lang = _lang();
-                            $offer_link = Url::to(['/rule/osgo']);
-                            $offer_label = Yii::t('policy', '«Пользовательского соглашения»');
-                            $offer_label = '<a href="' . $offer_link . '" data-pjax="0" class="offer" type="button" data-toggle="" data-target="#offerModal" target="_blank"><i class="text-primary">' . $offer_label . '</i></a>';
-                            $label_complate = Yii::t('policy', '{label} {link}', ['label' => $label, 'link' => $offer_label]);
-                            $template = '{input} {error}{hint}';
-                            echo $form->field($model, 'offer', [
-                                'template' => $template
-                            ])->checkbox([
-                                'label' => $label_complate,
-                                'class' => 'on-change-insurer accent-color fs-3 my-3',
-                            ])->label($label_complate);
-                            ?>
+                <div id="submit-button" class="flex-column <?= (empty($model->vehicle_gov_number)) ? 'd-none' : ''; ?> mt-3">
 
-                        </div>
-                    <?php endif; ?>
+                    <div class="page-footer-button mt-2">
+                        <?php
+                        $label = $model->getAttributeLabel('offer');
+                        $lang = _lang();
+                        $offer_link = Url::to(['/rule/osgo']);
+                        $offer_label = Yii::t('policy', '«Пользовательского соглашения»');
+                        $offer_label = '<a href="' . $offer_link . '" data-pjax="0" class="offer" type="button" data-toggle="" data-target="#offerModal" target="_blank"><i class="text-danger">' . $offer_label . '</i></a>';
+                        $label_complate = Yii::t('policy', '{label} {link}', ['label' => $label, 'link' => $offer_label]);
+                        $template = '{input} {error}{hint}';
+                        echo $form->field($model, 'offer', [
+                            'template' => $template
+                        ])->checkbox([
+                            'label' => $label_complate,
+                            'class' => 'on-change-insurer accent-color fs-3 my-3',
+                        ])->label($label_complate);
+                        ?>
+
+                    </div>
 
                     <div class="contact-us-page__left">
 
@@ -766,7 +761,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                             <div class="page-footer-button">
                                 <div class="form-group">
                                     <?php $btn_class = is_mobile_app() ? 'mb-0' : 'mb-5' ?>
-                                    <?= Html::submitButton(Yii::t('policy', 'Перейти к просмотру'), ['class' => 'btn btn-success btn-sm-fluid btn-xs s-custom-btn s-custom-primary s-custom-btn--icon mt-5 btn btn-success submitForm ' . $btn_class, 'data-pjax' => false, 'disabled' => !$isAgent,]) ?>
+                                    <?= Html::submitButton(Yii::t('policy', 'Перейти к просмотру'), ['class' => 'btn btn-success btn-sm-fluid btn-xs s-custom-btn s-custom-primary s-custom-btn--icon mt-5 btn btn-success submitForm ' . $btn_class, 'data-pjax' => false, 'disabled' => true]) ?>
                                 </div>
                             </div>
                         </div>
@@ -810,10 +805,6 @@ $(function() {
         
         // $.pjax.defaults.scrollTo = false;
         function checkAgree() {
-            if (typeof isAgent !== 'undefined' && isAgent === true) {
-        $('.submitFormOsgo').removeAttr('disabled');
-        return true;
-    }
           if ($('#policyosgo-offer').prop('checked')) {
               $('.submitForm').removeAttr('disabled')
               return true;

@@ -52,6 +52,7 @@ class Provider
                 continue;
             }
 
+            Yii::warning($result);
             if (is_array($result) && isset($result['ERROR']) && $result['ERROR'] != 0) {
                 $last_result = $result;
                 continue;
@@ -75,6 +76,7 @@ class Provider
             case Company::COMPANY_KS:
                 $response = self::tryApiChain(
                     [
+                        [self::class, '_getTechPassDataLocal'],
                         [self::class, '_getTechPassDataMyInsurance'],
                         [self::class, '_getTechPassDataKSV2'],
                     ],
@@ -93,14 +95,42 @@ class Provider
     public static function _getPassBirthdayData($items = null, $companyID = Company::COMPANY_DEFAULT): ?array
     {
         $response = [];
+        if (!empty($items['birthday'])) {
+            $items['birthday'] = date('d.m.Y', strtotime($items['birthday']));
+        }
         switch ($companyID) {
             case Company::COMPANY_KS:
                 $response = self::tryApiChain(
                     [
+                        [self::class, '_getPassBirthdayDataLocal'],
                         [self::class, '_getPassBirthdayDataMyInsurance'],
                         [self::class, '_getPassBirthdayDataKSV2'],
                     ],
                     [$items]
+                );
+                break;
+        }
+        IntegrationNotifier::checkAndNotify($response['ERROR'], 'NAPP_API');
+        return $response;
+    }
+
+
+    /**
+     * @param $items
+     * @return array|string[]
+     */
+    public static function _getPassPersonalIDData($items = null, $sessionName = null, $companyID = Company::COMPANY_DEFAULT): ?array
+    {
+        $response = [];
+        switch ($companyID) {
+            case Company::COMPANY_KS:
+                $response = self::tryApiChain(
+                    [
+                        [self::class, '_getPassPersonalIDDataLocal'],
+                        [self::class, '_getPassPersonalIDDataMyInsurance'],
+                        [self::class, '_getPassPersonalIDDataKSV2'],
+                    ],
+                    [$items, $sessionName]
                 );
                 break;
         }
@@ -254,7 +284,7 @@ class Provider
 
         // Add passport series and number
         $param_document = Utils::safe_get($items, 'pass_series', '') . Utils::safe_get($items, 'pass_number', '');
-        $param_date = DateTime::createFromFormat('d.m.Y', Utils::safe_get($items, 'birthday', ));
+        $param_date = DateTime::createFromFormat('d.m.Y', Utils::safe_get($items, 'birthday' ));
         $param_date = $param_date->format('Y-m-d');
 
         $handBookService->setParams([
@@ -309,6 +339,122 @@ class Provider
             $data['ERROR'] = 422;
             $data['ERROR_MESSAGE'] = $title;
         }
+        return $data;
+    }
+    /**
+     * Local PostgreSQL (data_subject) ichidan:
+     * passport_series + passport_number + birthday bo‘yicha qidiradi.
+     *
+     * @param array|null $items
+     * @param string|null $sessionName
+     * @return array
+     */
+    public static function _getPassBirthdayDataLocal($items = null, $sessionName = null): array
+    {
+        if (empty($items['pass_series']) || empty($items['pass_number']) || empty($items['birthday'])) {
+            return [
+                'ERROR' => 422,
+                'ERROR_MESSAGE' => 'Маълумотлар тўлиқ эмас (паспорт ёки туғилган сана).'
+            ];
+        }
+
+        $series  = trim($items['pass_series']);
+        $number  = trim($items['pass_number']);
+        $birthday = trim($items['birthday']); // format dd.mm.YYYY
+
+        // Birthday formatini bazaga mos formatga o‘tkazamiz
+        $dt = \DateTime::createFromFormat('d.m.Y', $birthday);
+        if (!$dt) {
+            return [
+                'ERROR' => 422,
+                'ERROR_MESSAGE' => 'Туғилган сана формати нотўғри.'
+            ];
+        }
+        $birthdaySQL = $dt->format('Y-m-d');
+
+        /** ---------------------------------------------------------
+         *  data_subject dan qidirish
+         * --------------------------------------------------------- */
+        $subject = (new \yii\db\Query())
+            ->from('data_subject')
+            ->where([
+                'pass_sery'  => $series,
+                'pass_num'   => $number,
+                'birthday'   => $birthdaySQL,
+            ])
+            ->one();
+
+        if (!$subject) {
+            return [
+                'ERROR' => 404,
+                'ERROR_MESSAGE' => 'Фуқаро локал базадан топилмади.'
+            ];
+        }
+
+        if (!empty($subject) && (empty($subject['address']) || empty($subject['org_name'])) && !empty($subject['pinfl_inn'])) {
+            $didox_data = self::_getDidoxTinData(trim($subject['pinfl_inn']));
+            if (!empty($didox_data['address']) || !empty($didox_data['fullName'])) {
+                $newAddress = $didox_data['address'];
+                $newOrgname = $didox_data['fullName'];
+
+                // 1. $subject massiviga yangi addressni yuklash (joriy so'rov uchun)
+                $subject['address'] = $newAddress;
+                $subject['org_name'] = $newOrgname;
+
+                // 2. data_subject jadvalini yangilash
+                \Yii::$app->db->createCommand()
+                    ->update(
+                        'data_subject',
+                        ['address' => $newAddress, 'org_name' => $newOrgname],
+                        ['id' => $subject['id']] // 'id' maydoni bo'yicha yangilash
+                    )
+                    ->execute();
+            }
+        }
+
+        /** ---------------------------------------------------------
+         * Response tayyorlash
+         * --------------------------------------------------------- */
+        $data = [
+            'ERROR' => 0,
+            'ERROR_MESSAGE' => null,
+
+            'PINFL'       => $subject['pinfl_inn'],
+            'FIRST_NAME'  => $subject['first_name'],
+            'LAST_NAME'   => $subject['last_name'],
+            'MIDDLE_NAME' => $subject['middle_name'],
+
+            'REGION_ID'   => $subject['region_id'],
+            'DISTRICT_ID' => $subject['district_id'],
+            'ADDRESS'     => $subject['address'],
+
+            'PASSPORT_SERIES' => $subject['pass_sery'],
+            'PASSPORT_NUMBER' => $subject['pass_num'],
+            'BIRTH_DATE'      => date("d.m.Y", strtotime($subject['birthday'])),
+
+            'FULL_NAME_TMP' => implode(' ', [
+                $subject['last_name'],
+                $subject['first_name'],
+                $subject['middle_name']
+            ]),
+        ];
+
+        $data['LICENSE_SERIA'] = $subject['license_series'] ?? null;
+        $data['LICENSE_NUMBER'] = !empty($subject['license_number']) ? str_pad($subject['license_number'], 7, '0', STR_PAD_LEFT) : null;
+        $data['ISSUE_DATE'] = !empty($subject['license_issue_date']) ? date("d.m.Y", strtotime($subject['license_issue_date'])) : null;
+
+        /** ---------------------------------------------------------
+         * Session yozish (agar kerak bo‘lsa)
+         * --------------------------------------------------------- */
+        if (!empty($sessionName)) {
+            $session = Yii::$app->session;
+            if (!$session->isActive) {
+                $session->open();
+            }
+
+            $session[$sessionName] = $data;
+        }
+
         return $data;
     }
 
@@ -416,7 +562,7 @@ class Provider
                         'pass_series' => !empty($response['PASSPORT_SERIES']) ? trim($response['PASSPORT_SERIES']) : '',
                         'pass_number' => !empty($response['PASSPORT_NUMBER']) ? trim($response['PASSPORT_NUMBER']) : '',
                     ];
-                    $pinfl_data = self::_getPassPersonalIDDataKSV2($items_pinfl);
+                    $pinfl_data = self::_getPassPersonalIDData($items_pinfl);
                     if (!empty($pinfl_data['LAST_NAME_LATIN']) && !empty($pinfl_data['FIRST_NAME_LATIN'])) {
                         $response['REGION_ID'] = !empty($pinfl_data['OBLAST']) ? $pinfl_data['OBLAST'] : $_region_id;
                         $response['DISTRICT_ID'] = !empty($pinfl_data['RAYON']) ? $pinfl_data['RAYON'] : $_district_id;
@@ -457,7 +603,7 @@ class Provider
                         'owner_pass_issue_date' => !empty($data['passport_issued_date']) ? date('Y-m-d', strtotime($data['passport_issued_date'])) : null,
                         'owner_fy' => !is_null($data['fy']) ? $data['fy'] : null,
                         'owner_is_pensioner' => !empty($data['ispensioner']) ? $data['ispensioner'] : PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
-                        'tech_pass_issue_date' => !empty($data['tech_passport_issue_date']) ? date('Y-m-d', strtotime($data['tech_passport_issue_date'])) : null,
+                        'tech_pass_issue_date' => !empty($data['tech_passport_issue_date']) ? date('Y-m-d', strtotime($data['tech_passport_issue_date'])) : 0,
                         'vehicle_gov_number' => !empty($items['vehicle_gov_number']) ? $items['vehicle_gov_number'] : null,
                         'tech_pass_series' => !empty($items['tech_pass_series']) ? $items['tech_pass_series'] : null,
                         'tech_pass_number' => !empty($items['tech_pass_number']) ? $items['tech_pass_number'] : null,
@@ -562,10 +708,10 @@ class Provider
                 'vehicle_gov_number' => Utils::safe_get($items, 'vehicle_gov_number'),
                 'tech_pass_series' => Utils::safe_get($items, 'tech_pass_series'),
                 'tech_pass_number' => Utils::safe_get($items, 'tech_pass_number'),
+                'vehicle_type_id' => Utils::safe_get($myins_vehicle_data, 'vehicleTypeId') ?: 1,
                 'vehicle_model_name' => $myins_vehicle_data->modelName,
                 'vehicle_marka_id' => null,
                 'vehicle_model_id' => $myins_vehicle_data->pVehicleId,
-                'vehicle_type_id' => Utils::safe_get($myins_vehicle_data, 'vehicleTypeId') ?: 1,
                 'vehicle_issue_year' => $myins_vehicle_data->issueYear,
                 'vehicle_body_number' => $myins_vehicle_data->bodyNumber,
                 'vehicle_engine_number' => $myins_vehicle_data->engineNumber,
@@ -602,13 +748,13 @@ class Provider
             $data['VEHICLE_TERRITORY_ID'] = $_use_territory_id_by_car_number;
             $data['REGION_NAME'] = $_region_name;
             $data['TECH_PASSPORT_ISSUE_DATE'] = $myins_vehicle_data->getTechPassportIssueDate();
+            $data['ISSUE_YEAR'] = $myins_vehicle_data->issueYear;
 
             Utils::safe_set($data, 'VEHICLE_TYPE_ID', $myins_vehicle_data, 'vehicleTypeId');
 
             $data['BODY_NUMBER'] = $myins_vehicle_data->bodyNumber;
             $data['ENGINE_NUMBER'] = $myins_vehicle_data->engineNumber;
             $data['MODEL_NAME'] = $myins_vehicle_data->modelName;
-            $data['ISSUE_YEAR'] = $myins_vehicle_data->issueYear;
             $data['PINFL'] = $myins_vehicle_data->pinfl;
             $data['SEATS'] = $myins_vehicle_data->seats;
             $data['MODEL_ID'] = $myins_vehicle_data->pVehicleId;
@@ -669,6 +815,189 @@ class Provider
             $data['ERROR_MESSAGE'] = $title;
         }
         return $data;
+    }
+    /**
+     * Local DB (data_vehicle + data_subject) ichidan qidiradi.
+     * API chaqirmaydi — eng tez variant.
+     *
+     * @param null $items
+     * @param PolicyOsgo|null $model
+     * @param null $sessionName
+     * @return array
+     * @throws BadRequestHttpException
+     */
+    public static function _getTechPassDataLocal($items = null, PolicyOsgo $model = null, $sessionName = null)
+    {
+        $response = [];
+
+        if (empty($items) || empty($items['vehicle_gov_number'])) {
+            return ['ERROR' => 422, 'ERROR_MESSAGE' => 'Гос.номер топилмади'];
+        }
+
+        $govNumber = trim($items['vehicle_gov_number']);
+        $techSeries = !empty($items['tech_pass_series']) ? trim($items['tech_pass_series']) : null;
+        $techNumber = !empty($items['tech_pass_number']) ? trim($items['tech_pass_number']) : null;
+
+        /** -------------------------------------------------------
+         * 1) VEHICLE — data_vehicle ichidan qidirish
+         * ------------------------------------------------------ */
+        $vehicle = (new \yii\db\Query())
+            ->from('data_vehicle')
+            ->where(['vehicle_gov_number' => $govNumber])
+            ->orFilterWhere([
+                'and',
+                ['tech_pass_series' => $techSeries],
+                ['tech_pass_number' => $techNumber]
+            ])
+            ->one();
+
+        if (!$vehicle) {
+            return ['ERROR' => 404, 'ERROR_MESSAGE' => 'Автомобиль локал базадан топилмади'];
+        }
+
+        /** -------------------------------------------------------
+         * 2) SUBJECT — PINFL bo‘yicha data_subject dan qidirish
+         * ------------------------------------------------------ */
+        $subject = null;
+
+        if (!empty($vehicle['owner_pinfl_inn'])) {
+            $subject = (new \yii\db\Query())
+                ->from('data_subject')
+                ->where(['pinfl_inn' => trim($vehicle['owner_pinfl_inn'])])
+                ->one();
+        }
+
+        /** -------------------------------------------------------
+         * Response yig‘ish
+         * ------------------------------------------------------ */
+        $response = [
+            'VEHICLE_GOV_NUMBER'  => $vehicle['vehicle_gov_number'],
+            'VEHICLE_BODY_NUMBER' => $vehicle['vehicle_body_number'],
+            'VEHICLE_ENGINE_NUMBER'=> $vehicle['vehicle_engine_number'],
+            'VEHICLE_MODEL_NAME'  => $vehicle['vehicle_model_name'],
+            'VEHICLE_ISSUE_YEAR'  => $vehicle['vehicle_issue_year'],
+            'TECH_PASS_SERIES'    => $vehicle['tech_pass_series'],
+            'TECH_PASS_NUMBER'    => $vehicle['tech_pass_number'],
+            'VEHICLE_TYPE_ID'     => $vehicle['vehicle_type_id'] ?? PolicyOsgo::VEHICLE_TYPE_CAR,
+            'FY'                  => $vehicle['owner_fy'] ?? PolicyOsgo::LEGAL_TYPE_FIZ,
+            'REGION_ID'           => $vehicle['region_id'] ?? null,
+            'DISTRICT_ID'         => $vehicle['district_id'] ?? null,
+            'PINFL'               => (($vehicle['owner_fy'] == PolicyOsgo::LEGAL_TYPE_FIZ) && !empty($vehicle['owner_pinfl_inn'])) ? $vehicle['owner_pinfl_inn']:  null,
+            'INN'                 => (($vehicle['owner_fy'] != PolicyOsgo::LEGAL_TYPE_FIZ) && !empty($vehicle['owner_pinfl_inn'])) ? $vehicle['owner_pinfl_inn'] : null,
+            'ORGNAME'             => $vehicle['owner_orgname'] ?? null,
+            'SEATS'               => $vehicle['vehicle_seats_count'] ?? 0,
+            'ISPENSIONER'         => PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
+            'ERROR'               => 0,
+        ];
+
+        $response['BODY_NUMBER'] = $vehicle['vehicle_body_number'];
+        $response['ENGINE_NUMBER'] = $vehicle['vehicle_engine_number'];
+        $response['MODEL_NAME'] = $vehicle['vehicle_model_name'];
+
+        $car_number_prefix = _getCarAutoNumberPrefix($items['vehicle_gov_number']);
+        $region_list_info = HandbookFondRegion::_getAllModelsList();
+
+        $_use_territory_id_by_car_number = null;
+        $_region_name = null;
+        if (!empty($model->region_id) || PolicyOsgo::CALC_TYPE_SECOND || 1) {
+            foreach ($region_list_info as $_key => $region) {
+                if (in_array($car_number_prefix, explode(',', $region->car_number_prefixes))) {
+                    $_use_territory_id_by_car_number = $region->territory_id;
+                    if (!empty($model->region_id) && PolicyOsgo::CALC_TYPE_SECOND) {
+                        $model->region_id = $region->territory_id; /*Setting region id by car number*/
+                    }
+                    $_region_name = $region->shortName;
+                    break;
+                }
+            }
+        }
+        $response['REGION_NAME'] = $_region_name;
+        $response['USE_TERRITORY'] = $_use_territory_id_by_car_number;
+        $response['VEHICLE_TERRITORY_ID'] = $_use_territory_id_by_car_number;
+        $response['TECH_PASSPORT_ISSUE_DATE'] = $vehicle['tech_pass_issue_date'] ?? 0;
+        $response['ISSUE_YEAR'] = $vehicle['vehicle_issue_year'];
+
+        // Agar subject topilgan bo‘lsa — egasining ma'lumotlarini qo‘shish
+        if (!empty($subject)) {
+
+            if ((empty($subject['address']) || empty($subject['org_name'])) && !empty($subject['pinfl_inn'])) {
+                $didox_data = self::_getDidoxTinData(trim($subject['pinfl_inn']));
+                if (!empty($didox_data['address']) || !empty($didox_data['fullName'])) {
+                    $newAddress = $didox_data['address'];
+                    $newOrgname = $didox_data['fullName'];
+
+                    // 1. $subject massiviga yangi addressni yuklash (joriy so'rov uchun)
+                    $subject['address'] = $newAddress;
+                    $subject['org_name'] = $newOrgname;
+
+                    // 2. data_subject jadvalini yangilash
+                    \Yii::$app->db->createCommand()
+                        ->update(
+                            'data_subject',
+                            ['address' => $newAddress, 'org_name' => $newOrgname],
+                            ['id' => $subject['id']] // 'id' maydoni bo'yicha yangilash
+                        )
+                        ->execute();
+                }
+            }
+
+            $response['FIRST_NAME']        = $subject['first_name'] ?? null;
+            $response['LAST_NAME']         = $subject['last_name'] ?? null;
+            $response['MIDDLE_NAME']       = $subject['middle_name'] ?? null;
+            $response['PASSPORT_SERIES']   = $subject['pass_sery'] ?? null;
+            $response['PASSPORT_NUMBER']   = $subject['pass_num'] ?? null;
+            $response['PASSPORT_ISSUED_BY']= $subject['pass_issued_by'] ?? null;
+            $response['BIRTHDAY'] = date("d.m.Y", strtotime($subject['birthday']));
+            $response['ADDRESS']           = $subject['address'] ?? null;
+            $response['REGION_ID']         = $subject['region_id'] ?? null;
+            $response['DISTRICT_ID']       = $subject['district_id'] ?? null;
+        }
+
+        /** -------------------------------------------------------
+         * Session yozish
+         * ------------------------------------------------------ */
+        if (!empty($sessionName)) {
+            $session = Yii::$app->session;
+            if (!$session->isActive)
+                $session->open();
+
+            $session[$sessionName] = [
+                'vehicle_type_id'    => $response['VEHICLE_TYPE_ID'] ?? PolicyOsgo::VEHICLE_TYPE_CAR,
+                'vehicle_gov_number' => $response['VEHICLE_GOV_NUMBER'],
+                'tech_pass_series'   => $response['TECH_PASS_SERIES'],
+                'tech_pass_number'   => $response['TECH_PASS_NUMBER'],
+                'tech_pass_issue_date'=> $response['TECH_PASSPORT_ISSUE_DATE'] ?? 0,
+                'vehicle_model_name' => $response['VEHICLE_MODEL_NAME'],
+                'vehicle_issue_year' => $response['VEHICLE_ISSUE_YEAR'],
+                'vehicle_body_number' => $response['VEHICLE_BODY_NUMBER'],
+                'vehicle_engine_number' => $response['VEHICLE_ENGINE_NUMBER'],
+                'vehicle_marka_id' => null,
+                'owner_orgname'   => $response['ORGNAME'] ?? null,
+                'owner_first_name'   => $response['FIRST_NAME'] ?? null,
+                'owner_last_name'    => $response['LAST_NAME'] ?? null,
+                'owner_middle_name'  => $response['MIDDLE_NAME'] ?? null,
+                'owner_birthday'     => $response['BIRTHDAY'] ?? null,
+                'owner_pass_issued_by'=> $response['PASSPORT_ISSUED_BY'] ?? null,
+                'owner_pass_issue_date'=> $response['PASSPORT_ISSUE_DATE'] ?? null,
+                'region_id'          => $response['REGION_ID'] ?? null,
+                'district_id'        => $response['DISTRICT_ID'] ?? null,
+                'owner_fy'           => $response['FY'] ?? PolicyOsgo::LEGAL_TYPE_FIZ,
+                'owner_is_pensioner' => PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
+            ];
+
+            if (!empty($response['PINFL'])) {
+                $session[$sessionName]['owner_pinfl'] = $response['PINFL'];
+            }
+            if (!empty($response['INN'])) {
+                $session[$sessionName]['owner_inn'] = $response['INN'];
+            }
+            if (!empty($response['ADDRESS'])) {
+                $session[$sessionName]['owner_address'] = $response['ADDRESS'];
+            }
+
+        }
+
+        return $response;
     }
 
     public static function _getProvidedDiscountsDataKSV2($items = null): array
@@ -769,6 +1098,7 @@ class Provider
         IntegrationNotifier::checkAndNotify($response['ERROR'], 'NAPP_API');
         return $response;
     }
+
     public static function _getPassPersonalIDDataMyInsurance($items = null): array
     {
         $data = [];
@@ -825,6 +1155,120 @@ class Provider
             $data['ERROR'] = 422;
             $data['ERROR_MESSAGE'] = $title;
         }
+        return $data;
+    }
+    /**
+     * Local PostgreSQL (data_subject) ichidan:
+     * PINFL + passport seria/number bo‘yicha qidiradi.
+     *
+     * @param array|null $items
+     * @param string|null $sessionName
+     * @return array
+     */
+    public static function _getPassPersonalIDDataLocal($items = null, $sessionName = null): array
+    {
+        $pinfl  = trim(Utils::safe_get($items, 'pinfl', ''));
+        $series = trim(Utils::safe_get($items, 'pass_series', ''));
+        $number = trim(Utils::safe_get($items, 'pass_number', ''));
+
+        if (!$pinfl && (!$series || !$number)) {
+            return [
+                'ERROR' => 422,
+                'ERROR_MESSAGE' => 'Маълумотлар тўлиқ эмас (PINFL ёки паспорт).'
+            ];
+        }
+
+        /** ------------------------------------------------------
+         * 1) PINFL bo‘yicha qidirish (eng to‘g‘risi)
+         * ------------------------------------------------------ */
+        $query = (new \yii\db\Query())
+            ->from('data_subject')
+            ->limit(1);
+
+        if ($pinfl) {
+            $query->where(['pinfl_inn' => $pinfl]);
+        } else {
+            $query->where([
+                'passport_seria'  => $series,
+                'passport_number' => $number,
+            ]);
+        }
+
+        $subject = $query->one();
+
+        if (!$subject) {
+            return [
+                'ERROR' => 404,
+                'ERROR_MESSAGE' => 'Фуқаро локал базадан топилмади.'
+            ];
+        }
+
+        if (!empty($subject) && (empty($subject['address']) || empty($subject['org_name'])) && !empty($subject['pinfl_inn'])) {
+            $didox_data = self::_getDidoxTinData(trim($subject['pinfl_inn']));
+            if (!empty($didox_data['address']) || !empty($didox_data['fullName'])) {
+                $newAddress = $didox_data['address'];
+                $newOrgname = $didox_data['fullName'];
+
+                // 1. $subject massiviga yangi addressni yuklash (joriy so'rov uchun)
+                $subject['address'] = $newAddress;
+                $subject['org_name'] = $newOrgname;
+
+                // 2. data_subject jadvalini yangilash
+                \Yii::$app->db->createCommand()
+                    ->update(
+                        'data_subject',
+                        ['address' => $newAddress, 'org_name' => $newOrgname],
+                        ['id' => $subject['id']] // 'id' maydoni bo'yicha yangilash
+                    )
+                    ->execute();
+            }
+        }
+
+        /** ------------------------------------------------------
+         *  Response tayyorlash
+         * ------------------------------------------------------ */
+        $data = [
+            'ERROR' => 0,
+            'ERROR_MESSAGE' => null,
+
+            'PINFL' => ((empty($subject['subject_type'])) && !empty($subject['pinfl_inn'])) ? $subject['pinfl_inn'] : null,
+
+            'LAST_NAME_LATIN'   => $subject['last_name'],
+            'FIRST_NAME_LATIN'  => $subject['first_name'],
+            'MIDDLE_NAME_LATIN' => $subject['middle_name'],
+
+            'BIRTH_DATE'      => date("d.m.Y", strtotime($subject['birthday'])),
+
+            'OBLAST'   => $subject['region_id'],
+            'RAYON'    => $subject['district_id'],
+            'ADDRESS'  => $subject['address'],
+
+            'PASSPORT_ISSUE_DATE' => $subject['pass_issue_date'] ?? null,
+            'ID_CARD_TYPE'        => $subject['doc_type'] ?? null,
+
+            // Fiz/yur undan keladi:
+            'FY' => (!empty($subject['subject_type']))
+                ? PolicyOsgo::LEGAL_TYPE_YUR
+                : PolicyOsgo::LEGAL_TYPE_FIZ,
+
+            'INN' => ((!empty($subject['subject_type'])) && !empty($subject['pinfl_inn'])) ? $subject['pinfl_inn'] : null,
+        ];
+
+        $data['LICENSE_SERIA'] = $subject['license_series'] ?? null;
+        $data['LICENSE_NUMBER'] = $subject['license_number'] ?? null;
+        $data['ISSUE_DATE'] = !empty($subject['license_issue_date']) ? date("d.m.Y", strtotime($subject['license_issue_date'])) : null;
+
+        /** ------------------------------------------------------
+         *  Sessionga yozish agar kerak bo‘lsa
+         * ------------------------------------------------------ */
+        if (!empty($sessionName)) {
+            $session = Yii::$app->session;
+            if (!$session->isActive) {
+                $session->open();
+            }
+            $session[$sessionName] = $data;
+        }
+
         return $data;
     }
 
@@ -893,6 +1337,7 @@ class Provider
             case Company::COMPANY_KS:
                 $response = self::tryApiChain(
                     [
+                        [self::class, '_getPassPersonalIDDataLocal'],
                         [self::class, '_getDriverSummaryDataMyInsurance'],
                         [self::class, '_getDriverSummaryDataKSV2'],
                     ],
@@ -1049,7 +1494,6 @@ class Provider
             }
         }
 
-        Yii::warning($response);
 
         return $response;
     }

@@ -34,6 +34,10 @@ return [
         ],
     ],
     'components' => [
+        'cache' => [
+            'class' => 'yii\caching\FileCache',
+            'keyPrefix' => 'advanced_console_cache', // qo‘shib qo‘yish kerak
+        ],
         'log' => [
             'targets' => [
                 [
@@ -41,6 +45,13 @@ return [
                     'levels' => ['error', 'warning', 'info'],
                 ],
             ],
+        ],
+        'urlManager' => [
+            'class' => yii\web\UrlManager::class,
+            'hostInfo' => 'https://webpolis.uz',
+            'baseUrl' => '/',
+            'enablePrettyUrl' => true,
+            'showScriptName' => false,
         ],
     ],
     'params' => $params,

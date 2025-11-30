@@ -213,23 +213,27 @@ class ProductAnalyticsService
 			$query->andWhere(['between', 'po.created_at', $from, $to]);
 		}
 
-		switch ($role) {
-			case 'agent':
-				$query->andWhere(['po.user_id' => $user->id]);
-				break;
+        if (!empty($role)) {
+            switch ($role) {
+                case 'agent':
+                    $query->andWhere(['po.user_id' => $user->id]);
+                    break;
 
-			case 'curator':
-				$subAgentIds = User::find()
-					->select('id')
-					->where(['user_id' => $user->id])
-					->column();
-				$query->andWhere([
-					'or',
-					['po.user_id' => $user->id],
-					['po.user_id' => $subAgentIds]
-				]);
-				break;
-		}
+                case 'curator':
+                    $subAgentIds = User::find()
+                        ->select('id')
+                        ->where(['user_id' => $user->id])
+                        ->column();
+                    $query->andWhere([
+                        'or',
+                        ['po.user_id' => $user->id],
+                        ['po.user_id' => $subAgentIds]
+                    ]);
+                    break;
+            }
+        } else {
+            $query->andWhere(['po.user_id' => $user->id]);
+        }
 
 		return $query
 			->select([

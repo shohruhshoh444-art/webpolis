@@ -2,6 +2,7 @@
 
 namespace frontend\modules\agent\controllers;
 
+use backend\modules\policy\models\CheckPolicy;
 use backend\modules\policy\models\PolicyAccident;
 use frontend\modules\agent\models\search\PolicyAccidentSearch;
 use frontend\modules\agent\models\search\PolicyTravelSearch;
@@ -21,7 +22,7 @@ class PolicyController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['osgo','travel','sport','accident',],
+                'only' => ['osgo','travel','sport','accident','status',],
                 'rules' => [
                     [
 //                        'actions' => ['osgo'],
@@ -77,6 +78,37 @@ class PolicyController extends Controller
     }
 
 
+
+    public function actionStatus()
+    {
+        $h = Yii::$app->request->get('h');
+
+        if ($h !== null) {
+
+            $id_model = _model_decrypt($h);
+
+            if (!empty($id_model['id']) && !empty($id_model['formName'])) {
+
+                $response = CheckPolicy::_checkPayment($h);
+
+                $modelClassName = 'backend\modules\policy\models\\' . $id_model['formName'];
+                $model = $modelClassName::findOne($id_model['id']);
+
+                if (!empty($model) && !empty($model->policyOrder)) {
+                    return $this->render('status', [
+                        'model' => $model,
+                        'h' => $h,
+                    ]);
+                }
+            }
+
+            Yii::$app->session->addFlash('error', Yii::t('policy', 'Order not found'));
+            return $this->goBack();
+        }
+
+        Yii::$app->session->addFlash('error', Yii::t('policy', 'Order not found'));
+        return $this->goBack();
+    }
 
     public function actionTravel()
     {

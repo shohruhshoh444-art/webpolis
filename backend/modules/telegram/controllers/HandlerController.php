@@ -884,8 +884,7 @@ class HandlerController extends Controller
     public function sendAboutInfo()
     {
         $menu_keyboard = BotUser::mainMenu($this->modelBotUser->is_agent);
-//        $message = BotUser::getAboutInfo() ?: Yii::t('telegram', 'Iltimos kerakli menuni tanlang')."\n";
-        $message = Yii::t('telegram','About Company');
+        $message = BotUser::getAboutInfo() ?: Yii::t('telegram','About Company')."\n";
         $params = [
             'chat_id' => $this->chat_id,
             'text' => $message,

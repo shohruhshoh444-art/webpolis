@@ -2,6 +2,8 @@
 
 namespace backend\modules\policy\controllers;
 
+use backend\modules\handbook\models\HandbookFondRegion;
+use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyOrder;
 use console\controllers\CheckInsController;
 use Yii;
@@ -9,7 +11,11 @@ use backend\modules\policy\models\PolicyOsgo;
 use backend\modules\policy\models\search\PolicyOsgoSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
+use common\components\export\StreamDataExport;
+use common\library\payment\models\PaymentTransaction;
+use common\models\User;
 use yii\filters\VerbFilter;
+use yii\helpers\ArrayHelper;
 
 /**
  * PolicyOsgoController implements the CRUD actions for PolicyOsgo model.
@@ -37,88 +43,18 @@ class PolicyOsgoController extends Controller
      */
     public function actionIndex($product_type = 'osgo')
     {
-        $title = Yii::t('policy','Policy Osgo');
-        if ($product_type == 'osgor')
-        {
-            $title = Yii::t('policy','Policy Osgor');
-        } else if ($product_type == 'osgop')
-        {
-            $title = Yii::t('policy','Policy Osgop');
+        $title = Yii::t('policy', 'Policy Osgo');
+        if ($product_type == 'osgor') {
+            $title = Yii::t('policy', 'Policy Osgor');
+        } else if ($product_type == 'osgop') {
+            $title = Yii::t('policy', 'Policy Osgop');
         }
         $searchModel = new PolicyOsgoSearch();
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams,$product_type);
-
-        $allColumns = [
-            'id' => Yii::t('policy', 'ID'),
-            'company_id' => Yii::t('policy', 'Company'),
-            'start_date' => Yii::t('policy', 'Start Date'),
-            'end_date' => Yii::t('policy', 'End Date'),
-            'policy_series' => Yii::t('policy', 'Policy Series'),
-            'policy_number' => Yii::t('policy', 'Policy Number'),
-            'amount_uzs' => Yii::t('policy', 'Amount Uzs'),
-            'region_id' => Yii::t('policy', 'Region'),
-            'period_id' => Yii::t('policy', 'Период страхования'),
-            'driver_limit_id' => Yii::t('policy', 'Количество водителей'),
-            'discount_id' => Yii::t('policy', 'Discount ID'),
-            'citizenship_id' => Yii::t('policy', 'Citizenship'),
-            'owner_orgname' => Yii::t('policy', 'Owner full name'),
-            'owner_first_name' => Yii::t('policy', 'Owner First Name'),
-            'owner_last_name' => Yii::t('policy', 'Owner Last Name'),
-            'owner_middle_name' => Yii::t('policy', 'Owner Middle Name'),
-            'owner_birthday' => Yii::t('policy', 'Owner Birthday'),
-            'owner_pinfl' => Yii::t('policy', 'Owner Pinfl'),
-            'owner_inn' => Yii::t('policy', 'Owner Inn'),
-            'owner_pass_sery' => Yii::t('policy', 'Owner Passport/ID sery'),
-            'owner_pass_num' => Yii::t('policy', 'Owner Passport/ID number'),
-            'owner_is_applicant' => Yii::t('policy', 'Мурожаат қилувчи ТВ эгаси'),
-            'owner_region' => Yii::t('policy', 'Регион регистрации ТС'),
-            'owner_district' => Yii::t('policy', 'Район регистрации ТС'),
-            'owner_is_driver' => Yii::t('policy', 'Я также являюсь одним из водителей данного транспортного средства'),
-            'owner_is_pensioner' => Yii::t('policy', 'Сийлов'),
-            'app_first_name' => Yii::t('policy', 'App First Name'),
-            'app_last_name' => Yii::t('policy', 'App Last Name'),
-            'app_middle_name' => Yii::t('policy', 'App Middle Name'),
-            'app_birthday' => Yii::t('policy', 'App Birthday'),
-            'app_pinfl' => Yii::t('policy', 'App Pinfl'),
-            'app_pass_sery' => Yii::t('policy', 'Applicant passport/ID'),
-            'app_pass_num' => Yii::t('policy', 'App Passport/ID Num'),
-            'app_phone' => Yii::t('policy', 'Owner Phone'),
-            'app_address' => Yii::t('policy', 'App Address'),
-            'legal_type' => Yii::t('policy', 'Legal Type'),
-            'vehicle_gov_number' => Yii::t('policy', 'Vehicle Gov Number'),
-            'tech_pass_series' => Yii::t('policy', 'Tech Pass Series'),
-            'tech_pass_number' => Yii::t('policy', 'Tech Pass Number'),
-            'vehicle_model_name' => Yii::t('policy', 'Vehicle Model Name'),
-            'vehicle_marka_id' => Yii::t('policy', 'Vehicle Marka ID'),
-            'vehicle_model_id' => Yii::t('policy', 'Vehicle Model ID'),
-            'vehicle_type_id' => Yii::t('policy', 'Вид транспортного средства'),
-            'vehicle_issue_year' => Yii::t('policy', 'Vehicle Issue Year'),
-            'source' => Yii::t('policy', 'Source'),
-            'ins_anketa_id' => Yii::t('policy', 'Anketa ID'),
-            'ins_log' => Yii::t('policy', 'Ins Log'),
-            'status' => Yii::t('policy', 'Status'),
-            'created_by' => Yii::t('policy', 'Created By'),
-            'updated_by' => Yii::t('policy', 'Updated By'),
-            'created_at' => Yii::t('policy', 'Created At'),
-            'updated_at' => Yii::t('policy', 'Updated At'),
-            'created_date' => Yii::t('policy', 'Created Date'),
-        ];
-        $queryParams = Yii::$app->request->queryParams;
-        $visibleColumns = isset($queryParams['visibleColumns']) ? $queryParams['visibleColumns'] :
-            array_diff(array_keys($allColumns), [
-                'region_id', 'period_id', 'driver_limit_id', 'discount_id', 'citizenship_id',
-                'owner_orgname', 'owner_first_name', 'owner_last_name', 'owner_middle_name', 'owner_birthday', 'owner_pinfl', 'owner_inn',
-                'owner_pass_sery', 'owner_pass_num', 'owner_is_applicant', 'owner_region', 'owner_district', 'owner_is_driver', 'owner_is_pensioner',
-                'app_last_name', 'app_middle_name', 'app_birthday', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_address',
-                'legal_type', 'updated_at', 'tech_pass_series', 'tech_pass_number', 'vehicle_model_name', 'vehicle_marka_id', 'vehicle_model_id', 'vehicle_type_id', 'vehicle_issue_year', 'app_address',
-                'ins_log', 'created_by', 'updated_by', 'updated_at',
-                ]);
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, $product_type);
 
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
-            'allColumns' => $allColumns,
-            'visibleColumns' => $visibleColumns,
             'productType' => $product_type,
             'title' => $title,
         ]);
@@ -241,13 +177,355 @@ class PolicyOsgoController extends Controller
 
 
     public function actionCheckOrders()
+
+
     {
+
+
         $countrer = PolicyOsgo::checkOrders();
+
+
         if ($countrer) {
+
+
             Yii::$app->session->addFlash('success', "{$countrer} ta order yangilandi");
         }
 
-        return $this->redirect(['index']);
 
+
+
+
+        return $this->redirect(['index']);
+    }
+
+
+
+
+
+    public function actionRequestExport($product_type = 'osgo')
+
+
+    {
+
+
+        $filterParams = Yii::$app->request->queryParams;
+
+
+        $filterParamsJson = json_encode($filterParams);
+
+
+        $userId = Yii::$app->user->id;
+
+
+
+
+
+        // Path to the yii console bootstrap file
+
+
+        $yiiPath = Yii::getAlias('@app/../yii');
+
+
+
+
+
+        // Build the command and run it in the background
+
+
+        $command = "php $yiiPath export/policy-osgo " . escapeshellarg($product_type) . " " . escapeshellarg($filterParamsJson) . " " . escapeshellarg($userId) . " > /dev/null 2>&1 &";
+
+
+
+
+
+        shell_exec($command);
+
+
+
+
+
+        Yii::$app->session->setFlash('success', Yii::t('policy', 'Your export request has been received. The file will be generated in the background in the `frontend/web/exports` directory.'));
+
+
+
+
+
+        return $this->redirect(['index', 'product_type' => $product_type, 'sort' => '-id']);
+    }
+
+    public function actionExportLarge($product_type = 'osgo', $format = 'xlsx')
+    {
+        @ini_set('display_errors', 0);
+        @ini_set('log_errors', 0);
+        error_reporting(0);
+        Yii::$app->log->targets = [];
+
+        @session_write_close();
+        while (ob_get_level()) ob_end_clean();
+        ob_start();
+        Yii::$app->response->format = \yii\web\Response::FORMAT_RAW;
+
+
+        // 2.  turn on output buffering **and capture anything**
+        $searchModel = new PolicyOsgoSearch();
+
+        $baseQuery = $searchModel->search(Yii::$app->request->queryParams, $product_type, true, true);
+
+        // Build a RAW query that joins everything you need with safe aliases
+        $query = (new \yii\db\Query())
+            ->select([
+                'policy.id',
+                'policy.created_by',
+                'policy.status',
+                'policy.policy_series',
+                'policy.policy_number',
+                'policy.start_date',
+                'policy.end_date',
+                'policy.owner_orgname',
+                'policy.app_phone',
+                'policy.vehicle_gov_number',
+                'policy.region_id',
+                'policy.amount_uzs',
+                'policy.discount_id',
+                'policy.ins_anketa_id',
+                'policy.created_at',
+                'policy.created_date',
+                // Eager-load relation fields as aliases (use safe table names)
+                'u.username AS agent_username',
+                'u.first_name AS agent_first_name',
+                'u.last_name AS agent_last_name',
+                'po.agent_percent',
+                'po.total_amount',
+                'po.agent_percent_parent',
+                'po.payment_type',
+                'po.payment_status',
+                'c.name AS company_name',
+                'r.name_ru AS region_short_name',
+            ])
+            ->from(['policy' => PolicyOsgo::tableName()])
+            ->leftJoin(['u' => 'user'], 'u.id = policy.created_by')
+            ->leftJoin(['po' => 'policy_order'], 'po.revision_id = policy.id')
+            ->leftJoin(['c' => 'company'], 'c.id = policy.company_id')
+            ->leftJoin(['r' => 'handbook_fond_region'], 'r.id = policy.region_id')
+            ->where($baseQuery->where)
+            ->orderBy($baseQuery->orderBy);
+
+        // Apply date filter directly on the query (note the alias change)
+
+        $columns = [
+            [
+                'attribute' => 'id',
+                'label' => Yii::t('policy', 'ID'),
+                'value' => function ($row) {
+                    return $row['id'];
+                },
+                'visible' => Yii::$app->user->can('accessAdministrator'),
+            ],
+            [
+                'attribute' => 'created_by',
+                'label' => Yii::t('model', 'Agent'),
+                'value' => function ($row) {
+                    return trim($row['agent_first_name'] . ' ' . $row['agent_last_name']) ?: $row['created_by'];
+                },
+                'visible' => in_array($product_type, [
+                    PolicyOsgo::PRODUCT_TYPE_OSGO,
+                    PolicyOsgo::PRODUCT_TYPE_OSGOR,
+                    PolicyOsgo::PRODUCT_TYPE_OSGOP
+                ]) && Yii::$app->user->can('accessAdmin'),
+            ],
+            [
+                'attribute' => 'sub_agent',
+                'label' => Yii::t('model', 'Login'),
+                'value' => function ($row) {
+                    return $row['agent_username'] ?? $row['created_by'];
+                },
+                'visible' => ($product_type == PolicyOsgo::PRODUCT_TYPE_OSGO && (!empty($searchModel->created_by) || Yii::$app->user->can('accessCurator'))),
+            ],
+            [
+                'attribute' => 'status',
+                'label' => Yii::t('model', 'Status'),
+                'value' => function ($row) {
+                    // Add this static method to PolicyOsgo or inline the mapping
+                    return PolicyOsgo::getStatusArray($row['status']);
+                },
+                'visible' => Yii::$app->user->can('accessAdministrator'),
+            ],
+            [
+                'attribute' => 'policy_series',
+                'label' => Yii::t('policy', 'Policy Series'),
+                'value' => function ($row) {
+                    return $row['policy_series'];
+                },
+            ],
+            [
+                'attribute' => 'policy_number',
+                'label' => Yii::t('policy', 'Policy Number'),
+                'value' => function ($row) {
+                    return $row['policy_number'];
+                },
+            ],
+            [
+                'attribute' => 'start_date',
+                'label' => Yii::t('policy', 'Start Date'),
+                'value' => function ($row) {
+                    return $row['start_date'];
+                },
+            ],
+            [
+                'attribute' => 'end_date',
+                'end_date' => Yii::t('policy', 'End Date'),
+                'value' => function ($row) {
+                    return $row['end_date'];
+                },
+            ],
+            [
+                'attribute' => 'owner_orgname',
+                'label' => Yii::t('policy', 'Transport egasi nomi'),
+                'value' => function ($row) {
+                    return $row['owner_orgname'];
+                },
+            ],
+            [
+                'attribute' => 'app_phone',
+                'label' => Yii::t('policy', 'Owner Phone'),
+                'value' => function ($row) {
+                    return mask_to_phone_format($row['app_phone']);
+                },
+                'visible' => Yii::$app->user->can('accessAdmin'),
+            ],
+            [
+                'attribute' => 'vehicle_gov_number',
+                'label' => Yii::t('policy', 'Vehicle Gov Number'),
+                'value' => function ($row) {
+                    return $row['vehicle_gov_number'];
+                },
+                'visible' => in_array($product_type, [PolicyOsgo::PRODUCT_TYPE_OSGO, PolicyOsgo::PRODUCT_TYPE_OSGOP]),
+            ],
+            [
+                'attribute' => 'region_id',
+                'label' => Yii::t('policy', 'Region'),
+                'value' => function ($row) {
+                    return $row['region_short_name'];
+                },
+            ],
+            [
+                'attribute' => 'amount_uzs',
+                'label' => Yii::t('policy', "Sug'urta mukofoti"),
+                'value' => function ($row) {
+                    return $row['amount_uzs'];
+                },
+            ],
+            [
+                'attribute' => 'discount_id',
+                'label' => Yii::t('policy', 'Imtiyoz'),
+                'value' => function ($row) {
+                    if (empty($row['discount_id'])) {
+                        return null;
+                    }
+                    // Add this static method to PolicyOsgo
+                    $list = PolicyOsgo::_getDiscountList();
+                    return $list[$row['discount_id']] ?? null;
+                },
+            ],
+            [
+                'label' => Yii::t('policy', 'Agent %'),
+                'value' => function ($row) {
+                    return isset($row['agent_percent']) ? $row['agent_percent'] . '%' : null;
+                },
+            ],
+            [
+                'label' => Yii::t('policy', 'Agent foydasi'),
+                'value' => function ($row) {
+                    if (empty($row['agent_percent']) || empty($row['total_amount'])) {
+                        return null;
+                    }
+                    $agent_earning = ($row['agent_percent'] / 100) * $row['total_amount'];
+                    return Yii::$app->formatter->asDecimal($agent_earning, 0) . ' UZS';
+                },
+            ],
+            [
+                'attribute' => 'payment_type',
+                'label' => Yii::t('policy', "To'lov turi"),
+                'value' => function ($row) {
+                    if (empty($row['payment_type'])) {
+                        return null;
+                    }
+                    $payment_type = PaymentTransaction::getPaymentTypeImgArray($row['payment_type']);
+                    return (!is_array($payment_type)) ? $payment_type : null;
+                },
+                'visible' => Yii::$app->user->can('accessAdministrator'),
+            ],
+            [
+                'attribute' => 'payment_status',
+                'label' => Yii::t('policy', "To'lov holati"),
+                'value' => function ($row) {
+                    return !empty($row['payment_status']) ? PaymentTransaction::getPaymentStatusArray($row['payment_status']) : null;
+                },
+            ],
+            [
+                'attribute' => 'company_id',
+                'label' => Yii::t('policy', 'Kompaniya'),
+                'value' => function ($row) {
+                    return $row['company_name'];
+                },
+                'visible' => $product_type == PolicyOsgo::PRODUCT_TYPE_OSGO,
+            ],
+            [
+                'attribute' => 'ins_anketa_id',
+                'label' => Yii::t('policy', 'Anketa ID'),
+                'value' => function ($row) {
+                    return $row['ins_anketa_id'];
+                },
+            ],
+            [
+                'attribute' => 'created_at',
+                'label' => Yii::t('policy', 'Yaratilgan sana'),
+                'value' => function ($row) {
+                    return $row['created_at'];
+                },
+            ],
+            [
+                'label' => Yii::t('policy', 'Kompaniya beradigan %'),
+                'value' => function ($row) {
+                    return isset($row['agent_percent_parent']) ? strval($row['agent_percent_parent']) . '%' : null;
+                },
+                'visible' => Yii::$app->user->can('accessAdmin'),
+            ],
+            [
+                'label' => Yii::t('policy', 'Qoladigan %'),
+                'value' => function ($row) {
+                    if (empty($row['agent_percent_parent']) || empty($row['agent_percent'])) {
+                        return null;
+                    }
+                    $company_percent = $row['agent_percent_parent'];
+                    $agent_percent = $row['agent_percent'];
+                    return ($company_percent - $agent_percent) . '%';
+                },
+                'visible' => Yii::$app->user->can('accessAdmin'),
+            ],
+            [
+                'label' => Yii::t('policy', 'Qoladigan summa'),
+                'value' => function ($row) {
+                    if (empty($row['total_amount']) || empty($row['agent_percent_parent']) || empty($row['agent_percent'])) {
+                        return null;
+                    }
+                    $total = $row['total_amount'];
+                    $company_percent = $row['agent_percent_parent'];
+                    $agent_percent = $row['agent_percent'];
+                    $leftover_percent = $company_percent - $agent_percent;
+                    return Yii::$app->formatter->asDecimal(($total * $leftover_percent) / 100, 0);
+                },
+                'visible' => Yii::$app->user->can('accessAdmin'),
+            ],
+        ];
+
+        $filename = 'policy-osgo-' . date('Y-m-d-H-i-s') . '.' . $format;
+
+        $buffer = ob_get_clean();
+        if (!empty($buffer)) {
+            file_put_contents('/tmp/debug_output.txt', $buffer);
+            die("Something outputted! Check /tmp/debug_output.txt");
+        }
+        StreamDataExport::generate($query, $columns, $filename, $format);
     }
 }

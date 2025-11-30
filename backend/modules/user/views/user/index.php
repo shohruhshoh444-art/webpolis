@@ -21,8 +21,10 @@ $isAgent = Yii::$app->user->can('accessAgent') && !Yii::$app->user->can('accessC
 <div class="user-index">
 
     <p>
-        <?php if (Helper::checkRoute('create'))
-            echo Html::a(Yii::t('views', 'Sotuvchi qo`shish'), ['create'], ['class' => 'btn btn-danger']); ?>
+        <?php if (Helper::checkRoute('create')){
+            echo Html::a(Yii::t('views', 'Sotuvchi qo`shish'), ['create'], ['class' => 'btn btn-danger']);}
+        echo Html::a(Yii::t('views', 'Barcha agentlar uchun fayl qo\'shish'), ['user/all-files'], ['class' => 'btn btn-success', 'style' => 'margin-left: 5px;']);
+        ?>
     </p>
     <!-- ⭐ KURATOR UCHUN ESLATMA -->
     <?php if ($isCurator): ?>
