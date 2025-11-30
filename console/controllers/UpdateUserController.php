@@ -12,7 +12,7 @@ class UpdateUserController extends Controller
     /**
      * @param string $file Excel fayl manzili
      */
-    public function actionIndex($file='/uploads/webpolis.xlsx')
+    public function actionIndex($file='/uploads/perekit.xlsx')
     {
 
         $file = Yii::getAlias('@rootDir') . $file;

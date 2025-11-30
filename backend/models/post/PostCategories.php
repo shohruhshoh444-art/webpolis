@@ -101,6 +101,8 @@ class PostCategories extends ActiveRecord
     const KEY_DATA_VEHICLE = 'data_vehicle';
     const KEY_DATA_PERSON = 'data_person';
 
+    const KEY_UPDATE_USER = 'update_user';
+
 
     const ACTIVE_CHILD_LIMIT = 4;
     const ACTIVE_CHILD_LIMIT_INFORMER = 3;
@@ -407,6 +409,8 @@ class PostCategories extends ActiveRecord
 
             self::KEY_DATA_VEHICLE => self::KEY_DATA_VEHICLE,
             self::KEY_DATA_PERSON => self::KEY_DATA_PERSON,
+
+            self::KEY_UPDATE_USER => self::KEY_UPDATE_USER,
         ];
 
         return $key === null ? $array : $array[$key];
@@ -461,6 +465,7 @@ class PostCategories extends ActiveRecord
                 self::KEY_AUDIT_REPORT => self::KEY_AUDIT_REPORT,
                 self::KEY_DATA_VEHICLE => self::KEY_DATA_VEHICLE,
                 self::KEY_DATA_PERSON => self::KEY_DATA_PERSON,
+                self::KEY_UPDATE_USER => self::KEY_UPDATE_USER,
             ],
             self::KEY_BRANCHES => [self::KEY_BRANCHES],
             self::KEY_FAQ => [self::KEY_FAQ],

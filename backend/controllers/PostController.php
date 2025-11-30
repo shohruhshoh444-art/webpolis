@@ -6,6 +6,7 @@ use backend\models\post\ContestWinnerSearch;
 use backend\models\post\PostRegions;
 use common\actions\AgentListAction;
 use common\actions\UserListAction;
+use common\components\UserUpdate;
 use console\jobs\DataImportMasterJob;
 use Yii;
 use yii\data\ActiveDataProvider;
@@ -279,6 +280,17 @@ class PostController extends Controller
                     ]));
                     sleep(5);
 
+                }
+
+                if ($modelCategory->key == PostCategories::KEY_UPDATE_USER) {
+
+                    $model->updateAttributes(['import_status' => Posts::STATUS_ACTIVE]);
+
+                    $filePath = Yii::getAlias('@rootDir') . $model->file;
+                    if (!is_file($filePath)) {
+                        throw new BadRequestHttpException("File not found: $filePath");
+                    }
+                    UserUpdate::updateUser($model->file);
                 }
 
                 if (!empty($model->regions) && is_array($model->regions)) {
