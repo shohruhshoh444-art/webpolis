@@ -816,41 +816,44 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                     </div>
                 </div>
             </div>
-            <div class="col-12">
 
-                <?php $submit_enbled = true; ?>
-                <?php if ($submit_enbled): ?>
-                    <div id="submit-button" class="flex-row mt-3">
 
-                        <div class="contact-us-page__left">
+        </div>
 
-                            <div class="">
-                                <div class="page-footer-button">
-                                    <div class="form-group d-flex justify-content-start">
-                                        <?= Html::submitButton(Yii::t('policy', 'Перейти к просмотру'), ['class' => 'text-white fs-7 btn rounded-3 py-2 px-3 submitForm w-100Mb', 'style' => 'background: rgba(182, 55, 52, 1); border-color: rgba(182, 55, 52, 1);']) ?>
-                                    </div>
+        <div class="col-md-8 col-12 order-3">
+
+            <?php $submit_enbled = true; ?>
+            <?php if ($submit_enbled): ?>
+                <div id="submit-button" class="flex-row mt-3">
+
+                    <div class="contact-us-page__left">
+
+                        <div class="">
+                            <div class="page-footer-button">
+                                <div class="form-group m-top d-flex justify-content-start">
+                                    <?= Html::submitButton(Yii::t('policy', 'Перейти к просмотру'), ['class' => 'text-white fs-7 btn rounded-3 py-2 px-3 submitForm w-100Mb', 'style' => 'background: rgba(182, 55, 52, 1); border-color: rgba(182, 55, 52, 1);']) ?>
                                 </div>
                             </div>
                         </div>
-                        <div class="contact-us-page__right right-calc-block ml-2">
-                        </div>
                     </div>
-                <?php endif; ?>
+                    <div class="contact-us-page__right right-calc-block ml-2">
+                    </div>
+                </div>
+            <?php endif; ?>
 
-                <input type="hidden" id="url_post_price_calc" value="<?= Url::to(['osgo/calculate-price']) ?>">
-                <input type="hidden" id="url_post_tech_pass_data" value="<?= Url::to(['osgo/get-tech-pass-data']) ?>">
-                <input type="hidden" id="url_post_pass_birthday" value="<?= Url::to(['osgo/get-pass-birthday-data']) ?>">
-                <input type="hidden" id="url_post_pass_pinfl" value="<?= Url::to(['osgo/get-pass-pinfl-data']) ?>">
-                <input type="hidden" id="label_driver" value="<?= ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED) ? Yii::t('policy', 'Водитель') : Yii::t('policy', 'Родственник'); ?>">
-                <input type="hidden" id="label_add_driver_0" value="<?= Yii::t('policy', 'Добавить родственник'); ?>">
-                <input type="hidden" id="label_add_driver_1" value="<?= Yii::t('policy', 'Добавить водитель'); ?>">
-                <?php ActiveForm::end(); ?>
-
-            </div>
+            <input type="hidden" id="url_post_price_calc" value="<?= Url::to(['osgo/calculate-price']) ?>">
+            <input type="hidden" id="url_post_tech_pass_data" value="<?= Url::to(['osgo/get-tech-pass-data']) ?>">
+            <input type="hidden" id="url_post_pass_birthday" value="<?= Url::to(['osgo/get-pass-birthday-data']) ?>">
+            <input type="hidden" id="url_post_pass_pinfl" value="<?= Url::to(['osgo/get-pass-pinfl-data']) ?>">
+            <input type="hidden" id="label_driver" value="<?= ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED) ? Yii::t('policy', 'Водитель') : Yii::t('policy', 'Родственник'); ?>">
+            <input type="hidden" id="label_add_driver_0" value="<?= Yii::t('policy', 'Добавить родственник'); ?>">
+            <input type="hidden" id="label_add_driver_1" value="<?= Yii::t('policy', 'Добавить водитель'); ?>">
+            <?php ActiveForm::end(); ?>
 
         </div>
-        <div class="col-lg-4 col-12">
-            <div class="calculator-card position-sticky pt-2 policy_price-block">
+
+        <div class="col-lg-4 col-12 order-2">
+            <div class="calculator-card position-sticky pt-2 pt-lg-0 policy_price-block">
 
                 <div class="overlay-right" style="display: none;">
                     <div class="spinner"></div>
