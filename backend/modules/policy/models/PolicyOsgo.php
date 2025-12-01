@@ -269,6 +269,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     const PRODUCT_TYPE_OSGO = 'osgo'; // DEFAULT PRODUCT_TYPE
     const PRODUCT_TYPE_OSGOP = 'osgop'; // DEFAULT PRODUCT_TYPE
     const PRODUCT_TYPE_OSGOR = 'osgor'; // DEFAULT PRODUCT_TYPE
+    const PRODUCT_TYPE_GAZ = 'gas'; // DEFAULT PRODUCT_TYPE
 
     const DEFAULT_PERIOD_OSGOP = 3; // TASHKENT
 
@@ -293,6 +294,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     const VEHICLE_TYPE_OSGOP_OTHERS = 9; // Другие транспортные средства
 
     const MODEL_CAR_VALIDATE = 'model_car_validate';
+    const INSURANCE_AMOUNT_GAS = 40000;
 
     const EXCEL_BATCH_SIZE = 1000;
 
@@ -390,7 +392,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'driver_limit_id',], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC_FRONT, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['vehicle_type_id', '_use_territory_id', 'region_id', 'period_id', 'driver_limit_id', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'tech_pass_issue_date',  'vehicle_model_name', 'vehicle_issue_year', 'driver_limit_id', 'vehicle_body_number', 'vehicle_engine_number', 'vehicle_type_id', 'region_id', 'owner_fy', 'owner_birthday', 'owner_first_name', 'owner_last_name', 'owner_middle_name', 'owner_region', 'owner_district', 'app_phone', 'company_id', 'amount_uzs', 'start_date'], 'required', 'on' => self::SCENARIO_SITE_API, 'message' => Yii::t('validation', 'Необходимо заполнить')],
-            [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'vehicle_model_name', 'vehicle_type_id', 'region_id', 'vehicle_issue_year', 'app_phone', 'owner_address', 'period', 'owner_orgname', 'vehicle_seats_count', 'start_date', 'end_date', 'license_seria', 'license_number', 'license_begindate', 'license_enddate', 'license_typecode',], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
+            [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'vehicle_model_name', 'vehicle_type_id', 'region_id', 'vehicle_issue_year', 'app_phone', 'owner_address', 'period', 'owner_orgname', 'vehicle_seats_count', 'start_date', 'end_date', /* 'license_seria', 'license_number', 'license_begindate', 'license_enddate', 'license_typecode', */], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['start_date', 'end_date', 'created_by'], 'safe', 'on' => self::SCENARIO_SITE_STEP_FORM],
             [['owner_inn', 'owner_orgname', 'owner_address', 'owner_region', 'owner_district', 'owner_oked', 'org_okonx', 'org_annual_salary', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOR_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['app_phone',], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
@@ -3823,6 +3825,129 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                         $session->addFlash('error', _generate_error($this->errors));
                     }
                 }
+            }
+        }
+        return false;
+    }
+
+    public function saveInsAnketaGas()
+    {
+        if (empty($this->ins_anketa_id) && empty($this->policy_number)) {
+            $data = [
+                'autoRegnumber' => mb_strtoupper($this->vehicle_gov_number),
+                'autoTexpsery' => mb_strtoupper($this->tech_pass_series),
+                'autoTexpnumber' => $this->tech_pass_number,
+                'autoModel' => $this->vehicle_model_name,
+                'autoTexpdate' => date('d.m.Y', strtotime($this->tech_pass_issue_date)),
+                'autoYear' => $this->vehicle_issue_year,
+                'autoKuzov' => $this->vehicle_body_number,
+                'autoDvigatel' => $this->vehicle_engine_number,
+                'ownFy' => $this->owner_fy,
+                'ownSurname' => $this->owner_last_name,
+                'ownFirstname' => $this->owner_first_name,
+                'ownPatronym' => $this->owner_middle_name,
+                'ownDateBirth' => date('d.m.Y', strtotime($this->owner_birthday)),
+                'ownPinfl' => $this->owner_pinfl,
+                'ownPassSery' => mb_strtoupper($this->owner_pass_sery),
+                'ownPassNum' => $this->owner_pass_num,
+                'ownInn' => $this->owner_inn,
+                'ownOrgname' => $this->owner_orgname,
+                'ownAddress' => $this->owner_address,
+                'ownRegion' => $this->owner_region,
+                'ownDistrict' => $this->owner_district,
+                'ownPhone' => clear_phone_full($this->app_phone),
+                'appIsOwner' => !empty($this->owner_is_applicant) ? "1" : "0",
+                'dogStartDate' => date('d.m.Y', strtotime($this->start_date)),
+                'dogEndDate' => date('d.m.Y', strtotime($this->end_date)),
+            ];
+            if (empty($this->owner_is_applicant)) {
+                $applicant_info = [
+                    'appFy' => '0',
+                    'appSurname' => $this->app_last_name,
+                    'appFirstname' => $this->app_first_name,
+                    'appPatronym' => $this->app_middle_name,
+                    'appDateBirth' => date('d.m.Y', strtotime($this->app_birthday)),
+                    'appPinfl' => $this->app_pinfl,
+                    'appPassSery' => mb_strtoupper($this->app_pass_sery),
+                    'appPassNum' => $this->app_pass_num,
+                    'appInn' => !empty($this->app_inn) ? $this->app_inn : '',
+                    'appOrgname' => !empty($this->appl_orgname) ? $this->appl_orgname : '',
+                    'appAddress' => $this->app_address,
+                    'appRegion' => $this->app_region,
+                    'appDistrict' => $this->app_district,
+                ];
+                $data = array_merge($data, $applicant_info);
+            }
+            $handBookService = new HandBookIns();
+            $handBookService->setMethod(HandBookIns::METHOD_GAS_POST_CREATE_ANKETA);
+            $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+
+            $companyModel = Company::findOne(Company::COMPANY_KS);
+            if (!empty($companyModel)) {
+                $handBookService->setBaseUrl(EBASE_URL_INS_V1);
+                $handBookService->setLogin($companyModel->login);
+                $handBookService->setPassword($companyModel->password);
+            }
+
+            $handBookService->setParams($data);
+//            dd($handBookService);
+            $data = $handBookService->sendRequestIns();
+
+            if (empty($data['result']) && !empty($data['anketa_id']) && !empty($data['insurance_premium'])) {
+                $response = $data;
+                $this->ins_log = json_encode($data);
+                $this->ins_anketa_id = $response['anketa_id'] ?: null;
+                if (!$this->save(false)) {
+                    _send_error('Policy GAS model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
+                    if (LOG_DEBUG_SITE) {
+                        $session = Yii::$app->session;
+                        if (!$session->isActive) $session->open();
+                        $session->addFlash('error', _generate_error($this->errors));
+                    }
+                }
+                return true;
+            } elseif (!empty($data['result'])) {
+                $this->ins_log = json_encode($data);
+                if (!$this->save(false)) {
+                    _send_error('Policy GAS model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
+                    if (LOG_DEBUG_SITE) {
+                        $session = Yii::$app->session;
+                        if (!$session->isActive) $session->open();
+                        $session->addFlash('error', _generate_error($this->errors));
+                    }
+                }
+                $title = $data['result_message'];
+                $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik error_message bor');
+                $this->_tmp_message = $title;
+//                    _send_error($titleLog, json_encode($data,JSON_UNESCAPED_UNICODE));
+                $session = Yii::$app->session;
+                if (!$session->isActive) $session->open();
+                $session->addFlash('error', $title);
+
+            } else {
+                $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+                $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
+                $this->_tmp_message = $title;
+                _send_error($titleLog, json_encode($data, JSON_UNESCAPED_UNICODE));
+
+                $session = Yii::$app->session;
+                if (!$session->isActive) $session->open();
+
+                if (!empty($data['result_message']) && !empty($data['result'])) {
+                    $session->addFlash('error', $data['result_message']);
+                } else {
+                    $session->addFlash('error', $title);
+                }
+                $this->ins_log = json_encode($data);
+                if (!$this->save(false)) {
+                    _send_error('Policy GAS model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
+                    if (LOG_DEBUG_SITE) {
+                        $session = Yii::$app->session;
+                        if (!$session->isActive) $session->open();
+                        $session->addFlash('error', _generate_error($this->errors));
+                    }
+                }
+//                    throw new BadRequestHttpException($title);
             }
         }
         return false;

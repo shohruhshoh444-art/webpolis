@@ -66,7 +66,7 @@ use yii\widgets\ActiveForm;
 
             <div class="col-lg-3 col-md-6 col-12 d-flex align-items-end">
                 <button type="submit"
-                        class="btn btn-danger w-100 py-3 fs-6 fw-bold rounded-3 shadow-sm <?= !empty($result['osgop']['prem']) ? 'disabled' : '' ?>">
+                        class="btn btn-danger w-100 py-3 fs-6 fw-bold rounded-3 shadow-sm calculate-btn-osgop <?= !empty($result['osgop']['prem']) ? 'disabled' : '' ?>">
                     <i class="bi bi-calculator me-2"></i><?= Yii::t('frontend', 'Расчет') ?>
                 </button>
             </div>
@@ -78,6 +78,7 @@ use yii\widgets\ActiveForm;
 
 <?php
 $js = <<<JS
+// Auto-next functionality
 document.querySelectorAll('.auto-next').forEach(function(input){
     input.addEventListener('input', function(){
         let max = this.getAttribute('maxlength');
@@ -85,6 +86,16 @@ document.querySelectorAll('.auto-next').forEach(function(input){
         if(this.value.length >= max && nextId){
             let next = document.getElementById(nextId);
             if(next){ next.focus(); }
+        }
+    });
+});
+
+// Re-enable calculate button when inputs change
+document.querySelectorAll('.on-change-vehicle').forEach(function(input){
+    input.addEventListener('input', function(){
+        let calculateBtn = document.querySelector('.calculate-btn-osgop');
+        if(calculateBtn){
+            calculateBtn.classList.remove('disabled');
         }
     });
 });

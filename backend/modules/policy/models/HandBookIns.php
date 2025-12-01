@@ -95,6 +95,7 @@ class HandBookIns extends Model
     const METHOD_GET_TRAVEL_CALCULATE_FULL_PRICE = 'online/ins/site/travel-full-price';
 
     const METHOD_POST_TRAVEL_SAVE = 'travel/save/create';
+    const METHOD_GAS_POST_CREATE_ANKETA = 'product/autogas/create';
 
     // OSGO METHODS
     const METHOD_OSGO_GET_VEHICLE_TYPES = 'osgo/reference/vehicle-types';
