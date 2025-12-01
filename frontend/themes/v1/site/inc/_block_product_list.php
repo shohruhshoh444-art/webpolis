@@ -39,13 +39,14 @@ $groups = [];
 foreach ($groupList as $g) {
     $group_by = $g['group_by'];
 
-    $title = match ($group_by) {
+    $titles = [
         'auto' => Yii::t('frontend', 'Avto'),
         'health' => Yii::t('frontend', 'Salomatlik'),
         'travel' => Yii::t('frontend', 'Sayohat'),
         'property' => Yii::t('frontend', 'Mulk'),
-        default => ucfirst($group_by),
-    };
+    ];
+
+    $title = $titles[$group_by] ?? ucfirst($group_by);
 
     $products = InsuranceProduct::find()
         ->where([
