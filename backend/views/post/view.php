@@ -104,7 +104,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 if ($model->import_status == Posts::STATUS_ACTIVE) {
                                     return '<span class="text-warning"><i class="fa fa-spinner fa-spin"></i> Jarayonda...</span>';
                                 } elseif ($model->import_status == Posts::STATUS_DONE) {
-                                    return '<span class="text-success">✅ Yakunlangan ('.$model->import_count.' ta yuklandi)</span>';
+                                    return '<span class="text-success">✅ Yakunlangan </span>';
                                 }
                                 return '<span class="text-secondary">Yangi</span>';
                             },

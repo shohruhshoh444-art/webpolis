@@ -899,6 +899,12 @@ figure span:nth-child(6):after {
 }
 
 /* Media queries */
+@media (min-width: 992px){
+    .m-top{
+        margin-top: -168px;
+    }
+}
+
 @media (max-width: 576px) {
     .w-100Mb { width: 100%; }
     .px-0Mb {
