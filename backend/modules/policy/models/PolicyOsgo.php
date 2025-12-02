@@ -298,7 +298,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
     const EXCEL_BATCH_SIZE = 1000;
 
-    const PDF_MAX_SIZE = (290 * 1024);
+    const PDF_MAX_SIZE = (285 * 1024);
 
     public $okonx_list = [];
 
@@ -4333,19 +4333,19 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $path = Yii::getAlias('@uploadsPath') . $folder . $generateName;
 
 
-        // Maksimal ruxsat etilgan hajm: 290 KB (baytda)
+        // Maksimal ruxsat etilgan hajm: 285 KB (baytda)
         $maxSizeInBytes = PolicyOsgo::PDF_MAX_SIZE;
 
         // 1. Agar fayl mavjud bo'lsa, tekshiramiz
         if (is_file($path)) {
             $fileSize = filesize($path);
 
-            // 2. Agar fayl hajmi ruxsat etilgan chegaradan oshib ketsa (>= 290 KB)
+            // 2. Agar fayl hajmi ruxsat etilgan chegaradan oshib ketsa (>= 285 KB)
             if ($fileSize >= $maxSizeInBytes) {
 
                 // Faylni o'chirish
                 if (@unlink($path)) {
-                    Yii::warning("Policy PDF size exceeded (>=290Kb). File deleted: {$path}", 'queue');
+                    Yii::warning("Policy PDF size exceeded (>=285Kb). File deleted: {$path}", 'queue');
                 } else {
                     Yii::error("Could not delete Policy PDF with exceeded size: {$path}", 'queue');
                 }
@@ -4376,19 +4376,19 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $path = Yii::getAlias('@uploadsPath') . $folder . $generateName;
         $path_file = Yii::getAlias('@uploadsUrl') . $folder . $generateName;
 
-        // Maksimal ruxsat etilgan hajm: 290 KB (baytda)
+        // Maksimal ruxsat etilgan hajm: 285 KB (baytda)
         $maxSizeInBytes = PolicyOsgo::PDF_MAX_SIZE;
 
         // 1. Agar fayl mavjud bo'lsa, tekshiramiz
         if (is_file($path)) {
             $fileSize = filesize($path);
 
-            // 2. Agar fayl hajmi ruxsat etilgan chegaradan oshib ketsa (>= 290 KB)
+            // 2. Agar fayl hajmi ruxsat etilgan chegaradan oshib ketsa (>= 285 KB)
             if ($fileSize >= $maxSizeInBytes) {
 
                 // Faylni o'chirish
                 if (@unlink($path)) {
-                    Yii::warning("Policy PDF size exceeded (>=290Kb). File deleted: {$path}", 'queue');
+                    Yii::warning("Policy PDF size exceeded (>=285Kb). File deleted: {$path}", 'queue');
                 } else {
                     Yii::error("Could not delete Policy PDF with exceeded size: {$path}", 'queue');
                 }
