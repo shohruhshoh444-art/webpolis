@@ -389,7 +389,6 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                                             </div>
                                         </div>
 
-                                        <?php /* License fields - commented out
                                         <div class="col-12">
                                             <div class="row">
                                                 <div class="col-md-6 col-12 ">
@@ -448,7 +447,6 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                                                 </div>
                                             </div>
                                         </div>
-                                        */ ?>
 
                                         <div class="col-md-12 col-12 owner-is-app <?= ($model->owner_fy == PolicyOsgo::LEGAL_TYPE_YUR) ? 'd-none' : '' ?>">
                                             <div class="row custom-row--sm">
