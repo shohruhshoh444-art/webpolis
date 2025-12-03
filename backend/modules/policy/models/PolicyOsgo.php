@@ -666,6 +666,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'license_begindate' => Yii::t('policy', 'License begin date'),
             'license_enddate' => Yii::t('policy', 'License end date'),
             'license_typecode' => Yii::t('policy', 'License type code'),
+            'vehicle_seats_count' => Yii::t('policy', 'Vehicle Seats Count'),
         ];
     }
 
