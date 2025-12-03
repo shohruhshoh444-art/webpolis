@@ -16,6 +16,7 @@ class PolicyOsgoSearch extends PolicyOsgo
 {
     public $payment_type = null;
     public $payment_status = null;
+    public $source_type = null;
 
     public $dateRange;
     public $pickerStartDate;
@@ -32,7 +33,7 @@ class PolicyOsgoSearch extends PolicyOsgo
             [['amount_uzs', 'amount_usd'], 'number'],
             [['owner_is_driver', 'owner_is_applicant'], 'boolean'],
             [['created_at', 'updated_at', 'created_date', 'company_id', 'dateRange',], 'safe'],
-            [['payment_type', 'payment_status'], 'safe'],
+            [['payment_type', 'payment_status', 'source_type'], 'safe'],
         ];
     }
 
@@ -189,6 +190,12 @@ class PolicyOsgoSearch extends PolicyOsgo
                 "$orderAlias.payment_type" => $this->payment_type,
                 "$orderAlias.payment_status" => $this->payment_status,
             ]);
+
+        if ($this->source_type === 'telegram') {
+            $query->andWhere(['IS NOT', $tableAlias . '.bot_user_id', null]);
+        } elseif ($this->source_type === 'website') {
+            $query->andWhere(['IS', $tableAlias . '.bot_user_id', null]);
+        }
 
         $query->andFilterWhere(['ilike', 'policy_series', $this->policy_series])
             ->andFilterWhere(['ilike', 'policy_number', $this->policy_number])
