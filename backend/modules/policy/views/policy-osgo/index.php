@@ -252,9 +252,9 @@ $gridColumns = [
         ],
         'value' => function (PolicyOsgo $model) {
             if (!empty($model->bot_user_id)) {
-                return '<span class="badge badge-info">' . Yii::t('policy', 'Telegram') . '</span>';
+                return Yii::t('policy', 'Telegram');
             }
-            return '<span class="badge badge-success">' . Yii::t('policy', 'Sayt') . '</span>';
+            return Yii::t('policy', 'Sayt');
         },
     ],
     [
