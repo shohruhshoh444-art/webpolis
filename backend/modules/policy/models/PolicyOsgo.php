@@ -174,6 +174,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     const SCENARIO_SITE_STEP_OSGOP_FORM = 'site_step_osgop_form';
     const SCENARIO_SITE_STEP_CALC = 'site_step_calc';
     const SCENARIO_SITE_STEP_FORM = 'site_step_form';
+    const SCENARIO_SITE_STEP_GAS_FORM = 'site_step_gas_form';
 
     const SCENARIO_SITE_API = 'api';
 
@@ -395,7 +396,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'vehicle_model_name', 'vehicle_type_id', 'region_id', 'vehicle_issue_year', 'app_phone', 'owner_address', 'period', 'owner_orgname', 'vehicle_seats_count', 'start_date', 'end_date', 'license_seria', 'license_number', 'license_begindate', 'license_enddate', 'license_typecode', ], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['start_date', 'end_date', 'created_by'], 'safe', 'on' => self::SCENARIO_SITE_STEP_FORM],
             [['owner_inn', 'owner_orgname', 'owner_address', 'owner_region', 'owner_district', 'owner_oked', 'org_okonx', 'org_annual_salary', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOR_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
-            [['app_phone',], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
+            [['app_phone',], 'required', 'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_STEP_GAS_FORM], 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['company_id', 'start_date', 'end_date', 'owner_birthday', 'owner_region', 'owner_district', 'owner_is_driver', 'owner_is_pensioner', 'owner_pass_issue_date', 'app_birthday', 'app_pass_issue_date', 'app_inn', 'app_orgname', 'tech_pass_issue_date', 'vehicle_type_id', 'owner_fy', 'app_region', 'app_district', 'bot_user_id', 'ins_agent_id', 'is_document', 'pay_link_payme', 'pay_link_click', 'pay_link_uzum', 'pay_link_paynet', 'vehicle_owner_type', 'ref_user_id',], 'safe'],
             [['vehicle_gov_number', ], 'validateVehicleNumber', 'on' => self::SCENARIO_SITE_STEP_CALC_FRONT],
             [['owner_address', ], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить'),],
@@ -3886,12 +3887,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             $companyModel = Company::findOne(Company::COMPANY_KS);
             if (!empty($companyModel)) {
                 $handBookService->setBaseUrl(EBASE_URL_INS_V1);
-                $handBookService->setLogin($companyModel->login);
-                $handBookService->setPassword($companyModel->password);
+                $handBookService->setBearer($companyModel->token);
             }
 
             $handBookService->setParams($data);
-//            dd($handBookService);
             $data = $handBookService->sendRequestIns();
 
             if (empty($data['result']) && !empty($data['anketa_id']) && !empty($data['insurance_premium'])) {

@@ -352,20 +352,6 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                                         </div>
                                         <div class="col-md-12 col-12">
                                             <div class="row custom-row--sm">
-                                                <div class="col-md-12 col-12">
-                                                    <?php $label = $model->getAttributeLabel('owner_address'); ?>
-                                                    <?= $form->field($model, 'owner_address', ['options' => ['class' => 'form-group']])
-                                                        ->textInput(['type' => 'text',
-                                                            'autocomplete' => 'off',
-                                                            'class' => 'field__input form-control',
-                                                            'oninput' => 'this.value = this.value.toUpperCase()',
-                                                            'placeholder' => Yii::t('policy', 'owner_address')
-                                                        ])->label($label, ['class' => 'control-label main-form-label']) ?>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-12 col-12">
-                                            <div class="row custom-row--sm">
                                                 <div class="col-md-6 col-12">
                                                     <?php $label = $model->getAttributeLabel('app_phone'); ?>
                                                     <?= $form->field($model, 'app_phone', ['options' => ['class' => 'form-group']])->textInput([

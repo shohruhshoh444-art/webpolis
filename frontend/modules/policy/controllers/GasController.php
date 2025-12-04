@@ -120,14 +120,14 @@ class GasController extends Controller
             $model = $modelClassName::findOne($id_model['id']);
             /* @var $model PolicyOsgo */
             if (!empty($model) && empty($model->ins_anketa_id)) {
-                $model->scenario = PolicyOsgo::SCENARIO_SITE_STEP_FORM;
+                $model->scenario = PolicyOsgo::SCENARIO_SITE_STEP_GAS_FORM;
                 $model->start_date = date('d.m.Y', strtotime($model->start_date));
                 $model->end_date = date('d.m.Y', strtotime($model->end_date));
             }
         }
 
         if (empty($model)) {
-            $model = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_SITE_STEP_FORM,'product_type' => PolicyOsgo::PRODUCT_TYPE_GAZ]);
+            $model = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_SITE_STEP_GAS_FORM,'product_type' => PolicyOsgo::PRODUCT_TYPE_GAZ]);
             if ($session->has('model_gas_calc')) {
                 $session_model = $session->get('model_gas_calc');
                 if (!empty($session_model)) {
