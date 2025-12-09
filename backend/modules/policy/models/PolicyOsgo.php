@@ -4369,10 +4369,14 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      * @return int|string
      * @throws \yii\base\Exception
      */
-    public function getDownloadPolicyPdfLocalUrl()
+    public function getDownloadPolicyPdfLocalUrl($is_mobile=false)
     {
-        if (!empty($this->policy_series) && $this->status == self::STATUS_GIVEN) {
-            $path = Url::to(['/policy/check/downloadp', 'h' => $this->uuid_fond], 'https');
+        if (!empty($this->policy_series) && !empty($this->policy_series)) {
+            if ($is_mobile) {
+                $path = Url::to(['/policy/check/downloadp', 'h' => $this->uuid_fond]);
+            } else {
+                $path = Url::to(['/policy/check/downloadp', 'h' => $this->uuid_fond], 'https');
+            }
             return $path;
         }
         return $this->getDownloadUrl();
@@ -5994,7 +5998,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 return $this['policy_series'] . $this['policy_number'];
             },
             'links' => function () {
-                return !empty($this->getDownloadPolicyPdfLocalUrl()) ? $this->getDownloadPolicyPdfLocalUrl() : $this->getDownloadUrl();
+                return !empty($this->getDownloadPolicyPdfLocalUrl()) ? $this->getDownloadPolicyPdfLocalUrl(true) : $this->getDownloadUrl();
             },
             'start_date' => function () {
                 return date('d.m.Y', strtotime($this['start_date']));
