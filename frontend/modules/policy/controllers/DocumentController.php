@@ -253,8 +253,13 @@ class DocumentController extends Controller
             $session->remove('model_document_calc');
             return $this->redirect(['document/calculate'], 301);
         }
+        
+        if (!empty($model->doc_type) && is_string($model->doc_type)) {
+            $model->doc_type = explode(":", $model->doc_type);
+        }
+        
         return $this->render('approve', [
-            'model' => $this->findModelHash($h),
+            'model' => $model,
             'modelPage' => $modelPage,
         ]);
     }

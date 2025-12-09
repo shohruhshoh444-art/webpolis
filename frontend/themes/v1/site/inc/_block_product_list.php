@@ -4,38 +4,76 @@ use backend\models\insurance\InsuranceProduct;
 use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyOsgo;
 use yii\helpers\ArrayHelper;
-use yii\helpers\Html;
-use yii\helpers\Url;
-use yii\widgets\ActiveForm;
-use yii\widgets\Pjax;
 
 /* @var $model PolicyOsgo */
 /* @var $companies Company */
-/* @var $company Company */
 /* @var $result array */
 /* @var $product_list_online InsuranceProduct[] */
-/* @var $item InsuranceProduct */
 
-// Faqat online bo'lgan productlarni olish (statusdan qat'i nazar)
-$activeOnlineProducts = [];
+$allOnlineProducts = [];
 $osgoProduct = null;
 
-if (!empty($product_list_online)) {
+if ($product_list_online) {
     foreach ($product_list_online as $item) {
         if ($item->is_online == InsuranceProduct::IS_ONLINE) {
-            $activeOnlineProducts[] = $item;
+            $allOnlineProducts[$item->slug] = $item;
 
-            // OSAGO productni topish (faqat online va osgo uchun tab content)
-            if ($item->slug === 'osgo' && $item->is_online == InsuranceProduct::IS_ONLINE) {
+            if ($item->slug === 'osgo') {
                 $osgoProduct = $item;
             }
         }
     }
 }
 
+$groupList = InsuranceProduct::find()
+    ->select(['group_by'])
+    ->where(['is_online' => InsuranceProduct::IS_ONLINE])
+    ->andWhere(['<>', 'slug', 'osgo'])
+    ->andWhere(['IS NOT', 'group_by', null])
+    ->groupBy('group_by')
+    ->orderBy('group_by')
+    ->asArray()
+    ->all();
+
+$groups = [];
+foreach ($groupList as $g) {
+    $group_by = $g['group_by'];
+
+    $titles = [
+        'auto' => Yii::t('frontend', 'Avto'),
+        'health' => Yii::t('frontend', 'Salomatlik'),
+        'travel' => Yii::t('frontend', 'Sayohat'),
+        'property' => Yii::t('frontend', 'Mulk'),
+    ];
+
+    $title = $titles[$group_by] ?? ucfirst($group_by);
+
+    $products = InsuranceProduct::find()
+        ->where([
+            'group_by' => $group_by,
+            'is_online' => InsuranceProduct::IS_ONLINE
+        ])
+        ->orderBy(['weight' => SORT_ASC])
+        ->all();
+
+    $groups[$group_by] = [
+        'title' => $title,
+        'products' => $products,
+    ];
+}
+
+$allActiveOnlineProducts = InsuranceProduct::find()
+    ->where([
+        'is_online' => InsuranceProduct::IS_ONLINE,
+        'status' => InsuranceProduct::STATUS_ACTIVE
+    ])
+    ->orderBy(['weight' => SORT_ASC])
+    ->all();
+
 ?>
 
-<?php if (!empty($activeOnlineProducts)): ?>
+
+<?php if (!empty($allOnlineProducts)): ?>
     <!--==================== ONLINE INSURANCE PRODUCTS | Nav Tabs ====================-->
     <div class="calculate-bg">
         <div class="container-lg container-fluid ps-0 pe-0 d-flex justify-content-center position-relative">
@@ -53,263 +91,310 @@ if (!empty($product_list_online)) {
                     <h1 class="fw-bold"><?= Yii::t('frontend', 'Kalkulyator') ?></h1>
                 </div>
 
-                <!-- Nav Tabs - Asl maket dizayni -->
-                <div class="kalkulator-button mb-3">
-                    <?php foreach ($activeOnlineProducts as $key => $item): ?>
-                        <?php
-                        $isOsago = ($item->slug === 'osgo');
-                        $hasCalcLink = !empty($item->calc_link) && $item->calc_link !== '#';
-                        $isActive = $isOsago; // OSAGO har doim active
+                <!-- Nav Tabs -->
+                <div class="kalkulator-button mb-3 d-flex flex-wrap justify-content-center gap-2">
+                    <!-- All Products Button (First Position) -->
+                    <button class="bg-transparent btn-option fw-medium"
+                            data-target="all-products-content"
+                            type="button">
+                        <?= Yii::t('frontend', 'Barchasi') ?>
+                    </button>
 
-                        // Subtitle ni ishlatish
-                        $navTitle = !empty($item->title) ? $item->title : $item->subtitle;
+                    <!-- OSGO Button (Default Active) -->
+                    <button id="btn-osago"
+                            class="bg-transparent btn-option fw-medium active"
+                            data-target="osgo-content"
+                            type="button">
+                        <?= Yii::t('frontend', 'OSGO') ?>
+                    </button>
 
-                        // Badge logika
-                        $badgeText = '';
-                        $badgeClass = '';
-                        if ($item->status == InsuranceProduct::STATUS_INACTIVE) {
-                            // Status 0 - Техник ишлар
-                            $badgeText = Yii::t('frontend', 'Техник ишлар');
-                            $badgeClass = 'bg-warning text-dark';
-                        } elseif ($item->status == InsuranceProduct::STATUS_ACTIVE && !$hasCalcLink) {
-                            // Status 1 ammo calc_link yo'q - Скоро!
-                            $badgeText = Yii::t('frontend', 'Скоро!');
-                            $badgeClass = 'bg-danger text-white';
-                        }
-                        ?>
-
-                        <?php if ($isOsago): ?>
-                            <!-- OSAGO - Tab button -->
-                            <button id="btn-osago"
-                                    class="bg-transparent btn-option fw-medium mb-3 <?= $isActive ? 'active' : '' ?>"
-                                    data-bs-toggle="tab"
-                                    data-bs-target="#osgo-tab-pane"
-                                    type="button"
-                                    role="tab"
-                                    aria-controls="osgo-tab-pane"
-                                    aria-selected="<?= $isActive ? 'true' : 'false' ?>">
-                                <?= $navTitle ?>
-                            </button>
-                        <?php else: ?>
-                            <!-- Boshqa productlar - Link button with badge -->
-                            <div class="position-relative d-inline-block">
-                                <button id="btn-<?= $item->slug ?>"
-                                        class="bg-transparent fw-medium mb-3 <?= (!$hasCalcLink) ? 'opacity-50' : '' ?>"
-                                    <?php if ($hasCalcLink): ?>
-                                        onclick="window.open('<?= $item->calc_link ?>', '_blank')"
-                                    <?php endif; ?>
-                                >
-                                    <?= $navTitle ?>
-                                </button>
-                                <?php if ($badgeText): ?>
-                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill <?= $badgeClass ?> fs-9">
-                                            <?= $badgeText ?>
-                                        </span>
-                                <?php endif; ?>
-                            </div>
-                        <?php endif; ?>
+                    <!-- Dynamic Group Buttons -->
+                    <?php foreach ($groups as $key => $group): ?>
+                        <button class="bg-transparent btn-option fw-medium"
+                                data-target="group-<?= $key ?>"
+                                type="button">
+                            <?= $group['title'] ?>
+                        </button>
                     <?php endforeach; ?>
                 </div>
 
-                <!-- Tab Content -->
-                <div class="tab-content" id="insuranceProductTabsContent">
-                    <?php if ($osgoProduct): ?>
-                        <div class="tab-pane fade show active"
-                            id="osgo-tab-pane"
-                            role="tabpanel"
-                            aria-labelledby="osgo-tab">
-                            <!-- OSAGO Form Content -->
+                <!-- Content Area -->
+                <div class="w-100 mt-4">
+                    <!-- OSGO Content (Default Visible) -->
+                    <div id="osgo-content" class="content-section">
+                        <?php if ($osgoProduct): ?>
                             <?= $this->render('@frontend/modules/policy/views/osgo/_form_osgo', [
                                 'model' => $model,
                                 'companies' => $companies,
                                 'result' => $result,
                             ]) ?>
-                        </div>
-                    <?php endif; ?>
+                        <?php else: ?>
+                            <div class="text-center text-white">
+                                <?= Yii::t('frontend', 'OSGO mahsuloti topilmadi') ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
 
-                    <!-- Boshqa productlar uchun tab content yo'q - ular link orqali boshqa sahifaga olib ketadi -->
+
+                    <!-- Group Contents (Hidden by default) -->
+                    <?php foreach ($groups as $groupKey => $group): ?>
+                        <div id="group-<?= $groupKey ?>" class="content-section" style="display: none;">
+                            <div class="container-mini mx-auto">
+                                <div class="row g-4 justify-content-center">
+
+                                    <?php foreach ($group['products'] as $product): ?>
+                                        <div class="col-md-6 col-lg-5 mb-3">
+                                            <div class="card h-100 border-0 shadow-sm product-card">
+                                                <div class="card-body p-4 d-flex flex-column align-items-center text-center">
+
+                                                    <div class="mb-3 product-icon">
+                                                        <?php if ($product->image): ?>
+                                                            <img src="<?= $product->image ?>" alt="<?= $product->title ?>"
+                                                                 style="max-height:60px;">
+                                                        <?php endif; ?>
+                                                    </div>
+
+                                                    <h5 class="fw-bold mb-2"><?= $product->title ?></h5>
+
+                                                    <?php if ($product->subtitle): ?>
+                                                        <p class="text-muted small mb-3"><?= $product->subtitle ?></p>
+                                                    <?php endif; ?>
+
+                                                    <div class="mt-auto">
+                                                        <?php if ($product->calc_link): ?>
+                                                            <a href="<?= $product->calc_link ?>" class="btn btn-product-card rounded-pill px-4">
+                                                                <?= Yii::t('frontend', 'Hisoblash') ?>
+                                                            </a>
+                                                        <?php else: ?>
+                                                            <button class="btn btn-product-card rounded-pill px-4" disabled>
+                                                                <?= Yii::t('frontend', 'Tez kunda') ?>
+                                                            </button>
+                                                        <?php endif; ?>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <?php endforeach; ?>
+
+                                </div>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+
+                    <!-- All Products Content (Hidden by default) -->
+                    <div id="all-products-content" class="content-section" style="display: none;">
+                        <div class="container-mini mx-auto">
+                            <div class="row g-4 justify-content-center">
+
+                                <?php foreach ($allActiveOnlineProducts as $product): ?>
+                                    <div class="col-md-6 col-lg-5 mb-3">
+                                        <div class="card h-100 border-0 shadow-sm product-card">
+                                            <div class="card-body p-4 d-flex flex-column align-items-center text-center">
+
+                                                <div class="mb-3 product-icon">
+                                                    <?php if ($product->icon): ?>
+                                                        <img src="<?= $product->image ?>" alt="<?= $product->title ?>"
+                                                             style="max-height:60px;">
+                                                    <?php endif; ?>
+                                                </div>
+
+                                                <h5 class="fw-bold mb-2"><?= $product->title ?></h5>
+
+                                                <?php if ($product->subtitle): ?>
+                                                    <p class="text-muted small mb-3"><?= $product->subtitle ?></p>
+                                                <?php endif; ?>
+
+                                                <div class="mt-auto">
+                                                    <?php if ($product->calc_link): ?>
+                                                        <a href="<?= $product->calc_link ?>" class="btn btn-product-card rounded-pill px-4">
+                                                            <?= Yii::t('frontend', 'Hisoblash') ?>
+                                                        </a>
+                                                    <?php else: ?>
+                                                        <button class="btn btn-product-card rounded-pill px-4" disabled>
+                                                            <?= Yii::t('frontend', 'Tez kunda') ?>
+                                                        </button>
+                                                    <?php endif; ?>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
+
             </div>
         </div>
     </div>
 
-
-    <!-- Loading Overlay for Tab Content -->
+    <!-- Loading Overlay -->
     <div class="overlay" id="tabLoadingOverlay" style="display: none;">
         <div class="spinner"></div>
     </div>
 <?php endif; ?>
 
 <style>
-    .nav-tabs {
-        border: none !important;
+    /* Button Styles - White background with red border for inactive */
+    .kalkulator-button .btn-option {
+        border: 1px solid var(--primary-red) !important;
+        background: white !important; /* White background */
+        color: var(--primary-red) !important; /* Red text */
+        border-radius: 25px;
+        padding: 0 30px !important;
+        width: auto !important;
+        min-width: 120px;
+        height: 50px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        margin: 5px;
+        font-size: 16px;
+        opacity: 1 !important;
     }
 
-    .nav-tabs .nav-link {
-        border: none !important;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    /* No hover color change */
+    .kalkulator-button .btn-option:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        color: var(--primary-red) !important;
+        background: white !important;
+        border: 1px solid var(--primary-red) !important;
+        opacity: 1 !important;
+    }
+
+    /* Active state - Red background with white text */
+    .kalkulator-button .btn-option.active {
+        background: var(--primary-red) !important;
+        border: 1px solid var(--primary-red) !important;
+        box-shadow: 0 4px 10px rgba(182, 55, 52, 0.3);
         color: white !important;
-        border-radius: 25px !important;
-        padding: 12px 20px;
-        margin: 0 5px;
+        opacity: 1 !important;
+    }
+
+    /* Active hover - Keep Red */
+    .kalkulator-button .btn-option.active:hover {
+        background: var(--primary-red) !important;
+        border: 1px solid var(--primary-red) !important;
+        color: white !important;
+        opacity: 1 !important;
+    }
+
+    /* Product Card Styles */
+    .product-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-radius: 15px;
+        overflow: hidden;
+        border: 2px solid var(--primary-red) !important;
+    }
+
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+    .product-icon {
+        height: 70px;
         display: flex;
         align-items: center;
-        gap: 8px;
+        justify-content: center;
+    }
+
+    /* Product Card Button - White background with red border */
+    .btn-product-card {
+        background: white !important;
+        color: var(--primary-red) !important;
+        border: 1px solid var(--primary-red) !important;
+        font-weight: 600;
         transition: all 0.3s ease;
-        text-decoration: none;
     }
 
-    .nav-tabs .nav-link:hover {
-        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    .btn-product-card:hover {
+        background: white !important;
+        color: var(--primary-red) !important;
+        border: 1px solid var(--primary-red) !important;
         transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        box-shadow: 0 4px 8px rgba(182, 55, 52, 0.2);
     }
 
-    .nav-tabs .nav-link.active {
-        background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
-        color: white !important;
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
-    }
-
-    .nav-tabs .nav-link.disabled-button {
-        opacity: 0.6;
+    .btn-product-card:disabled {
+        background: #f0f0f0 !important;
+        color: #999 !important;
+        border: 1px solid #ccc !important;
         cursor: not-allowed;
-        background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        opacity: 0.6;
     }
 
-    .nav-tabs .nav-link.disabled-button:hover {
-        transform: none;
-        box-shadow: none;
-    }
-
-    .fs-9 {
-        font-size: 0.7rem;
-    }
-
-    .badge {
-        font-size: 0.65rem !important;
-        padding: 0.25rem 0.5rem;
-        white-space: nowrap;
-    }
-
-    .position-relative .badge {
-        z-index: 10;
-    }
-
-    .nav-item.position-relative {
-        margin-right: 1rem;
-    }
-
-    .nav-item.position-relative:last-child {
-        margin-right: 0;
-    }
-
-    /* Mobile responsive */
-    @media (max-width: 768px) {
-        .nav-tabs .nav-link {
-            padding: 10px 15px;
+    /* Responsive adjustments */
+    @media (max-width: 576px) {
+        .kalkulator-button .btn-option {
+            padding: 0 20px !important;
             font-size: 0.9rem;
-        }
-
-        .nav-tabs .nav-link i {
-            font-size: 1.2rem !important;
+            height: 45px;
+            min-width: 100px;
         }
     }
 </style>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Bootstrap tabs initialization
-        const tabButtons = document.querySelectorAll('[data-bs-toggle="tab"]');
-        tabButtons.forEach(button => {
-            button.addEventListener('click', function(e) {
-                e.preventDefault();
+        const buttons = document.querySelectorAll('.btn-option');
+        const sections = document.querySelectorAll('.content-section');
 
-                // Remove active class from all buttons
-                document.querySelectorAll('.kalkulator-button button').forEach(btn => {
-                    btn.classList.remove('active');
-                });
+        buttons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Deactivate all buttons
+                buttons.forEach(btn => btn.classList.remove('active'));
 
-                // Add active class to clicked button
+                // Activate clicked button
                 this.classList.add('active');
 
-                // Show corresponding tab content
-                const target = this.getAttribute('data-bs-target');
-                document.querySelectorAll('.tab-pane').forEach(pane => {
-                    pane.classList.remove('show', 'active');
-                });
+                // Hide all sections
+                sections.forEach(section => section.style.display = 'none');
 
-                const targetPane = document.querySelector(target);
-                if (targetPane) {
-                    targetPane.classList.add('show', 'active');
+                // Show target section
+                const targetId = this.getAttribute('data-target');
+                const targetSection = document.getElementById(targetId);
+                if (targetSection) {
+                    targetSection.style.display = 'block';
+
+                    // Add animation class if needed
+                    targetSection.classList.add('fade-in');
                 }
             });
         });
 
-        // Disabled buttons (calc_link yo'q bo'lganlar) click prevention
-        document.querySelectorAll('.kalkulator-button button').forEach(button => {
-            if (button.classList.contains('opacity-50') && !button.hasAttribute('data-bs-toggle')) {
-                button.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    return false;
-                });
-            }
-        });
-
-        // Tab content ichidagi OSAGO form uchun loading logic
+        // Existing loading logic for OSGO form
         const tabLoadingOverlay = document.getElementById('tabLoadingOverlay');
 
-        // Tab content ichidagi calculate buttonlar uchun
         document.addEventListener('click', function(e) {
             if (e.target.closest('.calculate-result-js')) {
-                e.preventDefault();
-
-                // Loading ko'rsatish
-                if (tabLoadingOverlay) {
-                    tabLoadingOverlay.style.display = 'block';
+                // Only trigger if visible
+                if(document.getElementById('osgo-content').style.display !== 'none') {
+                     // e.preventDefault(); // Form submit handles this
+                     if (tabLoadingOverlay) {
+                        tabLoadingOverlay.style.display = 'block';
+                    }
                 }
-
-                // Button disable qilish
-                const button = e.target.closest('.calculate-result-js');
-                button.disabled = true;
-                button.classList.add('disabled');
-
-                // Form submit qilish
-                $('#policy-osgo-form').trigger('submit');
             }
         });
 
-        // PJAX events for tab content
+        // PJAX events
         $(document).on('pjax:start', '#pjax_policy_osgo_calc_result', function() {
-            if (tabLoadingOverlay) {
-                tabLoadingOverlay.style.display = 'block';
-            }
+            if (tabLoadingOverlay) tabLoadingOverlay.style.display = 'block';
         });
 
         $(document).on('pjax:complete', '#pjax_policy_osgo_calc_result', function() {
-            if (tabLoadingOverlay) {
-                tabLoadingOverlay.style.display = 'none';
-            }
-
-            // Button enable qilish
-            document.querySelectorAll('.calculate-result-js').forEach(button => {
-                button.disabled = false;
-                button.classList.remove('disabled');
-            });
+            if (tabLoadingOverlay) tabLoadingOverlay.style.display = 'none';
         });
 
         $(document).on('pjax:error', '#pjax_policy_osgo_calc_result', function() {
-            if (tabLoadingOverlay) {
-                tabLoadingOverlay.style.display = 'none';
-            }
-
-            // Button enable qilish
-            document.querySelectorAll('.calculate-result-js').forEach(button => {
-                button.disabled = false;
-                button.classList.remove('disabled');
-            });
+            if (tabLoadingOverlay) tabLoadingOverlay.style.display = 'none';
         });
     });
 </script>

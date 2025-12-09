@@ -306,7 +306,7 @@ class PolicyOsgoController extends Controller
             ->leftJoin(['u' => 'user'], 'u.id = policy.created_by')
             ->leftJoin(['po' => 'policy_order'], 'po.revision_id = policy.id')
             ->leftJoin(['c' => 'company'], 'c.id = policy.company_id')
-            ->leftJoin(['r' => 'handbook_fond_region'], 'r.id = policy.region_id')
+            ->leftJoin(['r' => 'handbook_fond_region'], 'r.territory_id = policy.region_id')
             ->where($baseQuery->where)
             ->orderBy($baseQuery->orderBy);
 

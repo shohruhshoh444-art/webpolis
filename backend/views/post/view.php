@@ -54,7 +54,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
         <h3><?= Html::encode($this->title) ?></h3>
 
-        <?php if (Helper::checkRoute('create-item') && Yii::$app->user->can('accessAdmin')): ?>
+        <?php if (Helper::checkRoute('create-item')): ?>
             <p>
                 <?= Html::a(Yii::t('views', 'Create'), ['create-item', 'category_id' => $model->id], ['class' => 'btn btn-primary']) ?>
             </p>

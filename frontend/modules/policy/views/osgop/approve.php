@@ -178,6 +178,51 @@ $this->params['breadcrumbs'][] = $this->title;
                                 </td>
                             </tr>
 
+                            <tr>
+                                <th>
+                                    <?= $model->getAttributeLabel('license_seria')?>
+                                </th>
+                                <td>
+                                    <?= $model->license_seria; ?>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>
+                                    <?= $model->getAttributeLabel('license_number')?>
+                                </th>
+                                <td>
+                                    <?= $model->license_number; ?>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>
+                                    <?= $model->getAttributeLabel('license_begindate')?>
+                                </th>
+                                <td>
+                                    <?= !empty($model->license_begindate) ? date('d.m.Y', strtotime($model->license_begindate)) : ''; ?>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>
+                                    <?= $model->getAttributeLabel('license_enddate')?>
+                                </th>
+                                <td>
+                                    <?= !empty($model->license_enddate) ? date('d.m.Y', strtotime($model->license_enddate)) : ''; ?>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>
+                                    <?= $model->getAttributeLabel('license_typecode')?>
+                                </th>
+                                <td>
+                                    <?= $model->license_typecode; ?>
+                                </td>
+                            </tr>
+
                         </table>
 
                     </div>

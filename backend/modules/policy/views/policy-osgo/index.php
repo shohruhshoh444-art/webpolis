@@ -243,6 +243,21 @@ $gridColumns = [
         'visible' => (Yii::$app->user->can('accessAdministrator')),
     ],
     [
+        'attribute' => 'source_type',
+        'label' => Yii::t('policy', 'Sotuv manbai'),
+        'format' => 'raw',
+        'filter' => [
+            'telegram' => 'Telegram',
+            'website' => 'Sayt',
+        ],
+        'value' => function (PolicyOsgo $model) {
+            if (!empty($model->bot_user_id)) {
+                return Yii::t('policy', 'Telegram');
+            }
+            return Yii::t('policy', 'Sayt');
+        },
+    ],
+    [
         'attribute' => 'payment_status',
         'label' => Yii::t('policy', "To'lov holati"),
         'format' => 'raw',

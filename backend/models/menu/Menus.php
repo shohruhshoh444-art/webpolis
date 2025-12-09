@@ -192,13 +192,6 @@ class Menus extends ActiveRecord
             if (!empty($models = MenuItems::getActiveMenuItemsByCondition(['menu_id' => $menu->id, 'parent_id' => NULL]))) {
                 /** @var MenuItems $model */
                 foreach ($models as $model) {
-
-                    // Mening Agentlarim - faqat kurator ko'ra oladi
-                    if ($model->url === '/user/curator/my-agents' && !Yii::$app->user->can('accessCurator')) {
-                        continue; // Faqat kurator ko'ra oladi
-                    }
-
-                    // ⭐ ADMIN PANEL MENU'LAR - AGENT KO'RA OLMAYDI
                     $adminOnlyMenus = [
                         '/admin/user',
                         '/admin/role',
