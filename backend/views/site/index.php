@@ -40,6 +40,7 @@ function statCard(string $title, $total, array $breakdown, string $icon, string 
     </div>
     <?php
 }
+
 /* @var $this yii\web\View */
 /* @var $chartData array */
 /* @var $range string */
@@ -49,12 +50,9 @@ $this->registerJsFile('@web/js/chart.min.js', ['position' => \yii\web\View::POS_
 $this->registerJsFile('@web/js/chartjs-plugin-datalabels.js', ['position' => \yii\web\View::POS_HEAD, 'type' => 'module']);
 $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::POS_HEAD]);
 $chartColors = [
-    '#10B981',
-    '#F59E0B',
-    '#EF4444',
-    '#8B5CF6',
-    '#3B82F6',
-    '#06B6D4', '#F97316', '#84CC16', '#EC4899', '#6366F1'
+    '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#3B82F6',
+    '#06B6D4', '#F97316', '#84CC16', '#EC4899', '#6366F1',
+    '#14B8A6', '#F43F5E', '#A855F7', '#0EA5E9', '#22C55E'
 ];
 ?>
 <div class="container-fluid">
@@ -142,14 +140,29 @@ $chartColors = [
     document.addEventListener('DOMContentLoaded', function () {
         const palette = <?= Json::encode($chartColors) ?>;
 
+        const lineData = <?= Json::encode($charts['line']) ?>;
+        const pieData = <?= Json::encode($charts['pie']) ?>;
+
+        const allCompanies = new Set();
+        lineData.datasets.forEach(ds => allCompanies.add(ds.label));
+        if (pieData.labels) {
+            pieData.labels.forEach(label => allCompanies.add(label));
+        }
+
+        const companyList = Array.from(allCompanies).sort();
+        const companyColorMap = {};
+        companyList.forEach((company, index) => {
+            companyColorMap[company] = palette[index % palette.length];
+        });
+
         /* linechart */
         const ctxLine = document.getElementById('chart1').getContext('2d');
-        const lineData = <?= Json::encode($charts['line']) ?>;
 
-        lineData.datasets.forEach((ds, i) => {
-            ds.borderColor = palette[i % palette.length];
-            ds.backgroundColor = palette[i % palette.length] + '20';
-            ds.pointBackgroundColor = palette[i % palette.length];
+        lineData.datasets.forEach((ds) => {
+            const color = companyColorMap[ds.label];
+            ds.borderColor = color;
+            ds.backgroundColor = color + '20';
+            ds.pointBackgroundColor = color;
             ds.pointBorderColor = '#fff';
             ds.pointBorderWidth = 2;
             ds.pointRadius = 4;
@@ -215,10 +228,9 @@ $chartColors = [
 
         /* piechart */
         const ctxPie = document.getElementById('chartPie').getContext('2d');
-        const pieData = <?= Json::encode($charts['pie']) ?>;
 
-        if (pieData.datasets && pieData.datasets[0]) {
-            pieData.datasets[0].backgroundColor = palette.slice(0, pieData.labels.length);
+        if (pieData.datasets && pieData.datasets[0] && pieData.labels) {
+            pieData.datasets[0].backgroundColor = pieData.labels.map(label => companyColorMap[label]);
         }
 
         new Chart(ctxPie, {
