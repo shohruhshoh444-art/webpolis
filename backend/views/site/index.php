@@ -48,6 +48,14 @@ $this->title = Yii::t('backend', 'Statistics');
 $this->registerJsFile('@web/js/chart.min.js', ['position' => \yii\web\View::POS_HEAD, 'type' => 'module']);
 $this->registerJsFile('@web/js/chartjs-plugin-datalabels.js', ['position' => \yii\web\View::POS_HEAD, 'type' => 'module']);
 $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::POS_HEAD]);
+$chartColors = [
+    '#10B981',
+    '#F59E0B',
+    '#EF4444',
+    '#8B5CF6',
+    '#3B82F6',
+    '#06B6D4', '#F97316', '#84CC16', '#EC4899', '#6366F1'
+];
 ?>
 <div class="container-fluid">
     <div>
@@ -132,13 +140,11 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        const palette = <?= Json::encode($chartColors) ?>;
+
         /* linechart */
         const ctxLine = document.getElementById('chart1').getContext('2d');
         const lineData = <?= Json::encode($charts['line']) ?>;
-        const palette = [
-            '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6',
-            '#06B6D4', '#F97316', '#84CC16', '#EC4899', '#6366F1'
-        ];
 
         lineData.datasets.forEach((ds, i) => {
             ds.borderColor = palette[i % palette.length];
@@ -210,6 +216,11 @@ $this->registerJsFile('@web/js/chart-utils.js', ['position' => \yii\web\View::PO
         /* piechart */
         const ctxPie = document.getElementById('chartPie').getContext('2d');
         const pieData = <?= Json::encode($charts['pie']) ?>;
+
+        if (pieData.datasets && pieData.datasets[0]) {
+            pieData.datasets[0].backgroundColor = palette.slice(0, pieData.labels.length);
+        }
+
         new Chart(ctxPie, {
             plugins: [ChartDataLabels],
             type: 'pie',
