@@ -315,11 +315,38 @@ class PolicyOrder extends \yii\db\ActiveRecord
     public function afterSave($insert, $changedAttributes)
     {
         parent::afterSave($insert, $changedAttributes);
+        
+        // Handle payment status changes
         if (array_key_exists('payment_status', $changedAttributes) && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID)) {
             $this->policyModel->confirmPayment();
+            
+            // Create balance transaction
+            // Only create earning transaction if NOT paid with balance
+            if (!$this->paid_with_balance && $this->agent_percent > 0) {
+                $earningAmount = ($this->total_amount * $this->agent_percent) / 100;
+                \backend\modules\user\models\AgentBalanceTransaction::createEarningTransaction(
+                    $this->user_id,
+                    $this->id,
+                    $earningAmount,
+                    'Commission from order #' . $this->id
+                );
+            }
+            // Note: If paid_with_balance = 1, spending transaction is already created by processBalancePayment()
+            
         } elseif (array_key_exists('payment_status', $changedAttributes) && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_CANCELED || $this->payment_status == PaymentTransaction::STATUS_PAYMENT_CANCELLED_AFTER_COMPLETE)) {
             $this->policyModel->cancelPayment();
+            
+            // Create refund transaction if was paid with balance
+            if ($this->paid_with_balance) {
+                \backend\modules\user\models\AgentBalanceTransaction::createRefundTransaction(
+                    $this->user_id,
+                    $this->id,
+                    $this->total_amount,
+                    'Refund for cancelled order #' . $this->id
+                );
+            }
         }
+        
         return true;
     }
 
@@ -589,5 +616,103 @@ class PolicyOrder extends \yii\db\ActiveRecord
             $total += ($model->total_amount * $model->agent_percent) / 100;
         }
         return $total;
+    }
+
+    // ===== BALANCE PAYMENT METHODS =====
+
+    /**
+     * Process balance payment for this order
+     * @param int|null $userId If null, uses current user
+     * @return bool
+     * @throws \Exception
+     */
+    public function processBalancePayment($userId = null)
+    {
+        $userId = $userId ?? Yii::$app->user->id;
+
+        // Validate sufficient balance
+        if (!User::hasSufficientBalance($this->total_amount, $userId)) {
+            Yii::error("Insufficient balance for user $userId. Required: {$this->total_amount}");
+            return false;
+        }
+
+        // Start transaction
+        $transaction = Yii::$app->db->beginTransaction();
+        try {
+            // Mark as paid with balance
+            $this->paid_with_balance = 1;
+            $this->payment_status = PaymentTransaction::STATUS_PAYMENT_PAID;
+            $this->payment_type = CompanyPayment::PAYMENT_TYPE_BALANCE;
+
+            if (!$this->save(false)) {
+                throw new \Exception('Failed to update policy order');
+            }
+
+            // Create spending transaction
+            $balanceTransaction = \backend\modules\user\models\AgentBalanceTransaction::createSpendingTransaction(
+                $userId,
+                $this->id,
+                $this->total_amount,
+                'Balance payment for order #' . $this->id
+            );
+
+            if (!$balanceTransaction) {
+                throw new \Exception('Failed to create balance transaction');
+            }
+
+            $transaction->commit();
+            return true;
+        } catch (\Exception $e) {
+            $transaction->rollBack();
+            Yii::error('Balance payment failed: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Get available payment methods for this order based on company/product
+     * @return array
+     */
+    public function getAvailablePaymentMethods()
+    {
+        if (!$this->company_id) {
+            return [];
+        }
+
+        // Get product ID from policy model if available
+        $productId = null;
+        if ($this->policyModel) {
+            $productName = mb_strtolower($this->getProductName());
+            $product = InsuranceProduct::find()->where(['slug' => $productName])->one();
+            if ($product) {
+                $productId = $product->id;
+            }
+        }
+
+        return CompanyProductPayment::getAvailablePaymentMethods($this->company_id, $productId);
+    }
+
+    /**
+     * Check if balance payment is available for this order
+     * @return bool
+     */
+    public function isBalancePaymentAvailable()
+    {
+        $methods = $this->getAvailablePaymentMethods();
+        return in_array(CompanyPayment::PAYMENT_TYPE_BALANCE, $methods);
+    }
+
+    /**
+     * Check if user has sufficient balance for this order
+     * @param int|null $userId
+     * @return bool
+     */
+    public function canPayWithBalance($userId = null)
+    {
+        if (!$this->isBalancePaymentAvailable()) {
+            return false;
+        }
+
+        return User::hasSufficientBalance($this->total_amount, $userId);
     }
 }

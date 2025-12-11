@@ -86,9 +86,9 @@ class PaymentTransaction extends \yii\db\ActiveRecord
             [['sign_timestamp', 'status', 'auto_capture', 'create_time', 'cancel_time', 'perform_time', 'error', 'request', 'response', 'created_at', 'updated_at', 'reason'], 'safe'],
             [['currency'], 'string', 'max' => 3],
             [['merchant_trans_id', 'sign_time', 'status_note'], 'string', 'max' => 255],
-            [['type', ], 'string', 'max' => 50],
-            [['perform_time', ], 'default', 'value' => 0],
-            [['cancel_time', ], 'default', 'value' => 0],
+            [['type',], 'string', 'max' => 50],
+            [['perform_time',], 'default', 'value' => 0],
+            [['cancel_time',], 'default', 'value' => 0],
             [['order_id'], 'exist', 'skipOnError' => true, 'targetClass' => PolicyOrder::className(), 'targetAttribute' => ['order_id' => 'id']],
             [['user_id'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['user_id' => 'id']],
         ];
@@ -187,35 +187,27 @@ class PaymentTransaction extends \yii\db\ActiveRecord
     const PAYMENT_TYPE_UZUM = 'uzum';
     const PAYMENT_TYPE_PAYNET = 'paynet';
 
-    /**
-     * Status Array
-     * @param integer|null $status
-     * @return array|string
-     */
     public static function getPaymentTypeArray($status = null)
     {
         $array = [
-            self::PAYMENT_TYPE_PAYME => Yii::t('slug','Payme'),
-            self::PAYMENT_TYPE_CLICK => Yii::t('slug','Click'),
-//            self::PAYMENT_TYPE_APELSIN => Yii::t('slug','APELSIN'),
-//            self::PAYMENT_TYPE_OSON => Yii::t('slug','OSON'),
-//            self::PAYMENT_TYPE_TEST => Yii::t('slug','TEST'),
-//            self::PAYMENT_TYPE_TEST_1 => Yii::t('slug','TEST'),
+            self::PAYMENT_TYPE_PAYME => Yii::t('slug', 'Payme'),
+            self::PAYMENT_TYPE_CLICK => Yii::t('slug', 'Click'),
+            'balance' => Yii::t('slug', 'Balance'), // NEW: Balance payment
+            //            self::PAYMENT_TYPE_APELSIN => Yii::t('slug','APELSIN'),
+            //            self::PAYMENT_TYPE_OSON => Yii::t('slug','OSON'),
+            //            self::PAYMENT_TYPE_TEST => Yii::t('slug','TEST'),
+            //            self::PAYMENT_TYPE_TEST_1 => Yii::t('slug','TEST'),
         ];
 
         return $status === null ? $array : $array[$status];
     }
 
-    /**
-     * Status Array
-     * @param integer|null $item
-     * @return array|string
-     */
     public static function getPaymentTypeImgSourceList($item = null, $company_id = null)
     {
         $array = [
             self::PAYMENT_TYPE_PAYME => "/payment/payme.png",
             self::PAYMENT_TYPE_CLICK => "/payment/click.png",
+            'balance' => "/payment/balance.png", // NEW: Balance icon
         ];
 
         $array[self::PAYMENT_TYPE_PAYNET] = "/payment/paynet_logo_svg.svg";
@@ -228,21 +220,17 @@ class PaymentTransaction extends \yii\db\ActiveRecord
         return $item === null ? $array : $array[$item];
     }
 
-    /**
-     * Status Array
-     * @param integer|null $item
-     * @return array|string
-     */
     public static function getPaymentTypeImgArray($item = null, $company_id = null)
     {
         $array = [
-            self::PAYMENT_TYPE_PAYME => Html::img('@web'.self::getPaymentTypeImgSourceList(self::PAYMENT_TYPE_PAYME, $company_id), ['class' => 'w-75 payment-type-img']),
-            self::PAYMENT_TYPE_CLICK => Html::img('@web'.self::getPaymentTypeImgSourceList(self::PAYMENT_TYPE_CLICK, $company_id), ['class' => 'w-75 payment-type-img']),
+            self::PAYMENT_TYPE_PAYME => Html::img('@web' . self::getPaymentTypeImgSourceList(self::PAYMENT_TYPE_PAYME, $company_id), ['class' => 'w-75 payment-type-img']),
+            self::PAYMENT_TYPE_CLICK => Html::img('@web' . self::getPaymentTypeImgSourceList(self::PAYMENT_TYPE_CLICK, $company_id), ['class' => 'w-75 payment-type-img']),
+            'balance' => '<i class="bx bx-wallet" style="font-size: 24px;"></i> ' . Yii::t('slug', 'Balance'), // NEW: Balance with icon
         ];
 
         if (!empty($company_id) && $company_id == Company::COMPANY_MY) {
-            $array[self::PAYMENT_TYPE_PAYNET] = Html::img('@web'.self::getPaymentTypeImgSourceList(self::PAYMENT_TYPE_PAYNET, $company_id), ['class' => 'w-100 px-0 payment-type-img']);
-            $array[self::PAYMENT_TYPE_UZUM] = Html::img('@web'.self::getPaymentTypeImgSourceList(self::PAYMENT_TYPE_UZUM, $company_id), ['class' => 'w-100 px-0 payment-type-img']);
+            $array[self::PAYMENT_TYPE_PAYNET] = Html::img('@web' . self::getPaymentTypeImgSourceList(self::PAYMENT_TYPE_PAYNET, $company_id), ['class' => 'w-100 px-0 payment-type-img']);
+            $array[self::PAYMENT_TYPE_UZUM] = Html::img('@web' . self::getPaymentTypeImgSourceList(self::PAYMENT_TYPE_UZUM, $company_id), ['class' => 'w-100 px-0 payment-type-img']);
         }
 
         if ($item && $company_id) {
@@ -289,12 +277,12 @@ class PaymentTransaction extends \yii\db\ActiveRecord
     public static function getPaymentStatusArray($payment = null)
     {
         $array = [
-            self::STATUS_PAYMENT_NOT => Yii::t('slug','Не оплачено'),
-            self::STATUS_PAYMENT_WAIT => Yii::t('slug','Ожидается оплата'),
-            self::STATUS_PAYMENT_PAID => Yii::t('slug','Оплачено'),
-            self::STATUS_PAYMENT_CANCELED => Yii::t('slug','Платеж отменен'),
-            self::STATUS_PAYMENT_CANCELLED_AFTER_COMPLETE => Yii::t('slug','Платеж отменена после завершения'),
-            self::STATUS_PAYMENT_ERROR => Yii::t('slug','PAY_ERROR'),
+            self::STATUS_PAYMENT_NOT => Yii::t('slug', 'Не оплачено'),
+            self::STATUS_PAYMENT_WAIT => Yii::t('slug', 'Ожидается оплата'),
+            self::STATUS_PAYMENT_PAID => Yii::t('slug', 'Оплачено'),
+            self::STATUS_PAYMENT_CANCELED => Yii::t('slug', 'Платеж отменен'),
+            self::STATUS_PAYMENT_CANCELLED_AFTER_COMPLETE => Yii::t('slug', 'Платеж отменена после завершения'),
+            self::STATUS_PAYMENT_ERROR => Yii::t('slug', 'PAY_ERROR'),
         ];
 
         return $payment === null ? $array : $array[$payment];
@@ -322,10 +310,10 @@ class PaymentTransaction extends \yii\db\ActiveRecord
      * Payment Name
      * @return string
      */
-    public static function _getPaymentStatusName($status=self::STATUS_PAYMENT_NOT)
+    public static function _getPaymentStatusName($status = self::STATUS_PAYMENT_NOT)
     {
         $array = [
-//            self::STATUS_PAYMENT_NOT => '<span class="text-bold text-red">' . self::getPaymentStatusArray(self::STATUS_PAYMENT_NOT) . '</span>',
+            //            self::STATUS_PAYMENT_NOT => '<span class="text-bold text-red">' . self::getPaymentStatusArray(self::STATUS_PAYMENT_NOT) . '</span>',
             self::STATUS_PAYMENT_WAIT => '<span class="text-bold text-yellow">' . self::getPaymentStatusArray(self::STATUS_PAYMENT_WAIT) . '</span>',
             self::STATUS_PAYMENT_PAID => '<span class="text-bold text-green">' . self::getPaymentStatusArray(self::STATUS_PAYMENT_PAID) . '</span>',
             self::STATUS_PAYMENT_CANCELED => '<span class="text-bold text-orange">' . self::getPaymentStatusArray(self::STATUS_PAYMENT_CANCELED) . '</span>',
@@ -346,20 +334,20 @@ class PaymentTransaction extends \yii\db\ActiveRecord
     {
         $payment_type_ins = $type;
         switch ($type) {
-            case self::PAYMENT_TYPE_PAYME :
+            case self::PAYMENT_TYPE_PAYME:
                 $payment_type_ins = self::PAYMENT_TYPE_INS_PAYME;
                 break;
-            case self::PAYMENT_TYPE_CLICK :
+            case self::PAYMENT_TYPE_CLICK:
                 $payment_type_ins = self::PAYMENT_TYPE_INS_CLICK;
                 break;
-            case self::PAYMENT_TYPE_APELSIN :
+            case self::PAYMENT_TYPE_APELSIN:
                 $payment_type_ins = self::PAYMENT_TYPE_INS_APELSIN;
                 break;
-            case self::PAYMENT_TYPE_OSON :
+            case self::PAYMENT_TYPE_OSON:
                 $payment_type_ins = self::PAYMENT_TYPE_INS_OSON;
                 break;
-            case self::PAYMENT_TYPE_TEST :
-            case self::PAYMENT_TYPE_TEST_1 :
+            case self::PAYMENT_TYPE_TEST:
+            case self::PAYMENT_TYPE_TEST_1:
                 $payment_type_ins = self::PAYMENT_TYPE_INS_AGENT_ACCOUNT;
         }
         return $payment_type_ins;
@@ -373,20 +361,20 @@ class PaymentTransaction extends \yii\db\ActiveRecord
     {
         $payment_type = $type;
         switch ($type) {
-            case self::PAYMENT_TYPE_INS_PAYME :
+            case self::PAYMENT_TYPE_INS_PAYME:
                 $payment_type = self::PAYMENT_TYPE_PAYME;
                 break;
-            case self::PAYMENT_TYPE_INS_CLICK :
+            case self::PAYMENT_TYPE_INS_CLICK:
                 $payment_type = self::PAYMENT_TYPE_CLICK;
                 break;
-            case self::PAYMENT_TYPE_INS_APELSIN :
+            case self::PAYMENT_TYPE_INS_APELSIN:
                 $payment_type = self::PAYMENT_TYPE_APELSIN;
                 break;
-            case self::PAYMENT_TYPE_INS_OSON :
+            case self::PAYMENT_TYPE_INS_OSON:
                 $payment_type = self::PAYMENT_TYPE_OSON;
                 break;
-            case self::PAYMENT_TYPE_TEST :
-            case self::PAYMENT_TYPE_TEST_1 :
+            case self::PAYMENT_TYPE_TEST:
+            case self::PAYMENT_TYPE_TEST_1:
                 $payment_type = self::PAYMENT_TYPE_INS_AGENT_ACCOUNT;
         }
         return $payment_type;
@@ -415,9 +403,9 @@ class PaymentTransaction extends \yii\db\ActiveRecord
     /**
      * @return bool
      */
-    public function isTransactionCancelable ()
+    public function isTransactionCancelable()
     {
-        if (in_array($this->type,self::cancelableMethods())) {
+        if (in_array($this->type, self::cancelableMethods())) {
             return true;
         }
         return false;
@@ -436,16 +424,17 @@ class PaymentTransaction extends \yii\db\ActiveRecord
     /**
      * @inheritdoc
      */
-    public function afterSave($insert, $changedAttributes) {
+    public function afterSave($insert, $changedAttributes)
+    {
         parent::afterSave($insert, $changedAttributes);
-        if (array_key_exists('status',$changedAttributes)) {
+        if (array_key_exists('status', $changedAttributes)) {
             $this->order->payment_status = $this->status;
             $this->order->payment_type = $this->type;
             if (!$this->order->save()) {
                 $title = "PaymentTransactionOrder not saved";
                 Yii::warning("\n\n\n{$title}");
                 Yii::warning($this->order->errors);
-                _send_error($title,json_encode($this->order->errors, JSON_UNESCAPED_UNICODE));
+                _send_error($title, json_encode($this->order->errors, JSON_UNESCAPED_UNICODE));
             }
         }
         return true;
@@ -456,7 +445,7 @@ class PaymentTransaction extends \yii\db\ActiveRecord
      * @param $type
      * @return string|string[]
      */
-    public static function getPaymentTypeForInvoice($type=null)
+    public static function getPaymentTypeForInvoice($type = null)
     {
         $array = [
             self::PAYMENT_TYPE_CLICK => self::PAYMENT_TYPE_CLICK,
@@ -506,6 +495,4 @@ class PaymentTransaction extends \yii\db\ActiveRecord
 
         return $paymentSystemsList;
     }
-
-
 }
