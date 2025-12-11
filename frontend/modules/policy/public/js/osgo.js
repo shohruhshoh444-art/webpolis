@@ -1097,7 +1097,7 @@ $(function () {
             if (owner_pass_sery && owner_pass_num && owner_birthday) {
                 $('#policyosgodriver-0-pass_sery').val(owner_pass_sery).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                 $('#policyosgodriver-0-pass_num').val(owner_pass_num).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
-                $('#policyosgodriver-0-birthday').val(owner_birthday).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                $('#policyosgodriver-0-birthday').val(owner_birthday).attr('readonly', false).parent('div').removeClass('has-error').find('.help-block').html('');
                 $('#policyosgodriver-0-birthday').trigger('keyup');
             }
         } else {

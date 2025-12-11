@@ -551,7 +551,6 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                                         <?= $form->field($modelItem, "[{$i}]pass_sery", ['options' => ['class' => 'form-group']])->textInput([
                                                                             'type' => 'text',
                                                                             'maxlength' => 2,
-                                                                            'readonly' => !empty($modelItem->pass_sery),
                                                                             'autocomplete' => 'off',
                                                                             'class' => 'field__input form-control latin_letters_no_number on-change-driver-info',
                                                                             'oninput' => 'this.value = this.value.toUpperCase()',
@@ -563,7 +562,6 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                                         <?= $form->field($modelItem, "[{$i}]pass_num", ['options' => ['class' => 'form-group']])->textInput([
                                                                             'type' => 'number',
                                                                             'maxlength' => 7,
-                                                                            'readonly' => !empty($modelItem->pass_num),
                                                                             'autocomplete' => 'off',
                                                                             'class' => 'field__input form-control only_number on-change-driver-info',
                                                                             'oninput' => 'this.value = this.value.toUpperCase()',
@@ -579,7 +577,6 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                                         <?= $form->field($modelItem, "[{$i}]birthday", ['options' => ['class' => 'form-group']])
                                                                             ->textInput(['type' => 'text',
                                                                                 'maxlength' => true,
-                                                                                'readonly' => !empty($modelItem->birthday),
                                                                                 'autocomplete' => 'off',
                                                                                 'class' => 'field__input form-control mask-birthday driver_birthday on-change-driver-info',
                                                                                 'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
