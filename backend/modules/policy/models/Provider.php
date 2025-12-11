@@ -920,6 +920,27 @@ class Provider
         // Agar subject topilgan bo‘lsa — egasining ma'lumotlarini qo‘shish
         if (!empty($subject)) {
 
+            if (empty($subject['birthday']) && !empty($subject['pinfl_inn']) && $subject['subject_type'] == PolicyOsgo::LEGAL_TYPE_FIZ) {
+
+                $newBirthday = _getBirthdayFromPinfl($subject['pinfl_inn']);
+
+                if (!empty($newBirthday)) {
+                    $subject['birthday'] = $newBirthday;
+
+                    // 2. data_subject jadvalini yangilash
+                    \Yii::$app->db->createCommand()
+                        ->update(
+                            'data_subject',
+                            ['birthday' => $newBirthday],
+                            ['id' => $subject['id']] // 'id' maydoni bo'yicha yangilash
+                        )
+                        ->execute();
+                } else {
+                    // Agar sana noto'g'ri bo'lsa, yangilashni o'tkazib yuboramiz
+                    \Yii::warning("PINFL dan sana olib bo'lmadi yoki sana noto'g'ri: {$subject['pinfl_inn']}", 'birthday_sync');
+                }
+            }
+
             if ((empty($subject['address']) || empty($subject['org_name'])) && !empty($subject['pinfl_inn'])) {
                 $didox_data = self::_getDidoxTinData(trim($subject['pinfl_inn']));
                 if (!empty($didox_data['address']) || !empty($didox_data['fullName'])) {
@@ -947,7 +968,7 @@ class Provider
             $response['PASSPORT_SERIES']   = $subject['pass_sery'] ?? null;
             $response['PASSPORT_NUMBER']   = $subject['pass_num'] ?? null;
             $response['PASSPORT_ISSUED_BY']= $subject['pass_issued_by'] ?? null;
-            $response['BIRTHDAY'] = date("d.m.Y", strtotime($subject['birthday']));
+            $response['BIRTHDAY'] = !empty($subject['birthday']) ? date("d.m.Y", strtotime($subject['birthday'])) : null;
             $response['ADDRESS']           = $subject['address'] ?? null;
             $response['REGION_ID']         = $subject['region_id'] ?? null;
             $response['DISTRICT_ID']       = $subject['district_id'] ?? null;

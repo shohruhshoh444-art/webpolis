@@ -164,18 +164,44 @@ if (!function_exists('_response_out')) {
 if (!function_exists('_getBirthdayFromPinfl')) {
 
     /**
-     * @param $pinfl
-     * @return string
+     * PINFL dan tug'ilgan sanani chiqaradi va uning mavjudligini tekshiradi.
+     * @param string $pinfl 14 xonali PINFL
+     * @return string|null Agar sana to'g'ri bo'lsa DD.MM.YYYY, aks holda NULL.
      */
     function _getBirthdayFromPinfl($pinfl)
     {
-        $asr = [['3', '4'], ['5', '6']];
+        // PINFL uzunligi 14 xona ekanligini tekshirish
+        if (strlen($pinfl) !== 14 || !is_numeric($pinfl)) {
+            return null;
+        }
+
         $chars = str_split($pinfl);
         $year_prefix = '20';
-        if (in_array($chars[0], $asr[0])) {
+
+        // Asrni aniqlash
+        // 1, 2 = 18xx (Eski), 3, 4 = 19xx (Hozirgi kattalar), 5, 6 = 20xx (Bolalar/Yoshlar)
+        // 3/4 = 19xx, 5/6 = 20xx
+        if (in_array($chars[0], ['3', '4'])) {
             $year_prefix = '19';
+        } elseif (in_array($chars[0], ['1', '2'])) {
+            $year_prefix = '18'; // Agar 18xx larni qo'shsangiz
         }
-        return $chars[1] . $chars[2] . '.' . $chars[3] . $chars[4] . '.' . $year_prefix . $chars[5] . $chars[6];
+
+        // Sananing qismlarini ajratish
+        $day = $chars[1] . $chars[2];
+        $month = $chars[3] . $chars[4];
+        $year = $year_prefix . $chars[5] . $chars[6];
+
+        // --- ASOSIY TEKSHIRUV: Sananing haqiqatdan ham mavjudligini tekshirish ---
+        // checkdate(oy, kun, yil) funksiyasidan foydalanamiz
+        if (!checkdate($month, $day, $year)) {
+            // Agar sana mavjud bo'lmasa (masalan, 30-fevral, yoki noto'g'ri oy)
+            \Yii::warning("PINFL $pinfl dan olingan sana $day.$month.$year noto'g'ri (checkdate failed).", 'pinfl_parser');
+            return null;
+        }
+
+        // Agar sana to'g'ri bo'lsa, formatlangan stringni qaytaramiz
+        return "$day.$month.$year";
     }
 }
 
