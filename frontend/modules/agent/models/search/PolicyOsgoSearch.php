@@ -61,9 +61,9 @@ class PolicyOsgoSearch extends PolicyOsgo
             $query->andWhere(['!=', 'policy_osgo.status', self::STATUS_DELETED]);
         }
         // add conditions that should always apply here
-//        $query->joinWith(['policyOrder' => function ($q) {
-//            return $q->andWhere(['payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
-//        }]);
+        $query->joinWith(['policyOrder' => function ($q) {
+            return $q->andWhere(['payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
+        }]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
