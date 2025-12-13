@@ -113,14 +113,31 @@ class PaymentController extends Controller
                         case PaymentTransaction::PAYMENT_TYPE_CLICK:
                             $paymentService = new ClickMerchantApi();
 
+                            $merchantID = null;
+                            $merchantUserID = null;
+                            $serviceID = null;
+                            $secretKey = null;
+                            if ($model instanceof \backend\modules\policy\models\PolicyTravel ||
+                                ($model instanceof \backend\modules\policy\models\PolicyOsgo && !empty($model->product_type) && $model->product_type == \backend\modules\policy\models\PolicyOsgo::PRODUCT_TYPE_GAZ))
+                            {
+                                $companyPayment = \backend\modules\policy\models\CompanyPayment::findOne(['company_id' => \backend\modules\policy\models\Company::COMPANY_KS,'type' => \backend\modules\policy\models\CompanyPayment::PAYMENT_TYPE_CLICK]);
+                                if (!empty($companyPayment) && !empty($companyPayment->merchant_id))
+                                {
+                                    $merchantID = $companyPayment->merchant_id;
+                                    $merchantUserID = $companyPayment->merchant_user_id;
+                                    $serviceID = $companyPayment->service_id;
+                                    $secretKey = $companyPayment->secret_key;
+                                }
+                            }
+
                             $content = [
                                 'amount' => $model->policyOrder->totalAmountPolicy,
                                 'merchant_trans_id' => $model->ins_anketa_id,
                                 'phone_number' => (clear_phone_full($model->app_phone)),
-                                'merchant_user_id' => !empty($model->company->companyPaymentClick->merchant_user_id) ? $model->company->companyPaymentClick->merchant_user_id : null,
-                                'merchant_id' => !empty($model->company->companyPaymentClick->merchant_id) ? $model->company->companyPaymentClick->merchant_id : null,
-                                'service_id' => !empty($model->company->companyPaymentClick->service_id) ? $model->company->companyPaymentClick->service_id : null,
-                                'secret_key' => !empty($model->company->companyPaymentClick->secret_key) ? $model->company->companyPaymentClick->secret_key : null,
+                                'merchant_user_id' => !empty($model->company->companyPaymentClick->merchant_user_id) ? $model->company->companyPaymentClick->merchant_user_id : $merchantUserID,
+                                'merchant_id' => !empty($model->company->companyPaymentClick->merchant_id) ? $model->company->companyPaymentClick->merchant_id : $merchantID,
+                                'service_id' => !empty($model->company->companyPaymentClick->service_id) ? $model->company->companyPaymentClick->service_id : $serviceID,
+                                'secret_key' => !empty($model->company->companyPaymentClick->secret_key) ? $model->company->companyPaymentClick->secret_key : $secretKey,
                             ];
                             $result = $paymentService->generateInvoice($content);
                             if ($result) {
@@ -134,12 +151,25 @@ class PaymentController extends Controller
 
                             $paymentModel = new PaycomSubscribeForm();
 
+                            $merchantID = null;
+                            $merchantKey = null;
+                            if ($model instanceof \backend\modules\policy\models\PolicyTravel ||
+                                ($model instanceof \backend\modules\policy\models\PolicyOsgo && !empty($model->product_type) && $model->product_type == \backend\modules\policy\models\PolicyOsgo::PRODUCT_TYPE_GAZ))
+                            {
+                                $companyPayment = \backend\modules\policy\models\CompanyPayment::findOne(['company_id' => \backend\modules\policy\models\Company::COMPANY_KS,'type' => \backend\modules\policy\models\CompanyPayment::PAYMENT_TYPE_PAYME]);
+                                if (!empty($companyPayment) && !empty($companyPayment->merchant_id))
+                                {
+                                    $merchantID = $companyPayment->merchant_id;
+                                    $merchantKey = $companyPayment->key;
+                                }
+                            }
+
                             $content = [
                                 'amount' => $model->policyOrder->totalAmountPolicy,
                                 'merchant_trans_id' => $model->ins_anketa_id,
                                 'phone_number' => (clear_phone_full($model->app_phone)),
-                                'merchant_id' => !empty($model->company->companyPaymentPayme->merchant_id) ? $model->company->companyPaymentPayme->merchant_id : null,
-                                'key' => !empty($model->company->companyPaymentPayme->key) ? $model->company->companyPaymentPayme->key : null,
+                                'merchant_id' => !empty($model->company->companyPaymentPayme->merchant_id) ? $model->company->companyPaymentPayme->merchant_id : $merchantID,
+                                'key' => !empty($model->company->companyPaymentPayme->key) ? $model->company->companyPaymentPayme->key : $merchantKey,
                             ];
 
                             if ($paymentModel->receiptsCreate($content)) {

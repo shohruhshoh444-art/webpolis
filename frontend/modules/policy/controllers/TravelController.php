@@ -9,6 +9,7 @@ use backend\modules\policy\models\PolicyTravelParentTraveller;
 use backend\modules\policy\models\PolicyTravelProgram;
 use backend\modules\policy\models\PolicyTravelToCountry;
 use backend\modules\policy\models\PolicyTravelTraveller;
+use backend\modules\policy\models\Provider;
 use backend\modules\telegram\models\BotUser;
 use common\base\Model;
 use common\models\Settings;
@@ -17,11 +18,9 @@ use Yii;
 use yii\base\BaseObject;
 use yii\db\Expression;
 use yii\helpers\ArrayHelper;
-use yii\web\BadRequestHttpException;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
-use yii\web\Response;
 
 /**
  * TravelController implements the CRUD actions for PolicyTravel model.
@@ -67,10 +66,7 @@ class TravelController extends Controller
         return parent::beforeAction($action);
     }
 
-    public function actionIndex()
-    {
-        return $this->redirect('/policy/travel/calculate');
-    }
+
     /**
      * Creates a new PolicyTravel model.
      * If creation is successful, the browser will be redirected to the 'view' page.
@@ -80,7 +76,7 @@ class TravelController extends Controller
     {
         $model = new PolicyTravel(['scenario' => PolicyTravel::SCENARIO_SITE_STEP_CALC]);
         $model->_loadDefaultValues();
-        $modelTravellers = [new PolicyTravelTraveller(['scenario' => PolicyTravelTraveller::SCENARIO_SITE_STEP_CALC])];
+        $modelTravellers = [new PolicyTravelTraveller(['scenario' => PolicyTravelTraveller::SCENARIO_SITE_STEP_CALC,'is_parent' => false])];
         $modelParentTravellers = [new PolicyTravelParentTraveller(['scenario' => PolicyTravelParentTraveller::SCENARIO_SITE_STEP_CALC,'is_parent' => true])];
 
         if (!empty(Yii::$app->session->get('source_id'))) {
@@ -95,6 +91,7 @@ class TravelController extends Controller
             }
             $model->bot_user_id = Yii::$app->session->get('b_u_id');
         }
+
         $modelPage = $this->findPage('travel_calc');
 
         $session = Yii::$app->session;
@@ -155,6 +152,8 @@ class TravelController extends Controller
         }
 
         if (Yii::$app->request->isAjax && $model->load(Yii::$app->request->post())) {
+            Yii::warning($model->scenario);
+            Yii::warning($model->attributes);
             $covid = false;
             if (isset(Yii::$app->request->post()['PolicyTravel']['covid_has'])) {
                 $covid = Yii::$app->request->post()['PolicyTravel']['covid_has'];
@@ -182,10 +181,18 @@ class TravelController extends Controller
                 $model->setEndDate();
             }
 
-            $modelParentTravellers = Model::createMultiple(PolicyTravelParentTraveller::class,[],PolicyTravelParentTraveller::SCENARIO_SITE_STEP_CALC);
-            $modelTravellers = Model::createMultiple(PolicyTravelTraveller::class,[],PolicyTravelTraveller::SCENARIO_SITE_STEP_CALC);
-            Model::loadMultiple($modelParentTravellers, Yii::$app->request->post());
+            if (!$model->isNewRecord)
+            {
+                $oldIDs = ArrayHelper::map($modelTravellers, 'id', 'id');
+                $parentOldIDs = ArrayHelper::map($modelParentTravellers, 'id', 'id');
+                $modelTravellers = Model::createMultiple(PolicyTravelTraveller::class,$modelTravellers,PolicyTravelTraveller::SCENARIO_SITE_STEP_CALC);
+                $modelParentTravellers = Model::createMultiple(PolicyTravelParentTraveller::class,$modelParentTravellers,PolicyTravelParentTraveller::SCENARIO_SITE_STEP_CALC);
+            }else{
+                $modelParentTravellers = Model::createMultiple(PolicyTravelParentTraveller::class,[],PolicyTravelParentTraveller::SCENARIO_SITE_STEP_CALC);
+                $modelTravellers = Model::createMultiple(PolicyTravelTraveller::class,[],PolicyTravelTraveller::SCENARIO_SITE_STEP_CALC);
+            }
             Model::loadMultiple($modelTravellers, Yii::$app->request->post());
+            Model::loadMultiple($modelParentTravellers, Yii::$app->request->post());
 
             $tmp_array =[];
             if (!empty($modelParentTravellers)) {
@@ -228,10 +235,16 @@ class TravelController extends Controller
                     ];
 
                     if (!$model->isNewRecord) {
-                        $oldIDs = ArrayHelper::map($modelTravellers, 'id', 'id');
-                        $parentOldIDs = ArrayHelper::map($modelParentTravellers, 'id', 'id');
-                        $modelTravellers = Model::createMultiple(PolicyTravelTraveller::class, $modelTravellers,PolicyTravelTraveller::SCENARIO_SITE_STEP_CALC);
-                        $modelParentTravellers = Model::createMultiple(PolicyTravelParentTraveller::class,[],PolicyTravelParentTraveller::SCENARIO_SITE_STEP_CALC);
+                        if (empty($parentOldIDs))
+                        {
+                            $parentOldIDs = [];
+                        }
+                        if (empty($oldIDs))
+                        {
+                            $oldIDs = [];
+                        }
+                        $modelTravellers = Model::createMultiple(PolicyTravelTraveller::class, $modelTravellers);
+                        $modelParentTravellers = Model::createMultiple(PolicyTravelParentTraveller::class,$modelParentTravellers,PolicyTravelParentTraveller::SCENARIO_SITE_STEP_CALC);
                         Model::loadMultiple($modelTravellers, Yii::$app->request->post());
                         Model::loadMultiple($modelParentTravellers, Yii::$app->request->post());
                         if (!empty($modelParentTravellers) && count($modelParentTravellers) > 0)
@@ -275,7 +288,6 @@ class TravelController extends Controller
                                 $model->app_pass_sery = !empty($modelTravellers[0]->pass_sery) ? $modelTravellers[0]->pass_sery : $model->app_pass_sery;
                                 $model->app_pass_num = !empty($modelTravellers[0]->pass_num) ? $modelTravellers[0]->pass_num : $model->app_pass_num;
                                 $model->app_pinfl = !empty($modelTravellers[0]->pinfl) ? $modelTravellers[0]->pinfl : $model->app_pinfl;
-                                $model->app_address = !empty($modelTravellers[0]->address) ? $modelTravellers[0]->address : $model->app_address;
                                 $model->app_birthday = !empty($modelTravellers[0]->birthday) ? date('Y-m-d', strtotime($modelTravellers[0]->birthday)) : $model->app_birthday;
                             }
                             $model->app_name = mb_strtoupper($model->app_name);
@@ -292,12 +304,7 @@ class TravelController extends Controller
                                 }
                                 $count_traveller = 0;
                                 if ($flag) {
-                                    if (!empty($h))
-                                    {
-                                        PolicyTravelTraveller::deleteAll(['policy_travel_id' => $model->id]);
-                                    }
                                     foreach ($modelTravellers as $index => $modelItem) {
-                                        /** @var $modelItem PolicyTravelTraveller */
                                         if ($count_traveller==6) {
                                             break;
                                         }
@@ -306,8 +313,9 @@ class TravelController extends Controller
                                         $modelItem->birthday = date('Y-m-d', strtotime($modelItem->birthday));
                                         if (!($flag = $modelItem->save(false))) {
                                             $transaction->rollBack();
-                                            $session->addFlash('error', $modelItem->errors);
                                             break;
+                                        } else {
+                                            $session->addFlash('error', $modelItem->errors);
                                         }
                                         $count_traveller++;
                                     }
@@ -366,40 +374,11 @@ class TravelController extends Controller
                     } else {
                         $session->addFlash('error', $model->errors);
                     }
-                }else{
-                    Yii::warning($model->errors);
                 }
             }
             if (is_null($model->program_id)) {
                 $model->_ins_amount = 0;
             }
-
-            if (!empty($model->app_birthday)) {
-                $model->app_birthday = date('d.m.Y', strtotime($model->app_birthday));
-            }
-
-            $cur_date = date('d.m.Y');
-            if (!empty($model->start_date) && (strtotime($model->start_date) < strtotime($cur_date))) {
-                $model->start_date = $cur_date;
-                $model->setEndDate();
-                $model->start_date = date('d.m.Y', strtotime($model->start_date));
-                $model->end_date = date('d.m.Y', strtotime($model->end_date));
-            }
-            if (!empty($model->start_date)) {
-                $model->start_date = date('d.m.Y', strtotime($model->start_date));
-                $model->setEndDate();
-                $model->end_date = date('d.m.Y', strtotime($model->end_date));
-            }
-
-            if (!empty($modelTravellers)) {
-                foreach ($modelTravellers as $key => $modelItem) {
-                    if (!empty($modelItem->birthday)) {
-                        $modelItem->birthday = date('d.m.Y', strtotime($modelItem->birthday));
-                    }
-                    $modelTravellers[$key] = $modelItem;
-                }
-            }
-
             return $this->renderAjax('calculate', [
                 'model' => $model,
                 'modelPage' => $modelPage,
@@ -461,20 +440,6 @@ class TravelController extends Controller
         if (!empty($model->app_birthday)) {
             $model->app_birthday = date('d.m.Y', strtotime($model->app_birthday));
         }
-
-        $cur_date = date('d.m.Y');
-        if (!empty($model->start_date) && (strtotime($model->start_date) < strtotime($cur_date))) {
-            $model->start_date = $cur_date;
-            $model->setEndDate();
-            $model->start_date = date('d.m.Y', strtotime($model->start_date));
-            $model->end_date = date('d.m.Y', strtotime($model->end_date));
-        }
-        if (!empty($model->start_date)) {
-            $model->start_date = date('d.m.Y', strtotime($model->start_date));
-            $model->setEndDate();
-            $model->end_date = date('d.m.Y', strtotime($model->end_date));
-        }
-
         if (!empty($modelTravellers)) {
             foreach ($modelTravellers as $key => $modelItem) {
                 if (!empty($modelItem->birthday)) {
@@ -783,7 +748,7 @@ class TravelController extends Controller
                 'pass_number' => mb_strtoupper($post['pass_number']),
                 'driver_id' => (!is_null($post['driver_id']) && $post['driver_id'] != '') ? $post['driver_id'] : null,
             ];
-            $out = PolicyTravel::_getPassBirthdayData($items);
+            $out = Provider::_getPassBirthdayDataKSV2($items);
 
             $session = Yii::$app->session;
             if (!$session->isActive) $session->open();
@@ -899,31 +864,4 @@ class TravelController extends Controller
         return null;
     }
 
-
-    /**
-     * @throws BadRequestHttpException
-     */
-    public function actionCalculatePrice(): array
-    {
-        $response = [
-            'status' => false,
-            'prem' => 0
-        ];
-        Yii::$app->response->format = Response::FORMAT_JSON;
-        $model = new PolicyTravel();
-        if (Yii::$app->request->isAjax && Yii::$app->request->isPost && $model->load(Yii::$app->request->post(),''))
-        {
-            $postData = post();
-            $model->_traveller_birthday = !empty($postData['_traveller_birthday'])
-                ? array_filter($postData['_traveller_birthday']) : null;
-            $model->_travelCountries = $postData['countries'];
-            $price = $model->calculateFullPrice();
-            $response['prem'] = !empty($price['prem']) ? $price['prem'] : 0;
-            if ($response['prem'] > 0)
-            {
-                $response['status'] = true;
-            }
-        }
-        return $response;
-    }
 }

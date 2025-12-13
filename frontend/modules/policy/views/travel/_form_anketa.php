@@ -21,9 +21,6 @@ use yii\widgets\Pjax;
                 ]
     ]); ?>
 
-<?php if (is_mobile_app()):?>
-    <div class="help-block-hint fs-1-self fw-900 text-center my-3 primary-title-color"><?= $this->title ?></div>
-<?php endif;?>
     <div class="row row__def">
         <div class="contact-us-page__left col-xl-8">
 
@@ -52,7 +49,7 @@ use yii\widgets\Pjax;
                                 ['label' => $label]),
                         ])->label() ?>
                     </div>
-                    <div class="field  modal__field modal__field-col ms-1">
+                    <div class="field  modal__field modal__field-col ml-1">
                         <?php $label = $model->getAttributeLabel('app_surname');?>
                         <?= $form->field($model, 'app_surname',['options' => ['class' => 'form-group']])->textInput([
                             'maxlength' => true,
@@ -77,7 +74,7 @@ use yii\widgets\Pjax;
                                     ['label' => $label])
                             ])->label() ?>
                     </div>
-                    <div class="field  modal__field modal__field-col ms-1">
+                    <div class="field  modal__field modal__field-col ml-1">
                         <?php $label = $model->getAttributeLabel('app_pass_sery');?>
                         <?= $form->field($model, 'app_pass_sery',['options' => ['class' => 'form-group']])->textInput([
                             'maxlength' => 2,
@@ -86,7 +83,7 @@ use yii\widgets\Pjax;
                             'placeholder' => Yii::t('policy','FA'),
                         ])->label() ?>
                     </div>
-                    <div class="field  modal__field modal__field-col ms-1">
+                    <div class="field  modal__field modal__field-col ml-1">
                         <?php $label = $model->getAttributeLabel('app_pass_num');?>
                         <?= $form->field($model, 'app_pass_num',['options' => ['class' => 'form-group']])->textInput([
                             'maxlength' => 9,
@@ -107,7 +104,7 @@ use yii\widgets\Pjax;
                                 'placeholder' => Yii::t('policy','{label}ни киритинг',['label' => $label])
                             ])->label() ?>
                     </div>
-                    <div class="field  modal__field modal__field-col ms-1">
+                    <div class="field  modal__field modal__field-col ml-1">
                         <?php $label = $model->getAttributeLabel('app_phone');?>
                         <?= $form->field($model, 'app_phone',['options' => ['class' => 'form-group']])->textInput([
                             'type' => 'tel',
@@ -117,7 +114,7 @@ use yii\widgets\Pjax;
                                 ['label' => $label]),
                         ])->label() ?>
                     </div>
-                    <div class="field  modal__field modal__field-col ms-1">
+                    <div class="field  modal__field modal__field-col ml-1">
                         <?php $label = $model->getAttributeLabel('app_email');?>
                         <?= $form->field($model, 'app_email',['options' => ['class' => 'form-group']])->textInput([
                             'type' => 'email',
@@ -176,7 +173,7 @@ use yii\widgets\Pjax;
                                         ['label' => $label]),
                                 ])->label() ?>
                             </div>
-                            <div class="field  modal__field modal__field-col ms-1">
+                            <div class="field  modal__field modal__field-col ml-1">
                                 <?php $label = $modelTraveller->getAttributeLabel('surname');?>
                                 <?= $form->field($modelTraveller, "[{$i}]surname",['options' => ['class' => 'form-group']])->textInput([
                                     'maxlength' => true,
@@ -200,7 +197,7 @@ use yii\widgets\Pjax;
                                             ['label' => $label])
                                     ])->label() ?>
                             </div>
-                            <div class="field  modal__field modal__field-col  ms-1">
+                            <div class="field  modal__field modal__field-col  ml-1">
                                 <?php $label = $modelTraveller->getAttributeLabel('pass_sery');?>
                                 <?= $form->field($modelTraveller, "[{$i}]pass_sery",['options' => ['class' => 'form-group']])->textInput([
                                     'maxlength' => 2,
@@ -209,7 +206,7 @@ use yii\widgets\Pjax;
                                     'placeholder' => Yii::t('policy','FA'),
                                 ])->label() ?>
                             </div>
-                            <div class="field  modal__field modal__field-col ms-1">
+                            <div class="field  modal__field modal__field-col ml-1">
                                 <?php $label = $modelTraveller->getAttributeLabel('pass_num');?>
                                 <?= $form->field($modelTraveller, "[{$i}]pass_num",['options' => ['class' => 'form-group']])->textInput([
                                     'maxlength' => 9,
