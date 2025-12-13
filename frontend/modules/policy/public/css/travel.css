@@ -12,11 +12,13 @@
     width: 100% !important;
 }
 
-.pretty input:checked ~ .state.p-warning-o label:before, .pretty.p-toggle .state.p-warning-o label:before {
+.pretty input:checked~.state.p-warning-o label:before,
+.pretty.p-toggle .state.p-warning-o label:before {
     border-color: var(--bs-primary) !important;
 }
 
-.pretty input:checked ~ .state.p-warning-o label:after, .pretty.p-toggle .state.p-warning-o label:after {
+.pretty input:checked~.state.p-warning-o label:after,
+.pretty.p-toggle .state.p-warning-o label:after {
     background-color: var(--bs-primary) !important;
 }
 

@@ -4,6 +4,7 @@ namespace backend\modules\policy\models;
 
 use backend\models\page\SourceCounter;
 use backend\modules\handbook\models\InsAgent;
+use backend\modules\policy\models\Company;
 use backend\modules\telegram\models\BotUser;
 use common\components\behaviors\AuthorBehavior;
 use common\library\payment\models\PaymentTransaction;
@@ -207,7 +208,7 @@ class PolicyTravel extends ActiveRecord
                     return $('#policy-travel-is_family').val() == 0;
                 }"
             ],
-            [['start_date', 'end_date', 'app_birthday', 'uuid_ins'], 'safe'],
+            [['start_date', 'end_date', 'app_birthday', 'uuid_ins', 'company_id'], 'safe'],
             [['start_date', ], 'date', 'format' => 'dd.MM.yyyy', 'min' => $begin_Date, 'tooSmall' => Yii::t('policy', 'Дата начала страхования не соответствует требованиям')],
             [['end_date', ], 'date', 'format' => 'dd.MM.yyyy', 'min' => date('d.m.Y',strtotime($this->start_date)), 'tooSmall' => Yii::t('policy', 'Дата окончания страхования должна быть равна или позже даты начала страхования')],
             [
@@ -837,10 +838,9 @@ class PolicyTravel extends ActiveRecord
      * @return bool
      * @throws BadRequestHttpException
      */
-    public function saveInsAnketa()
+    public function saveInsAnketa($user_id = self::INS_USER_ID_TRAVEL_ONLINE_STTE)
     {
-        $company = Company::findOne(Company::COMPANY_KS);
-        if (empty($this->ins_policy_id) && empty($this->ins_anketa_id) && empty($this->policy_number) && !empty($company)) {
+        if (empty($this->ins_policy_id) && empty($this->ins_anketa_id) && empty($this->policy_number)) {
             $insured = null;
             if (!empty($this->policyTravelTravellers)) {
                 foreach ($this->policyTravelTravellers as $traveller) {
@@ -908,20 +908,36 @@ class PolicyTravel extends ActiveRecord
                 'countries' => $countries,
                 'insured' => $insured,
             ];
-            $handBookService = new HandBookIns();
-            $handBookService->setBaseUrl(EBASE_URL_INS_V2);
-            $handBookService->setLogin($company->login);
-            $handBookService->setPassword($company->password);
-            $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
-            $handBookService->setMethod(HandBookIns::METHOD_POST_TRAVEL_SAVE);
 
+            $handBookService = new HandBookIns();
+            $handBookService->setBaseUrl(EBASE_URL_INS_V1);
+            $handBookService->setBearer(EBASE_URL_INS_V1_TOKEN);
+            $handBookService->setMethod(HandBookIns::METHOD_POST_TRAVEL_SAVE);
+            $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+
+            if (!empty($this->ins_agent_id) && (!empty(Settings::getValueByKey(Settings::KEY_REFERRAL_AGENT)))) {
+                $insAgentModel = InsAgent::findOne(['id' => $this->ins_agent_id]);
+                if (!empty($insAgentModel->token)) {
+                    $handBookService->setBearer(trim($insAgentModel->token));
+                }
+            }
             if (!empty($data)) {
                 $handBookService->setParams($data);
+//                dd($handBookService);
                 $data = $handBookService->sendRequestIns();
-                if (!empty($data['anketa_id']) && is_numeric($data['anketa_id'])) {
+                if (!empty($data['result']) && !empty($data['result_message']) && ($data['result_message'] == 'Authorization incorrect')) {
+                    $this->ins_agent_id = 63;
+                    $insAgentModel = InsAgent::findOne(['id' => $this->ins_agent_id]);
+                    if (!empty($insAgentModel->token)) {
+                        $handBookService->setBearer(trim($insAgentModel->token));
+                    } else {
+                        $handBookService->setBearer(null);
+                    }
+                    $data = $handBookService->sendRequestIns();
+                }
+                if (!empty($data['anketa_id'])) {
                     $response = $data;
                     $this->ins_anketa_id = $response['anketa_id'] ?: null;
-                    $this->ins_log = json_encode($data);
                     $this->uuid_ins = $response['uuid'] ?: null;
                     $this->amount_usd = !empty($response['premium_usd']) ? floatval($response['premium_usd']) : 0;
                     $this->amount_uzs = !empty($response['premium_uzs']) ? floatval($response['premium_uzs']) : 0;
@@ -1051,6 +1067,9 @@ class PolicyTravel extends ActiveRecord
      */
     public function beforeSave($insert)
     {
+        if (empty($this->company_id)) {
+            $this->company_id = Company::COMPANY_KS;
+        }
         return parent::beforeSave($insert);
     }
 

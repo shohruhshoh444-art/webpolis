@@ -41,7 +41,7 @@ if (!empty($modelPage->meta_description))
 
 <section class="calculator-policy">
     <div class="policy-osgo-create">
-        <div class="container px-0">
+        <div class="container">
             <div class="flex-center-block contact-us-page__container my-3">
                 <?= $this->render('_form_calc', [
                     'model' => $model,

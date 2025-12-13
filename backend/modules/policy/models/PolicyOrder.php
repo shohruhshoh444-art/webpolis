@@ -362,12 +362,26 @@ class PolicyOrder extends \yii\db\ActiveRecord
         $id_model = _model_decrypt($h);
         $model->refresh();
 
+        $merchantID = null;
+        $merchantKey = null;
+        if ($id_model['formName'] == "PolicyTravel" ||
+            ($id_model['formName'] == "PolicyOsgo" && !empty($model->product_type) && $model->product_type == PolicyOsgo::PRODUCT_TYPE_GAZ))
+        {
+            $companyPayment = CompanyPayment::findOne(['company_id' => Company::COMPANY_KS,'type' => CompanyPayment::PAYMENT_TYPE_PAYME]);
+            if (!empty($companyPayment) && !empty($companyPayment->merchant_id))
+            {
+                $merchantID = $companyPayment->merchant_id;
+                $merchantKey = $companyPayment->key;
+            }
+        }
+
         $params = [
             'order_id' => (!empty($id_model['formName'])) ? $model->ins_anketa_id : $model->policyOrder->id,
             'contract_id' => (!empty($id_model['formName'])) ? $model->ins_policy_id : $model->policyOrder->id,
             'product_name' => $model->policyOrder->productName,
             'amount' => $model->policyOrder->totalAmountPolicy * 100,
-            'merchant_id' => !empty($model->company->companyPaymentPayme->merchant_id) ? $model->company->companyPaymentPayme->merchant_id : null,
+            'merchant_id' => !empty($model->company->companyPaymentPayme->merchant_id) ? $model->company->companyPaymentPayme->merchant_id : $merchantID,
+            'key' => !empty($model->company->companyPaymentPayme->key) ? $model->company->companyPaymentPayme->key : $merchantKey,
             'h' => $h,
             'osgo' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? 'osgo' : null,
             'company_id' => $model->company_id,
@@ -411,7 +425,9 @@ class PolicyOrder extends \yii\db\ActiveRecord
         }
         $merchantID = null;
         $merchantUserID = null;
-        if ($id_model['formName'] == "PolicyTravel")
+        // Fallback for Travel and GAS products to use KS company credentials
+        if ($id_model['formName'] == "PolicyTravel" || 
+            ($id_model['formName'] == "PolicyOsgo" && !empty($model->product_type) && $model->product_type == PolicyOsgo::PRODUCT_TYPE_GAZ))
         {
             $companyPayment = CompanyPayment::findOne(['company_id' => Company::COMPANY_KS,'type' => CompanyPayment::PAYMENT_TYPE_CLICK]);
             if (!empty($companyPayment) && !empty($companyPayment->merchant_id))
