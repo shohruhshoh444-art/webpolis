@@ -180,7 +180,15 @@ $gridColumns = [
             return null;
         },
     ],
-    'amount_uzs',
+    [
+        'attribute' => 'amount_uzs',
+        'value' => function (PolicyOsgo $model) {
+            if (!empty($model->amount_uzs)) {
+                return intval($model->amount_uzs);
+            }
+            return null;
+        },
+    ],
     [
         'attribute' => 'discount_id',
         'label' => Yii::t('policy', 'Imtiyoz'),
@@ -197,7 +205,7 @@ $gridColumns = [
         'value' => function (PolicyOsgo $model) {
             $order = $model->policyOrder;
             if (!empty($order)) {
-                return $order->agent_percent . '%';
+                return $order->agent_percent;
             }
             return null;
         },
@@ -211,7 +219,7 @@ $gridColumns = [
                 $percent = $order->agent_percent;
                 $order_amount = $order->total_amount;
                 $agent_earning = ($percent / 100) * $order_amount;
-                return $agent_earning . ' UZS';
+                return $agent_earning;
             }
             return null;
         },
