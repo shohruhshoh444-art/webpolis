@@ -412,18 +412,17 @@ class CheckInsController extends Controller
         // GET TRAVEL_COUNTRIES
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
         $handBookService->setMethod(HandBookIns::METHOD_GET_TRAVEL_COUNTRIES);
-        $handBookService->setLanguage($this->lang);
+        $handBookService->setLanguage('uz');
 
         $data = $handBookService->sendRequestIns();
         if (!empty($data) && is_array($data) && (empty($data['error']) || empty($data['result']))) {
-            $name_field = 'name';
-            $name_field .= '_'.$this->lang;
+            $name_field = 'name_uz';
             $counter = 0;
             foreach ($data as $key_r => $dataItem) {
                 $dataItem = array_change_key_case($dataItem,CASE_UPPER);
                 if (isset($dataItem['ID']) && !is_null($dataItem['ID'])) {
                     $suffix = ', SCHENGEN';
-                    switch ($this->lang) {
+                    switch ('uz') {
                         case 'uz' : $suffix = ', SHENGEN';
                             break;
                         case 'ru' : $suffix = ', ШЕНГЕН';
