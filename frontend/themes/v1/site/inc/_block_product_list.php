@@ -35,17 +35,17 @@ $groupList = InsuranceProduct::find()
     ->asArray()
     ->all();
 
+$titles = [
+    'auto' => Yii::t('frontend', 'Avto'),
+    'health' => Yii::t('frontend', 'Salomatlik'),
+    'travel' => Yii::t('frontend', 'Sayohat'),
+    'property' => Yii::t('frontend', 'Mulk'),
+];
+
 $groups = [];
+
 foreach ($groupList as $g) {
     $group_by = $g['group_by'];
-
-    $titles = [
-        'auto' => Yii::t('frontend', 'Avto'),
-        'health' => Yii::t('frontend', 'Salomatlik'),
-        'travel' => Yii::t('frontend', 'Sayohat'),
-        'property' => Yii::t('frontend', 'Mulk'),
-    ];
-
     $title = $titles[$group_by] ?? ucfirst($group_by);
 
     $products = InsuranceProduct::find()
@@ -60,6 +60,16 @@ foreach ($groupList as $g) {
         'title' => $title,
         'products' => $products,
     ];
+}
+
+$forcedGroups = ['health', 'property', 'travel'];
+foreach ($forcedGroups as $groupKey) {
+    if (!isset($groups[$groupKey])) {
+        $groups[$groupKey] = [
+            'title' => $titles[$groupKey] ?? ucfirst($groupKey),
+            'products' => [],
+        ];
+    }
 }
 
 $allActiveOnlineProducts = InsuranceProduct::find()
@@ -77,15 +87,15 @@ $allActiveOnlineProducts = InsuranceProduct::find()
     <!--==================== ONLINE INSURANCE PRODUCTS | Nav Tabs ====================-->
     <div class="calculate-bg">
         <div class="container-lg container-fluid ps-0 pe-0 d-flex justify-content-center position-relative">
-            <div class="bottom-image">
-                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/rectangle.svg" class="z-1 position-absolute"
-                    alt="">
-            </div>
+            <!--            <div class="bottom-image">-->
+            <!--                <img src="--><?php //= Yii::getAlias('@web') ?><!--/themes/v1/assets/image/rectangle.svg" class="z-1 position-absolute"-->
+            <!--                    alt="">-->
+            <!--            </div>-->
 
             <div class="kalkulator-polis d-flex align-items-center flex-column position-relative z-3">
-                <div class="group-image position-absolute">
-                    <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/Group 4.svg" alt="">
-                </div>
+                <!--                <div class="group-image position-absolute">-->
+                <!--                    <img src="--><?php //= Yii::getAlias('@web') ?><!--/themes/v1/assets/image/Group 4.svg" alt="">-->
+                <!--                </div>-->
 
                 <div class="kalkulator-title pt-5 mb-4">
                     <h1 class="fw-bold"><?= Yii::t('frontend', 'Kalkulyator') ?></h1>
@@ -113,18 +123,18 @@ $allActiveOnlineProducts = InsuranceProduct::find()
                     </button>
 
                     <!-- Dynamic Group Buttons -->
-                    <?php 
+                    <?php
                     $groupIcons = [
                         'auto' => 'fas fa-car',
                         'health' => 'fas fa-heartbeat',
                         'travel' => 'fas fa-plane',
                         'property' => 'fas fa-home',
                     ];
-                    
-                    foreach ($groups as $key => $group): 
+
+                    foreach ($groups as $key => $group):
                         $icon = $groupIcons[$key] ?? 'fas fa-shield-alt';
                         $productCount = count($group['products']);
-                    ?>
+                        ?>
                         <button class="bg-transparent btn-option fw-medium"
                                 data-target="group-<?= $key ?>"
                                 type="button">
@@ -156,18 +166,18 @@ $allActiveOnlineProducts = InsuranceProduct::find()
                     <!-- Group Contents (Hidden by default) -->
                     <?php foreach ($groups as $groupKey => $group): ?>
                         <div id="group-<?= $groupKey ?>" class="content-section" style="display: none;">
-                            <div class="container-mini mx-auto">
-                                <div class="row g-4 justify-content-center">
+                            <div class="container-mini mx-auto px-3">
+                                <div class="row g-3 justify-content-center">
 
                                     <?php foreach ($group['products'] as $product): ?>
-                                        <div class="col-md-6 col-lg-4 mb-4">
+                                        <div class="col-md-6 col-lg-3 mb-4">
                                             <div class="card h-100 border-0 shadow product-card-new">
                                                 <div class="card-body p-4 d-flex flex-column">
                                                     <div class="card-diagonal-accent"></div>
-                                                    
+
                                                     <?php if ($product->image): ?>
                                                         <div class="product-image-wrapper mb-3">
-                                                            <img src="<?= $product->image ?>" 
+                                                            <img src="<?= $product->image ?>"
                                                                  alt="<?= $product->title ?>"
                                                                  class="product-image">
                                                         </div>
@@ -203,18 +213,18 @@ $allActiveOnlineProducts = InsuranceProduct::find()
 
                     <!-- All Products Content (Hidden by default) -->
                     <div id="all-products-content" class="content-section" style="display: none;">
-                        <div class="container-mini mx-auto">
-                            <div class="row g-4 justify-content-center">
+                        <div class="container-mini mx-auto px-3">
+                            <div class="row g-3 justify-content-center">
 
                                 <?php foreach ($allActiveOnlineProducts as $product): ?>
-                                    <div class="col-md-6 col-lg-4 mb-4">
+                                    <div class="col-md-6 col-lg-3 mb-4">
                                         <div class="card h-100 border-0 shadow product-card-new">
                                             <div class="card-body p-4 d-flex flex-column">
                                                 <div class="card-diagonal-accent"></div>
-                                                
+
                                                 <?php if ($product->image): ?>
                                                     <div class="product-image-wrapper mb-3">
-                                                        <img src="<?= $product->image ?>" 
+                                                        <img src="<?= $product->image ?>"
                                                              alt="<?= $product->title ?>"
                                                              class="product-image">
                                                     </div>
@@ -340,7 +350,7 @@ $allActiveOnlineProducts = InsuranceProduct::find()
         transition: transform 0.3s ease, box-shadow 0.3s ease;
         background: white;
         border: 1px solid #e0e0e0 !important;
-        max-width: 320px;
+        max-width: 280px; /* Reduced from 320px to fit 4 in row */
         margin: 0 auto;
     }
 
@@ -486,11 +496,11 @@ $allActiveOnlineProducts = InsuranceProduct::find()
             min-width: 120px;
             border-radius: 6px;
         }
-        
+
         .kalkulator-button .btn-option i {
             font-size: 14px;
         }
-        
+
         .kalkulator-button .btn-option .badge-count {
             width: 20px;
             height: 20px;
@@ -504,7 +514,7 @@ $allActiveOnlineProducts = InsuranceProduct::find()
         .product-image {
             max-height: 100px; /* Reduced from 130px */
         }
-        
+
         .card-diagonal-accent {
             border-width: 0 0 60px 60px; /* Smaller on mobile */
         }
@@ -546,8 +556,8 @@ $allActiveOnlineProducts = InsuranceProduct::find()
             if (e.target.closest('.calculate-result-js')) {
                 // Only trigger if visible
                 if(document.getElementById('osgo-content').style.display !== 'none') {
-                     // e.preventDefault(); // Form submit handles this
-                     if (tabLoadingOverlay) {
+                    // e.preventDefault(); // Form submit handles this
+                    if (tabLoadingOverlay) {
                         tabLoadingOverlay.style.display = 'block';
                     }
                 }
