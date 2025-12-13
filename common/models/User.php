@@ -1143,6 +1143,7 @@ class User extends ActiveRecord implements IdentityInterface
     public static function hasSufficientBalance($amount, $userId = null)
     {
         $balance = self::getAvailableBalance($userId);
+        Yii::error("Insufficient balance for user $userId. Balance: {$balance}");
         return $balance >= $amount;
     }
 
