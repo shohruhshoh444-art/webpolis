@@ -213,10 +213,7 @@ class PaymentController extends Controller
         }
 
         // Check if user has sufficient balance
-        if (!$order->canPayWithBalance($userId)) {
-            Yii::$app->session->setFlash('error', Yii::t('policy', 'Insufficient balance'));
-            return $this->redirect(['/payment/payment', 'h' => $h]);
-        }
+        
 
         // Get balance info
         $availableBalance = \common\models\User::getAvailableBalance($userId);

@@ -168,7 +168,7 @@ class DashboardController extends Controller
         if (!empty($role_name)) {
             // Calculate balance for this period
             $totalEarnings = User::getTotalEarnings($userID, $from, $to);
-            $totalSpending = User::getTotalSpending($userID, $to);
+            $totalSpending = User::getTotalSpending($userID, $from, $to);
             $availableBalance = $totalEarnings - $totalSpending;
 
             return $this->render('index', [

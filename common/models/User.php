@@ -1053,23 +1053,26 @@ class User extends ActiveRecord implements IdentityInterface
     public static function getTotalEarnings($userId = null, $dateFrom = null, $dateTo = null)
     {
         $userId = $userId ?? Yii::$app->user->id;
-        
+
         $query = (new Query())
             ->from('policy_order')
             ->where(['user_id' => $userId])
-            ->andWhere(['payment_status' => \common\library\payment\models\PaymentTransaction::STATUS_PAYMENT_PAID])
-            ->andWhere(['paid_with_balance' => 0]); // Exclude balance payments
+            ->andWhere(['payment_status' => \common\library\payment\models\PaymentTransaction::STATUS_PAYMENT_PAID]);
 
-        if ($dateFrom) {
-            $query->andWhere(['>=', 'created_at', $dateFrom]);
+        if ($dateFrom == null) {
+            $dateFrom = strtotime(date('Y-m-01'));
         }
-        if ($dateTo) {
-            $query->andWhere(['<=', 'created_at', $dateTo]);
+
+        if ($dateTo == null) {
+            $dateTo = time();
         }
+
+        $query->andWhere(['>=', 'created_at', $dateFrom]);
+        $query->andWhere(['<=', 'created_at', $dateTo]);
 
         // Calculate earnings: sum of (total_amount * agent_percent/100) where agent_percent > 0
         $sum = $query->sum('CASE WHEN agent_percent > 0 THEN (total_amount * agent_percent/100) ELSE 0 END');
-        
+
         return (float) ($sum ?? 0);
     }
 
@@ -1083,22 +1086,25 @@ class User extends ActiveRecord implements IdentityInterface
     public static function getTotalSpending($userId = null, $dateFrom = null, $dateTo = null)
     {
         $userId = $userId ?? Yii::$app->user->id;
-        
+
         $query = (new Query())
             ->from('agent_balance_transaction')
             ->where(['user_id' => $userId])
             ->andWhere(['transaction_type' => 'spending']);
+        if ($dateFrom == null) {
+            $dateFrom = strtotime(date('Y-m-01'));
+        }
 
-        if ($dateFrom) {
-            $query->andWhere(['>=', 'created_at', $dateFrom]);
+        if ($dateTo == null) {
+            $dateTo = time();
         }
-        if ($dateTo) {
-            $query->andWhere(['<=', 'created_at', $dateTo]);
-        }
+
+        $query->andWhere(['>=', 'created_at', $dateFrom]);
+        $query->andWhere(['<=', 'created_at', $dateTo]);
 
         // Amount is negative for spending, so we use ABS to get positive value
         $sum = $query->sum('ABS(amount)');
-        
+
         return (float) ($sum ?? 0);
     }
 
@@ -1114,7 +1120,7 @@ class User extends ActiveRecord implements IdentityInterface
     {
         $earnings = self::getTotalEarnings($userId, $dateFrom, $dateTo);
         $spending = self::getTotalSpending($userId, $dateFrom, $dateTo);
-        
+
         return $earnings - $spending;
     }
 
@@ -1150,7 +1156,7 @@ class User extends ActiveRecord implements IdentityInterface
     public static function getBalanceTransactionsQuery($dateFrom = null, $dateTo = null, $userId = null)
     {
         $userId = $userId ?? Yii::$app->user->id;
-        
+
         return \backend\modules\user\models\AgentBalanceTransaction::getUserTransactions($userId, $dateFrom, $dateTo);
     }
 }

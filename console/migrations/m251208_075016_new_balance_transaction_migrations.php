@@ -85,10 +85,27 @@ class m251208_075016_new_balance_transaction_migrations extends Migration
             'id' => $this->primaryKey(),
             'company_id' => $this->integer()->notNull(),
             'product_id' => $this->integer()->null()->comment('NULL means all products for this company'),
+            'user_id' => $this->integer()->null(),
             'supports_balance_payment' => $this->boolean()->notNull()->defaultValue(false),
             'created_at' => $this->integer()->notNull(),
             'updated_at' => $this->integer()->notNull(),
         ]);
+        $this->createIndex(
+            '{{%idx-company_product_payment-user_id}}',
+            '{{%company_product_payment}}',
+            'user_id'
+        );
+
+        // add foreign key for table `{{%user}}`
+        $this->addForeignKey(
+            '{{%fk-company_product_payment-user_id}}',
+            '{{%company_product_payment}}',
+            'user_id',
+            '{{%user}}',
+            'id',
+            'CASCADE'
+        );
+
 
         // Add unique constraint for company+product combination
         $this->createIndex(
