@@ -70,7 +70,7 @@ class PaymentController extends Controller
             foreach ($payments as $type => $payment) {
                 switch ($type) {
                     case CompanyPayment::PAYMENT_TYPE_BALANCE:
-                        $user = Yii::$app->user;
+                        $user = Yii::$app->user->identity;
                         if ($user->phone == '998940481840' || $user->phone == '998901804949') {
                             $payment_type_list[$type] = [
                                 'name' => $payment,
