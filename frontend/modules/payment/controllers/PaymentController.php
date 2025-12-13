@@ -4,12 +4,14 @@ namespace frontend\modules\payment\controllers;
 
 use backend\modules\handbook\models\HandbookDocType;
 use backend\modules\policy\models\CheckPolicy;
+use backend\modules\policy\models\CompanyPayment;
 use backend\modules\policy\models\PolicyOsgo;
 use common\library\click\ClickMerchantApi;
 use common\library\paycom\Paycom\PaycomSubscribeApi;
 use common\library\paycom\Paycom\PaycomSubscribeForm;
 use common\library\payment\models\PaymentTransaction;
 use Yii;
+use yii\helpers\Url;
 use yii\web\BadRequestHttpException;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -40,13 +42,13 @@ class PaymentController extends Controller
      */
     public function actionIndex($h)
     {
-//        Yii::warning("\n\n\nHASh\n");
-//        Yii::warning("\n$h\n");
+        //        Yii::warning("\n\n\nHASh\n");
+        //        Yii::warning("\n$h\n");
         $id_model = _model_decrypt($h);
-//        Yii::warning("\n\n\n_decrypt\n");
-//        Yii::warning($id_model);
+        //        Yii::warning("\n\n\n_decrypt\n");
+        //        Yii::warning($id_model);
         if (!empty($id_model['id']) && !empty($id_model['formName'])) {
-            $modelClassName = 'backend\modules\policy\models\\'.$id_model['formName'];
+            $modelClassName = 'backend\modules\policy\models\\' . $id_model['formName'];
             /* @var $modelClassName PolicyOsgo */
             /* @var $model PolicyOsgo */
             $model = $modelClassName::findOne($id_model['id']);
@@ -55,10 +57,10 @@ class PaymentController extends Controller
             $response = CheckPolicy::_checkPayment($h);
             if (!empty($model->policyOrder->payment_status) && $model->policyOrder->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID) {
                 return $this->redirect(['/policy/check/status', 'h' => $h]);
-            } elseif (!empty($model->policyOrder->paymentTransaction) && ( $model->policyOrder->paymentTransaction->status == PaymentTransaction::STATUS_PAYMENT_CANCELLED_AFTER_COMPLETE || $model->policyOrder->paymentTransaction->status == PaymentTransaction::STATUS_PAYMENT_CANCELED )) {
-                throw new BadRequestHttpException(Yii::t('policy','Payment cancelled'));
+            } elseif (!empty($model->policyOrder->paymentTransaction) && ($model->policyOrder->paymentTransaction->status == PaymentTransaction::STATUS_PAYMENT_CANCELLED_AFTER_COMPLETE || $model->policyOrder->paymentTransaction->status == PaymentTransaction::STATUS_PAYMENT_CANCELED)) {
+                throw new BadRequestHttpException(Yii::t('policy', 'Payment cancelled'));
             }
-//            Yii::warning($model->attributes);
+            //            Yii::warning($model->attributes);
             $session = Yii::$app->session;
             if (!$session->isActive) $session->open();
             $program = $session->get('model_travel_program');
@@ -67,6 +69,16 @@ class PaymentController extends Controller
             $payment_type_list = [];
             foreach ($payments as $type => $payment) {
                 switch ($type) {
+                    case CompanyPayment::PAYMENT_TYPE_BALANCE:
+                        $user = Yii::$app->user;
+                        if ($user->phone == '998940481840' || $user->phone == '998901804949') {
+                            $payment_type_list[$type] = [
+                                'name' => $payment,
+                                'url' => Url::to(['/payment/payment/balance-confirm', 'h' => $h]),
+                                'h' => $h
+                            ];
+                        }
+                        break;
                     case PaymentTransaction::PAYMENT_TYPE_CLICK:
                         $payment_type_list[$type] = [
                             'name' => $payment,
@@ -141,7 +153,7 @@ class PaymentController extends Controller
                             ];
                             $result = $paymentService->generateInvoice($content);
                             if ($result) {
-                                $session->addFlash('success', Yii::t('policy', "{phone} ga {payment}dan to'lov uchun invoice yuboroildi",[
+                                $session->addFlash('success', Yii::t('policy', "{phone} ga {payment}dan to'lov uchun invoice yuboroildi", [
                                     'phone' => $model->app_phone,
                                     'payment' => mb_strtoupper($post['type']),
                                 ]));
@@ -174,7 +186,7 @@ class PaymentController extends Controller
 
                             if ($paymentModel->receiptsCreate($content)) {
                                 if ($paymentModel->receiptsSend($content)) {
-                                    $session->addFlash('success', Yii::t('policy', "{phone} ga {payment}dan to'lov uchun invoice yuboroildi",[
+                                    $session->addFlash('success', Yii::t('policy', "{phone} ga {payment}dan to'lov uchun invoice yuboroildi", [
                                         'phone' => $model->app_phone,
                                         'payment' => mb_strtoupper($post['type']),
                                     ]));
@@ -186,7 +198,7 @@ class PaymentController extends Controller
                 }
             }
 
-            return $this->render('index',[
+            return $this->render('index', [
                 'model' => $model,
                 'h' => $h,
                 'program' => $program,
@@ -194,7 +206,74 @@ class PaymentController extends Controller
                 'handBookDocType' => $handBookDocType,
             ]);
         } else {
-            throw new NotFoundHttpException(Yii::t('policy','Policy not found'));
+            throw new NotFoundHttpException(Yii::t('policy', 'Policy not found'));
         }
+    }
+
+    /**
+     * Balance payment confirmation page
+     * @param $h
+     * @return string|\yii\web\Response
+     * @throws NotFoundHttpException
+     */
+    public function actionBalanceConfirm($h)
+    {
+        $id_model = _model_decrypt($h);
+        if (empty($id_model['id']) || empty($id_model['formName'])) {
+            throw new NotFoundHttpException(Yii::t('policy', 'Policy not found'));
+        }
+
+        $modelClassName = 'backend\modules\policy\models\\' . $id_model['formName'];
+        /* @var $model PolicyOsgo */
+        $model = $modelClassName::findOne($id_model['id']);
+
+        if (empty($model)) {
+            throw new NotFoundHttpException(Yii::t('policy', 'Policy not found'));
+        }
+
+        // Check if already paid
+        if (!empty($model->policyOrder->payment_status) && $model->policyOrder->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID) {
+            return $this->redirect(['/policy/check/status', 'h' => $h]);
+        }
+
+        $order = $model->policyOrder;
+        $userId = Yii::$app->user->id;
+
+        // Check if balance payment is available for this order
+        if (!$order->isBalancePaymentAvailable()) {
+            Yii::$app->session->setFlash('error', Yii::t('policy', 'Balance payment not available for this order'));
+            return $this->redirect(['/payment/payment', 'h' => $h]);
+        }
+
+        // Check if user has sufficient balance
+        if (!$order->canPayWithBalance($userId)) {
+            Yii::$app->session->setFlash('error', Yii::t('policy', 'Insufficient balance'));
+            return $this->redirect(['/payment/payment', 'h' => $h]);
+        }
+
+        // Get balance info
+        $availableBalance = \common\models\User::getAvailableBalance($userId);
+        $totalEarnings = \common\models\User::getTotalEarnings($userId);
+        $totalSpending = \common\models\User::getTotalSpending($userId);
+
+        // Handle POST request - process payment
+        if (Yii::$app->request->isPost && Yii::$app->request->post('confirm') === '1') {
+            // Process balance payment
+            if ($order->processBalancePayment($userId)) {
+                Yii::$app->session->setFlash('success', Yii::t('policy', 'Payment successful'));
+                return $this->redirect(['/policy/check/status', 'h' => $h]);
+            } else {
+                Yii::$app->session->setFlash('error', Yii::t('policy', 'Payment failed'));
+            }
+        }
+
+        return $this->render('balance-confirm', [
+            'model' => $model,
+            'order' => $order,
+            'h' => $h,
+            'availableBalance' => $availableBalance,
+            'totalEarnings' => $totalEarnings,
+            'totalSpending' => $totalSpending,
+        ]);
     }
 }

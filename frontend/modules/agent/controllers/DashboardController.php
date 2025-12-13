@@ -166,6 +166,11 @@ class DashboardController extends Controller
 
         $role_name = User::getRoleName();
         if (!empty($role_name)) {
+            // Calculate balance for this period
+            $totalEarnings = User::getTotalEarnings($userID, $from, $to);
+            $totalSpending = User::getTotalSpending($userID, $from, $to);
+            $availableBalance = $totalEarnings - $totalSpending;
+
             return $this->render('index', [
                 'searchModel' => $searchModel,
                 'dataProvider' => $dataProvider,
@@ -184,6 +189,9 @@ class DashboardController extends Controller
                     'pie' => $pieChartData,
                 ],
                 'role_name' => $role_name,
+                'totalEarnings' => $totalEarnings ?? 0,
+                'totalSpending' => $totalSpending ?? 0,
+                'availableBalance' => $availableBalance ?? 0,
             ]);
         } else {
             return $this->render('index_1', [
