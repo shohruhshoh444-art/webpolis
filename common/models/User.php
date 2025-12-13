@@ -1122,7 +1122,7 @@ class User extends ActiveRecord implements IdentityInterface
         $spending = self::getTotalSpending($userId, $dateFrom, $dateTo);
 
         Yii::error("Insufficient balance for user $userId. earnings: {$earnings}");
-        Yii::error("Insufficient balance for user $userId. earnings: {$spending}");
+        Yii::error("Insufficient balance for user $userId. spending: {$spending}");
         return intval($earnings - $spending);
     }
 

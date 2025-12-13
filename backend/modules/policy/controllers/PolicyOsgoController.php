@@ -4,6 +4,7 @@ namespace backend\modules\policy\controllers;
 
 use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\policy\models\Company;
+use backend\modules\policy\models\HandBookIns;
 use backend\modules\policy\models\PolicyOrder;
 use console\controllers\CheckInsController;
 use Yii;
@@ -155,6 +156,59 @@ class PolicyOsgoController extends Controller
     public function actionDelete($id)
     {
         $this->findModel($id)->delete();
+
+        return $this->redirect(['index']);
+    }
+
+    public function actionPayment($id)
+    {
+        $model = $this->findModel($id);
+
+        $order = $model->policyOrder;
+        $userId = $model->created_by;
+
+        $handBookService = new HandBookIns();
+        $companyModel = Company::findOne($model->company_id);
+        if (!empty($companyModel)) {
+            $handBookService->setBaseUrl($companyModel->base_url_api);
+            $handBookService->setLogin($companyModel->login);
+            $handBookService->setPassword($companyModel->password);
+            $method = HandBookIns::METHOD_OSGO_MY_POST_PAYMENT_ANKETA;
+            $handBookService->setMethod($method);
+        } else {
+            $handBookService->setBaseUrl(EBASE_URL_INS);
+            $handBookService->setBearer(EBASE_URL_INS_TOKEN);
+        }
+
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+
+        $handBookService->setParams([
+            'insuranceFormUuid' => !empty($model->uuid_fond) ? $model->uuid_fond : null,
+            'paymentDate' => !empty($model->updated_at) ? date('Y-m-d', ($model->updated_at)) : null,
+            'insurancePremiumPaidToInsurer' => !empty($model->amount_uzs) ? $model->amount_uzs : null,
+            'startDate' => !empty($model->start_date) ? $model->start_date : null,
+            'endDate' => !empty($model->end_date) ? $model->end_date : null,
+            'merchantId' => '1234567',
+            'terminalId' => '3216549',
+        ]);
+
+        $data = $handBookService->sendRequestIns();
+        if (!empty($data) && is_array($data) && !empty($data['result']) && !empty($data['seria']) && !empty($data['polis_url'])) {
+
+            $model->status = PolicyOsgo::STATUS_GIVEN;
+            $model->ins_policy_id = !empty($data_result['POLICY_ID']) ? trim($data_result['POLICY_ID']) : $model->ins_policy_id;
+            $model->policy_series = trim($data_result['seria']);
+            $model->policy_number = trim($data_result['number']);
+
+            $model->ins_log = json_encode($data);
+            if (!$model->save(false)) {
+                $title = "CheckController actionCheckPayment modelPolicy policy number not saved";
+                Yii::warning("\n\n\n{$title}");
+                Yii::warning($model->errors);
+                _send_error($title, json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+            }
+        }
+        Yii::$app->session->setFlash('success', Yii::t('policy', 'Payment successful'));
 
         return $this->redirect(['index']);
     }

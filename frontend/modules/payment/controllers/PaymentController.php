@@ -280,7 +280,7 @@ class PaymentController extends Controller
 
                 $handBookService->setParams([
                     'insuranceFormUuid' => !empty($model->uuid_fond) ? $model->uuid_fond : null,
-                    'paymentDate' => !empty($model->updated_at) ? date('Y-m-d', strtotime($model->updated_at)) : null,
+                    'paymentDate' => !empty($model->updated_at) ? date('Y-m-d', ($model->updated_at)) : null,
                     'insurancePremiumPaidToInsurer' => !empty($model->amount_uzs) ? $model->amount_uzs : null,
                     'startDate' => !empty($model->start_date) ? $model->start_date : null,
                     'endDate' => !empty($model->end_date) ? $model->end_date : null,
