@@ -848,7 +848,7 @@ HTML;
                     $lang = _lang();
                     $offer_link = Url::to(['/rule/tr']);
                     $offer_label = Yii::t('policy', '«Пользовательского соглашения»');
-                    $offer_label = '<a href="' . $offer_link . '" data-pjax="0" class="offer primary-color-text" type="button" data-toggle="" data-target="#offerModal" target="_blank"><i>' . $offer_label . '</i></a>';
+                    $offer_label = '<a href="' . $offer_link . '" data-pjax="0" class="offer primary-color-text" style="color: #dc3545" type="button" data-toggle="" data-target="#offerModal" target="_blank"><i>' . $offer_label . '</i></a>';
                     $label_complate = Yii::t('policy', '{label} {link}',['label' => $label, 'link' => $offer_label]);
                     $template = '{input} {error}{hint}';
                     echo $form->field($model, 'offer', [

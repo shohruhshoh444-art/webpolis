@@ -45,7 +45,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                         <div class="col-12">
                             <h4 class="form-section-title mb-0 text-bold"><?= Yii::t('policy', 'Данные свидетельства о регистрации (техпаспорта) транспортного средства') ?></h4>
                         </div>
-                        <div class="col-12">
+                        <div class="col-12 mt-2">
                             <div class="row custom-row--sm">
                                 <div class="col-md-6 col-sm-5 col-12">
                                     <div class="row custom-row--sm">
@@ -56,7 +56,7 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                                         }
                                         ?>
                                         <?php $label = $model->getAttributeLabel('vehicle_gov_number'); ?>
-                                        <?= $form->field($model, 'vehicle_gov_number', ['options' => ['class' => 'form-group w-100', 'style' => 'padding:8px;']])
+                                        <?= $form->field($model, 'vehicle_gov_number', ['options' => ['class' => 'form-group w-100']])
                                             ->textInput(['type' => 'text',
                                                 'maxlength' => 8,
                                                 'readonly' => !empty($model->vehicle_gov_number) ? $model->vehicle_gov_number : false,
@@ -95,9 +95,9 @@ $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
                                         </div>
                                         <div class="col-xl-2 col-md-2 col-3 series-btn me-0"><!--col-xl-2 col-md-2 col-3--><!-- ms-auto me-0 series-btn-gen col-2-->
                                             <div class="form-group field-policyosgo-tech_pass_number required"><!--series-btn pb-0 ms-auto-->
-                                                <label class="control-label main-form-label">btn</label>
+                                                <label class="control-label main-form-label"></label>
                                                 <button type="button" id="check-vehicle"
-                                                        class="ms-auto mt-0 me-0 check-button btn btn-danger anketa__check s-custom-btn s-custom-primary btn--md s-custom-btn--icon text-capitalize <?= ($model->isNewRecord) ? 'check' : 'clear' ?>">
+                                                        class="ms-auto mt-4 me-0 check-button btn btn-danger anketa__check s-custom-btn s-custom-primary btn--md s-custom-btn--icon text-capitalize <?= ($model->isNewRecord) ? 'check' : 'clear' ?>">
                                                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
                                                          xmlns="http://www.w3.org/2000/svg" class="check-icon me-0">
                                                         <path fill-rule="evenodd" clip-rule="evenodd"
