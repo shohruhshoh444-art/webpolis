@@ -416,14 +416,14 @@ class CheckInsController extends Controller
 
         $data = $handBookService->sendRequestIns();
         if (!empty($data) && is_array($data) && (empty($data['error']) || empty($data['result']))) {
-            $name_field = 'name_uz';
+            $name_field = 'name_en';
             $counter = 0;
             foreach ($data as $key_r => $dataItem) {
                 $dataItem = array_change_key_case($dataItem,CASE_UPPER);
                 if (isset($dataItem['ID']) && !is_null($dataItem['ID'])) {
                     $suffix = ', SCHENGEN';
-                    switch ('uz') {
-                        case 'uz' : $suffix = ', SHENGEN';
+                    switch ('en') {
+                        case 'en' : $suffix = ', SHENGEN';
                             break;
                         case 'ru' : $suffix = ', ШЕНГЕН';
                             break;
