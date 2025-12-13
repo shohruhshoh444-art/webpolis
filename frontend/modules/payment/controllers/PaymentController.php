@@ -292,9 +292,9 @@ class PaymentController extends Controller
                 if (!empty($data) && is_array($data) && !empty($data['result']) && !empty($data['seria']) && !empty($data['polis_url'])) {
 
                     $model->status = PolicyOsgo::STATUS_GIVEN;
-                    $model->ins_policy_id = !empty($data_result['POLICY_ID']) ? trim($data_result['POLICY_ID']) : $model->ins_policy_id;
-                    $model->policy_series = trim($data_result['seria']);
-                    $model->policy_number = trim($data_result['number']);
+                    $model->ins_policy_id = !empty($data['POLICY_ID']) ? trim($data['POLICY_ID']) : $model->ins_policy_id;
+                    $model->policy_series = trim($data['seria']);
+                    $model->policy_number = trim($data['number']);
 
                     $model->ins_log = json_encode($data);
                     if (!$model->save(false)) {
