@@ -670,7 +670,7 @@ class CheckPolicy extends Model
                     if (!empty($data) && is_array($data) && !empty($data['data']['policy_number']) && strlen($data['data']['policy_number']) > 4) {
                         $data_result = $data['data'];
                         if (!empty($data_result['policy_number'])) {
-                            $policy_info = explodePolicyNumber($data_result['policy_number']);
+                            $policy_info = explodePolicyNumberEAI($data_result['policy_number']);
                             $model->policy_series = trim($policy_info['POLICY_SERY']);
                             $model->policy_number = trim($policy_info['POLICY_NUMBER']);
                             $model->uuid_fond = !empty($data_result['external_id']) ? trim($data_result['external_id']) : $model->uuid_fond;

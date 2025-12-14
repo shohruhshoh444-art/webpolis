@@ -1093,12 +1093,12 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      * @return array|mixed
      * @throws BadRequestHttpException
      */
-    public function calculatePremPrice($driver_items = [])
+    public function calculatePremPrice($driver_items = [], $local = false)
     {
         $response = [];
         $prem = $this->amount_uzs ?? 0;
         $company = Company::findOne(['id' => Company::COMPANY_KS]);
-        if ((self::ENABLE_CALCULATE_INS || !empty($company))) {
+        if ((self::ENABLE_CALCULATE_INS || !empty($company)) && empty($local)) {
             $handBookService = new HandBookIns();
             $handBookService->setBaseUrl(EBASE_URL_INS_V2);
             $handBookService->setLogin($company->login);
