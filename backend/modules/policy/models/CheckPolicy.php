@@ -659,6 +659,7 @@ class CheckPolicy extends Model
                         ]);
                         $method = HandBookIns::METHOD_OSGO_EAI_GET_CHECK_ANKETA_STATUS . '/' . $model->ins_policy_id;
                         $handBookService->setMethod($method);
+                        $handBookService->setTimeout(HandBookIns::HTTP_CLIENT_TIMEOUT_MAX);
                     } else {
                         $handBookService->setBaseUrl(EBASE_URL_INS);
                         $handBookService->setBearer(EBASE_URL_INS_TOKEN);
