@@ -664,17 +664,20 @@ $unreadCount = count($user->getNotifications(true));
             <div class="stat-value number-format"><?= number_format($totalAgentEarning, 0, '.', ' ') ?></div>
             <div class="stat-label"><?= Yii::t('policy', 'Umumiy daromad') ?></div>
         </div>
-
-        <div class="stat-card">
-            <div class="stat-icon" style="background: #10b981;">
-                <i class="bx bx-credit-card"></i>
+        <?php
+        $user = Yii::$app->user->identity;
+        if (($user->phone == '998940481840' || $user->phone == '998901804949') ) :?>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #10b981;">
+                    <i class="bx bx-credit-card"></i>
+                </div>
+                <div class="stat-value number-format"><?= number_format($availableBalance ?? 0, 0, '.', ' ') ?></div>
+                <div class="stat-label"><?= Yii::t('policy', 'Mavjud balans') ?></div>
+                <small class="text-muted" style="font-size: 0.75rem;">
+                    <?= Yii::t('policy', 'Sarflangan') ?>: <?= number_format($totalSpending ?? 0, 0, '.', ' ') ?>
+                </small>
             </div>
-            <div class="stat-value number-format"><?= number_format($availableBalance ?? 0, 0, '.', ' ') ?></div>
-            <div class="stat-label"><?= Yii::t('policy', 'Mavjud balans') ?></div>
-            <small class="text-muted" style="font-size: 0.75rem;">
-                <?= Yii::t('policy', 'Sarflangan') ?>: <?= number_format($totalSpending ?? 0, 0, '.', ' ') ?>
-            </small>
-        </div>
+        <?php endif; ?>
 
         <div class="stat-card">
             <div class="stat-icon">
