@@ -1162,4 +1162,13 @@ class User extends ActiveRecord implements IdentityInterface
 
         return \backend\modules\user\models\AgentBalanceTransaction::getUserTransactions($userId, $dateFrom, $dateTo);
     }
+
+    public static function allowedPhones()
+    {
+        $allowedPhones = [
+            '998940481840',
+            '998901804949',
+        ];
+        return $allowedPhones;
+    }
 }

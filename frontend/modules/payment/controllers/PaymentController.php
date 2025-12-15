@@ -12,6 +12,7 @@ use common\library\click\ClickMerchantApi;
 use common\library\paycom\Paycom\PaycomSubscribeApi;
 use common\library\paycom\Paycom\PaycomSubscribeForm;
 use common\library\payment\models\PaymentTransaction;
+use common\models\User;
 use Yii;
 use yii\helpers\Url;
 use yii\web\BadRequestHttpException;
@@ -73,7 +74,9 @@ class PaymentController extends Controller
                 switch ($type) {
                     case CompanyPayment::PAYMENT_TYPE_BALANCE:
                         $user = Yii::$app->user->identity;
-                        if (($user->phone == '998940481840' || $user->phone == '998901804949') ) {
+                        $allowedPhones = User::allowedPhones();
+                        // Agar foydalanuvchining telefon raqami ruxsat berilgan ro'yxatda topilmasa
+                        if (in_array($user->phone, $allowedPhones)) {
                             $payment_type_list[$type] = [
                                 'name' => $payment,
                                 'url' => Url::to(['/payment/payment/balance-confirm', 'h' => $h]),
@@ -241,6 +244,13 @@ class PaymentController extends Controller
         $order = $model->policyOrder;
         $userId = Yii::$app->user->id;
 
+        $user = Yii::$app->user->identity;
+        $allowedPhones = User::allowedPhones();
+
+        // Agar foydalanuvchining telefon raqami ruxsat berilgan ro'yxatda topilmasa
+        if (!in_array($user->phone, $allowedPhones)) {
+            return $this->redirect(['/payment/payment', 'h' => $h]);
+        }
         // Check if balance payment is available for this order
         // if (!$order->isBalancePaymentAvailable()) {
             //Yii::$app->session->setFlash('error', Yii::t('policy', 'Balance payment not available for this order'));

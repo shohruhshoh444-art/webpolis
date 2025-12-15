@@ -3,7 +3,7 @@
 use backend\modules\policy\models\PolicyOrder;
 use backend\modules\policy\models\Company;
 use backend\modules\policy\models\search\AgentEarningsSearch;
-use kartik\daterange\DateRangePicker;
+use common\models\User;use kartik\daterange\DateRangePicker;
 use kartik\export\ExportMenu;
 use kartik\form\ActiveForm;
 use yii\helpers\Html;
@@ -666,7 +666,10 @@ $unreadCount = count($user->getNotifications(true));
         </div>
         <?php
         $user = Yii::$app->user->identity;
-        if (($user->phone == '998940481840' || $user->phone == '998901804949') ) :?>
+        $allowedPhones = User::allowedPhones();
+        // Agar foydalanuvchining telefon raqami ruxsat berilgan ro'yxatda topilmasa
+        if (in_array($user->phone, $allowedPhones))  :
+            ?>
             <div class="stat-card">
                 <div class="stat-icon" style="background: #10b981;">
                     <i class="bx bx-credit-card"></i>
