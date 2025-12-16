@@ -412,12 +412,16 @@ class ProductAnalyticsService
 		$labels = $data = $bgColors = [];
 		$palette = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'];
 		$i = 0;
+        Yii::warning("prepareBarChartByRegionPercent");
+        Yii::warning($rows);
 		foreach ($rows as $regionId => $pct) {
-			$region = HandbookFondRegion::find()->where(['territory_id' => $regionId])->one();
-			$labels[] = $region ? $region->name_uz : $regionId;
-			$data[] = $pct;
-			$bgColors[] = $palette[$i % count($palette)];
-			$i++;
+            if (is_numeric($regionId)) {
+                $region = HandbookFondRegion::find()->where(['territory_id' => $regionId])->one();
+                $labels[] = $region ? $region->name_uz : $regionId;
+                $data[] = $pct;
+                $bgColors[] = $palette[$i % count($palette)];
+                $i++;
+            }
 		}
 		return [
 			'labels' => $labels,

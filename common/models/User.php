@@ -1031,4 +1031,144 @@ class User extends ActiveRecord implements IdentityInterface
 
         return $query->orderBy(['created_at' => SORT_DESC])->all();
     }
+
+    // ===== BALANCE-RELATED METHODS =====
+
+    /**
+     * Get relation for balance transactions
+     * @return \yii\db\ActiveQuery
+     */
+    public function getBalanceTransactions()
+    {
+        return $this->hasMany(\backend\modules\user\models\AgentBalanceTransaction::className(), ['user_id' => 'id']);
+    }
+
+    /**
+     * Get total earnings from all paid orders
+     * @param int|null $userId
+     * @param int|null $dateFrom timestamp
+     * @param int|null $dateTo timestamp
+     * @return float
+     */
+    public static function getTotalEarnings($userId = null, $dateFrom = null, $dateTo = null)
+    {
+        $userId = $userId ?? Yii::$app->user->id;
+
+        $query = (new Query())
+            ->from('policy_order')
+            ->where(['user_id' => $userId])
+            ->andWhere(['payment_status' => \common\library\payment\models\PaymentTransaction::STATUS_PAYMENT_PAID]);
+
+        if ($dateFrom == null) {
+            $dateFrom = strtotime(date('Y-m-01'));
+        }
+
+        if ($dateTo == null) {
+            $dateTo = time();
+        }
+
+        $query->andWhere(['>=', 'created_at', $dateFrom]);
+        $query->andWhere(['<=', 'created_at', $dateTo]);
+
+        // Calculate earnings: sum of (total_amount * agent_percent/100) where agent_percent > 0
+        $sum = $query->sum('CASE WHEN agent_percent > 0 THEN (total_amount * agent_percent/100) ELSE 0 END');
+
+        return (float) ($sum ?? 0);
+    }
+
+    /**
+     * Get total spending from balance payments
+     * @param int|null $userId
+     * @param int|null $dateFrom timestamp
+     * @param int|null $dateTo timestamp
+     * @return float
+     */
+    public static function getTotalSpending($userId = null, $dateFrom = null, $dateTo = null)
+    {
+        $userId = $userId ?? Yii::$app->user->id;
+
+        $query = (new Query())
+            ->from('agent_balance_transaction')
+            ->where(['user_id' => $userId])
+            ->andWhere(['transaction_type' => 'spending']);
+        if ($dateFrom == null) {
+            $dateFrom = strtotime(date('Y-m-01'));
+        }
+
+        if ($dateTo == null) {
+            $dateTo = time();
+        }
+
+        $query->andWhere(['>=', 'created_at', $dateFrom]);
+        $query->andWhere(['<=', 'created_at', $dateTo]);
+
+        // Amount is negative for spending, so we use ABS to get positive value
+        $sum = $query->sum('ABS(amount)');
+
+        return (float) ($sum ?? 0);
+    }
+
+    /**
+     * Get available balance = earnings - spending
+     * Calculated on-the-fly from database
+     * @param int|null $userId
+     * @param int|null $dateFrom timestamp
+     * @param int|null $dateTo timestamp
+     * @return float
+     */
+    public static function getAvailableBalance($userId = null, $dateFrom = null, $dateTo = null)
+    {
+        $earnings = self::getTotalEarnings($userId, $dateFrom, $dateTo);
+        $spending = self::getTotalSpending($userId, $dateFrom, $dateTo);
+
+        Yii::error("Insufficient balance for user $userId. earnings: {$earnings}");
+        Yii::error("Insufficient balance for user $userId. spending: {$spending}");
+        return intval($earnings - $spending);
+    }
+
+    /**
+     * Alias for getAvailableBalance for consistency
+     * @param int|null $userId
+     * @return float
+     */
+    public static function getBalance($userId = null)
+    {
+        return self::getAvailableBalance($userId);
+    }
+
+    /**
+     * Check if user has sufficient balance for a purchase
+     * @param float $amount
+     * @param int|null $userId
+     * @return bool
+     */
+    public static function hasSufficientBalance($amount, $userId = null)
+    {
+        $balance = self::getAvailableBalance($userId);
+        Yii::error("Insufficient balance for user $userId. Balance: {$balance}");
+        return $balance >= $amount;
+    }
+
+    /**
+     * Get balance transactions for a date range
+     * @param int|null $dateFrom timestamp
+     * @param int|null $dateTo timestamp
+     * @param int|null $userId
+     * @return \yii\db\ActiveQuery
+     */
+    public static function getBalanceTransactionsQuery($dateFrom = null, $dateTo = null, $userId = null)
+    {
+        $userId = $userId ?? Yii::$app->user->id;
+
+        return \backend\modules\user\models\AgentBalanceTransaction::getUserTransactions($userId, $dateFrom, $dateTo);
+    }
+
+    public static function allowedPhones()
+    {
+        $allowedPhones = [
+            '998940481840',
+            '998901804949',
+        ];
+        return $allowedPhones;
+    }
 }

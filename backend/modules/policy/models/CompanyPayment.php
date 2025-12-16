@@ -28,6 +28,7 @@ class CompanyPayment extends \yii\db\ActiveRecord
     const PAYMENT_TYPE_CLICK = 'click';
     const PAYMENT_TYPE_UZUM = 'uzum';
     const PAYMENT_TYPE_PAYNET = 'paynet';
+    const PAYMENT_TYPE_BALANCE = 'balance';
 
     /**
      * {@inheritdoc}

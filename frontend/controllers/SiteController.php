@@ -178,12 +178,12 @@ class SiteController extends Controller
                 if ($modelOsgo->checkVehicleDataAuto()) {
                     $out = Provider::_getTechPassData($items, $modelOsgo);
                     if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
-                        $result['osgo'] = $modelOsgo->calculatePremPrice();
+                        $result['osgo'] = $modelOsgo->calculatePremPrice([], true);
                     } else {
                         $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
                     }
                 } else {
-                    $result['osgo'] = $modelOsgo->calculatePremPrice();
+                    $result['osgo'] = $modelOsgo->calculatePremPrice([], true);
                 }
             }
 
