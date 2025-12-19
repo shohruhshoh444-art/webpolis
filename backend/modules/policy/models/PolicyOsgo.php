@@ -1106,7 +1106,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $response = [];
         $prem = $this->amount_uzs ?? 0;
         $company = Company::findOne(['id' => Company::COMPANY_KS]);
-        if ((self::ENABLE_CALCULATE_INS || !empty($company)) || empty($local)) {
+        if ((self::ENABLE_CALCULATE_INS || !empty($company)) && empty($local)) {
             $handBookService = new HandBookIns();
             $handBookService->setBaseUrl(EBASE_URL_INS_V2);
             $handBookService->setLogin($company->login);
@@ -1165,7 +1165,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             }
         } else {
             $vehicle_type_coeff = is_numeric($this->_getVehicleTypesCoeffList($this->vehicle_type_id)) ? $this->_getVehicleTypesCoeffList($this->vehicle_type_id) : 1;
-            $use_territory_coeff = is_numeric($this->_getUseTerritoryCoeffList(!empty($this->useTerritoryIdByGovNum))) ? $this->_getUseTerritoryCoeffList(!empty($this->useTerritoryIdByGovNum)) : 1;
+            $use_territory_coeff = is_numeric($this->_getUseTerritoryCoeffList($this->useTerritoryIdByGovNum)) ? $this->_getUseTerritoryCoeffList($this->useTerritoryIdByGovNum) : 1;
             $driver_limit_coeff = is_numeric($this->_getDriverLimitCoeffList($this->driver_limit_id)) ? $this->_getDriverLimitCoeffList($this->driver_limit_id) : 1;
             $period_coeff = is_numeric($this->_getPeriodCoeffList($this->period_id)) ? $this->_getPeriodCoeffList($this->period_id) : 1;
             $discount_coeff = is_numeric($this->_getDiscountCoeffList($this->owner_is_pensioner)) ? $this->_getDiscountCoeffList($this->owner_is_pensioner) : 1;
@@ -1641,6 +1641,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      */
     public function _getUseTerritoryCoeffList($item = null)
     {
+        Yii::warning($item);
         $arr = [
             self::USE_TERRITORY_REGION_CITY => 1.4,
             2 => 1.4,
