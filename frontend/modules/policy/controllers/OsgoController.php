@@ -216,7 +216,6 @@ class OsgoController extends Controller
 
                         $model = $foundModel;
                         $model->isManual = true;
-                        $model->calculatePremPrice();
                         Yii::warning($model->attributes);
 
                         /* @var $modelDrivers_ PolicyOsgoDriver */

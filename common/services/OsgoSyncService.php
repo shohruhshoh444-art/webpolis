@@ -407,7 +407,7 @@ class OsgoSyncService extends Component
         $model->owner_region = $data['owner_region'];
         $model->owner_district = $data['owner_district'];
         $model->driver_limit_id = $data['driver_limit_id'];
-        $model->region_id = $data['region_id'];
+        $model->region_id = $data['owner_region'];
 
         // Applicant ma'lumotlari
         $model->app_first_name = $data['app_first_name'];
