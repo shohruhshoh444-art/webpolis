@@ -198,8 +198,24 @@ class Settings extends ActiveRecord
      * Get Site Logo Value
      * @return string
      */
-    public static function getLogoValue($key='logo')
+    public static function getLogoValue()
     {
+        $now = new \DateTime();
+
+        $year = (int)$now->format('Y');
+
+        $start = new \DateTime($year . '-12-15');
+        $end   = new \DateTime(($year + 1) . '-01-15');
+
+        if ((int)$now->format('m') === 1) {
+            $start = new \DateTime(($year - 1) . '-12-15');
+            $end   = new \DateTime($year . '-01-15');
+        }
+
+        $key = ($now >= $start && $now <= $end)
+            ? 'new_year_logo'
+            : 'logo';
+
         return self::getValueByKey($key);
     }
 
