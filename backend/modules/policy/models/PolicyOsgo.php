@@ -1117,7 +1117,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $this->vehicle_type_id = self::VEHICLE_TYPE_TRAMS;
             }
             if (!empty($this->vehicle_owner_type) && $this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_FOREIGN) {
-                $this->vehicle_type_id = self::VEHICLE_TYPE_TRAMS;
+                $this->vehicle_type_id = self::VEHICLE_TYPE_TRACK;
             }
             //            Yii::warning($this->attributes);
             if (!empty($this->vehicle_type_id) && !empty($this->useTerritoryIdByGovNum) && !is_null($this->driver_limit_id) && !empty($this->period_id)) {
@@ -1165,7 +1165,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             }
         } else {
             $vehicle_type_coeff = is_numeric($this->_getVehicleTypesCoeffList($this->vehicle_type_id)) ? $this->_getVehicleTypesCoeffList($this->vehicle_type_id) : 1;
-            $use_territory_coeff = is_numeric($this->_getUseTerritoryCoeffList($this->region_id)) ? $this->_getUseTerritoryCoeffList($this->region_id) : 1;
+            $use_territory_coeff = is_numeric($this->_getUseTerritoryCoeffList(!empty($this->useTerritoryIdByGovNum))) ? $this->_getUseTerritoryCoeffList(!empty($this->useTerritoryIdByGovNum)) : 1;
             $driver_limit_coeff = is_numeric($this->_getDriverLimitCoeffList($this->driver_limit_id)) ? $this->_getDriverLimitCoeffList($this->driver_limit_id) : 1;
             $period_coeff = is_numeric($this->_getPeriodCoeffList($this->period_id)) ? $this->_getPeriodCoeffList($this->period_id) : 1;
             $discount_coeff = is_numeric($this->_getDiscountCoeffList($this->owner_is_pensioner)) ? $this->_getDiscountCoeffList($this->owner_is_pensioner) : 1;
