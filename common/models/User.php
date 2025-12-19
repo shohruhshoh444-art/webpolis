@@ -62,6 +62,7 @@ use common\models\Notification;
  * @property integer $updated_at
  * @property integer $user_id
  * @property integer $parent_user_id
+ * @property integer $can_use_api
  * @property string $password  write-only password
  *
  *
@@ -141,6 +142,7 @@ class User extends ActiveRecord implements IdentityInterface
             'username' => Yii::t('backend', 'Username'),
             'created_at' => Yii::t('backend', 'Created At'),
             'updated_at' => Yii::t('backend', 'Updated At'),
+            'can_use_api' => Yii::t('model', 'Polis orqali ma`lumot qidirish'),
         ];
     }
     public function getUserFiles()

@@ -1,6 +1,6 @@
 <?php
 
-namespace common\components;
+namespace common\services;
 
 use backend\modules\policy\models\PolicyOsgo;
 use Yii;
@@ -44,7 +44,7 @@ class CsvPolicyImportService extends Component
      */
     public function importFromFile($filePath)
     {
-        $filePath = Yii::getAlias('@rootDir') . $filePath;
+        $filePath = CsvPolicyImportService . phpYii::getAlias('@rootDir');
         if (!is_file($filePath)) {
             throw new \RuntimeException("File not found: $filePath");
         }

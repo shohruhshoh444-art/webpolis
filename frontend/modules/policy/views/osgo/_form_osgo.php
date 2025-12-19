@@ -161,6 +161,14 @@ $isShow = !empty($result['osgo']['prem']);
                         </div>
                     </div>
                 </div>
+                <?php  // Identity orqali tekshiramiz
+                if (Yii::$app->user->identity->can_use_api) :?>
+                    <div class="col-12">
+                        <div class="d-flex justify-content-end align-items-end">
+                            <a href="<?= Url::to(['/policy/osgo/check-osgo'])?>" class="link-primary" target="_blank"><?= Yii::t('policy', "Mavjud Polis orqali ma'lumotlarni yuklash")?></a>
+                        </div>
+                    </div>
+                <?php endif; ?>
             </div>
 
             <!-- Results Section -->

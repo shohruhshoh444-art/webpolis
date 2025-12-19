@@ -174,6 +174,113 @@ class OsgoController extends Controller
     }
 
     /**
+     * 1-qadam: Polisni qidirish actioni.
+     * Bu action faqat qidiradi va natijani ko'rsatadi. Saqlamaydi.
+     */
+    public function actionCheckOsgo()
+    {
+        // Identity orqali tekshiramiz
+        if (Yii::$app->user->isGuest || !Yii::$app->user->identity->can_use_api) {
+            return $this->redirect(['/policy/osgo/calculate'], 301);
+            // Yoki shunchaki Forbidden xato:
+            // throw new \yii\web\ForbiddenHttpException('Ruxsat yo‘q!');
+        }
+
+        $request = Yii::$app->request;
+        $model = new PolicyOsgo(); // Bo'sh model
+        $modelDrivers = null;
+        $countries = [];
+
+        // Agar qidiruv bo'lsa
+        if ($request->isPost) {
+            $series = strtoupper($request->post('search_series'));
+            $number = $request->post('search_number');
+            $vehicleGov = strtoupper($request->post('search_vehicle_gov')); // Ixtiyoriy
+
+            if ($series && $number) {
+                $service = new \common\services\OsgoSyncService();
+                try {
+                    // Service orqali topamiz (Local -> API -> Local)
+                    $foundModel = $service->getPolicyData($series, $number, $vehicleGov);
+
+                    if ($foundModel) {
+
+                        $session = Yii::$app->session;
+                        if (!$session->isActive)
+                            $session->open();
+
+                        $session->remove('model_osgo_calc');
+                        $session->remove('model_osgo_vehicle');
+                        $session->remove('session_osgo_applicant');
+                        $session->remove('model_osgo_drivers');
+
+                        $model = $foundModel;
+                        $model->isManual = true;
+                        $model->calculatePremPrice();
+                        Yii::warning($model->attributes);
+
+                        /* @var $modelDrivers_ PolicyOsgoDriver */
+                        /* @var $driver PolicyOsgoDriver */
+                        $modelDrivers_ = $model->driversArray;
+
+                        $driver_items = [];
+                        if (!empty($modelDrivers_)) {
+                            Yii::warning($modelDrivers_);
+                            foreach ($modelDrivers_ as $driver) {
+                                $driverModel = new PolicyOsgoDriver([
+                                    'scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM,
+                                    'driver_limit' => $model->driver_limit_id,
+                                    '_full_name' => $driver['fullName'],
+                                    'first_name' => $driver['first_name'],
+                                    'last_name' => $driver['last_name'],
+                                    'middle_name' => $driver['middle_name'],
+                                    'pinfl' => $driver['pinfl_inn'],
+                                    'pass_sery' => $driver['pass_sery'],
+                                    'pass_num' => $driver['pass_num'],
+                                    'license_series' => $driver['license_series'],
+                                    'license_number' => $driver['license_number'],
+                                    'birthday' => !empty($driver['birthday']) ? date('d.m.Y', strtotime($driver['birthday'])) : null,
+                                    'license_issue_date' => !empty($driver['license_issue_date']) ? date('d.m.Y', strtotime($driver['license_issue_date'])) : null,
+                                ]);
+                                $modelDrivers[] = $driverModel;
+
+                                if (!empty($driver['pinfl_inn'])) {
+                                    $driver_items[] = [
+                                        'pinfl' => ($driver['pinfl_inn']),
+                                    ];
+                                }
+                            }
+                        } else {
+                            $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id]);
+                        }
+                        $model->calculatePremPrice($driver_items);
+                        Yii::$app->session->setFlash('success', 'Polis topildi va ma‘lumotlar yuklandi.');
+                    } else {
+                        Yii::$app->session->setFlash('error', 'Polis topilmadi.');
+                        // Topilmasa seriya/raqamni qaytarib qo'yamiz, qayta yozish oson bo'lishi uchun
+                        $model->policy_series = $series;
+                        $model->policy_number = $number;
+                        $model->vehicle_gov_number = $vehicleGov;
+                    }
+                } catch (\Exception $e) {
+                    Yii::$app->session->setFlash('error', 'Xatolik: ' . $e->getMessage());
+                }
+            }
+        }
+
+        // Biz "fill_from" ni render qilamiz, lekin ichiga to'ldirilgan $model ni beramiz.
+        // Asosiy formaning 'action'i esa boshqa joyga (masalan create ga) yo'naltirilgan bo'ladi.
+        return $this->render('fill_from_policy', [
+            'model' => $model,
+            'modelDrivers' => $modelDrivers, // Agar kerak bo'lsa
+            'modelPage' => $this->findPage('osgo_anketa'),
+            'logo' => Yii::$app->request->hostInfo . Settings::getLogoValue(),
+            'countries' => $countries,
+            // Boshqa kerakli o'zgaruvchilar (countries, programs va h.k.)
+        ]);
+    }
+
+    /**
      * @throws NotFoundHttpException
      * @throws BadRequestHttpException
      */
@@ -624,6 +731,7 @@ class OsgoController extends Controller
         $model = new PolicyOsgo();
         $model->_loadDefaultValues();
         if ($model->load(Yii::$app->request->post())) {
+            Yii::warning($model->attributes);
             $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM,'driver_limit' => $model->driver_limit_id]);
 
             $modelDrivers = Model::createMultiple(PolicyOsgoDriver::classname());

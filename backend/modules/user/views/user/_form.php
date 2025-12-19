@@ -192,7 +192,7 @@ use yii\helpers\Url;
     </div>
 
     <div class="row">
-        <div class="col-md-4 ">
+        <div class="col-md-3 ">
             <?php $label = $model->getAttributeLabel('phone'); ?>
             <?= $form->field($model, 'phone', ['options' => ['class' => 'form-group']])->textInput([
                 'type' => 'tel',
@@ -201,11 +201,14 @@ use yii\helpers\Url;
                 'placeholder' => Yii::t('policy', '+998XX-XXX-XX-XX'),
             ])->label($label) ?>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
             <?= $form->field($model, 'status')->dropDownList($model->getStatusArray()) ?>
         </div>
+        <div class="col-md-3">
+            <?= $form->field($model, 'can_use_api')->checkbox() ?>
+        </div>
         <?php if (empty($model->id)): ?>
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <?= $form->field($model, 'user_id')->label(Yii::t('frontend', 'Kurator'))->dropDownList(User::getCuratorsAsArray()) ?>
             </div>
         <?php endif; ?>

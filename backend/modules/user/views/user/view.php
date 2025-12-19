@@ -248,6 +248,10 @@ $this->params['breadcrumbs'][] = $this->title;
                     'format' => 'raw',
                     'value' => $model->getStatusName(),
                 ],
+                [
+                    'attribute' => 'can_use_api',
+                    'format' => 'boolean',
+                ],
                 'created_at:datetime',
                 'updated_at:datetime',
             ],

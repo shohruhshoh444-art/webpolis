@@ -2,8 +2,8 @@
 
 namespace console\jobs;
 
-use common\components\CsvPolicyImportService;
-use common\components\PolicyDriverImportService;
+use common\services\CsvPolicyImportService;
+use common\services\PolicyDriverImportService;
 use Yii;
 use yii\base\BaseObject;
 use yii\queue\JobInterface;
