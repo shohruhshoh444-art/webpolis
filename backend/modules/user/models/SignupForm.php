@@ -32,6 +32,7 @@ use yii\web\UploadedFile;
  * @property string $birth_date
  * @property integer $latitude
  * @property integer $longitude
+ * @property integer $can_use_api
  * @property string $pass_series
  * @property string $pass_number
  *
@@ -80,6 +81,7 @@ class SignupForm extends Model
     public $user_id;
     public $verify_code;
     public $offer;
+    public $can_use_api;
 //    private array $cards;
     public $cards = []; // Kartalar uchun property qo'shing
 
@@ -108,7 +110,7 @@ class SignupForm extends Model
 
             ['latitude', 'number', 'min' => -90, 'max' => 90],
             ['longitude', 'number', 'min' => -180, 'max' => 180],
-            [['username', 'first_name', 'last_name'], 'safe',],
+            [['username', 'first_name', 'last_name', 'can_use_api'], 'safe',],
 
             // Birth date validation - yangilangan
             ['birth_date', 'required', 'message' => 'Tug\'ilgan sanani kiriting'],
@@ -316,6 +318,7 @@ class SignupForm extends Model
             'district_id' => Yii::t('model', 'Провинция/Район/Округ'),
             'pass_series' => Yii::t('model', 'Серия паспорта'),
             'pass_number' => Yii::t('model', 'Номер паспорта'),
+            'can_use_api' => Yii::t('model', 'Polis orqali ma`lumot qidirish'),
 
         ];
     }
@@ -481,6 +484,7 @@ class SignupForm extends Model
         $user->pass_number = $this->pass_number;
         $user->image = $this->image;
         $user->status = $this->status;
+        $user->can_use_api = $this->can_use_api;
 
         $user->user_id = $this->user_id;
 
@@ -572,6 +576,7 @@ class SignupForm extends Model
         $this->district_id = $user->district_id;
         $this->pass_series = $user->pass_series;
         $this->pass_number = $user->pass_number;
+        $this->can_use_api = $user->can_use_api;
 
         // Kartalarni yuklash - YANGI KOD
         $this->loadUserCards($user->id);
@@ -605,6 +610,7 @@ class SignupForm extends Model
 
         // ⭐ VALIDATION - agar fail bo'lsa to'xtatish
         if (!$this->validate()) {
+            Yii::warning($this->errors);
             return false;
         }
 
@@ -669,6 +675,7 @@ class SignupForm extends Model
         $user->district_id = $this->district_id;
         $user->pass_series = strtoupper($this->pass_series);
         $user->pass_number = $this->pass_number;
+        $user->can_use_api = $this->can_use_api;
 
         // ⭐ AUTH KEY LOGIC - FAQAT SECURITY O'ZGARISHLARIDA
         if (!empty($this->password)) {
@@ -683,6 +690,7 @@ class SignupForm extends Model
         if ($user->save()) {
             return true;
         } else {
+            Yii::warning($user->errors);
             Yii::$app->session->addFlash('error', _generate_error($user->errors));
             return false;
         }

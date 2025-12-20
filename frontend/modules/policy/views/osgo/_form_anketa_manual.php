@@ -1,6 +1,7 @@
 <?php
 
 use backend\modules\handbook\models\HandbookFondRegion;
+use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyOsgo;
 use backend\modules\policy\models\PolicyOsgoDriver;
 use common\models\Settings;
@@ -22,7 +23,6 @@ $insurance_sum_coverage_property = PolicyOsgo::INSURANCE_SUM_COVERAGE_PROPERTY;
 
 $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
 $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
-
 ?>
 
 <?php //$use_territory_model = HandbookFondRegion::_getByTerritory($model->region_id) ?>
@@ -31,6 +31,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
 <?php //Pjax::begin(['id' => 'pjax_policy_travel_calc']); ?>
 <?php $form = ActiveForm::begin([
     'id' => 'policy-osgo-form',
+    'action' => ['form'],
     'options' => [
         'data-pjax' => false,
         'class' => 'v-form',
@@ -59,7 +60,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                             </div>
                         </div>
 
-                        <?php if ($model->checkVehicleOwnerDataManual()):?>
+                        <?php if ($model->checkVehicleOwnerDataManual() || $model->isManual):?>
                         <div class="row bg-white py-3 px-1 rounded-top-4">
                             <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
                                 <?php $label = $model->getAttributeLabel('vehicle_gov_number'); ?>
@@ -106,7 +107,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                             <?php $label = $model->getAttributeLabel('vehicle_model_name'); ?>
                                             <?= $form->field($model, 'vehicle_model_name', ['options' => ['class' => 'form-group']])->textInput([
                                                 'maxlength' => true,
-                                                'autofocus' => true,
+                                                'autofocus' => empty($model->vehicle_model_name),
                                                 'class' => 'field__input form-control ',
                                                 'oninput' => 'this.value = this.value.toUpperCase()',
                                                 'placeholder' => Yii::t('policy', '{label}ни киритинг',
@@ -119,7 +120,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                     ->dropDownList(
                                                         $model->getVehicleTypesList(),
                                                         [
-                                                            'class' => 'field__input form-control',
+                                                            'class' => 'field__input form-control get-calc-ajax',
                                                             'prompt' => Yii::t('policy', '{label}ни танланг', ['label' => $label]),
                                                         ]
                                                     )
@@ -139,6 +140,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                             <?php $label = $model->getAttributeLabel('owner_region'); ?>
                                             <?= $form->field($model, "owner_region", ['options' => ['class' => 'form-group']])->dropDownList(HandbookFondRegion::_getItemsListByInsParam(), [
                                                 'multiple' => false,
+                                                'autofocus' => empty($model->owner_region),
                                                 'maximumSelectionLength' => 1,
                                                 'class' => 'field__input form-control',
                                                 'prompt' => Yii::t('policy', 'Выберите'),
@@ -160,7 +162,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                     'url' => Url::to(['osgo/get-handbook-district']),
                                                     'placeholder' => Yii::t('policy', 'Выберите'),
                                                 ]
-                                            ])->label($label,['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
+                                            ])->label($label,['class' => 'control-label my-2']) ?>
                                         </div>
                                     </div>
                                 </div>
@@ -172,8 +174,6 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                             <?php $label = $model->getAttributeLabel('vehicle_body_number'); ?>
                                             <?= $form->field($model, 'vehicle_body_number', ['options' => ['class' => 'form-group']])->textInput([
                                                 'maxlength' => true,
-//                                                'readonly' => true,
-//                                                'value' => $use_territory_name,
                                                 'class' => 'field__input form-control',
                                                 'placeholder' => Yii::t('policy', '{label}ни киритинг',
                                                     ['label' => $label]),
@@ -192,29 +192,77 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                             <?php $label = $model->getAttributeLabel('vehicle_issue_year'); ?>
                                             <?= $form->field($model, 'vehicle_issue_year', ['options' => ['class' => 'form-group']])->textInput([
                                                 'maxlength' => 4,
+                                                'autofocus' => empty($model->vehicle_issue_year),
                                                 'class' => 'field__input form-control only_number',
                                                 'placeholder' => Yii::t('policy', '{label}ни киритинг',
                                                     ['label' => $label]),
                                             ])->label($label, ['class' => 'control-label my-2']) ?>
                                         </div>
-                                        <?php if ($model->vehicle_owner_type != PolicyOsgo::VEHICLE_OWNER_TYPE_SPECIAL): ?>
-
-                                        <div class="col-md-6 col-sm-6 col-12">
-                                                    <?php $label = $model->getAttributeLabel('country'); ?>
-                                                    <?= $form->field($model, 'country', ['options' => ['class' => 'form-group']])
-                                                        ->dropDownList(
-                                                            $countries,
-                                                            [
-                                                                'prompt' => Yii::t('policy', 'Давлатни танланг'),
-                                                                'class' => 'field__input form-control select2-travel',
-                                                            ]
-                                                        )
-                                                        ->label($label, ['class' => 'control-label my-2'])
-                                                    ?>
-                                        </div>
-                                    <?php endif;?>
+                                        <?php if ($model->vehicle_owner_type == PolicyOsgo::VEHICLE_OWNER_TYPE_FOREIGN): ?>
+                                            <div class="col-md-6 col-sm-6 col-12">
+                                                        <?php $label = $model->getAttributeLabel('country'); ?>
+                                                        <?= $form->field($model, 'country', ['options' => ['class' => 'form-group']])
+                                                            ->dropDownList(
+                                                                $countries,
+                                                                [
+                                                                    'prompt' => Yii::t('policy', 'Давлатни танланг'),
+                                                                    'class' => 'field__input form-control select2-travel',
+                                                                ]
+                                                            )
+                                                            ->label($label, ['class' => 'control-label my-2'])
+                                                        ?>
+                                            </div>
+                                        <?php endif;?>
+                                        <?php if ($model->isManual): ?>
+                                            <div class="col-md-6 col-sm-6 col-12">
+                                                <?php $label = $model->getAttributeLabel('tech_pass_issue_date'); ?>
+                                                <?= $form->field($model, 'tech_pass_issue_date', ['options' => ['class' => 'form-group']])
+                                                    ->textInput(['type' => 'text',
+                                                        'maxlength' => true,
+                                                        'autofocus' => empty($model->tech_pass_issue_date),
+                                                        'autocomplete' => 'off',
+                                                        'class' => 'field__input form-control mask-birthday',
+                                                        'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
+                                                    ])->label($label, ['class' => 'control-label my-2']) ?>
+                                            </div>
+                                        <?php endif;?>
                                     </div>
+
                                 </div>
+
+                                <?php if (($model->isManual)):?>
+                                    <div class="calculator-card__value mb-2">
+                                        <div class="form-group field-policyosgo-company_id_select has-success my-3">
+                                            <?= $label = $model->getAttributeLabel('company_id') ?>
+                                            <?= Html::activeDropDownList($model, 'company_id', Company::getCompanyListAsArray(PolicyOsgo::_getUseTerritoryIdStatic($model->region_id), $model->driver_limit_id), [
+                                                'id' => 'policyosgo-company_id_select',
+                                                'class' => 'field__input form-control on-change-company-info change-company_id',
+                                                'value' => $model->company_id
+                                            ]) ?>
+
+                                            <div class="help-block"></div>
+                                        </div>
+                                    </div>
+                                <?php endif;?>
+
+                                <?php if (!empty($model->company_id) && count($model->_getPeriodListByCompany($model->company_id))>1):?>
+                                    <!--                                    --><?php //if (!empty($model->company_id) && is_countable($model->_getPeriodListByCompany($model->company_id)) && count($model->_getPeriodListByCompany($model->company_id)) > 1): ?>
+                                    <div class="col-md-12 col-12">
+                                        <div class="row">
+                                            <div class="col-12 mt-2">
+                                                <?php $label = $model->getAttributeLabel('period_id');?>
+                                                <?= $form->field($model, 'period_id')->radioList($model->_getPeriodListByCompany($model->company_id), [
+                                                    'class' => 'field__input form-control  get-calc-ajax',
+                                                    'item' => function ($index, $label, $name, $checked, $value) {
+                                                        $checked = $checked ? 'checked' : '';
+                                                        return "<label class='checkbox ms-1'><input type='radio' {$checked} name='{$name}' value='{$value}'><i class='ml-05'></i>{$label}</label>";
+                                                    }
+                                                ]) ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <?php endif;?>
+
 
                             </div>
                         <?php endif;?>

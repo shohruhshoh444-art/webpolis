@@ -404,6 +404,7 @@ class UserController extends Controller
         if ($model->load(Yii::$app->request->post())) {
             // POST logic...
             // Kartalar ma'lumotini modelga yuklash
+            Yii::warning(Yii::$app->request->post());
             $model->cards = Yii::$app->request->post('cards', []);
 
             if ($model->updateUserInformation($user)) {
@@ -413,6 +414,7 @@ class UserController extends Controller
                     Yii::$app->user->login($user, 3600 * 24 * 30); // 30 kun
                     Yii::info("Auth key changed for current user, session refreshed", 'auth-debug');
                 }
+                return $this->redirect(['view', 'id' => $user->id], 301);
             }
         }
 

@@ -1559,4 +1559,46 @@ class Provider
         return $response;
     }
 
+    /**
+     * API dan to'liq ma'lumotni JSON (array) ko'rinishida olish
+     * Hech qanday filtrsiz, boricha qaytaradi.
+     */
+    public function getPolicyFullData($series, $number, $vehicleNumber = null)
+    {
+        // 1. Integratsiya servisini sozlash
+        /* @var $handBookService HandBookIns */
+        $handBookService = new HandBookIns();
+
+        // Configlarni yuklash (Sizdagi mavjud koddan)
+        // Provider::setMyinsuranceBase($handBookService) funksiyasini ishlatsangiz bo'ladi
+        $handBookService->setBaseUrl(Yii::$app->params['my_api_url'] ?? 'https://api.example.com');
+        $handBookService->setLogin(Yii::$app->params['myinsurance_api_username'] ?? 'test');
+        $handBookService->setPassword(Yii::$app->params['myinsurance_api_password'] ?? 'test');
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+        // 3. API ga so'rov yuborish
+        $apiUrl = '/api/v3/osago/insurance-form-show-by-seria-number-and-vehicle-number';
+        // URL query parametrlarini yig'amiz
+        $queryParams = http_build_query([
+            'seria' => $series,
+            'number' => $number,
+            'vehicleNumber' => $vehicleNumber
+        ]);
+
+        $fullUrl = $apiUrl . '?' . $queryParams;
+        $handBookService->setHeaders([
+            ['key' => 'param', 'value' => $fullUrl,],
+            ['key' => 'mtd', 'value' => HandBookIns::METHOD_REQUEST_GET,],
+        ]);
+
+        $response = $handBookService->sendRequestIns();
+
+        // Agar response bo'sh bo'lsa yoki error bo'lsa
+        if (empty($response) || (isset($response['error']) && $response['error'] != 0)) {
+            return null;
+        }
+
+        // To'liq 'result' obyektini qaytaramiz (api_data_policy_json.json dagi 'result' kaliti)
+        return $response;
+    }
+
 }

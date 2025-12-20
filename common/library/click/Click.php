@@ -267,7 +267,7 @@ class Click
                 $model = new PaymentTransaction();
             }
             if ($model->isNewRecord) {
-                $model->order_id = !empty($content['order_id']) ? $content['order_id'] : null;
+                $model->order_id = (!empty($content['order_id']) && is_numeric($content['order_id'])) ? $content['order_id'] : null;
                 $model->created = time();
                 $model->total = $content['total'];
                 $model->currency = self::CURRENCY_UZS;

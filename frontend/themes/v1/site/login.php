@@ -54,11 +54,6 @@ label.required:after {
             <div class="form-group">
                 <?= Html::submitButton('Войти', ['class' => 'log', 'name' => 'login-button']) ?>
             </div>
-            <p><?=Yii::t('frontend','Продолжить c :')?></p>
-            <?= yii\authclient\widgets\AuthChoice::widget([
-                'baseAuthUrl' => ['site/auth'],
-                'popupMode' => true,
-            ]) ?>
         </div>
     <?php ActiveForm::end(); ?>
 </div>

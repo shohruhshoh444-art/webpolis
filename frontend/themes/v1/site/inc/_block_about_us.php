@@ -159,7 +159,7 @@ use yii\helpers\Url;
                                 <p class="fw-normal mb-4 text-center text-md-start"><?= Yii::t('frontend', 'WebPolis tibbiy sug‘urtasi
                                     orqali siz va oilangizga kerakli davolash, tekshiruvlar va ekstranot holatlarda
                                     yordamni oldindan ta’minlang. Shifokorlarga ishonch bilan murojaat qiling —
-                                    sarfaringiz esa biz qoplaymiz!') ?></p>
+                                    sarflaringizni esa biz qoplaymiz!') ?></p>
                                 <button class="fw-medium"><?= Yii::t('frontend', 'Batafsil') ?></button>
                             </div>
 
@@ -203,11 +203,10 @@ use yii\helpers\Url;
                                 <?= Yii::t('frontend', 'WebPolis — Sizning kelajagingizga
                                 ishonchli kafolat!
                                 WebPolis — bu sizning oilangiz, mulkingiz va tinchligingizni xavfsiz qoplovchi
-                                zamonaviy sug‘urta kompaniyasi. Avtopolisdan boshlab sog‘liq yoki uy-hojaligigacha
+                                zamonaviy sug‘urta kompaniyasi. Avtopolisdan boshlab sog‘liq yoki uy-xo\'jaligigacha
                                 bo‘lgan turli xizmatlar orqali har bir kuni siz xavfsiz, ishonch bilan
                                 o\'tkazishingizni ta\'minlaymiz.
-                                Siz hayotingizga qayg\'urayotgan joyda, biz esa sizning orqangizni himoya
-                                qilyapmiz.WebPolis — Kelajak uchun xavfsiz echim.') ?>
+                                siz o\'z ishlaringiz bilan band bo\'lganingizda, biz sizning hayotingiz haqida qayg\'uramiz.WebPolis — Kelajak uchun xavfsiz yechim.') ?>
                             </p>
                         </div>
                     </div>

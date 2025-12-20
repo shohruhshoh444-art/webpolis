@@ -2,7 +2,7 @@
 
 namespace console\jobs;
 
-use common\components\CsvPolicyImportService;
+use common\services\CsvPolicyImportService;
 use Yii;
 use yii\base\BaseObject;
 use yii\queue\JobInterface;

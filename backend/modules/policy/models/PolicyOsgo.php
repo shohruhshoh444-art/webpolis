@@ -144,6 +144,8 @@ use yii\web\NotFoundHttpException;
  * @property int $offer
  * @property int $minDriverLimit
  * @property boolean $documentPolicyRequired
+ * @property array $driversArray
+ * @property boolean $isManual
  *
  * @property string $baseDownloadUrl
  * @property string $downloadPolicyFondUrl
@@ -175,6 +177,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     const SCENARIO_SITE_STEP_CALC = 'site_step_calc';
     const SCENARIO_SITE_STEP_FORM = 'site_step_form';
     const SCENARIO_SITE_STEP_GAS_FORM = 'site_step_gas_form';
+    const SCENARIO_SITE_POLICY_MANUAL = 'site_policy_manual';
 
     const SCENARIO_SITE_API = 'api';
 
@@ -322,6 +325,9 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public $sub_agent;
     public $country;
 
+    public $driversArray;
+    public $isManual = false;
+
     /**
      * {@inheritdoc}
      */
@@ -394,6 +400,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             [['vehicle_type_id', '_use_territory_id', 'region_id', 'period_id', 'driver_limit_id', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'tech_pass_issue_date',  'vehicle_model_name', 'vehicle_issue_year', 'driver_limit_id', 'vehicle_body_number', 'vehicle_engine_number', 'vehicle_type_id', 'region_id', 'owner_fy', 'owner_birthday', 'owner_first_name', 'owner_last_name', 'owner_middle_name', 'owner_region', 'owner_district', 'app_phone', 'company_id', 'amount_uzs', 'start_date'], 'required', 'on' => self::SCENARIO_SITE_API, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'vehicle_model_name', 'vehicle_type_id', 'region_id', 'vehicle_issue_year', 'app_phone', 'owner_address', 'period', 'owner_orgname', 'vehicle_seats_count', 'start_date', 'end_date', 'license_seria', 'license_number', 'license_begindate', 'license_enddate', 'license_typecode', ], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
+            [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'tech_pass_issue_date', 'vehicle_model_name', 'vehicle_type_id', 'region_id', 'vehicle_issue_year', 'tech_pass_issue_date', 'app_phone', 'owner_region', 'owner_district', 'owner_address', 'owner_orgname', 'start_date', 'end_date', ], 'required', 'on' => self::SCENARIO_SITE_POLICY_MANUAL, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['start_date', 'end_date', 'created_by'], 'safe', 'on' => self::SCENARIO_SITE_STEP_FORM],
             [['owner_inn', 'owner_orgname', 'owner_address', 'owner_region', 'owner_district', 'owner_oked', 'org_okonx', 'org_annual_salary', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOR_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['app_phone',], 'required', 'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_STEP_GAS_FORM], 'message' => Yii::t('validation', 'Необходимо заполнить')],
@@ -404,7 +411,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 ['start_date',],
                 'date',
                 'format' => 'dd.MM.yyyy',
-                'on' => self::SCENARIO_SITE_STEP_FORM,
+                'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_POLICY_MANUAL, ],
                 'min' => $begin_Date,
                 'tooSmall' => Yii::t('validation', 'Дата начала страхования не соответствует требованиям'),
                 'max' => $end_Date,
@@ -422,7 +429,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 ['app_birthday', 'app_pass_sery', 'app_pass_num', 'app_last_name', 'app_first_name', 'app_middle_name', 'app_region', 'app_district',],
                 'required',
                 'message' => Yii::t('validation', 'Необходимо заполнить'),
-                'on' => self::SCENARIO_SITE_STEP_FORM,
+                'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_POLICY_MANUAL, ],
                 'when' => function ($model) {
                     return !$model->owner_is_applicant;
                 },
@@ -434,7 +441,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 ['owner_pinfl', 'owner_pass_sery', 'owner_pass_num',],
                 'required',
                 'message' => Yii::t('validation', 'Необходимо заполнить'),
-                'on' => self::SCENARIO_SITE_STEP_FORM,
+                'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_POLICY_MANUAL, ],
                 'when' => function ($model) {
                     return !$model->owner_fy;
                 },
@@ -470,7 +477,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 'owner_address',
                 'required',
                 'message' => Yii::t('validation', 'Необходимо заполнить'),
-                'on' => self::SCENARIO_SITE_STEP_FORM,
+                'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_POLICY_MANUAL, ],
                 'when' => function ($model) {
                     return $model->owner_fy || $model->owner_is_applicant;
                 },
@@ -483,7 +490,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 ['app_phone'],
                 'match',
                 'pattern' => '/^\+998 \((\d{2})\) (\d{3})-(\d{2})-(\d{2})$/',
-                'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_STEP_OSGOR_FORM, self::SCENARIO_SITE_STEP_OSGOP_FORM],
+                'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_STEP_OSGOR_FORM, self::SCENARIO_SITE_STEP_OSGOP_FORM, self::SCENARIO_SITE_POLICY_MANUAL],
                 'message' => Yii::t('validation', 'Неверный формат телефона')
             ],
             [
@@ -500,7 +507,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     self::SCENARIO_SITE_STEP_FORM,        // OSGO uchun
                     self::SCENARIO_SITE_STEP_OSGOR_FORM,  // OSGOR uchun
                     self::SCENARIO_SITE_STEP_OSGOP_FORM,  // OSGOP uchun
-                    self::SCENARIO_SITE_API               // API uchun
+                    self::SCENARIO_SITE_API,               // API uchun
+                    self::SCENARIO_SITE_POLICY_MANUAL,               // Policy manual uchun
                 ]
             ],
             [['owner_is_pensioner',], 'default', 'value' => self::DEFAULT_OWNER_IS_PENSIONER],
@@ -1109,7 +1117,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $this->vehicle_type_id = self::VEHICLE_TYPE_TRAMS;
             }
             if (!empty($this->vehicle_owner_type) && $this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_FOREIGN) {
-                $this->vehicle_type_id = self::VEHICLE_TYPE_TRAMS;
+                $this->vehicle_type_id = self::VEHICLE_TYPE_TRACK;
             }
             //            Yii::warning($this->attributes);
             if (!empty($this->vehicle_type_id) && !empty($this->useTerritoryIdByGovNum) && !is_null($this->driver_limit_id) && !empty($this->period_id)) {
@@ -1121,7 +1129,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     ],
                     'period' => $this->period_id,
                     'use_territory' => $this->useTerritoryIdByGovNum,
-                    'driver_limit' => $this->driver_limit_id,
+                    'driver_limit' => intval($this->driver_limit_id),
                     'discount' => $this->discount_id,
                     'owner' => [
                         'owner_pinfl' => $this->owner_pinfl ?? '30101995750028',
@@ -1157,7 +1165,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             }
         } else {
             $vehicle_type_coeff = is_numeric($this->_getVehicleTypesCoeffList($this->vehicle_type_id)) ? $this->_getVehicleTypesCoeffList($this->vehicle_type_id) : 1;
-            $use_territory_coeff = is_numeric($this->_getUseTerritoryCoeffList($this->region_id)) ? $this->_getUseTerritoryCoeffList($this->region_id) : 1;
+            $use_territory_coeff = is_numeric($this->_getUseTerritoryCoeffList(!empty($this->useTerritoryIdByGovNum))) ? $this->_getUseTerritoryCoeffList(!empty($this->useTerritoryIdByGovNum)) : 1;
             $driver_limit_coeff = is_numeric($this->_getDriverLimitCoeffList($this->driver_limit_id)) ? $this->_getDriverLimitCoeffList($this->driver_limit_id) : 1;
             $period_coeff = is_numeric($this->_getPeriodCoeffList($this->period_id)) ? $this->_getPeriodCoeffList($this->period_id) : 1;
             $discount_coeff = is_numeric($this->_getDiscountCoeffList($this->owner_is_pensioner)) ? $this->_getDiscountCoeffList($this->owner_is_pensioner) : 1;

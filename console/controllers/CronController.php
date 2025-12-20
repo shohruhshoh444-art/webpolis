@@ -2,8 +2,6 @@
 
 namespace console\controllers;
 
-use common\components\CsvPolicyImportService;
-use common\components\PolicyDriverImportService;
 use console\jobs\BirthdaySmsJob;
 use console\jobs\SyncOsgoJob;
 use Yii;

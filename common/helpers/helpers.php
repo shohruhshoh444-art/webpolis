@@ -1717,3 +1717,40 @@ if (!function_exists('detectOwnerTypeSmart')){
     }
 
 }
+
+
+if (!function_exists('extractPrefix')){
+    function extractPrefix($govNumber)
+    {
+        if (!$govNumber) return null;
+        if (preg_match('/^(\d{2})/', $govNumber, $m)) {
+            return (int)$m[1];
+        }
+        return null;
+    }
+}
+
+
+if (!function_exists('getRegionTerritoryByPrefix')){
+
+    /**
+     * Get region/territory by prefix using cache and DB fallback
+     */
+    function getRegionTerritoryByPrefix($prefix)
+    {
+        if ($prefix === null) return null;
+        $cacheKey = 'prefix_map_' . $prefix;
+        $cached = Yii::$app->cache->get($cacheKey);
+        if ($cached !== false) return $cached;
+
+        $row = (new \yii\db\Query())
+            ->from('{{%region_prefix_map}}')
+            ->where(['prefix' => $prefix])
+            ->one();
+
+        Yii::$app->cache->set($cacheKey, $row ?: null, 86400);
+        return $row;
+    }
+}
+
+

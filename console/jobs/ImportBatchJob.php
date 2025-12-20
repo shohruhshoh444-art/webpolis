@@ -2,8 +2,8 @@
 namespace console\jobs;
 
 use backend\models\post\Posts;
-use common\components\PolicyDriverImportService;
-use common\components\CsvPolicyImportService;
+use common\services\PolicyDriverImportService;
+use common\services\CsvPolicyImportService;
 use Throwable;
 use Yii;
 use yii\base\BaseObject;
