@@ -44,6 +44,13 @@ class AgentSearch extends User
      */
     public function search($params)
     {
+
+        $userID = Yii::$app->user->id;
+
+        $role = User::getRoleName($userID);
+        if (in_array($role, [User::USER_ROLE_CURATOR,User::USER_ROLE_AGENT,])) {
+            $this->curator_id = $userID;
+        }
         // Faqat agent rolini olish
         //        $agentIds = (new Query())
         //            ->select(['user_id'])
