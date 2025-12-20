@@ -13,7 +13,7 @@ use yii\helpers\Url;
 /* @var $totalEarnings float */
 /* @var $totalSpending float */
 
-$this->title = Yii::t('policy', 'Confirm Balance Payment');
+$this->title = Yii::t('policy', 'Balansedan to`lashni tasdiqlash');
 $this->params['breadcrumbs'][] = ['label' => Yii::t('policy', 'Payment'), 'url' => ['/payment/payment/index', 'h' => $h]];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
@@ -27,20 +27,20 @@ $this->params['breadcrumbs'][] = $this->title;
                 <div class="text-center mb-4">
                     <h3 class="fw-bold text-primary">
                         <i class="bx bx-wallet"></i>
-                        <?= Yii::t('policy', 'Pay with Balance') ?>
+                        <?= Yii::t('policy', 'Balansdan to`lash') ?>
                     </h3>
-                    <p class="text-muted"><?= Yii::t('policy', 'Confirm your balance payment') ?></p>
+                    <p class="text-muted"><?= Yii::t('policy', 'Balansedan to`lashni tasdiqlang') ?></p>
                 </div>
 
                 <!-- Order Details -->
                 <div class="payment-page__container">
                     <div class="payment-page">
                         <div class="payment-page__info modal-cont-alt">
-                            <h5 class="fw-bold mb-3"><?= Yii::t('policy', 'Order Details') ?></h5>
+                            <h5 class="fw-bold mb-3"><?= Yii::t('policy', 'Buyurtma tafsilotlari') ?></h5>
 
                             <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
                                 <div class="col-6 calculator-card__label fw-bold">
-                                    <?= Yii::t('policy', 'ORDER ID'); ?>
+                                    <?= Yii::t('policy', 'Anketa ID'); ?>
                                 </div>
                                 <div class="col-6 calculator-card__value text-danger">
                                     <span><?= $model->ins_anketa_id; ?></span>
@@ -64,7 +64,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
                             <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
                                 <div class="col-6 calculator-card__label fw-bold">
-                                    <?= Yii::t('policy', 'Amount to Pay'); ?>
+                                    <?= Yii::t('policy', 'Polis narxi'); ?>
                                 </div>
                                 <div class="col-6 calculator-card__value text-danger fw-bold">
                                     <span><?= number_format($order->total_amount, 2, '.', ' ') ?></span>
@@ -75,11 +75,11 @@ $this->params['breadcrumbs'][] = $this->title;
 
                         <!-- Balance Information -->
                         <div class="payment-page__info modal-cont-alt mt-4">
-                            <h5 class="fw-bold mb-3"><?= Yii::t('policy', 'Your Balance') ?></h5>
+                            <h5 class="fw-bold mb-3"><?= Yii::t('policy', 'Sizning balansingiz') ?></h5>
 
                             <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
                                 <div class="col-6 calculator-card__label">
-                                    <?= Yii::t('policy', 'Total Earnings'); ?>
+                                    <?= Yii::t('policy', 'Jami daromadingiz'); ?>
                                 </div>
                                 <div class="col-6 calculator-card__value text-success">
                                     <span><?= number_format($totalEarnings, 2, '.', ' ') ?></span>
@@ -89,7 +89,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
                             <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
                                 <div class="col-6 calculator-card__label">
-                                    <?= Yii::t('policy', 'Total Spending'); ?>
+                                    <?= Yii::t('policy', 'Qilgan jami sarfingiz'); ?>
                                 </div>
                                 <div class="col-6 calculator-card__value text-warning">
                                     <span><?= number_format($totalSpending, 2, '.', ' ') ?></span>
@@ -99,7 +99,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
                             <div class="calculator-card__item row g-2 pb-1 mb-3 border-bottom">
                                 <div class="col-6 calculator-card__label fw-bold">
-                                    <?= Yii::t('policy', 'Available Balance'); ?>
+                                    <?= Yii::t('policy', 'Mavjud balans'); ?>
                                 </div>
                                 <div class="col-6 calculator-card__value text-primary fw-bold">
                                     <span><?= number_format($availableBalance, 2, '.', ' ') ?></span>
@@ -109,7 +109,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
                             <div class="calculator-card__item row g-2 pb-1 mb-2 bg-light p-2 rounded">
                                 <div class="col-6 calculator-card__label fw-bold">
-                                    <?= Yii::t('policy', 'Balance After Payment'); ?>
+                                    <?= Yii::t('policy', 'To`lovdan keyingi balans'); ?>
                                 </div>
                                 <div class="col-6 calculator-card__value fw-bold <?= ($availableBalance - $order->total_amount) >= 0 ? 'text-success' : 'text-danger' ?>">
                                     <span><?= number_format($availableBalance - $order->total_amount, 2, '.', ' ') ?></span>
@@ -127,7 +127,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         
                         <div class="col-md-6 field modal__field">
                             <?= Html::a(
-                                Yii::t('policy', 'Cancel'),
+                                Yii::t('policy', 'Bekor qilish'),
                                 ['/payment/payment/index', 'h' => $h],
                                 ['class' => 'btn btn-secondary w-100 rounded-3']
                             ) ?>
@@ -135,10 +135,10 @@ $this->params['breadcrumbs'][] = $this->title;
                         
                         <div class="col-md-6 field modal__field">
                             <?= Html::submitButton(
-                                '<i class="bx bx-check-circle"></i> ' . Yii::t('policy', 'Confirm Payment'),
+                                '<i class="bx bx-check-circle"></i> ' . Yii::t('policy', 'To`lovni tasdiqlash'),
                                 [
                                     'class' => 'btn btn-success w-100 rounded-3',
-                                    'data-confirm' => Yii::t('policy', 'Are you sure you want to pay {amount} from your balance?', [
+                                    'data-confirm' => Yii::t('policy', '{amount} miqdordagi to`lovni to`lashni tasdiqlaysizmi?', [
                                         'amount' => number_format($order->total_amount, 2, '.', ' ') . ' ' . Yii::t('policy', 'сўм')
                                     ])
                                 ]
@@ -150,7 +150,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 <!-- Help Text -->
                 <div class="alert alert-info mt-3">
                     <i class="bx bx-info-circle"></i>
-                    <?= Yii::t('policy', 'After confirming, the payment amount will be deducted from your balance and the policy will be activated immediately.') ?>
+                    <?= Yii::t('policy', 'Tasdiqlaganingizdan keyin to`lov balans hisobingizdan yechiladi va polis shakllantiriladi.') ?>
                 </div>
 
             </div>
