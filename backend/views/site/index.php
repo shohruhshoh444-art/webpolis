@@ -5,12 +5,12 @@ use kartik\daterange\DateRangePicker;
 use yii\helpers\Html;
 use yii\helpers\Json;
 use yii\jui\DatePicker;
-if (
-    !Yii::$app->user->can('accessAdmin') &&
-    !Yii::$app->user->can('accessCurator')
-) {
-    return;
-}
+//if (
+//    !Yii::$app->user->can('accessAdmin') &&
+//    !Yii::$app->user->can('accessCurator')
+//) {
+//    return;
+//}
 
 
 function statCard(string $title, $total, array $breakdown, string $icon, string $color)
