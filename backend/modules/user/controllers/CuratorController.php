@@ -64,11 +64,6 @@ class CuratorController extends Controller
     {
         $searchModel = new AgentSearch();
 
-        // Agar kurator bo'lsa, faqat o'zi yaratgan agentlar
-        if (Yii::$app->user->can('accessCurator') && !Yii::$app->user->can('accessAdmin')) {
-            $searchModel->curator_id = Yii::$app->user->getId();
-        }
-
         //        $searchModel->curator_id = Yii::$app->user->getId(); // Faqat o'zi yaratgan agentlar
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
@@ -194,21 +189,8 @@ class CuratorController extends Controller
      */
     public function actionViewAgent($id)
     {
-        //        if (!Yii::$app->user->can('accessCurator')) {
-        //            throw new \yii\web\ForbiddenHttpException('Access denied');
-        //        }
-        // Kurator yoki Admin ko'ra oladi
-        if (!Yii::$app->user->can('accessCurator') && !Yii::$app->user->can('accessAdmin')) {
-            throw new \yii\web\ForbiddenHttpException('Access denied');
-        }
 
-        // Admin bo'lsa, har qanday agentni ko'ra oladi
-        if (Yii::$app->user->can('accessAdmin')) {
-            $model = $this->findAgentModelForAdmin($id);
-        } else {
-            // Kurator bo'lsa, faqat o'zi yaratgan agentni ko'ra oladi
-            $model = $this->findAgentModel($id);
-        }
+        $model = $this->findAgentModelForAdmin($id);
 
         $userCards = UserCard::find()->where(['user_id' => $id])->all();
 
@@ -223,10 +205,6 @@ class CuratorController extends Controller
      */
     public function actionViewCuratorAgents($id)
     {
-        if (!Yii::$app->user->can('accessAdmin')) {
-            throw new \yii\web\ForbiddenHttpException('Access denied');
-        }
-
         $curator = $this->findModel($id);
 
         $searchModel = new AgentSearch();
@@ -245,12 +223,6 @@ class CuratorController extends Controller
      */
     public function actionUpdateAgent($id)
     {
-
-        // FAQAT kurator yangilay oladi (admin emas!)
-        if (!Yii::$app->user->can('accessCurator') || Yii::$app->user->can('accessAdmin')) {
-            throw new \yii\web\ForbiddenHttpException('Faqat kuratorlar agent yangilay oladi');
-        }
-
         $session = Yii::$app->session;
         if (!$session->isActive) $session->open();
 
@@ -339,10 +311,6 @@ class CuratorController extends Controller
      */
     public function actionCreate()
     {
-        if (!Yii::$app->user->can('accessAdmin')) {
-            throw new \yii\web\ForbiddenHttpException('Access denied');
-        }
-
         $session = Yii::$app->session;
         if (!$session->isActive) $session->open();
 
@@ -380,10 +348,6 @@ class CuratorController extends Controller
      */
     public function actionView($id)
     {
-        if (!Yii::$app->user->can('accessAdmin')) {
-            throw new \yii\web\ForbiddenHttpException('Access denied');
-        }
-
         $model = $this->findModel($id);
 
         // Agentlar sonini hisoblash:
@@ -408,10 +372,6 @@ class CuratorController extends Controller
      */
     public function actionUpdate($id)
     {
-        if (!Yii::$app->user->can('accessAdmin')) {
-            throw new \yii\web\ForbiddenHttpException('Access denied');
-        }
-
         $session = Yii::$app->session;
         if (!$session->isActive) $session->open();
 
