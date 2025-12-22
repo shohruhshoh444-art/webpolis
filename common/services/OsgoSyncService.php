@@ -402,7 +402,7 @@ class OsgoSyncService extends Component
         $model->owner_middle_name = $data['owner_middle_name'];
         $model->owner_pass_sery = $data['owner_pass_sery'];
         $model->owner_pass_num = $data['owner_pass_num'];
-        $model->owner_birthday = !empty($data['owner_birthday']) ? date('d.m.Y', strtotime($data['owner_birthday'])) : null;
+        $model->owner_birthday = !empty($data['owner_birthday']) ? date('d.m.Y', strtotime($data['owner_birthday'])) : _getBirthdayFromPinfl($data['owner_pinfl']);
         $model->owner_address = $data['owner_address'];
         $model->owner_region = $data['owner_region'];
         $model->owner_district = $data['owner_district'];

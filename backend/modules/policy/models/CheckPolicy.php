@@ -184,8 +184,8 @@ class CheckPolicy extends Model
                         $handBookService->setBearer($companyModel->token);
                         $params = ['contractId' => $model->ins_anketa_id];
                     } else {
-                        $handBookService->setBaseUrl(EBASE_URL_INS);
-                        $handBookService->setBearer(EBASE_URL_INS_TOKEN);
+                        $handBookService->setBaseUrl(EBASE_URL_INS_V1);
+                        $handBookService->setBearer(EBASE_URL_INS_V1_TOKEN);
                         $params = ['anketa_id' => !empty($model->ins_anketa_id) ? $model->ins_anketa_id : null];
                     }
                     $handBookService->setMethod(HandBookIns::METHOD_OSGO_POST_CHECK_ANKETA_STATUS);
