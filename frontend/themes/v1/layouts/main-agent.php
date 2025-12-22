@@ -74,10 +74,19 @@ AgentAsset::register($this);
 <?= $this->render('header') ?>
 <div class="container-fluid">
     <div class="row px-0">
+        <?php
+        $userRole = \common\models\User::getRoleName();
+        $hasRole = !empty($userRole) && $userRole !== 'guest';
+        ?>
+
+        <?php if ($hasRole): ?>
         <div class="col-xxl-2 col-lg-3 pe-lg-0 pe-0 d-flex flex-column sidebar-self" style="">
             <?= $this->render('sidebar') ?>
         </div>
         <div class="col-xxl-10 col-lg-9 px-0 main-self">
+        <?php else: ?>
+        <div class="col-12 px-0 main-self">
+        <?php endif; ?>
             <!-- content -->
             <?= $this->render('content', ['content' => $content]) ?>
         </div>

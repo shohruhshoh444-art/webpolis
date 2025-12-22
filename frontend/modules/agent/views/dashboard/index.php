@@ -958,6 +958,7 @@ $unreadCount = count($user->getNotifications(true));
     ?>
 
     <!-- Charts Section - Site/index dan aynan nusxa -->
+    <?php if ($totalSold > 0): ?>
     <div class="row">
         <div class="col-lg-8 col-12">
             <div class="card rounded-4 p-3" style="max-height: 400px">
@@ -977,6 +978,19 @@ $unreadCount = count($user->getNotifications(true));
             </div>
         </div>
     </div>
+    <?php else: ?>
+    <div class="row">
+        <div class="col-12">
+            <div class="card rounded-4 p-4 text-center">
+                <div class="empty-state">
+                    <i class="bx bx-line-chart"></i>
+                    <h5 class="mt-3"><?= Yii::t('policy', 'Hali statistika mavjud emas') ?></h5>
+                    <p class="text-muted"><?= Yii::t('policy', 'Birinchi sug\'urta polisini sotganingizdan keyin bu yerda statistikalar ko\'rinadi') ?></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
 </div>
 
 <?php
@@ -1028,8 +1042,19 @@ else {
 }
 
 function loadCharts() {
+    // Only initialize charts if canvas elements exist
+    const chart1Element = document.getElementById('chart1');
+    const chartBarElement = document.getElementById('chartBar');
+    const chartPieElement = document.getElementById('chartPie');
+    
+    if (!chart1Element || !chartBarElement || !chartPieElement) {
+        console.log('Charts not displayed - no sales data');
+        initializeTableEnhancements();
+        return;
+    }
+    
     /* linechart */
-    const ctxLine = document.getElementById('chart1').getContext('2d');
+    const ctxLine = chart1Element.getContext('2d');
     const lineData = " . Json::encode($charts['line']) . ";
     const palette = [
         '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6',
@@ -1070,7 +1095,7 @@ function loadCharts() {
     });
 
     /* barchart */
-    const ctxBar = document.getElementById('chartBar').getContext('2d');
+    const ctxBar = chartBarElement.getContext('2d');
     const barData = " . Json::encode($charts['bar']) . ";
     new Chart(ctxBar, {
         type: 'bar',
@@ -1101,7 +1126,7 @@ function loadCharts() {
     });
 
     /* piechart */
-    const ctxPie = document.getElementById('chartPie').getContext('2d');
+    const ctxPie = chartPieElement.getContext('2d');
     const pieData = " . Json::encode($charts['pie']) . ";
     new Chart(ctxPie, {
         type: 'pie',

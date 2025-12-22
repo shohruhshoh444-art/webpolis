@@ -45,10 +45,18 @@ class DashboardController extends Controller
     }
 
     public $layout = '@frontend/themes/v1/layouts/main-agent';
-
+    public function actionProfile()
+    {
+        return $this->render('profile');
+    }
     public function actionIndex()
     {
         $userID = Yii::$app->user->id;
+        
+        $role_name = User::getRoleName();
+        if (empty($role_name) || $role_name === 'guest') {
+            return $this->redirect(['/agent/dashboard/profile']);
+        }
 
         // 🔧 CHART QISMI: Date range handling
         $range = Yii::$app->request->get('range');
