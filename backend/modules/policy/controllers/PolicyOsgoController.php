@@ -358,7 +358,7 @@ class PolicyOsgoController extends Controller
             ])
             ->from(['policy' => PolicyOsgo::tableName()])
             ->leftJoin(['u' => 'user'], 'u.id = policy.created_by')
-            ->leftJoin(['po' => 'policy_order'], 'po.revision_id = policy.id')
+            ->leftJoin(['po' => 'policy_order'], "po.revision_id = policy.id AND po.revision_model = 'PolicyOsgo'")
             ->leftJoin(['c' => 'company'], 'c.id = policy.company_id')
             ->leftJoin(['r' => 'handbook_fond_region'], 'r.territory_id = policy.region_id')
             ->where($baseQuery->where)
@@ -466,7 +466,7 @@ class PolicyOsgoController extends Controller
                 'attribute' => 'amount_uzs',
                 'label' => Yii::t('policy', "Sug'urta mukofoti"),
                 'value' => function ($row) {
-                    return $row['amount_uzs'];
+                    return (float) $row['amount_uzs'];
                 },
             ],
             [
@@ -484,7 +484,7 @@ class PolicyOsgoController extends Controller
             [
                 'label' => Yii::t('policy', 'Agent %'),
                 'value' => function ($row) {
-                    return isset($row['agent_percent']) ? $row['agent_percent'] . '%' : null;
+                    return isset($row['agent_percent']) ? (float) $row['agent_percent']  : null;
                 },
             ],
             [
@@ -494,7 +494,7 @@ class PolicyOsgoController extends Controller
                         return null;
                     }
                     $agent_earning = ($row['agent_percent'] / 100) * $row['total_amount'];
-                    return Yii::$app->formatter->asDecimal($agent_earning, 0) . ' UZS';
+                    return Yii::$app->formatter->asDecimal($agent_earning, 0);
                 },
             ],
             [
@@ -541,7 +541,7 @@ class PolicyOsgoController extends Controller
             [
                 'label' => Yii::t('policy', 'Kompaniya beradigan %'),
                 'value' => function ($row) {
-                    return isset($row['agent_percent_parent']) ? strval($row['agent_percent_parent']) . '%' : null;
+                    return isset($row['agent_percent_parent']) ? (float) $row['agent_percent_parent'] : null;
                 },
                 'visible' => Yii::$app->user->can('accessAdmin'),
             ],
@@ -553,7 +553,7 @@ class PolicyOsgoController extends Controller
                     }
                     $company_percent = $row['agent_percent_parent'];
                     $agent_percent = $row['agent_percent'];
-                    return ($company_percent - $agent_percent) . '%';
+                    return (float) ($company_percent - $agent_percent);
                 },
                 'visible' => Yii::$app->user->can('accessAdmin'),
             ],
