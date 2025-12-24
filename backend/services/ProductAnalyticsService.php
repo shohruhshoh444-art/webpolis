@@ -446,11 +446,13 @@ class ProductAnalyticsService
 		$palette = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#06B6D4', '#F97316', '#84CC16'];
 		$i = 0;
 		foreach ($rows as $companyId => $pct) {
-			$company = Company::findOne($companyId);
-			$labels[] = $company ? $company->name : $companyId;
-			$data[] = $pct;
-			$bgColors[] = $palette[$i % count($palette)];
-			$i++;
+            if (is_numeric($companyId)) {
+                $company = Company::findOne($companyId);
+                $labels[] = $company ? $company->name : $companyId;
+                $data[] = $pct;
+                $bgColors[] = $palette[$i % count($palette)];
+                $i++;
+            }
 		}
 		return [
 			'labels' => $labels,
@@ -487,19 +489,21 @@ class ProductAnalyticsService
 		// 3. Build datasets
 		$datasets = [];
 		foreach ($companies as $cId) {
-			$company = Company::findOne($cId);
-			$data = [];
-			foreach ($months as $m) {
-				$data[] = $matrix[$m][$cId] ?? 0;
-			}
-			$datasets[] = [
-				'label' => $company->name,   // or fetch real name
-				'data' => $data,
-				'fill' => false,
-				'borderWidth' => 2,
-				'tension' => 0.1,
-				'pointRadius' => 4,
-			];
+            if (is_numeric($cId)) {
+                $company = Company::findOne($cId);
+                $data = [];
+                foreach ($months as $m) {
+                    $data[] = $matrix[$m][$cId] ?? 0;
+                }
+                $datasets[] = [
+                    'label' => $company->name,   // or fetch real name
+                    'data' => $data,
+                    'fill' => false,
+                    'borderWidth' => 2,
+                    'tension' => 0.1,
+                    'pointRadius' => 4,
+                ];
+            }
 		}
 
 		return [
