@@ -3751,14 +3751,20 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     $handBookService->setParams($params);
                     $method = HandBookIns::METHOD_POST_OSGO_EAI_GET_INVOICE_LINK.'/'.$this->ins_policy_id.'/payments';
                     $handBookService->setMethod($method);
-                    $dataMc = $handBookService->sendRequestIns();
+                    $dataMc1 = $handBookService->sendRequestIns();
 
                     $params = [
                         'gateway' => PaymentTransaction::PAYMENT_TYPE_CLICK,
                     ];
                     $handBookService->setParams($params);
-                    $dataMc = $handBookService->sendRequestIns();
+                    $dataMc2 = $handBookService->sendRequestIns();
 
+                    if (!empty($dataMc1['data']['amount']['amount'])) {
+                        $this->amount_uzs = $dataMc1['data']['amount']['amount'] ?: $this->amount_uzs;
+                    }
+                    if (!empty($dataMc2['data']['amount']['amount'])) {
+                        $this->amount_uzs = $dataMc2['data']['amount']['amount'] ?: $this->amount_uzs;
+                    }
                 }
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
@@ -3768,6 +3774,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                             $session->open();
                         $session->addFlash('error', _generate_error($this->errors));
                     }
+                }
+                $this->policyOrder->total_amount = $this->amount_uzs;
+                if (!$this->policyOrder->save(false)) {
+                    $title = 'Policy osgo order save error elseif saveInsAnketaEAI';
+                    _send_error($title,json_encode(['error' => $this->policyOrder->errors],JSON_UNESCAPED_UNICODE));
                 }
                 return true;
             } elseif (!empty($data['data']['contract_id'])) {
