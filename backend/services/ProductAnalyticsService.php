@@ -391,17 +391,19 @@ class ProductAnalyticsService
 
 		$datasets = [];
 		foreach ($companies as $cId) {
-			$company = Company::findOne($cId);
-			$data = [];
-			foreach ($periods as $p) {
-				$data[] = $matrix[$p][$cId] ?? 0;
-			}
-			$datasets[] = [
-				'label' => $company->name,
-				'data' => $data,
-				'fill' => false,
-				'tension' => 0.1,
-			];
+            if (is_numeric($cId)) {
+                $company = Company::findOne($cId);
+                $data = [];
+                foreach ($periods as $p) {
+                    $data[] = $matrix[$p][$cId] ?? 0;
+                }
+                $datasets[] = [
+                    'label' => $company->name,
+                    'data' => $data,
+                    'fill' => false,
+                    'tension' => 0.1,
+                ];
+            }
 		}
 
 		return ['labels' => $periods, 'datasets' => $datasets];
