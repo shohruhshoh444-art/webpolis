@@ -6,6 +6,7 @@ use backend\models\page\Pages;
 use backend\models\page\SourceCounter;
 use backend\modules\handbook\models\HandbookDocType;
 use backend\modules\handbook\models\HandbookFondRegion;
+use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyAccident;
 use backend\modules\policy\models\PolicyOsgo;
 use backend\modules\policy\models\PolicyOsgoDriver;
@@ -97,7 +98,7 @@ class GasController extends Controller
         return $this->redirect(['gas/form'], 301);
     }
 
-    public function actionForm($h=null, $code=null)
+    public function actionForm($h=null, $code=null, $cid = Company::COMPANY_KS)
     {
         $session = Yii::$app->session;
         if (!$session->isActive) $session->open();
@@ -146,6 +147,7 @@ class GasController extends Controller
                 $model->_loadDefaultValues();
             }
         }
+        $model->company_id = !empty($model->company_id) ? $model->company_id : $cid;
         $model->product_type = PolicyOsgo::PRODUCT_TYPE_GAZ;
         $model->amount_uzs = PolicyOsgo::INSURANCE_AMOUNT_GAS;
         if (!empty(Yii::$app->session->get('b_u_id'))) {
