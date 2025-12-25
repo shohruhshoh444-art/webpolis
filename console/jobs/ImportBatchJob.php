@@ -26,19 +26,18 @@ class ImportBatchJob extends BaseObject implements JobInterface
     /** @var string */
     public $timeStart;
 
+    /** @var int */
+    public $batchIndex = 0; // Batch raqami (Master job tomonidan beriladi)
+
     public function execute($queue)
     {
-        // DEBUG: Job boshlandi - bu xabar kelsa, demak queue ishlayapti
-        static $debugCount = 0;
-        $debugCount++;
-
-        // Faqat birinchi 3 ta batch uchun debug xabar
-        if ($debugCount <= 3) {
+        // DEBUG: Faqat birinchi 3 ta batch uchun xabar (global batch index bo'yicha)
+        if ($this->batchIndex <= 3 && $this->batchIndex > 0) {
             sendTelegramData('sendMessage', [
                 'chat_id' => CHAT_ID_ME,
-                'text' => "🔄 Batch #{$debugCount} boshlandi\nPostID: {$this->postId}\nRows: " . count($this->rows),
+                'text' => "🔄 Batch #{$this->batchIndex} boshlandi\nPostID: {$this->postId}\nRows: " . count($this->rows),
                 'parse_mode' => 'HTML'
-            ], BOT_TOKENT_SALE, 'batch_debug');
+            ], BOT_TOKENT_SALE, 'batch_debug_' . $this->postId . '_' . $this->batchIndex);
         }
 
         try {
@@ -58,9 +57,13 @@ class ImportBatchJob extends BaseObject implements JobInterface
             // 3. Counter ni ATOMIC kamaytiramiz
             $remaining = DataImportMasterJob::atomicDecrement($this->cacheKey);
 
+            // DEBUG: Counter qiymatini log qilamiz
+            Yii::info("Batch completed. PostID: {$this->postId}, Remaining: {$remaining}");
+
             // 4. Agar 0 yoki undan kam bo'lsa - finalize
             // MUHIM: Lock bilan, faqat bitta worker finalize qiladi
             if ($remaining <= 0) {
+                Yii::info("Counter reached 0, calling finalize for PostID: {$this->postId}");
                 self::finalizeImport(
                     $this->postId,
                     $this->cacheKey,
@@ -114,13 +117,26 @@ class ImportBatchJob extends BaseObject implements JobInterface
     {
         $cache = Yii::$app->cache;
 
+        // DEBUG: Lock holatini tekshiramiz
+        $lockExists = $cache->get($cacheLockKey);
+        Yii::info("Finalize attempt for PostID: {$postId}, Lock exists: " . ($lockExists ? 'YES' : 'NO'));
+
         // Finalize lock olishga harakat qilamiz
         // add() faqat key mavjud bo'lmasa true qaytaradi (atomic operatsiya)
         if (!$cache->add($cacheLockKey, 1, 300)) {
             // Boshqa worker allaqachon finalize qilmoqda
             Yii::info("Finalize already in progress for Post ID: {$postId}");
+
+            // DEBUG: Telegram orqali xabar beramiz
+            sendTelegramData('sendMessage', [
+                'chat_id' => CHAT_ID_ME,
+                'text' => "⚠️ Finalize lock mavjud (PostID: {$postId})\nBoshqa worker finalize qilmoqda yoki oldingi lock tozalanmagan",
+                'parse_mode' => 'HTML'
+            ], BOT_TOKENT_SALE, 'finalize_lock_exists_' . $postId);
             return;
         }
+
+        Yii::info("Finalize lock acquired for PostID: {$postId}");
 
         try {
             $time_end = date('d.m.Y H:i:s');

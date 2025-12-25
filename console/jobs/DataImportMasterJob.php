@@ -137,6 +137,7 @@ class DataImportMasterJob extends BaseObject implements JobInterface
                         'cacheKeyItem' => $cacheKeyItem,
                         'cacheLockKey' => $cacheLockKey,
                         'timeStart' => $time_start,
+                        'batchIndex' => $batchCount, // Batch raqami
                     ]));
 
                     $batch = [];
@@ -161,6 +162,7 @@ class DataImportMasterJob extends BaseObject implements JobInterface
                     'cacheKeyItem' => $cacheKeyItem,
                     'cacheLockKey' => $cacheLockKey,
                     'timeStart' => $time_start,
+                    'batchIndex' => $batchCount, // Batch raqami
                 ]));
 
                 $rowCount += count($batch);
