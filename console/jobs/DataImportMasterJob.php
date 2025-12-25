@@ -172,11 +172,9 @@ class DataImportMasterJob extends BaseObject implements JobInterface
 
             Yii::info("CSV Master Job: Created {$batchCount} batches, ~{$rowCount} rows");
 
-            // Master o'z ishini tugatdi, counterni kamaytiramiz
-            $remaining = self::atomicDecrement($cacheKey);
-
-            // Agar hech qanday batch yaratilmagan bo'lsa yoki Master oxirgi bo'lsa
-            if ($batchCount === 0 || $remaining <= 0) {
+            // Agar hech qanday batch yaratilmagan bo'lsa - darhol finalize
+            if ($batchCount === 0) {
+                Yii::info("No batches created, finalizing immediately");
                 ImportBatchJob::finalizeImport(
                     $this->postId,
                     $cacheKey,
@@ -185,6 +183,11 @@ class DataImportMasterJob extends BaseObject implements JobInterface
                     $this->type,
                     $time_start
                 );
+            } else {
+                // Master o'z ishini tugatdi, counterni kamaytiramiz
+                // MUHIM: Finalize faqat batchlar tomonidan chaqiriladi
+                $remaining = self::atomicDecrement($cacheKey);
+                Yii::info("Master finished. Batches: {$batchCount}, Counter remaining: {$remaining}");
             }
 
             // Telegram xabar (Master tugadi)
