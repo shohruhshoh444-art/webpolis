@@ -261,6 +261,14 @@ class Company extends \yii\db\ActiveRecord
                 if (!$tmp_use_t) {
                     unset($companies[$key_c]);
                 }
+
+                $user = Yii::$app->user->identity; //TODO check company id for only MY user after test
+                $allowedPhones = User::allowedPhones();
+                // Agar foydalanuvchining telefon raqami ruxsat berilgan ro'yxatda topilmasa
+                if (in_array($user->phone, $allowedPhones) && $company['id'] != Company::COMPANY_MY) {
+                    unset($companies[$key_c]);
+                }
+
             }
         }
 
