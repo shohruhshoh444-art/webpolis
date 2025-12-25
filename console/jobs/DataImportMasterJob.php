@@ -7,7 +7,6 @@ use common\services\PolicyDriverImportService;
 use Yii;
 use yii\base\BaseObject;
 use yii\queue\JobInterface;
-use yii\httpclient\Client;
 use Throwable;
 
 class DataImportMasterJob extends BaseObject implements JobInterface
@@ -17,19 +16,15 @@ class DataImportMasterJob extends BaseObject implements JobInterface
     /** @var string */
     public $type;
     /** @var int */
-    public $postId; // Controllerdan kelgan ID
+    public $postId;
 
     public function execute($queue)
     {
         try {
-
             $time_start = date('d.m.Y H:i:s');
-            // CSV uchun RAM ko'p kerak emas, lekin vaqt kerak bo'lishi mumkin
 
             @set_time_limit(0);
             ini_set('max_execution_time', '0');
-
-            // Memory oshirish
             ini_set('memory_limit', '2048M');
 
             $absolutePath = Yii::getAlias('@rootDir') . $this->filePath;
@@ -53,127 +48,208 @@ class DataImportMasterJob extends BaseObject implements JobInterface
 
             $cacheKey = "import_job_counter_" . $this->postId;
             $cacheKeyItem = "import_item_counter_" . $this->postId;
+            $cacheLockKey = "import_finalize_lock_" . $this->postId;
 
-            // Cacheni o'rnatamiz: Masalan 50 ta batch bor
-            Yii::$app->cache->set($cacheKey, 1, 3600);
-            Yii::$app->cache->set($cacheKeyItem, 0, 3600);
+            // Cache'larni tozalab, yangi boshlaymiz
+            Yii::$app->cache->delete($cacheKey);
+            Yii::$app->cache->delete($cacheKeyItem);
+            Yii::$app->cache->delete($cacheLockKey);
+
+            // Master uchun 1 qo'yamiz (Master o'zi ham hisoblanadi)
+            Yii::$app->cache->set($cacheKey, 1, 7200); // 2 soat
+            Yii::$app->cache->set($cacheKeyItem, 0, 7200);
 
             if ($this->type == 'vehicle') {
                 $service = new CsvPolicyImportService();
             } else {
                 $service = new PolicyDriverImportService();
             }
-            // Header o'qib olish
-            $header = fgetcsv($handle, 0, ';'); // CSV delimiterni tekshiring (, yoki ;)
-            $map = $service->mapHeader($header); // Bu metodni public qilish kerak
+
+            $header = fgetcsv($handle, 0, ';');
+            $map = $service->mapHeader($header);
 
             $batch = [];
-            $batchSize = 1000; // Har bir workerga 1000 tadan
+            $batchSize = 1000;
             $rowCount = 0;
+            $batchCount = 0;
 
-            // Qator-ma-qator o'qish (RAM to'lmaydi)
             while (($row = fgetcsv($handle, 0, ';')) !== false) {
-                // Ba'zan Excel bo'sh qatorlar qo'shib yuboradi, tekshiramiz
                 if (array_filter($row) === []) continue;
 
-                // Parsing
-                $parsed = $service->parseRow($row, $map); // Bu metodni ham public qilish kerak
+                $parsed = $service->parseRow($row, $map);
                 if ($parsed) {
                     $batch[] = $parsed;
                 }
 
-                // Batch to'lsa, Queuega otamiz
                 if (count($batch) >= $batchSize) {
+                    $batchCount++;
 
-                    // 1. Counter ni oshiramiz (+1)
-                    self::incrementCache($cacheKey);
+                    // ATOMIC increment - avval oshiramiz, keyin job qo'shamiz
+                    self::atomicIncrement($cacheKey);
 
                     $priority = ($this->type == 'vehicle') ? 4000 : 16000;
                     Yii::$app->queue->priority($priority)->push(new ImportBatchJob([
                         'rows' => $batch,
                         'type' => $this->type,
-                        'postId' => $this->postId, // Childga ham ID beramiz
-                        'cacheKey' => $cacheKey,    // Kalitni ham beramiz
-                        'cacheKeyItem' => $cacheKeyItem,    // Kalitni ham beramiz
-                        'timeStart' => $time_start,    // $time_start
+                        'postId' => $this->postId,
+                        'cacheKey' => $cacheKey,
+                        'cacheKeyItem' => $cacheKeyItem,
+                        'cacheLockKey' => $cacheLockKey,
+                        'timeStart' => $time_start,
                     ]));
 
-                    $batch = []; // RAMni bo'shatamiz
+                    $batch = [];
+                    $rowCount += $batchSize;
 
-                    // Har 10 mingta qatorda garbage collector chaqirish (RAMni tozalab turish uchun)
-                    if (++$rowCount % 10000 === 0) {
+                    if ($batchCount % 10 === 0) {
                         if (function_exists('gc_collect_cycles')) gc_collect_cycles();
                     }
                 }
             }
 
-            // Qolgan-qutganlarni yuborish
+            // Qolgan qatorlar
             if (!empty($batch)) {
-
-                // 1. Counter ni oshiramiz (+1)
-                self::incrementCache($cacheKey);
+                $batchCount++;
+                self::atomicIncrement($cacheKey);
 
                 Yii::$app->queue->priority(5000)->push(new ImportBatchJob([
                     'rows' => $batch,
                     'type' => $this->type,
-                    'postId' => $this->postId, // Childga ham ID beramiz
-                    'cacheKey' => $cacheKey,    // Kalitni ham beramiz
-                    'cacheKeyItem' => $cacheKeyItem,    // Kalitni ham beramiz
-                    'timeStart' => $time_start,    // $time_start
+                    'postId' => $this->postId,
+                    'cacheKey' => $cacheKey,
+                    'cacheKeyItem' => $cacheKeyItem,
+                    'cacheLockKey' => $cacheLockKey,
+                    'timeStart' => $time_start,
                 ]));
+
+                $rowCount += count($batch);
             }
 
             fclose($handle);
 
-            // DIQQAT: Master o'z ishini tugatdi, endi "Master Lock" (1) ni olib tashlaymiz.
-            // Agar workerlar allaqachon tugagan bo'lsa, bu  yerda 0 ga tushadi.
-            // Agar workerlar hali ishlayotgan bo'lsa, 1 ga kamayadi va workerlar davom etadi.
-            $remaining = self::decrementCache($cacheKey);
+            Yii::info("CSV Master Job: Created {$batchCount} batches, ~{$rowCount} rows");
 
-            // Agar Master eng oxirgi bo'lib tugatsa (juda kamdan-kam holat, lekin bo'lishi mumkin)
-            // Finalize qilish kerak bo'ladi. Lekin odatda workerlar sekinroq ishlaydi.
-            // Ehtiyot shart: Agar $remaining == 0 bo'lsa, demak workerlar tugab bo'lgan, Master oxirgi edi.
-            if ($remaining === 0) {
-                $cacheValItem = Yii::$app->cache->get($cacheKeyItem);
-                // Bu yerda ImportBatchJob dagi finalizeImport logikasini chaqirish kerak
-                ImportBatchJob::finalizeImport($this->postId, $this->cacheKey, $this->cacheKeyItem, $this->type, $this->timeStart);
+            // Master o'z ishini tugatdi, counterni kamaytiramiz
+            $remaining = self::atomicDecrement($cacheKey);
+
+            // Agar hech qanday batch yaratilmagan bo'lsa yoki Master oxirgi bo'lsa
+            if ($batchCount === 0 || $remaining <= 0) {
+                ImportBatchJob::finalizeImport(
+                    $this->postId,
+                    $cacheKey,
+                    $cacheKeyItem,
+                    $cacheLockKey,
+                    $this->type,
+                    $time_start
+                );
             }
 
-            Yii::info("CSV Import Master Job finished. Total chunks created.");
-
+            // Telegram xabar (Master tugadi)
             $time_end = date('d.m.Y H:i:s');
-            $text = "{$this->type}\n";
+            $text = "📤 <b>Master Job Tugadi</b>\n";
+            $text .= "Type: {$this->type}\n";
+            $text .= "Batches: {$batchCount}\n";
+            $text .= "Rows: ~{$rowCount}\n";
             $text .= "Start: {$time_start}\n";
-            $text .= "Rows: {$rowCount}\n";
             $text .= "End: {$time_end}\n";
-            $text .= "@Shohrux_505 \n";
-            $res = sendTelegramData('sendMessage', [
+
+            sendTelegramData('sendMessage', [
                 'chat_id' => CHAT_ID_ME,
                 'text' => $text,
                 'parse_mode' => 'HTML'
-            ], BOT_TOKENT_SALE, "{$this->type}_send_telegram");
+            ], BOT_TOKENT_SALE, "{$this->type}_master_done");
 
         } catch (Throwable $e) {
             Yii::error("DataImportMasterJob error: " . $e->getMessage(), 'queue');
+
+            sendTelegramData('sendMessage', [
+                'chat_id' => CHAT_ID_ME,
+                'text' => "❌ Master Job Error:\n" . $e->getMessage() . "\n@Shohrux_505",
+                'parse_mode' => 'HTML'
+            ], BOT_TOKENT_SALE, "master_error");
         }
     }
 
-    // Helper funksiyalar (ImportBatchJob da ham shunday ishlatish kerak)
-    public static function incrementCache($key, $count = 1) {
-        $val = Yii::$app->cache->get($key);
-        $val = ($val === false) ? 0 : $val;
+    /**
+     * Atomic increment - Redis yoki DB orqali
+     * Agar Redis bo'lmasa, pessimistic locking ishlatamiz
+     */
+    public static function atomicIncrement($key, $count = 1)
+    {
+        $cache = Yii::$app->cache;
+
+        // Redis bo'lsa, INCRBY ishlatamiz (atomic)
+        if ($cache instanceof \yii\redis\Cache) {
+            return $cache->redis->executeCommand('INCRBY', [$cache->keyPrefix . $key, $count]);
+        }
+
+        // Boshqa cache uchun - lock bilan
+        $lockKey = $key . '_lock';
+        $maxRetries = 50;
+        $retryDelay = 10000; // 10ms
+
+        for ($i = 0; $i < $maxRetries; $i++) {
+            // Lock olishga harakat
+            if ($cache->add($lockKey, 1, 5)) {
+                try {
+                    $val = $cache->get($key);
+                    $val = ($val === false) ? 0 : (int)$val;
+                    $val += $count;
+                    $cache->set($key, $val, 7200);
+                    return $val;
+                } finally {
+                    $cache->delete($lockKey);
+                }
+            }
+            usleep($retryDelay);
+        }
+
+        // Lock olinmadi, baribir o'zgartiramiz (fallback)
+        Yii::warning("Cache lock failed for increment: $key");
+        $val = $cache->get($key);
+        $val = ($val === false) ? 0 : (int)$val;
         $val += $count;
-        Yii::$app->cache->set($key, $val, 3600);
+        $cache->set($key, $val, 7200);
         return $val;
     }
 
-    public static function decrementCache($key) {
-        $val = Yii::$app->cache->get($key);
-        if ($val !== false) {
-            $val--;
-            Yii::$app->cache->set($key, $val, 3600);
-            return $val;
+    /**
+     * Atomic decrement
+     */
+    public static function atomicDecrement($key)
+    {
+        $cache = Yii::$app->cache;
+
+        // Redis bo'lsa, DECRBY ishlatamiz (atomic)
+        if ($cache instanceof \yii\redis\Cache) {
+            return $cache->redis->executeCommand('DECRBY', [$cache->keyPrefix . $key, 1]);
         }
-        return 0;
+
+        // Boshqa cache uchun - lock bilan
+        $lockKey = $key . '_lock';
+        $maxRetries = 50;
+        $retryDelay = 10000;
+
+        for ($i = 0; $i < $maxRetries; $i++) {
+            if ($cache->add($lockKey, 1, 5)) {
+                try {
+                    $val = $cache->get($key);
+                    if ($val === false) return 0;
+                    $val = (int)$val - 1;
+                    $cache->set($key, $val, 7200);
+                    return $val;
+                } finally {
+                    $cache->delete($lockKey);
+                }
+            }
+            usleep($retryDelay);
+        }
+
+        Yii::warning("Cache lock failed for decrement: $key");
+        $val = $cache->get($key);
+        if ($val === false) return 0;
+        $val = (int)$val - 1;
+        $cache->set($key, $val, 7200);
+        return $val;
     }
 }

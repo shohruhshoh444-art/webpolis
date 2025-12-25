@@ -12,96 +12,148 @@ use yii\queue\JobInterface;
 class ImportBatchJob extends BaseObject implements JobInterface
 {
     /** @var array */
-    public $rows; // 1000 qatorli array
+    public $rows;
     /** @var string */
-    public $type; // 'vehicle' yoki 'person'
+    public $type;
     /** @var string */
-    public $cacheKey; // sanash uchun cache key
+    public $cacheKey;
     /** @var string */
-    public $cacheKeyItem; // sanash uchun cache key
+    public $cacheKeyItem;
+    /** @var string */
+    public $cacheLockKey; // Finalize uchun lock
     /** @var int */
-    public $postId; // Controllerdan kelgan ID
+    public $postId;
     /** @var string */
-    public $timeStart; // sanash uchun cache key
+    public $timeStart;
 
     public function execute($queue)
     {
-
         try {
+            // 1. Import jarayoni
+            $service = ($this->type == 'vehicle')
+                ? new CsvPolicyImportService()
+                : new PolicyDriverImportService();
 
-            $cacheValItem = Yii::$app->cache->get($this->cacheKeyItem);
-
-            // 1. Asosiy Import jarayoni (Bulk Insert)
-            $service = ($this->type == 'vehicle') ? new CsvPolicyImportService() : new PolicyDriverImportService();
             $res = $service->processBatch($this->rows);
 
-            // 2. Counterdan 1 ni ayiramiz
-            // decrement metodi yangi qiymatni qaytaradi
-            if (Yii::$app->cache->exists($this->cacheKey)) {
-                DataImportMasterJob::decrementCache($this->cacheKey);
+            // 2. Insert sonini ATOMIC oshiramiz
+            $insertedCount = !empty($res['inserted']) ? (int)$res['inserted'] : 0;
+            if ($insertedCount > 0) {
+                DataImportMasterJob::atomicIncrement($this->cacheKeyItem, $insertedCount);
             }
 
-            if (!empty($res['inserted']) && Yii::$app->cache->exists($this->cacheKeyItem)) {
-                DataImportMasterJob::incrementCache($this->cacheKeyItem, intval($res['inserted']));
+            // 3. Counter ni ATOMIC kamaytiramiz
+            $remaining = DataImportMasterJob::atomicDecrement($this->cacheKey);
+
+            // 4. Agar 0 yoki undan kam bo'lsa - finalize
+            // MUHIM: Lock bilan, faqat bitta worker finalize qiladi
+            if ($remaining <= 0) {
+                self::finalizeImport(
+                    $this->postId,
+                    $this->cacheKey,
+                    $this->cacheKeyItem,
+                    $this->cacheLockKey,
+                    $this->type,
+                    $this->timeStart
+                );
             }
 
-            // 3. Agar qolganlar soni 0 bo'lsa -> DEMAK TUGADI
-            $remaining = Yii::$app->cache->get($this->cacheKey);
-            if ($remaining === 0 || $remaining === false) {
-                self::finalizeImport($this->postId, $this->cacheKey, $this->cacheKeyItem, $this->type, $this->timeStart);
-            }
         } catch (Throwable $e) {
-            $message = "ImportBatchJob error: " . $e->getMessage()."\n";
-            $message .= "File: " . $e->getFile()."\n";
-            $message .= "Line: " . $e->getLine() ."\n\n";
-            $message .= "@Shohrux_505 \n";
+            $message = "❌ <b>ImportBatchJob Error</b>\n\n";
+            $message .= "PostID: {$this->postId}\n";
+            $message .= "Type: {$this->type}\n";
+            $message .= "Error: " . htmlspecialchars($e->getMessage()) . "\n";
+            $message .= "File: " . $e->getFile() . "\n";
+            $message .= "Line: " . $e->getLine() . "\n";
+            $message .= "@Shohrux_505";
 
-            // Bu funksiyangiz orqali
             sendTelegramData('sendMessage', [
-                'chat_id' => CHAT_ID_ME, // Yoki moderator ID si
+                'chat_id' => CHAT_ID_ME,
                 'text' => $message,
                 'parse_mode' => 'HTML'
             ], BOT_TOKENT_SALE, 'import_error_notification');
 
             Yii::error("ImportBatchJob error: " . $e->getMessage(), 'queue');
+
+            // Error bo'lsa ham counterni kamaytiramiz, aks holda abadiy "Jarayonda" qoladi
+            try {
+                $remaining = DataImportMasterJob::atomicDecrement($this->cacheKey);
+                if ($remaining <= 0) {
+                    self::finalizeImport(
+                        $this->postId,
+                        $this->cacheKey,
+                        $this->cacheKeyItem,
+                        $this->cacheLockKey,
+                        $this->type,
+                        $this->timeStart
+                    );
+                }
+            } catch (Throwable $e2) {
+                Yii::error("Failed to decrement after error: " . $e2->getMessage());
+            }
         }
-
-
     }
 
-    public static function finalizeImport($postId, $cacheKey, $cacheKeyItem, $type, $timeStart)
+    /**
+     * Import yakunlash - FAQAT BIR MARTA chaqirilishi kafolatlanadi
+     */
+    public static function finalizeImport($postId, $cacheKey, $cacheKeyItem, $cacheLockKey, $type, $timeStart)
     {
-        $time_end = date('d.m.Y H:i:s');
+        $cache = Yii::$app->cache;
 
-        $cacheValItem = Yii::$app->cache->get($cacheKeyItem);
-
-        // 1. Bazada statusni update qilamiz
-        $post = Posts::findOne($postId);
-        if ($post) {
-            $post->updateAttributes(['import_status' => Posts::STATUS_DONE, 'import_count' => $cacheValItem]);
+        // Finalize lock olishga harakat qilamiz
+        // add() faqat key mavjud bo'lmasa true qaytaradi (atomic operatsiya)
+        if (!$cache->add($cacheLockKey, 1, 300)) {
+            // Boshqa worker allaqachon finalize qilmoqda
+            Yii::info("Finalize already in progress for Post ID: {$postId}");
+            return;
         }
 
-        // 2. Cache ni tozalab tashlaymiz
-        Yii::$app->cache->delete($cacheKey);
-        Yii::$app->cache->delete($cacheKeyItem);
+        try {
+            $time_end = date('d.m.Y H:i:s');
 
-        // 3. Telegramga xabar yuboramiz (Moderatorga)
-        $text = "✅ <b>Import Yakunlandi!</b>\n\n";
-        $text .= "Start: {$timeStart}\n";
-        $text .= "Fayl: " . ($post ? $post->file : 'Noma\'lum') . "\n";
-        $text .= "Turi: " . $type . "\n";
-        $text .= "Soni: " . $cacheValItem . "\n";
-        $text .= "End: " . $time_end . "\n";
-        $text .= "@Shohrux_505 \n";
+            // Insert qilingan elementlar soni
+            $cacheValItem = $cache->get($cacheKeyItem);
+            $insertedCount = ($cacheValItem !== false) ? (int)$cacheValItem : 0;
 
-        // Bu funksiyangiz orqali
-        sendTelegramData('sendMessage', [
-            'chat_id' => CHAT_ID_ME, // Yoki moderator ID si
-            'text' => $text,
-            'parse_mode' => 'HTML'
-        ], BOT_TOKENT_SALE, 'import_finish_notification');
+            // 1. Bazada statusni update qilamiz
+            $post = Posts::findOne($postId);
+            if ($post) {
+                $post->updateAttributes([
+                    'import_status' => Posts::STATUS_DONE,
+                    'import_count' => $insertedCount,
+                ]);
+            }
 
-        Yii::info("Import successfully finished for Post ID: {$postId}");
+            // 2. Telegram xabar
+            $text = "✅ <b>Import Yakunlandi!</b>\n\n";
+            $text .= "📁 Fayl: " . ($post ? $post->file : 'Noma\'lum') . "\n";
+            $text .= "📋 Turi: " . $type . "\n";
+            $text .= "📊 Soni: " . number_format($insertedCount) . "\n";
+            $text .= "🕐 Start: " . $timeStart . "\n";
+            $text .= "🕑 End: " . $time_end . "\n";
+            $text .= "@Shohrux_505";
+
+            sendTelegramData('sendMessage', [
+                'chat_id' => CHAT_ID_ME,
+                'text' => $text,
+                'parse_mode' => 'HTML'
+            ], BOT_TOKENT_SALE, 'import_finish_notification');
+
+            // 3. Cache'larni tozalaymiz
+            $cache->delete($cacheKey);
+            $cache->delete($cacheKeyItem);
+            // cacheLockKey ni 5 daqiqa qoldiramiz (qayta import qilishdan himoya)
+
+            Yii::info("Import successfully finished for Post ID: {$postId}, Count: {$insertedCount}");
+
+        } catch (Throwable $e) {
+            Yii::error("Finalize error for Post ID {$postId}: " . $e->getMessage());
+
+            // Xato bo'lsa ham lock ni olib tashlaymiz
+            $cache->delete($cacheLockKey);
+
+            throw $e;
+        }
     }
-
 }
