@@ -28,6 +28,19 @@ class ImportBatchJob extends BaseObject implements JobInterface
 
     public function execute($queue)
     {
+        // DEBUG: Job boshlandi - bu xabar kelsa, demak queue ishlayapti
+        static $debugCount = 0;
+        $debugCount++;
+
+        // Faqat birinchi 3 ta batch uchun debug xabar
+        if ($debugCount <= 3) {
+            sendTelegramData('sendMessage', [
+                'chat_id' => CHAT_ID_ME,
+                'text' => "🔄 Batch #{$debugCount} boshlandi\nPostID: {$this->postId}\nRows: " . count($this->rows),
+                'parse_mode' => 'HTML'
+            ], BOT_TOKENT_SALE, 'batch_debug');
+        }
+
         try {
             // 1. Import jarayoni
             $service = ($this->type == 'vehicle')

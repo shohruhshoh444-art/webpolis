@@ -541,96 +541,81 @@ class CsvPolicyImportService extends Component
      */
     public function processBatch(array $batch)
     {
-        $inserted = $updated = 0;
+        if (empty($batch)) {
+            return ['inserted' => 0, 'updated' => 0];
+        }
+
+        $inserted = 0;
+        $updated = 0;
 
         $tx = $this->db->beginTransaction();
         try {
-            // Prepare subject rows keyed by pinfl so duplicates in same batch merge
-            $subjectRows = [];
-            $vehicleRows = [];
-            $policyRows = [];
-
-            foreach ($batch as $r) {
-                // Subject (owner)
-                $pinfl = $r['owner_pinfl_inn'] ?? null;
-                if ($pinfl) {
-                    $subjectRows[$pinfl] = [
+            // 1. Collect unique subjects (owners)
+            $subjectsMap = [];
+            foreach ($batch as $row) {
+                $pinfl = $row['owner_pinfl_inn'] ?? null;
+                if ($pinfl && !isset($subjectsMap[$pinfl])) {
+                    $subjectsMap[$pinfl] = [
                         'pinfl_inn' => $pinfl,
-                        'subject_type' => isset($r['owner_fy']) ? (int)$r['owner_fy'] : 0,
-                        'phone' => !empty($r['app_phone']) ? clear_phone_full($r['app_phone']) : null,
-                        'org_name' => $r['owner_fullname'] ?? $r['app_name'],
-                        'region_id' => $r['vehicle_region_id'] ?? null,
-                        'created_at' => time(),
-                        'updated_at' => time(),
-                    ];
-                }
-
-                // Vehicle
-                $gov = $r['vehicle_gov_number'] ?? null;
-                $body = $r['vehicle_body_number'] ?? null;
-                $engine = $r['vehicle_engine_number'] ?? null;
-                // We'll use gov as key for upsert if present, otherwise use body/engine generated key
-                $vehicleKey = $gov ?: ($body ?: ($engine ?: uniqid('v_')));
-                $vehicleRows[$vehicleKey] = [
-                    'vehicle_gov_number' => $gov,
-                    'vehicle_body_number' => $body,
-                    'vehicle_engine_number' => $engine,
-                    'owner_pinfl_inn' => $pinfl,
-                    'owner_orgname' => $r['owner_fullname'] ?? $r['app_name'],
-                    'vehicle_model_name' => $r['vehicle_model_name'] ?? null,
-                    'vehicle_issue_year' => $r['vehicle_issue_year'] ?? null,
-                    'vehicle_type_id' => !empty($r['vehicle_type_id']) ? (int)$r['vehicle_type_id'] : PolicyOsgo::VEHICLE_TYPE_CAR,
-                    'region_id' => $r['vehicle_region_id'] ?? null,
-                    'territory_id' => $r['vehicle_territory_id'] ?? null,
-                    'tech_pass_series' => $r['tech_pass_series'] ?? null,
-                    'tech_pass_number' => $r['tech_pass_number'] ?? null,
-                    'tech_pass_issue_date' => $r['tech_pass_issue_date'] ?? null,
-                    'owner_fy' => isset($r['owner_fy']) ? (int)$r['owner_fy'] : 0,
-                    'created_at' => time(),
-                    'updated_at' => time(),
-                ];
-                // Policy
-                if (!empty($r['policy_series']) && !empty($r['policy_number'])) {
-                    $policyKey = ($r['policy_series'] ?? '') . '::' . ($r['policy_number'] ?? '') . '::' . ($vehicleKey);
-                    $policyRows[$policyKey] = [
-                        'policy_series' => $r['policy_series'] ?? null,
-                        'policy_number' => $r['policy_number'] ?? null,
-                        'start_date' => $r['start_date'] ?? null,
-                        'end_date' => $r['end_date'] ?? null,
-                        'applicant_name' => $r['app_name'] ?? $r['owner_fullname'],
-                        'app_phone' => !empty($r['app_phone']) ? clear_phone_full($r['app_phone']) : null,
-                        // vehicle_id and owner_id will be resolved after vehicle/subject upserts
-                        'vehicle_gov_number' => $gov,
-                        'owner_pinfl_inn' => $pinfl,
-                        'drivers_count' => isset($r['drivers_count']) ? (int)$r['drivers_count'] : 1,
-                        'driver_limit_id' => !empty($r['driver_limit_id']) && in_array(mb_strtolower($r['driver_limit_id']), ['1','true','да','yes']),
-                        'region_id' => $r['vehicle_region_id'] ?? null,
+                        'subject_type' => $row['owner_fy'] ?? PolicyOsgo::LEGAL_TYPE_FIZ,
+                        'org_name' => $row['owner_fullname'] ?? null,
                         'created_at' => time(),
                         'updated_at' => time(),
                     ];
                 }
             }
 
-            // 1. Sorting (DEADLOCK oldini olish uchun juda muhim!)
-            // Agar hamma workerlar PINFL ni o'sish tartibida yangilasa, deadlock bo'lmaydi.
-            ksort($subjectRows);
+            // 2. Bulk upsert subjects
+            $subjectIdMap = $this->bulkUpsertSubjects(array_values($subjectsMap));
 
-            // Bulk upsert subjects (by pinfl/inn)
-            $subjectIdMap = $this->bulkUpsertSubjects(array_values($subjectRows));
+            // 3. Prepare vehicles
+            $vehicleRows = [];
+            foreach ($batch as $row) {
+                $vRow = [
+                    'vehicle_gov_number' => $row['vehicle_gov_number'] ?? null,
+                    'vehicle_body_number' => $row['vehicle_body_number'] ?? null,
+                    'vehicle_engine_number' => $row['vehicle_engine_number'] ?? null,
+                    'owner_pinfl_inn' => $row['owner_pinfl_inn'] ?? null,
+                    'owner_orgname' => $row['owner_fullname'] ?? null,
+                    'vehicle_model_name' => $row['vehicle_model_name'] ?? null,
+                    'vehicle_type_id' => $row['vehicle_type_id'] ?? PolicyOsgo::VEHICLE_TYPE_CAR,
+                    'vehicle_issue_year' => $row['vehicle_issue_year'] ?? null,
+                    'region_id' => $row['vehicle_region_id'] ?? null,
+                    'territory_id' => $row['vehicle_territory_id'] ?? null,
+                    'tech_pass_series' => $row['tech_pass_series'] ?? null,
+                    'tech_pass_number' => $row['tech_pass_number'] ?? null,
+                    'tech_pass_issue_date' => $row['tech_pass_issue_date'] ?? null,
+                    'owner_fy' => $row['owner_fy'] ?? PolicyOsgo::LEGAL_TYPE_FIZ,
+                    'created_at' => time(),
+                    'updated_at' => time(),
+                ];
+                $vehicleRows[] = $vRow;
+            }
 
-            // Bulk upsert vehicles (by vehicle_gov_number when present, else by body/engine fallback)
-            $vehicleIdMap = $this->bulkUpsertVehicles(array_values($vehicleRows), $subjectIdMap);
-            $inserted = count($vehicleIdMap);
+            // 4. Bulk upsert vehicles
+            $vehicleIdMap = $this->bulkUpsertVehicles($vehicleRows, $subjectIdMap);
 
-            // Bulk upsert policies (resolve vehicle_id and owner_id using maps)
-            $policyResults = $this->bulkUpsertPolicies(array_values($policyRows), $vehicleIdMap, $subjectIdMap);
+            // 5. Bulk upsert policies (only rows with policy_series & policy_number)
+            $policyRows = [];
+            foreach ($batch as $row) {
+                if (!empty($row['policy_series']) && !empty($row['policy_number'])) {
+                    $policyRows[] = $row;
+                }
+            }
+
+            if (!empty($policyRows)) {
+                $result = $this->bulkUpsertPolicies($policyRows, $vehicleIdMap, $subjectIdMap);
+                $inserted += $result['inserted'];
+                $updated += $result['updated'];
+            } else {
+                // Agar policy ma'lumotlari yo'q bo'lsa ham, vehicle insert qilinganini hisoblaymiz
+                $inserted = count($vehicleRows);
+            }
 
             $tx->commit();
-
-            // Count results
-            $updated = $policyResults['updated'];
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $tx->rollBack();
+            Yii::error("CsvPolicyImportService processBatch error: " . $e->getMessage());
             throw $e;
         }
 
@@ -638,8 +623,7 @@ class CsvPolicyImportService extends Component
     }
 
     /**
-     * Bulk upsert subjects. Input: array of associative rows with at least 'pinfl' key.
-     * Returns map pinfl -> subject_id
+     * Bulk upsert subjects. Returns map pinfl_inn => id
      */
     protected function bulkUpsertSubjects(array $rows)
     {
@@ -647,8 +631,7 @@ class CsvPolicyImportService extends Component
         if (empty($rows)) return $resultMap;
 
         $table = 'data_subject';
-        // Prepare columns
-        $cols = ['pinfl_inn','subject_type','phone','org_name','region_id','created_at','updated_at'];
+        $cols = ['pinfl_inn', 'subject_type', 'org_name', 'created_at', 'updated_at'];
 
         // Split in smaller chunks
         $chunks = array_chunk($rows, 200);
@@ -696,10 +679,6 @@ class CsvPolicyImportService extends Component
             'owner_fy','created_at','updated_at'
         ];
 
-        // We'll upsert by vehicle_gov_number if present, otherwise try to upsert by vehicle_body_number or vehicle_engine_number.
-        // For simplicity we perform upsert with conflict target ON CONSTRAINT (uq_data_vehicle_gov) if gov present,
-        // otherwise we fallback to insert-or-update matching by body/engine with separate queries.
-
         // First, handle rows with vehicle_gov_number
         $withGov = array_filter($rows, function($r){ return !empty($r['vehicle_gov_number']); });
         $withoutGov = array_filter($rows, function($r){ return empty($r['vehicle_gov_number']); });
@@ -730,9 +709,8 @@ class CsvPolicyImportService extends Component
             }
         }
 
-        // For rows without gov: attempt to upsert by body -> conflict on vehicle_body_number (if unique) else try engine.
+        // For rows without gov: attempt to upsert by body -> conflict on vehicle_body_number
         foreach ($withoutGov as $r) {
-            // try find existing by body
             $existing = null;
             if (!empty($r['vehicle_body_number'])) {
                 $existing = (new \yii\db\Query())->from($table)->where(['vehicle_body_number' => $r['vehicle_body_number']])->one($this->db);
@@ -757,43 +735,32 @@ class CsvPolicyImportService extends Component
 
     /**
      * Bulk upsert policies.
-     * Each row must contain policy_series & policy_number | vehicle_gov_number | owner_pinfl_inn.
-     * Resolve vehicle_id via vehicle map and owner_id via subject map.
-     * Returns inserted/updated counts.
      */
     protected function bulkUpsertPolicies(array $rows, array $vehicleIdMap, array $subjectIdMap)
     {
         $table = 'data_policy';
         $inserted = $updated = 0;
 
-        // Normalize rows and set vehicle_id/owner_id
         $normalized = [];
         foreach ($rows as $r) {
             $vehicleKey = $r['vehicle_gov_number'] ?? null;
-            if (!$vehicleKey) {
-                // try body/engine keys not passed here; we use vehicle_gov_number only if present
-                $vehicleId = null;
-            } else {
-                $vehicleId = $vehicleIdMap[$vehicleKey] ?? null;
-            }
-            $ownerId = null;
-            if (!empty($r['owner_pinfl_inn'])) {
-                $ownerId = $r['owner_pinfl_inn'] ?? null;
-            }
+            $vehicleId = $vehicleKey ? ($vehicleIdMap[$vehicleKey] ?? null) : null;
+            $ownerId = !empty($r['owner_pinfl_inn']) ? $r['owner_pinfl_inn'] : null;
+
             $normalized[] = [
                 'policy_series' => $r['policy_series'],
                 'policy_number' => $r['policy_number'],
-                'start_date' => $r['start_date'],
-                'end_date' => $r['end_date'],
-                'applicant_name' => $r['applicant_name'],
-                'app_phone' => !empty($r['app_phone']) ? clear_phone_full($r['app_phone']) :  null,
+                'start_date' => $r['start_date'] ?? null,
+                'end_date' => $r['end_date'] ?? null,
+                'applicant_name' => $r['app_name'] ?? null,
+                'app_phone' => !empty($r['app_phone']) ? clear_phone_full($r['app_phone']) : null,
                 'vehicle_gov_number' => $vehicleKey,
                 'owner_pinfl_inn' => $ownerId,
-                'drivers_count' => $r['drivers_count'],
-                'driver_limit_id' => $r['driver_limit_id'],
-                'region_id' => $r['region_id'],
-                'created_at' => $r['created_at'],
-                'updated_at' => $r['updated_at']
+                'drivers_count' => $r['drivers_count'] ?? null,
+                'driver_limit_id' => $r['driver_limit_id'] ?? null,
+                'region_id' => $r['region_id'] ?? null,
+                'created_at' => time(),
+                'updated_at' => time()
             ];
         }
 
@@ -817,8 +784,6 @@ class CsvPolicyImportService extends Component
                 . implode(', ', array_map(function($c){ return "$c = EXCLUDED.$c"; }, array_diff($cols, ['policy_series','policy_number'])));
             $cmd = $this->db->createCommand($sql, $params);
             $res = $cmd->execute();
-            // Note: execute() returns number of affected rows; cannot easily split inserted/updated without RETURNING
-            // For simplicity we increment inserted by count($chunk); accurate counts can be obtained with RETURNING if desired
             $inserted += count($chunk);
         }
 

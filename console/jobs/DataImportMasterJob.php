@@ -65,20 +65,61 @@ class DataImportMasterJob extends BaseObject implements JobInterface
                 $service = new PolicyDriverImportService();
             }
 
-            $header = fgetcsv($handle, 0, ';');
+            // ===== DEBUG: Delimiter aniqlash =====
+            $firstLine = fgets($handle);
+            rewind($handle); // Qaytadan boshiga
+
+            // Avtomatik delimiter aniqlash
+            $delimiter = ';';
+            if ($firstLine) {
+                $semicolonCount = substr_count($firstLine, ';');
+                $commaCount = substr_count($firstLine, ',');
+                $tabCount = substr_count($firstLine, "\t");
+
+                if ($commaCount > $semicolonCount && $commaCount > $tabCount) {
+                    $delimiter = ',';
+                } elseif ($tabCount > $semicolonCount && $tabCount > $commaCount) {
+                    $delimiter = "\t";
+                }
+
+                Yii::info("CSV Delimiter detected: '{$delimiter}' (;={$semicolonCount}, ,={$commaCount}, tab={$tabCount})");
+            }
+            // ===== END DEBUG =====
+
+            $header = fgetcsv($handle, 0, $delimiter);
+
+            // ===== DEBUG: Header tekshirish =====
+            Yii::info("CSV Header columns: " . count($header) . " - " . json_encode(array_slice($header, 0, 5)));
+            // ===== END DEBUG =====
+
             $map = $service->mapHeader($header);
+
+            // ===== DEBUG: Map tekshirish =====
+            Yii::info("CSV Header map: " . json_encode($map));
+            // ===== END DEBUG =====
 
             $batch = [];
             $batchSize = 1000;
             $rowCount = 0;
             $batchCount = 0;
+            $skippedRows = 0; // DEBUG
+            $emptyRows = 0;   // DEBUG
 
-            while (($row = fgetcsv($handle, 0, ';')) !== false) {
-                if (array_filter($row) === []) continue;
+            while (($row = fgetcsv($handle, 0, $delimiter)) !== false) {
+                if (array_filter($row) === []) {
+                    $emptyRows++;
+                    continue;
+                }
 
                 $parsed = $service->parseRow($row, $map);
                 if ($parsed) {
                     $batch[] = $parsed;
+                } else {
+                    $skippedRows++;
+                    // DEBUG: Birinchi 3 ta skip bo'lgan qatorni log qilamiz
+                    if ($skippedRows <= 3) {
+                        Yii::warning("CSV Row skipped (parseRow returned empty): " . json_encode(array_slice($row, 0, 5)));
+                    }
                 }
 
                 if (count($batch) >= $batchSize) {
@@ -148,8 +189,11 @@ class DataImportMasterJob extends BaseObject implements JobInterface
             $time_end = date('d.m.Y H:i:s');
             $text = "📤 <b>Master Job Tugadi</b>\n";
             $text .= "Type: {$this->type}\n";
+            $text .= "Delimiter: '{$delimiter}'\n";
             $text .= "Batches: {$batchCount}\n";
             $text .= "Rows: ~{$rowCount}\n";
+            $text .= "Empty rows: {$emptyRows}\n";
+            $text .= "Skipped rows: {$skippedRows}\n";
             $text .= "Start: {$time_start}\n";
             $text .= "End: {$time_end}\n";
 
