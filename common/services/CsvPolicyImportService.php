@@ -183,12 +183,16 @@ class CsvPolicyImportService extends Component
 
     /**
      * Map incoming header columns to internal keys.
+     * FIXED: BOM belgisini olib tashlash va yangi ustunlar qo'shildi
      */
     public function mapHeader(array $header)
     {
         $tokens = [];
         foreach ($header as $i => $h) {
-            $norm = mb_strtolower(trim((string)$h));
+            // BOM belgisini olib tashlash (UTF-8 BOM: \xEF\xBB\xBF)
+            $h = preg_replace('/^\xEF\xBB\xBF/', '', (string)$h);
+            $norm = mb_strtolower(trim($h));
+
             if ($norm === '') { $tokens[$i] = null; continue; }
             if (mb_strpos($norm, 'телефон') !== false || mb_strpos($norm, 'phone') !== false) $tokens[$i] = 'phones';
             elseif (mb_strpos($norm, 'полис серия') !== false || (mb_strpos($norm, 'полис') !== false && mb_strpos($norm, 'сер') !== false)) $tokens[$i] = 'policy_series';
@@ -236,8 +240,17 @@ class CsvPolicyImportService extends Component
             $out[$key] = isset($cells[$i]) ? trim((string)$cells[$i]) : null;
         }
 
-        // minimal validation
-        if (empty($out['vehicle_gov_number']) || empty($out['tech_pass_series']) || (!empty($out['tech_pass_series']) && strlen($out['tech_pass_series'])>12) || (!empty($out['tech_pass_number']) && strlen($out['tech_pass_number'])>12)) {
+        // FIXED: Minimal validation - faqat asosiy maydonlar
+        // vehicle_gov_number va tech_pass_series bo'lishi shart
+        if (empty($out['vehicle_gov_number']) || empty($out['tech_pass_series'])) {
+            return null;
+        }
+
+        // tech_pass_series va tech_pass_number uzunligi tekshiruvi
+        if (!empty($out['tech_pass_series']) && strlen($out['tech_pass_series']) > 12) {
+            return null;
+        }
+        if (!empty($out['tech_pass_number']) && strlen($out['tech_pass_number']) > 12) {
             return null;
         }
 
@@ -251,43 +264,59 @@ class CsvPolicyImportService extends Component
             $out['pinfl_inn'] = $clean === '' ? null : $clean;
         }
 
+        // FIXED: Sana validatsiyasi - bo'sh bo'lsa ham davom etsin
         if (!empty($out['start_date'])) {
-            // Birthday formatini bazaga mos formatga o‘tkazamiz
             $dt = \DateTime::createFromFormat('d.m.Y', $out['start_date']);
             if (!$dt) {
-                return null;
+                // Boshqa formatlarni sinab ko'ramiz
+                $dt = \DateTime::createFromFormat('Y-m-d', $out['start_date']);
+                if (!$dt) {
+                    $out['start_date'] = null; // null qilamiz, lekin null qaytarmaymiz
+                }
             }
         }
 
         if (!empty($out['end_date'])) {
-            // Birthday formatini bazaga mos formatga o‘tkazamiz
             $dt = \DateTime::createFromFormat('d.m.Y', $out['end_date']);
             if (!$dt) {
-                return null;
+                $dt = \DateTime::createFromFormat('Y-m-d', $out['end_date']);
+                if (!$dt) {
+                    $out['end_date'] = null;
+                }
             }
         }
 
         if (!empty($out['tech_pass_issue_date'])) {
-            // Birthday formatini bazaga mos formatga o‘tkazamiz
             $dt = \DateTime::createFromFormat('d.m.Y', $out['tech_pass_issue_date']);
             if (!$dt) {
-                return null;
+                $dt = \DateTime::createFromFormat('Y-m-d', $out['tech_pass_issue_date']);
+                if (!$dt) {
+                    $out['tech_pass_issue_date'] = null;
+                }
             }
         }
 
-        if (!empty($out['tech_pass_number']) && is_numeric($out['tech_pass_number'])) {
-            return null;
-        }
+        // FIXED: tech_pass_number - raqam bo'lishi kerak, EMAS teskari!
+        // Eski kod: is_numeric bo'lsa null qaytarardi - bu XATO edi
+        // Yangi kod: hech narsa qilmaymiz, chunki tech_pass_number har qanday format bo'lishi mumkin
 
-        if (!empty($out['vehicle_issue_year']) && is_numeric($out['vehicle_issue_year'])) {
-            return null;
+        // FIXED: vehicle_issue_year - raqam bo'lishi KERAK
+        // Eski kod: is_numeric bo'lsa null qaytarardi - bu XATO edi
+        if (!empty($out['vehicle_issue_year'])) {
+            // Faqat raqamlarni qoldiramiz
+            $year = preg_replace('/[^0-9]/', '', $out['vehicle_issue_year']);
+            if (!is_numeric($year) || strlen($year) != 4) {
+                $out['vehicle_issue_year'] = null; // Noto'g'ri format bo'lsa null
+            } else {
+                $out['vehicle_issue_year'] = (int)$year;
+            }
         }
 
         // vehicle_type_id mapping
         $typeRaw = $out['vehicle_type_id'] ?? null;
         $out['vehicle_type_id'] = $this->mapVehicleType($typeRaw);
 
-        // dates
+        // dates normalization
         if (!empty($out['start_date'])) $out['start_date'] = $this->normalizeDate($out['start_date']);
         if (!empty($out['end_date'])) $out['end_date'] = $this->normalizeDate($out['end_date']);
 
@@ -321,7 +350,6 @@ class CsvPolicyImportService extends Component
         if (!empty($out['owner_fy'])) {
             $out['owner_fy'] = $this->mapSubjectTypeSmart($out['owner_fy'], $gov, $inn);
         }
-
 
         return $out;
     }
