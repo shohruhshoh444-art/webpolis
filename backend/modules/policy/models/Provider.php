@@ -267,6 +267,25 @@ class Provider
                         $response['ISSUE_DATE'] = trim(mb_strtoupper($driver_data['ISSUE_DATE']));
                     }
                 }
+
+                // KSV2 API dan kelgan ma'lumotlarni local bazaga saqlash
+                if (!empty($response['PINFL'])) {
+                    $subjectData = [
+                        'PINFL' => $response['PINFL'],
+                        'FIRST_NAME' => $response['FIRST_NAME'] ?? null,
+                        'LAST_NAME' => $response['LAST_NAME'] ?? null,
+                        'MIDDLE_NAME' => $response['MIDDLE_NAME'] ?? null,
+                        'BIRTHDAY' => $items['birthday'] ?? null,
+                        'PASSPORT_SERIES' => $items['pass_series'] ?? null,
+                        'PASSPORT_NUMBER' => $items['pass_number'] ?? null,
+                        'ADDRESS' => $response['ADDRESS'] ?? null,
+                        'LICENSE_SERIA' => $response['LICENSE_SERIA'] ?? null,
+                        'LICENSE_NUMBER' => $response['LICENSE_NUMBER'] ?? null,
+                        'ISSUE_DATE' => $response['ISSUE_DATE'] ?? null,
+                        'FY' => PolicyOsgo::LEGAL_TYPE_FIZ,
+                    ];
+                    self::_saveSubjectToLocal($subjectData, $response['PINFL']);
+                }
             } else {
                 $response = array_change_key_case($data, CASE_UPPER);
             }
@@ -333,6 +352,27 @@ class Provider
                     $data['ISSUE_DATE'] = trim(mb_strtoupper($driver_data['ISSUE_DATE']));
                 }
             }
+
+            // API dan kelgan ma'lumotlarni local bazaga saqlash
+            if (!empty($data['PINFL'])) {
+                $subjectData = [
+                    'PINFL' => $data['PINFL'],
+                    'FIRST_NAME' => $data['FIRST_NAME'] ?? null,
+                    'LAST_NAME' => $data['LAST_NAME'] ?? null,
+                    'MIDDLE_NAME' => $data['MIDDLE_NAME'] ?? null,
+                    'PASSPORT_SERIES' => Utils::safe_get($items, 'pass_series'),
+                    'PASSPORT_NUMBER' => Utils::safe_get($items, 'pass_number'),
+                    'PASSPORT_ISSUE_DATE' => $data['PASSPORT_ISSUE_DATE'] ?? null,
+                    'REGION_ID' => $data['REGION_ID'] ?? null,
+                    'DISTRICT_ID' => $data['DISTRICT_ID'] ?? null,
+                    'ADDRESS' => $data['ADDRESS'] ?? null,
+                    'LICENSE_SERIA' => $data['LICENSE_SERIA'] ?? null,
+                    'LICENSE_NUMBER' => $data['LICENSE_NUMBER'] ?? null,
+                    'ISSUE_DATE' => $data['ISSUE_DATE'] ?? null,
+                    'FY' => PolicyOsgo::LEGAL_TYPE_FIZ,
+                ];
+                self::_saveSubjectToLocal($subjectData, $data['PINFL']);
+            }
         } else {
             $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
             _send_error("_getPassBirthdayDataMyInsurance - " . $title, json_encode($response, JSON_UNESCAPED_UNICODE));
@@ -343,7 +383,7 @@ class Provider
     }
     /**
      * Local PostgreSQL (data_subject) ichidan:
-     * passport_series + passport_number + birthday bo‘yicha qidiradi.
+     * passport_series + passport_number + birthday bo'yicha qidiradi.
      *
      * @param array|null $items
      * @param string|null $sessionName
@@ -600,6 +640,52 @@ class Provider
                     }
                 }
 
+                // KSV2 API dan kelgan ma'lumotlarni local bazaga saqlash
+                $govNumber = !empty($items['vehicle_gov_number']) ? trim($items['vehicle_gov_number']) : null;
+                if (!empty($govNumber)) {
+                    $vehicleData = [
+                        'VEHICLE_GOV_NUMBER' => $govNumber,
+                        'TECH_PASS_SERIES' => $data['tech_passport_series'] ?? ($items['tech_pass_series'] ?? null),
+                        'TECH_PASS_NUMBER' => $data['tech_passport_number'] ?? ($items['tech_pass_number'] ?? null),
+                        'TECH_PASSPORT_ISSUE_DATE' => $data['tech_passport_issue_date'] ?? null,
+                        'MODEL_NAME' => $data['model_name'] ?? null,
+                        'MARKA_ID' => $data['marka_id'] ?? null,
+                        'MODEL_ID' => $data['model_id'] ?? null,
+                        'VEHICLE_TYPE_ID' => $data['vehicle_type_id'] ?? null,
+                        'ISSUE_YEAR' => $data['issue_year'] ?? null,
+                        'BODY_NUMBER' => $data['body_number'] ?? null,
+                        'ENGINE_NUMBER' => $data['engine_number'] ?? null,
+                        'SEATS' => $data['seats'] ?? null,
+                        'TERRITORY_ID' => $_use_territory_id_by_car_number ?? null,
+                        'REGION_ID' => $_region_id ?? null,
+                        'PINFL' => $data['pinfl'] ?? null,
+                        'INN' => $data['inn'] ?? null,
+                        'ORGNAME' => $data['orgname'] ?? null,
+                        'FY' => $data['fy'] ?? null,
+                    ];
+                    self::_saveVehicleToLocal($vehicleData, $govNumber);
+
+                    // Subject ma'lumotlarini saqlash (agar PINFL yoki INN mavjud bo'lsa)
+                    $ownerPinfl = $data['pinfl'] ?? $data['inn'] ?? null;
+                    if (!empty($ownerPinfl)) {
+                        $subjectData = [
+                            'PINFL' => $data['pinfl'] ?? null,
+                            'FIRST_NAME' => $data['first_name'] ?? null,
+                            'LAST_NAME' => $data['last_name'] ?? null,
+                            'MIDDLE_NAME' => $data['middle_name'] ?? null,
+                            'BIRTHDAY' => $response['BIRTHDAY'] ?? null,
+                            'PASSPORT_SERIES' => $response['PASSPORT_SERIES'] ?? ($data['passport_series'] ?? null),
+                            'PASSPORT_NUMBER' => $response['PASSPORT_NUMBER'] ?? ($data['passport_number'] ?? null),
+                            'PASSPORT_ISSUED_BY' => $data['passport_issued_by'] ?? null,
+                            'PASSPORT_ISSUE_DATE' => $data['passport_issued_date'] ?? null,
+                            'ADDRESS' => $response['ADDRESS'] ?? null,
+                            'ORGNAME' => $data['orgname'] ?? null,
+                            'FY' => $data['fy'] ?? null,
+                        ];
+                        self::_saveSubjectToLocal($subjectData, $ownerPinfl);
+                    }
+                }
+
                 if (!empty($sessionName)) {
                     $session = Yii::$app->session;
                     if (!$session->isActive)
@@ -819,6 +905,47 @@ class Provider
                 $session[$sessionName] = $session_osgo_vehicle;
             }
 
+            // API dan kelgan ma'lumotlarni local bazaga saqlash
+            $govNumber = Utils::safe_get($items, 'vehicle_gov_number');
+            if (!empty($govNumber)) {
+                // Vehicle ma'lumotlarini saqlash
+                $vehicleData = [
+                    'TECH_PASS_SERIES' => Utils::safe_get($items, 'tech_pass_series'),
+                    'TECH_PASS_NUMBER' => Utils::safe_get($items, 'tech_pass_number'),
+                    'TECH_PASSPORT_ISSUE_DATE' => $data['TECH_PASSPORT_ISSUE_DATE'] ?? null,
+                    'MODEL_NAME' => $data['MODEL_NAME'] ?? null,
+                    'MODEL_ID' => $data['MODEL_ID'] ?? null,
+                    'VEHICLE_TYPE_ID' => $data['VEHICLE_TYPE_ID'] ?? null,
+                    'ISSUE_YEAR' => $data['ISSUE_YEAR'] ?? null,
+                    'BODY_NUMBER' => $data['BODY_NUMBER'] ?? null,
+                    'ENGINE_NUMBER' => $data['ENGINE_NUMBER'] ?? null,
+                    'SEATS' => $data['SEATS'] ?? null,
+                    'USE_TERRITORY' => $data['USE_TERRITORY'] ?? null,
+                    'PINFL' => $data['PINFL'] ?? null,
+                    'INN' => $data['INN'] ?? null,
+                    'ORGNAME' => $data['ORGNAME'] ?? null,
+                    'FY' => $data['FY'] ?? null,
+                ];
+                self::_saveVehicleToLocal($vehicleData, $govNumber);
+
+                // Subject ma'lumotlarini saqlash (agar PINFL mavjud bo'lsa)
+                $ownerPinfl = $data['PINFL'] ?? $data['INN'] ?? null;
+                if (!empty($ownerPinfl)) {
+                    $subjectData = [
+                        'PINFL' => $data['PINFL'] ?? null,
+                        'FIRST_NAME' => $data['FIRST_NAME'] ?? null,
+                        'LAST_NAME' => $data['LAST_NAME'] ?? null,
+                        'MIDDLE_NAME' => $data['MIDDLE_NAME'] ?? null,
+                        'BIRTHDAY' => $data['BIRTHDAY'] ?? null,
+                        'PASSPORT_SERIES' => $data['PASSPORT_SERIES'] ?? null,
+                        'PASSPORT_NUMBER' => $data['PASSPORT_NUMBER'] ?? null,
+                        'ADDRESS' => $data['ADDRESS'] ?? null,
+                        'ORGNAME' => $data['ORGNAME'] ?? null,
+                        'FY' => $data['FY'] ?? null,
+                    ];
+                    self::_saveSubjectToLocal($subjectData, $ownerPinfl);
+                }
+            }
 
         } else {
             $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
@@ -1144,6 +1271,25 @@ class Provider
             $data = $handBookService->sendRequestIns();
             if (!empty($data) && is_array($data) && empty($data['error'])) {
                 $response = array_change_key_case($data, CASE_UPPER);
+
+                // KSV2 API dan kelgan ma'lumotlarni local bazaga saqlash
+                $pinfl = $items['pinfl'] ?? $response['PINFL'] ?? null;
+                if (!empty($pinfl)) {
+                    $subjectData = [
+                        'PINFL' => $pinfl,
+                        'FIRST_NAME_LATIN' => $response['FIRST_NAME_LATIN'] ?? null,
+                        'LAST_NAME_LATIN' => $response['LAST_NAME_LATIN'] ?? null,
+                        'MIDDLE_NAME_LATIN' => $response['MIDDLE_NAME_LATIN'] ?? null,
+                        'BIRTH_DATE' => $response['BIRTH_DATE'] ?? null,
+                        'PASSPORT_SERIES' => $items['pass_series'] ?? null,
+                        'PASSPORT_NUMBER' => $items['pass_number'] ?? null,
+                        'OBLAST' => $response['OBLAST'] ?? null,
+                        'RAYON' => $response['RAYON'] ?? null,
+                        'ADDRESS' => $response['ADDRESS'] ?? null,
+                        'FY' => PolicyOsgo::LEGAL_TYPE_FIZ,
+                    ];
+                    self::_saveSubjectToLocal($subjectData, $pinfl);
+                }
             } elseif (!empty($data['error'])) {
                 $response['ERROR'] = $data['error'];
                 $response['ERROR_MESSAGE'] = !empty($data['error_message']) ? $data['error_message'] : Yii::t('policy', 'Data not found by pinfl');
@@ -1209,6 +1355,25 @@ class Provider
 
 
             $data['INN'] = null;
+
+            // MyInsurance API dan kelgan ma'lumotlarni local bazaga saqlash
+            if (!empty($data['PINFL'])) {
+                $subjectData = [
+                    'PINFL' => $data['PINFL'],
+                    'FIRST_NAME_LATIN' => $data['FIRST_NAME_LATIN'] ?? null,
+                    'LAST_NAME_LATIN' => $data['LAST_NAME_LATIN'] ?? null,
+                    'MIDDLE_NAME_LATIN' => $data['MIDDLE_NAME_LATIN'] ?? null,
+                    'BIRTH_DATE' => $data['BIRTH_DATE'] ?? null,
+                    'PASSPORT_SERIES' => Utils::safe_get($items, 'pass_series'),
+                    'PASSPORT_NUMBER' => Utils::safe_get($items, 'pass_number'),
+                    'PASSPORT_ISSUE_DATE' => $data['PASSPORT_ISSUE_DATE'] ?? null,
+                    'OBLAST' => $data['OBLAST'] ?? null,
+                    'RAYON' => $data['RAYON'] ?? null,
+                    'ADDRESS' => $data['ADDRESS'] ?? null,
+                    'FY' => $data['FY'] ?? PolicyOsgo::LEGAL_TYPE_FIZ,
+                ];
+                self::_saveSubjectToLocal($subjectData, $data['PINFL']);
+            }
         } else {
             $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
             _send_error("_getPassPersonalIDData - " . $title, json_encode($response, JSON_UNESCAPED_UNICODE));
@@ -1219,7 +1384,7 @@ class Provider
     }
     /**
      * Local PostgreSQL (data_subject) ichidan:
-     * PINFL + passport seria/number bo‘yicha qidiradi.
+     * PINFL + passport seria/number bo'yicha qidiradi.
      *
      * @param array|null $items
      * @param string|null $sessionName
@@ -1367,6 +1532,19 @@ class Provider
             $data = $handBookService->sendRequestIns();
             if (!empty($data)) {
                 $response = array_change_key_case($data, CASE_UPPER);
+
+                // KSV2 API dan kelgan prava ma'lumotlarini local bazaga saqlash
+                $pinfl = !empty($items['pinfl']) ? trim($items['pinfl']) : null;
+                if (!empty($pinfl) && !empty($response['LICENSE_SERIA'])) {
+                    $subjectData = [
+                        'PINFL' => $pinfl,
+                        'LICENSE_SERIA' => $response['LICENSE_SERIA'] ?? null,
+                        'LICENSE_NUMBER' => $response['LICENSE_NUMBER'] ?? null,
+                        'ISSUE_DATE' => $response['ISSUE_DATE'] ?? null,
+                        'FY' => PolicyOsgo::LEGAL_TYPE_FIZ,
+                    ];
+                    self::_saveSubjectToLocal($subjectData, $pinfl);
+                }
             }
         }
 
@@ -1395,6 +1573,19 @@ class Provider
             $data['LICENSE_SERIA'] = $myins_driver_license_data->licenseSeria;
             $data['LICENSE_NUMBER'] = $myins_driver_license_data->licenseNumber;
             $data['ISSUE_DATE'] = $myins_driver_license_data->getIssueDate();
+
+            // MyInsurance API dan kelgan prava ma'lumotlarini local bazaga saqlash
+            $pinfl = Utils::safe_get($items, 'pinfl');
+            if (!empty($pinfl)) {
+                $subjectData = [
+                    'PINFL' => $pinfl,
+                    'LICENSE_SERIA' => $data['LICENSE_SERIA'] ?? null,
+                    'LICENSE_NUMBER' => $data['LICENSE_NUMBER'] ?? null,
+                    'ISSUE_DATE' => $data['ISSUE_DATE'] ?? null,
+                    'FY' => PolicyOsgo::LEGAL_TYPE_FIZ,
+                ];
+                self::_saveSubjectToLocal($subjectData, $pinfl);
+            }
         } else {
             $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
             _send_error("_getDriverLicenseDataMyInsurance - " . $title, json_encode($response, JSON_UNESCAPED_UNICODE));
@@ -1449,6 +1640,28 @@ class Provider
                     $data['error_message'] = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 }
                 $response = array_change_key_case($data, CASE_UPPER);
+
+                // KSV2 API dan kelgan ma'lumotlarni local bazaga saqlash
+                $pinfl = !empty($items['pinfl']) ? trim($items['pinfl']) : null;
+                if (!empty($pinfl) && !empty($response['LAST_NAME_LATIN'])) {
+                    $subjectData = [
+                        'PINFL' => $pinfl,
+                        'FIRST_NAME_LATIN' => $response['FIRST_NAME_LATIN'] ?? null,
+                        'LAST_NAME_LATIN' => $response['LAST_NAME_LATIN'] ?? null,
+                        'MIDDLE_NAME_LATIN' => $response['MIDDLE_NAME_LATIN'] ?? null,
+                        'BIRTH_DATE' => $response['BIRTH_DATE'] ?? null,
+                        'PASSPORT_SERIES' => $items['pass_series'] ?? null,
+                        'PASSPORT_NUMBER' => $items['pass_number'] ?? null,
+                        'OBLAST' => $response['OBLAST'] ?? null,
+                        'RAYON' => $response['RAYON'] ?? null,
+                        'ADDRESS' => $response['ADDRESS'] ?? null,
+                        'LICENSE_SERIA' => $response['LICENSE_SERIA'] ?? null,
+                        'LICENSE_NUMBER' => $response['LICENSE_NUMBER'] ?? null,
+                        'ISSUE_DATE' => $response['ISSUE_DATE'] ?? null,
+                        'FY' => PolicyOsgo::LEGAL_TYPE_FIZ,
+                    ];
+                    self::_saveSubjectToLocal($subjectData, $pinfl);
+                }
             }
         }
 
@@ -1509,6 +1722,29 @@ class Provider
                 $data['ISSUED_BY'] = $myins_driver_summary_data->DriverPersonInfo->getIdCardDocument()->docgiveplace;
 
                 $data['START_DATE'] = $myins_driver_summary_data->DriverPersonInfo->getIdCardDocument()->getDatebegin();
+            }
+
+            // MyInsurance API dan kelgan ma'lumotlarni local bazaga saqlash
+            $pinfl = Utils::safe_get($items, 'pinfl');
+            if (!empty($pinfl) && !empty($data['LAST_NAME_LATIN'])) {
+                $subjectData = [
+                    'PINFL' => $pinfl,
+                    'FIRST_NAME_LATIN' => $data['FIRST_NAME_LATIN'] ?? null,
+                    'LAST_NAME_LATIN' => $data['LAST_NAME_LATIN'] ?? null,
+                    'MIDDLE_NAME_LATIN' => $data['MIDDLE_NAME_LATIN'] ?? null,
+                    'BIRTH_DATE' => $data['BIRTH_DATE'] ?? null,
+                    'PASSPORT_SERIES' => Utils::safe_get($items, 'pass_series'),
+                    'PASSPORT_NUMBER' => Utils::safe_get($items, 'pass_number'),
+                    'PASSPORT_ISSUED_BY' => $data['ISSUED_BY'] ?? null,
+                    'PASSPORT_ISSUE_DATE' => $data['START_DATE'] ?? null,
+                    'OBLAST' => $data['OBLAST'] ?? null,
+                    'RAYON' => $data['RAYON'] ?? null,
+                    'ADDRESS' => $data['ADDRESS'] ?? null,
+                    'LICENSE_SERIA' => $data['LICENSE_SERIA'] ?? null,
+                    'LICENSE_NUMBER' => $data['LICENSE_NUMBER'] ?? null,
+                    'FY' => $data['FY'] ?? PolicyOsgo::LEGAL_TYPE_FIZ,
+                ];
+                self::_saveSubjectToLocal($subjectData, $pinfl);
             }
         } else {
             $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
@@ -1652,6 +1888,219 @@ class Provider
 
         // To'liq 'result' obyektini qaytaramiz (api_data_policy_json.json dagi 'result' kaliti)
         return $response;
+    }
+
+    /**
+     * API dan kelgan subject ma'lumotlarini data_subject jadvaliga saqlash
+     * @param array $data API dan kelgan ma'lumotlar
+     * @param string|null $pinfl PINFL yoki INN
+     * @return bool
+     */
+    public static function _saveSubjectToLocal(array $data, ?string $pinfl = null): bool
+    {
+        if (empty($pinfl)) {
+            $pinfl = $data['PINFL'] ?? $data['pinfl'] ?? null;
+        }
+
+        if (empty($pinfl)) {
+            return false;
+        }
+
+        $pinfl = trim($pinfl);
+
+        // Mavjud subjectni tekshirish
+        $existing = (new \yii\db\Query())
+            ->from('data_subject')
+            ->where(['pinfl_inn' => $pinfl])
+            ->one();
+
+        // Subject type aniqlash (0=jismoniy, 1=yuridik)
+        $subjectType = 0;
+        if (isset($data['FY'])) {
+            $subjectType = ($data['FY'] == PolicyOsgo::LEGAL_TYPE_YUR) ? 1 : 0;
+        }
+
+        // Birthday formatini to'g'rilash
+        $birthday = null;
+        if (!empty($data['BIRTH_DATE'])) {
+            $dt = \DateTime::createFromFormat('d.m.Y', $data['BIRTH_DATE']);
+            if ($dt) {
+                $birthday = $dt->format('Y-m-d');
+            } else {
+                $birthday = $data['BIRTH_DATE'];
+            }
+        } elseif (!empty($data['BIRTHDAY'])) {
+            $dt = \DateTime::createFromFormat('d.m.Y', $data['BIRTHDAY']);
+            if ($dt) {
+                $birthday = $dt->format('Y-m-d');
+            } else {
+                $birthday = $data['BIRTHDAY'];
+            }
+        }
+
+        // Passport issue date formatini to'g'rilash
+        $passIssueDate = null;
+        if (!empty($data['PASSPORT_ISSUE_DATE'])) {
+            $dt = \DateTime::createFromFormat('d.m.Y', $data['PASSPORT_ISSUE_DATE']);
+            if ($dt) {
+                $passIssueDate = $dt->format('Y-m-d');
+            } else {
+                $passIssueDate = $data['PASSPORT_ISSUE_DATE'];
+            }
+        }
+
+        // License issue date formatini to'g'rilash
+        $licenseIssueDate = null;
+        if (!empty($data['ISSUE_DATE'])) {
+            $dt = \DateTime::createFromFormat('d.m.Y', $data['ISSUE_DATE']);
+            if ($dt) {
+                $licenseIssueDate = $dt->format('Y-m-d');
+            } else {
+                $licenseIssueDate = $data['ISSUE_DATE'];
+            }
+        }
+
+        $insertData = [
+            'pinfl_inn' => $pinfl,
+            'subject_type' => $subjectType,
+            'first_name' => $data['FIRST_NAME'] ?? $data['FIRST_NAME_LATIN'] ?? null,
+            'last_name' => $data['LAST_NAME'] ?? $data['LAST_NAME_LATIN'] ?? null,
+            'middle_name' => $data['MIDDLE_NAME'] ?? $data['MIDDLE_NAME_LATIN'] ?? null,
+            'birthday' => $birthday,
+            'pass_sery' => $data['PASSPORT_SERIES'] ?? null,
+            'pass_num' => $data['PASSPORT_NUMBER'] ?? null,
+            'pass_issued_by' => $data['PASSPORT_ISSUED_BY'] ?? $data['ISSUED_BY'] ?? null,
+            'pass_issue_date' => $passIssueDate,
+            'license_series' => $data['LICENSE_SERIA'] ?? null,
+            'license_number' => $data['LICENSE_NUMBER'] ?? null,
+            'license_issue_date' => $licenseIssueDate,
+            'region_id' => $data['REGION_ID'] ?? $data['OBLAST'] ?? null,
+            'district_id' => $data['DISTRICT_ID'] ?? $data['RAYON'] ?? null,
+            'address' => $data['ADDRESS'] ?? null,
+            'org_name' => $data['ORGNAME'] ?? $data['FULL_NAME_TMP'] ?? null,
+            'updated_at' => time(),
+        ];
+
+        // Bo'sh qiymatlarni olib tashlash (mavjud ma'lumotlarni o'chirmasligi uchun)
+        $insertData = array_filter($insertData, function($v) {
+            return $v !== null && $v !== '';
+        });
+
+        try {
+            if ($existing) {
+                // UPDATE - faqat yangi ma'lumotlarni qo'shish
+                unset($insertData['pinfl_inn']); // Primary key ni o'zgartirmaslik
+                if (!empty($insertData)) {
+                    \Yii::$app->db->createCommand()
+                        ->update('data_subject', $insertData, ['id' => $existing['id']])
+                        ->execute();
+                }
+            } else {
+                // INSERT
+                $insertData['created_at'] = time();
+                \Yii::$app->db->createCommand()
+                    ->insert('data_subject', $insertData)
+                    ->execute();
+            }
+            return true;
+        } catch (\Exception $e) {
+            \Yii::error("_saveSubjectToLocal error: " . $e->getMessage(), __METHOD__);
+            return false;
+        }
+    }
+
+    /**
+     * API dan kelgan vehicle ma'lumotlarini data_vehicle jadvaliga saqlash
+     * @param array $data API dan kelgan ma'lumotlar
+     * @param string|null $govNumber Davlat raqami
+     * @return bool
+     */
+    public static function _saveVehicleToLocal(array $data, ?string $govNumber = null): bool
+    {
+        if (empty($govNumber)) {
+            $govNumber = $data['VEHICLE_GOV_NUMBER'] ?? $data['GOV_NUMBER'] ?? null;
+        }
+
+        if (empty($govNumber)) {
+            return false;
+        }
+
+        $govNumber = trim($govNumber);
+
+        // Mavjud vehicleni tekshirish
+        $existing = (new \yii\db\Query())
+            ->from('data_vehicle')
+            ->where(['vehicle_gov_number' => $govNumber])
+            ->one();
+
+        // Tech pass issue date formatini to'g'rilash
+        $techPassIssueDate = null;
+        if (!empty($data['TECH_PASSPORT_ISSUE_DATE'])) {
+            if (is_numeric($data['TECH_PASSPORT_ISSUE_DATE'])) {
+                $techPassIssueDate = date('Y-m-d', $data['TECH_PASSPORT_ISSUE_DATE']);
+            } else {
+                $dt = \DateTime::createFromFormat('d.m.Y', $data['TECH_PASSPORT_ISSUE_DATE']);
+                if ($dt) {
+                    $techPassIssueDate = $dt->format('Y-m-d');
+                } else {
+                    $techPassIssueDate = $data['TECH_PASSPORT_ISSUE_DATE'];
+                }
+            }
+        }
+
+        // Owner type aniqlash
+        $ownerFy = 0;
+        if (isset($data['FY'])) {
+            $ownerFy = ($data['FY'] == PolicyOsgo::LEGAL_TYPE_YUR) ? 1 : 0;
+        }
+
+        $insertData = [
+            'vehicle_gov_number' => $govNumber,
+            'tech_pass_series' => $data['TECH_PASS_SERIES'] ?? null,
+            'tech_pass_number' => $data['TECH_PASS_NUMBER'] ?? null,
+            'tech_pass_issue_date' => $techPassIssueDate,
+            'vehicle_model_name' => $data['MODEL_NAME'] ?? $data['VEHICLE_MODEL_NAME'] ?? null,
+            'vehicle_marka_id' => $data['MARKA_ID'] ?? null,
+            'vehicle_model_id' => $data['MODEL_ID'] ?? null,
+            'vehicle_type_id' => $data['VEHICLE_TYPE_ID'] ?? null,
+            'vehicle_issue_year' => $data['ISSUE_YEAR'] ?? $data['VEHICLE_ISSUE_YEAR'] ?? null,
+            'vehicle_body_number' => $data['BODY_NUMBER'] ?? $data['VEHICLE_BODY_NUMBER'] ?? null,
+            'vehicle_engine_number' => $data['ENGINE_NUMBER'] ?? $data['VEHICLE_ENGINE_NUMBER'] ?? null,
+            'vehicle_seats_count' => $data['SEATS'] ?? 0,
+            'territory_id' => $data['USE_TERRITORY'] ?? $data['VEHICLE_TERRITORY_ID'] ?? null,
+            'region_id' => $data['REGION_ID'] ?? null,
+            'owner_pinfl_inn' => $data['PINFL'] ?? $data['INN'] ?? null,
+            'owner_orgname' => $data['ORGNAME'] ?? null,
+            'owner_fy' => $ownerFy,
+            'updated_at' => time(),
+        ];
+
+        // Bo'sh qiymatlarni olib tashlash
+        $insertData = array_filter($insertData, function($v) {
+            return $v !== null && $v !== '';
+        });
+
+        try {
+            if ($existing) {
+                // UPDATE
+                unset($insertData['vehicle_gov_number']); // Primary key ni o'zgartirmaslik
+                if (!empty($insertData)) {
+                    \Yii::$app->db->createCommand()
+                        ->update('data_vehicle', $insertData, ['id' => $existing['id']])
+                        ->execute();
+                }
+            } else {
+                // INSERT
+                $insertData['created_at'] = time();
+                \Yii::$app->db->createCommand()
+                    ->insert('data_vehicle', $insertData)
+                    ->execute();
+            }
+            return true;
+        } catch (\Exception $e) {
+            \Yii::error("_saveVehicleToLocal error: " . $e->getMessage(), __METHOD__);
+            return false;
+        }
     }
 
 }

@@ -13,7 +13,7 @@ define("EBASE_URL_INS_TOKEN_DD", "16adcc517fcab01de8065167471d8f02");
 
 define("BOT_TOKENT_SALE", "5200097983:AAHMt6jSaVdWarnKMHKieLF2XUCOx9_MJ5k");
 
-define("CHAT_ID_ME", "-4161745862");
+define("CHAT_ID_ME", "-4161745862"); // -5262783065 Webpolis Support
 define("CHAT_ID_GROUP_SALE", "127566656");
 
 $domainName = !empty($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : null;

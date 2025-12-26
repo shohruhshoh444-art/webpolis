@@ -22,7 +22,9 @@ class CronController extends Controller
      */
     public function actionSyncMissedPolicies()
     {
-        $limitDate = '2025-11-26 00:00:00'; // Job qo'shilgan sanadan oldingi sanani kiriting
+        $limitDateStart = '2025-11-25 00:00:00'; // Job qo'shilgan sanadan oldingi sanani kiriting
+        $limitStartTimestamp = strtotime($limitDateStart);
+        $limitDate = '2025-12-26 00:00:00'; // Job qo'shilgan sanadan oldingi sanani kiriting
         $limitTimestamp = strtotime($limitDate);
         // Yoki policy_osgo tabloda 'is_synced' / 'queue_status' kabi ustun bo'lsa, shundan foydalanish kerak!
 
@@ -39,6 +41,7 @@ class CronController extends Controller
             ->select(['id'])
             ->from('policy_osgo')
             // Real shartni qayta tiklaymiz:
+            ->where(['>', 'created_at', $limitStartTimestamp])
             ->where(['<', 'created_at', $limitTimestamp])
             // DIQQAT: Katta jadvallarda samaradorlik uchun ORDER BY sharti zarur.
             // Agar ID avto-increment bo'lsa, shu orqali saralash eng yaxshisidir.
