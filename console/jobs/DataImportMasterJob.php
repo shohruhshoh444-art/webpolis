@@ -50,14 +50,14 @@ class DataImportMasterJob extends BaseObject implements JobInterface
             $cacheKeyItem = "import_item_counter_" . $this->postId;
             $cacheLockKey = "import_finalize_lock_" . $this->postId;
 
-            // Cache'larni tozalab, yangi boshlaymiz
-            Yii::$app->cache->delete($cacheKey);
-            Yii::$app->cache->delete($cacheKeyItem);
+            // Database counterlarni tozalab, yangi boshlaymiz
+            self::resetCounters($this->postId);
+
+            // Finalize lock'ni ham tozalaymiz (cache'da)
             Yii::$app->cache->delete($cacheLockKey);
 
             // Master uchun 1 qo'yamiz (Master o'zi ham hisoblanadi)
-            Yii::$app->cache->set($cacheKey, 1, 7200); // 2 soat
-            Yii::$app->cache->set($cacheKeyItem, 0, 7200);
+            self::atomicIncrement($cacheKey, 1);
 
             if ($this->type == 'vehicle') {
                 $service = new CsvPolicyImportService();
@@ -220,85 +220,91 @@ class DataImportMasterJob extends BaseObject implements JobInterface
     }
 
     /**
-     * Atomic increment - Redis yoki DB orqali
-     * Agar Redis bo'lmasa, pessimistic locking ishlatamiz
+     * Database-based atomic increment
+     * import_counter table: post_id, counter_type, value
      */
     public static function atomicIncrement($key, $count = 1)
     {
-        $cache = Yii::$app->cache;
+        $db = Yii::$app->db;
 
-        // Redis bo'lsa, INCRBY ishlatamiz (atomic)
-        if ($cache instanceof \yii\redis\Cache) {
-            return $cache->redis->executeCommand('INCRBY', [$cache->keyPrefix . $key, $count]);
+        // Key format: "import_job_counter_123" yoki "import_item_counter_123"
+        preg_match('/import_(\w+)_counter_(\d+)/', $key, $matches);
+        if (count($matches) < 3) {
+            Yii::error("Invalid counter key: $key");
+            return 0;
         }
 
-        // Boshqa cache uchun - lock bilan
-        $lockKey = $key . '_lock';
-        $maxRetries = 50;
-        $retryDelay = 10000; // 10ms
+        $counterType = $matches[1]; // 'job' yoki 'item'
+        $postId = (int)$matches[2];
 
-        for ($i = 0; $i < $maxRetries; $i++) {
-            // Lock olishga harakat
-            if ($cache->add($lockKey, 1, 5)) {
-                try {
-                    $val = $cache->get($key);
-                    $val = ($val === false) ? 0 : (int)$val;
-                    $val += $count;
-                    $cache->set($key, $val, 7200);
-                    return $val;
-                } finally {
-                    $cache->delete($lockKey);
-                }
-            }
-            usleep($retryDelay);
+        // PostgreSQL uchun UPSERT
+        $sql = "INSERT INTO import_counter (post_id, counter_type, value)
+                VALUES (:post_id, :counter_type, :count)
+                ON CONFLICT (post_id, counter_type)
+                DO UPDATE SET value = import_counter.value + :count
+                RETURNING value";
+
+        try {
+            $result = $db->createCommand($sql, [
+                ':post_id' => $postId,
+                ':counter_type' => $counterType,
+                ':count' => $count,
+            ])->queryScalar();
+
+            return (int)$result;
+        } catch (Throwable $e) {
+            Yii::error("atomicIncrement error: " . $e->getMessage());
+            return 0;
         }
-
-        // Lock olinmadi, baribir o'zgartiramiz (fallback)
-        Yii::warning("Cache lock failed for increment: $key");
-        $val = $cache->get($key);
-        $val = ($val === false) ? 0 : (int)$val;
-        $val += $count;
-        $cache->set($key, $val, 7200);
-        return $val;
     }
 
     /**
-     * Atomic decrement
+     * Database-based atomic decrement
      */
     public static function atomicDecrement($key)
     {
-        $cache = Yii::$app->cache;
+        $db = Yii::$app->db;
 
-        // Redis bo'lsa, DECRBY ishlatamiz (atomic)
-        if ($cache instanceof \yii\redis\Cache) {
-            return $cache->redis->executeCommand('DECRBY', [$cache->keyPrefix . $key, 1]);
+        preg_match('/import_(\w+)_counter_(\d+)/', $key, $matches);
+        if (count($matches) < 3) {
+            Yii::error("Invalid counter key: $key");
+            return 0;
         }
 
-        // Boshqa cache uchun - lock bilan
-        $lockKey = $key . '_lock';
-        $maxRetries = 50;
-        $retryDelay = 10000;
+        $counterType = $matches[1];
+        $postId = (int)$matches[2];
 
-        for ($i = 0; $i < $maxRetries; $i++) {
-            if ($cache->add($lockKey, 1, 5)) {
-                try {
-                    $val = $cache->get($key);
-                    if ($val === false) return 0;
-                    $val = (int)$val - 1;
-                    $cache->set($key, $val, 7200);
-                    return $val;
-                } finally {
-                    $cache->delete($lockKey);
-                }
-            }
-            usleep($retryDelay);
+        $sql = "UPDATE import_counter
+                SET value = value - 1
+                WHERE post_id = :post_id AND counter_type = :counter_type
+                RETURNING value";
+
+        try {
+            $result = $db->createCommand($sql, [
+                ':post_id' => $postId,
+                ':counter_type' => $counterType,
+            ])->queryScalar();
+
+            return $result !== false ? (int)$result : 0;
+        } catch (Throwable $e) {
+            Yii::error("atomicDecrement error: " . $e->getMessage());
+            return 0;
         }
+    }
 
-        Yii::warning("Cache lock failed for decrement: $key");
-        $val = $cache->get($key);
-        if ($val === false) return 0;
-        $val = (int)$val - 1;
-        $cache->set($key, $val, 7200);
-        return $val;
+    /**
+     * Counter ni nolga tushirish (yangi import boshlanishida)
+     */
+    public static function resetCounters($postId)
+    {
+        $db = Yii::$app->db;
+
+        try {
+            $db->createCommand("DELETE FROM import_counter WHERE post_id = :post_id", [
+                ':post_id' => $postId,
+            ])->execute();
+        } catch (Throwable $e) {
+            Yii::error("resetCounters error: " . $e->getMessage());
+        }
     }
 }

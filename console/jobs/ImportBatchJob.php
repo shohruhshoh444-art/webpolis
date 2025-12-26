@@ -141,9 +141,8 @@ class ImportBatchJob extends BaseObject implements JobInterface
         try {
             $time_end = date('d.m.Y H:i:s');
 
-            // Insert qilingan elementlar soni
-            $cacheValItem = $cache->get($cacheKeyItem);
-            $insertedCount = ($cacheValItem !== false) ? (int)$cacheValItem : 0;
+            // Insert qilingan elementlar soni (database'dan)
+            $insertedCount = self::getItemCount($postId);
 
             // 1. Bazada statusni update qilamiz
             $post = Posts::findOne($postId);
@@ -183,6 +182,23 @@ class ImportBatchJob extends BaseObject implements JobInterface
             $cache->delete($cacheLockKey);
 
             throw $e;
+        }
+    }
+
+    /**
+     * Database'dan item counter qiymatini olish
+     */
+    public static function getItemCount($postId)
+    {
+        $db = Yii::$app->db;
+
+        try {
+            $sql = "SELECT value FROM import_counter WHERE post_id = :post_id AND counter_type = 'item'";
+            $result = $db->createCommand($sql, [':post_id' => $postId])->queryScalar();
+            return $result !== false ? (int)$result : 0;
+        } catch (Throwable $e) {
+            Yii::error("getItemCount error: " . $e->getMessage());
+            return 0;
         }
     }
 }

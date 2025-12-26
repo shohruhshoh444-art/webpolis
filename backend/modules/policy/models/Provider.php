@@ -382,6 +382,18 @@ class Provider
                 'pass_num'   => $number,
                 'birthday'   => $birthdaySQL,
             ])
+            ->andWhere([
+                'or',
+                ['<>', 'subject_type', 0],
+                [
+                    'and',
+                    ['subject_type' => 0],
+                    ['is not', 'first_name', null],
+                    ['<>', 'first_name', ''],
+                    ['is not', 'last_name', null],
+                    ['<>', 'last_name', ''],
+                ]
+            ])
             ->one();
 
         if (!$subject) {
@@ -867,6 +879,65 @@ class Provider
                 ->one();
         }
 
+        if (!empty($subject)) {
+
+            if (empty($subject['birthday']) && !empty($subject['pinfl_inn']) && $subject['subject_type'] == PolicyOsgo::LEGAL_TYPE_FIZ) {
+
+                $newBirthday = _getBirthdayFromPinfl($subject['pinfl_inn']);
+
+                if (!empty($newBirthday)) {
+                    $subject['birthday'] = $newBirthday;
+
+                    // 2. data_subject jadvalini yangilash
+                    \Yii::$app->db->createCommand()
+                        ->update(
+                            'data_subject',
+                            ['birthday' => $newBirthday],
+                            ['id' => $subject['id']] // 'id' maydoni bo'yicha yangilash
+                        )
+                        ->execute();
+                } else {
+                    // Agar sana noto'g'ri bo'lsa, yangilashni o'tkazib yuboramiz
+                    \Yii::warning("PINFL dan sana olib bo'lmadi yoki sana noto'g'ri: {$subject['pinfl_inn']}", 'birthday_sync');
+                }
+            }
+
+            if ((empty($subject['address']) || empty($subject['org_name'])) && !empty($subject['pinfl_inn'])) {
+                $didox_data = self::_getDidoxTinData(trim($subject['pinfl_inn']));
+                if (!empty($didox_data['address']) || !empty($didox_data['fullName'])) {
+                    $newAddress = $didox_data['address'];
+                    $newOrgname = $didox_data['fullName'];
+
+                    // 1. $subject massiviga yangi addressni yuklash (joriy so'rov uchun)
+                    $subject['address'] = $newAddress;
+                    $subject['org_name'] = $newOrgname;
+
+                    // 2. data_subject jadvalini yangilash
+                    \Yii::$app->db->createCommand()
+                        ->update(
+                            'data_subject',
+                            ['address' => $newAddress, 'org_name' => $newOrgname],
+                            ['id' => $subject['id']] // 'id' maydoni bo'yicha yangilash
+                        )
+                        ->execute();
+
+                    if ((empty($vehicle['owner_orgname']))) {
+                        $vehicle['owner_orgname'] = $newOrgname;
+                        // 2. data_vehicle jadvalini yangilash
+                        \Yii::$app->db->createCommand()
+                            ->update(
+                                'data_vehicle',
+                                ['owner_orgname' => $newOrgname],
+                                ['id' => $vehicle['id']] // 'id' maydoni bo'yicha yangilash
+                            )
+                            ->execute();
+
+                    }
+
+                }
+            }
+        }
+
         /** -------------------------------------------------------
          * Response yig‘ish
          * ------------------------------------------------------ */
@@ -920,48 +991,6 @@ class Provider
         // Agar subject topilgan bo‘lsa — egasining ma'lumotlarini qo‘shish
         if (!empty($subject)) {
 
-            if (empty($subject['birthday']) && !empty($subject['pinfl_inn']) && $subject['subject_type'] == PolicyOsgo::LEGAL_TYPE_FIZ) {
-
-                $newBirthday = _getBirthdayFromPinfl($subject['pinfl_inn']);
-
-                if (!empty($newBirthday)) {
-                    $subject['birthday'] = $newBirthday;
-
-                    // 2. data_subject jadvalini yangilash
-                    \Yii::$app->db->createCommand()
-                        ->update(
-                            'data_subject',
-                            ['birthday' => $newBirthday],
-                            ['id' => $subject['id']] // 'id' maydoni bo'yicha yangilash
-                        )
-                        ->execute();
-                } else {
-                    // Agar sana noto'g'ri bo'lsa, yangilashni o'tkazib yuboramiz
-                    \Yii::warning("PINFL dan sana olib bo'lmadi yoki sana noto'g'ri: {$subject['pinfl_inn']}", 'birthday_sync');
-                }
-            }
-
-            if ((empty($subject['address']) || empty($subject['org_name'])) && !empty($subject['pinfl_inn'])) {
-                $didox_data = self::_getDidoxTinData(trim($subject['pinfl_inn']));
-                if (!empty($didox_data['address']) || !empty($didox_data['fullName'])) {
-                    $newAddress = $didox_data['address'];
-                    $newOrgname = $didox_data['fullName'];
-
-                    // 1. $subject massiviga yangi addressni yuklash (joriy so'rov uchun)
-                    $subject['address'] = $newAddress;
-                    $subject['org_name'] = $newOrgname;
-
-                    // 2. data_subject jadvalini yangilash
-                    \Yii::$app->db->createCommand()
-                        ->update(
-                            'data_subject',
-                            ['address' => $newAddress, 'org_name' => $newOrgname],
-                            ['id' => $subject['id']] // 'id' maydoni bo'yicha yangilash
-                        )
-                        ->execute();
-                }
-            }
-
             $response['FIRST_NAME']        = $subject['first_name'] ?? null;
             $response['LAST_NAME']         = $subject['last_name'] ?? null;
             $response['MIDDLE_NAME']       = $subject['middle_name'] ?? null;
@@ -994,12 +1023,7 @@ class Provider
                 'vehicle_engine_number' => $response['VEHICLE_ENGINE_NUMBER'],
                 'vehicle_marka_id' => null,
                 'owner_orgname'   => $response['ORGNAME'] ?? null,
-                'owner_first_name'   => $response['FIRST_NAME'] ?? null,
-                'owner_last_name'    => $response['LAST_NAME'] ?? null,
-                'owner_middle_name'  => $response['MIDDLE_NAME'] ?? null,
                 'owner_birthday'     => $response['BIRTHDAY'] ?? null,
-                'owner_pass_issued_by'=> $response['PASSPORT_ISSUED_BY'] ?? null,
-                'owner_pass_issue_date'=> $response['PASSPORT_ISSUE_DATE'] ?? null,
                 'region_id'          => $response['REGION_ID'] ?? null,
                 'district_id'        => $response['DISTRICT_ID'] ?? null,
                 'owner_fy'           => $response['FY'] ?? PolicyOsgo::LEGAL_TYPE_FIZ,
@@ -1014,6 +1038,21 @@ class Provider
             }
             if (!empty($response['ADDRESS'])) {
                 $session[$sessionName]['owner_address'] = $response['ADDRESS'];
+            }
+            if (!empty($response['FIRST_NAME'])) {
+                $session[$sessionName]['owner_first_name'] = $response['FIRST_NAME'];
+            }
+            if (!empty($response['LAST_NAME'])) {
+                $session[$sessionName]['owner_last_name'] = $response['LAST_NAME'];
+            }
+            if (!empty($response['MIDDLE_NAME'])) {
+                $session[$sessionName]['owner_middle_name'] = $response['MIDDLE_NAME'];
+            }
+            if (!empty($response['PASSPORT_ISSUED_BY'])) {
+                $session[$sessionName]['owner_pass_issued_by'] = $response['PASSPORT_ISSUED_BY'];
+            }
+            if (!empty($response['PASSPORT_ISSUE_DATE'])) {
+                $session[$sessionName]['owner_pass_issue_date'] = $response['PASSPORT_ISSUE_DATE'];
             }
 
         }
@@ -1214,6 +1253,20 @@ class Provider
                 'passport_number' => $number,
             ]);
         }
+
+        // subject_type=0 (jismoniy shaxs) bo'lsa, first_name va last_name bo'sh bo'lmasligi kerak
+        $query->andWhere([
+            'or',
+            ['<>', 'subject_type', 0],
+            [
+                'and',
+                ['subject_type' => 0],
+                ['is not', 'first_name', null],
+                ['<>', 'first_name', ''],
+                ['is not', 'last_name', null],
+                ['<>', 'last_name', ''],
+            ]
+        ]);
 
         $subject = $query->one();
 
