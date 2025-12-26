@@ -42,7 +42,7 @@ class CronController extends Controller
             ->from('policy_osgo')
             // Real shartni qayta tiklaymiz:
             ->where(['>', 'created_at', $limitStartTimestamp])
-            ->where(['<', 'created_at', $limitTimestamp])
+            ->andWhere(['<', 'created_at', $limitTimestamp])
             // DIQQAT: Katta jadvallarda samaradorlik uchun ORDER BY sharti zarur.
             // Agar ID avto-increment bo'lsa, shu orqali saralash eng yaxshisidir.
             ->orderBy(['id' => SORT_ASC]);
