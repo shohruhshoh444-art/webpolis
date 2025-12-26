@@ -54,11 +54,11 @@ $this->params['container_class'] = 'page-si';
                             'style' => 'background-color: rgba(182, 55, 52, 1); border-color: rgba(182, 55, 52, 1)'
                         ]) ?>
                     </div>
-                    <p class="mt-3 mb-0">
-                        <?= Html::a(Yii::t('frontend', 'Зарегистрироваться?'), ['/customer/signup'], [
-                            'class' => 'btn btn-outline-primary btn-lg w-100 fw-semibold rounded-3'
-                        ]) ?>
-                    </p>
+<!--                    <p class="mt-3 mb-0">-->
+<!--                        --><?php //= Html::a(Yii::t('frontend', 'Зарегистрироваться?'), ['/customer/signup'], [
+//                            'class' => 'btn btn-outline-primary btn-lg w-100 fw-semibold rounded-3'
+//                        ]) ?>
+<!--                    </p>-->
 
                 </div>
             </div>

@@ -261,7 +261,7 @@ JS;
                     <?= Html::a(Yii::t('policy', 'Проверить оплату'), Url::current(), ['class' => 'cursor-pointer btn btn-primary mt-md-2 w-100 mt-2 run-loader rounded-3',]) ?>
                 </div>
                 <div class="col-xl-6 col-lg-6 col-md-6 field col-12  modal__field ms-auto  order-2 order-md-1">
-                    <?= Html::a(Yii::t('policy', 'Служба поддержки'), 'https://t.me/+Bb1AbILVmmM0Yzgy', ['target' => '_blank', 'class' => 'cursor-pointer btn btn-secondary mt-md-2 w-100 mt-2 rounded-3',]) ?>
+                    <?= Html::a(Yii::t('policy', 'Служба поддержки'), 'https://t.me/webpolisbot', ['target' => '_blank', 'class' => 'cursor-pointer btn btn-secondary mt-md-2 w-100 mt-2 rounded-3',]) ?>
                 </div>
             </div>
         </div>

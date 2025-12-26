@@ -48,7 +48,7 @@ $menu_front_header = Menus::findOne(['key' => 'front_header', 'status' => Menus:
                         <?php } ?>
                     </div>
                     <div class="col-xl-3 col-md-5 col-12 mb-5">
-                        <a href="https://t.me/+Bb1AbILVmmM0Yzgy" target="_blank">
+                        <a href="https://t.me/webpolisbot" target="_blank">
                         <button class="header-navbar-button fw-medium me-4" data-bs-toggle="modal" data-bs-target="#SendmessageModal" data-bs-whatever="@fat">
                             <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/teligram-logo.svg" class="me-2" alt="">
                             <?=Yii::t('frontend','Biz bilan bog‘lanish')?>

@@ -146,7 +146,7 @@ $marqueeText = $latestPost ? $latestPost->title : '';
                     ['class' => 'd-flex align-items-center column-gap-2']) ?>
             </div>
                         <?= $this->render('inc/menu-top-main') ?>
-            <a href="https://t.me/+Bb1AbILVmmM0Yzgy" target="_blank" class="d-none d-lg-block">
+            <a href="https://t.me/webpolisbot" target="_blank" class="d-none d-lg-block">
                 <button class="header-navbar-button fw-medium me-4" data-bs-toggle="modal"
                         data-bs-target="#SendmessageModal" data-bs-whatever="@fat">
                     <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/teligram-logo.svg" class="me-2" alt="">

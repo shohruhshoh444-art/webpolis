@@ -121,6 +121,8 @@ class CustomerController extends Controller
      */
     public function actionSignup()
     {
+        return $this->redirect(['/customer/login']);
+
         $model = new SignupForm(['scenario' => SignupForm::SCENARIO_REGSITER,]);
         if ($model->load(Yii::$app->request->post())) {
             if ($user = $model->signup()) {
