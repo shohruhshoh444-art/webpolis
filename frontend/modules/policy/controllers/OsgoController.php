@@ -885,11 +885,6 @@ class OsgoController extends Controller
 
                 $session_osgo_vehicle = [
                     'owner_orgname' => !empty($out['ORGNAME']) ? $out['ORGNAME'] : null,
-                    'owner_first_name' => !empty($out['FIRST_NAME']) ? $out['FIRST_NAME'] : null,
-                    'owner_last_name' => !empty($out['LAST_NAME']) ? $out['LAST_NAME'] : null,
-                    'owner_middle_name' => !empty($out['MIDDLE_NAME']) ? $out['MIDDLE_NAME'] : null,
-                    'owner_pass_issued_by' => !empty($out['PASSPORT_ISSUED_BY']) ? $out['PASSPORT_ISSUED_BY'] : null,
-                    'owner_pass_issue_date' => !empty($out['PASSPORT_ISSUE_DATE']) ? date('Y-m-d', strtotime($out['PASSPORT_ISSUE_DATE'])) : null,
                     'owner_fy' => !is_null($out['FY']) ? $out['FY'] : null,
                     'owner_is_pensioner' => !empty($out['ISPENSIONER']) ? $out['ISPENSIONER'] : PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
                     'tech_pass_issue_date' => !empty($out['TECH_PASSPORT_ISSUE_DATE']) ? date('Y-m-d', strtotime($out['TECH_PASSPORT_ISSUE_DATE'])) : null,
@@ -932,6 +927,21 @@ class OsgoController extends Controller
                 }
                 if (!empty($out['DISTRICT_ID'])) {
                     $session_osgo_vehicle['owner_district'] = is_numeric($out['DISTRICT_ID']) ? $out['DISTRICT_ID'] : null;
+                }
+                if (!empty($out['FIRST_NAME'])) {
+                    $session_osgo_vehicle['owner_first_name'] = $out['FIRST_NAME'];
+                }
+                if (!empty($out['LAST_NAME'])) {
+                    $session_osgo_vehicle['owner_last_name'] = $out['LAST_NAME'];
+                }
+                if (!empty($out['MIDDLE_NAME'])) {
+                    $session_osgo_vehicle['owner_middle_name'] = $out['MIDDLE_NAME'];
+                }
+                if (!empty($out['PASSPORT_ISSUED_BY'])) {
+                    $session_osgo_vehicle['owner_pass_issued_by'] = $out['PASSPORT_ISSUED_BY'];
+                }
+                if (!empty($out['PASSPORT_ISSUE_DATE'])) {
+                    $session_osgo_vehicle['owner_pass_issue_date'] = !empty($out['PASSPORT_ISSUE_DATE']) ? date('Y-m-d', strtotime($out['PASSPORT_ISSUE_DATE'])) : null;
                 }
                 $session['model_osgo_vehicle'] = $session_osgo_vehicle;
             }
