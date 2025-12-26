@@ -48,23 +48,54 @@ class SyncOsgoJob extends BaseObject implements JobInterface
             $osgo['owner_middle_name']
         );
 
-        $insertData = [
-            'pinfl_inn' => $ownerPinflInn,
-            'subject_type' => $fy,
-            'first_name' => $osgo['owner_first_name'],
-            'last_name'  => $osgo['owner_last_name'],
-            'middle_name' => $osgo['owner_middle_name'],
-            'birthday'  => $osgo['owner_birthday'],
-            'pass_sery' => $osgo['owner_pass_sery'],
-            'pass_num'  => $osgo['owner_pass_num'],
-            'pass_issued_by' => $osgo['owner_pass_issued_by'],
-            'pass_issue_date' => $osgo['owner_pass_issue_date'],
-            'address' => $osgo['owner_address'],
-            'phone' => $osgo['app_phone'],
-            'org_name' => trim($osgo['owner_orgname']) ?? $ownerFullName,
-            'updated_at' => time(),
-            'created_at' => time(),
-        ];
+        // Yuridik tashkilot (subject_type=1) uchun alohida logika
+        if ($fy == 1) {
+            // Yuridik uchun - faqat org_name, address kerak
+            // first_name, last_name, middle_name, birthday, passport - NULL
+            $orgName = trim($osgo['owner_orgname']);
+            if (empty($orgName)) {
+                $orgName = $ownerFullName; // Agar org_name bo'sh bo'lsa - ismlardan foydalanish
+            }
+            $insertData = [
+                'pinfl_inn' => $ownerPinflInn,
+                'subject_type' => 1,
+                'first_name' => null,
+                'last_name'  => null,
+                'middle_name' => null,
+                'birthday'  => null,
+                'pass_sery' => null,
+                'pass_num'  => null,
+                'pass_issued_by' => null,
+                'pass_issue_date' => null,
+                'license_series' => null,
+                'license_number' => null,
+                'license_issue_date' => null,
+                'address' => $osgo['owner_address'],
+                'phone' => $osgo['app_phone'],
+                'org_name' => $orgName,
+                'updated_at' => time(),
+                'created_at' => time(),
+            ];
+        } else {
+            // Jismoniy shaxs (subject_type=0) uchun
+            $insertData = [
+                'pinfl_inn' => $ownerPinflInn,
+                'subject_type' => 0,
+                'first_name' => $osgo['owner_first_name'],
+                'last_name'  => $osgo['owner_last_name'],
+                'middle_name' => $osgo['owner_middle_name'],
+                'birthday'  => $osgo['owner_birthday'],
+                'pass_sery' => $osgo['owner_pass_sery'],
+                'pass_num'  => $osgo['owner_pass_num'],
+                'pass_issued_by' => $osgo['owner_pass_issued_by'],
+                'pass_issue_date' => $osgo['owner_pass_issue_date'],
+                'address' => $osgo['owner_address'],
+                'phone' => $osgo['app_phone'],
+                'org_name' => trim($osgo['owner_orgname']) ?: $ownerFullName,
+                'updated_at' => time(),
+                'created_at' => time(),
+            ];
+        }
 
         Yii::$app->db->createCommand()->upsert(
             'data_subject',

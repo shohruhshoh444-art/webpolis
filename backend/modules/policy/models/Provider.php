@@ -445,9 +445,9 @@ class Provider
 
         if (!empty($subject) && (empty($subject['address']) || empty($subject['org_name'])) && !empty($subject['pinfl_inn'])) {
             $didox_data = self::_getDidoxTinData(trim($subject['pinfl_inn']));
-            if (!empty($didox_data['address']) || !empty($didox_data['fullName'])) {
+            if (!empty($didox_data['address']) || !empty($didox_data['shortName'])) {
                 $newAddress = $didox_data['address'];
-                $newOrgname = $didox_data['fullName'];
+                $newOrgname = $didox_data['shortName'];
 
                 // 1. $subject massiviga yangi addressni yuklash (joriy so'rov uchun)
                 $subject['address'] = $newAddress;
@@ -1031,9 +1031,9 @@ class Provider
 
             if ((empty($subject['address']) || empty($subject['org_name'])) && !empty($subject['pinfl_inn'])) {
                 $didox_data = self::_getDidoxTinData(trim($subject['pinfl_inn']));
-                if (!empty($didox_data['address']) || !empty($didox_data['fullName'])) {
+                if (!empty($didox_data['address']) || !empty($didox_data['shortName'])) {
                     $newAddress = $didox_data['address'];
-                    $newOrgname = $didox_data['fullName'];
+                    $newOrgname = $didox_data['shortName'];
 
                     // 1. $subject massiviga yangi addressni yuklash (joriy so'rov uchun)
                     $subject['address'] = $newAddress;
@@ -1115,16 +1115,30 @@ class Provider
         $response['TECH_PASSPORT_ISSUE_DATE'] = $vehicle['tech_pass_issue_date'] ?? 0;
         $response['ISSUE_YEAR'] = $vehicle['vehicle_issue_year'];
 
-        // Agar subject topilgan bo‘lsa — egasining ma'lumotlarini qo‘shish
+        // Agar subject topilgan bo'lsa — egasining ma'lumotlarini qo'shish
         if (!empty($subject)) {
-
-            $response['FIRST_NAME']        = $subject['first_name'] ?? null;
-            $response['LAST_NAME']         = $subject['last_name'] ?? null;
-            $response['MIDDLE_NAME']       = $subject['middle_name'] ?? null;
-            $response['PASSPORT_SERIES']   = $subject['pass_sery'] ?? null;
-            $response['PASSPORT_NUMBER']   = $subject['pass_num'] ?? null;
-            $response['PASSPORT_ISSUED_BY']= $subject['pass_issued_by'] ?? null;
-            $response['BIRTHDAY'] = !empty($subject['birthday']) ? date("d.m.Y", strtotime($subject['birthday'])) : null;
+            // subject_type=1 (yuridik) bo'lsa - faqat org_name, address kerak
+            // first_name, last_name, middle_name, birthday, passport - null
+            if (isset($subject['subject_type']) && $subject['subject_type'] == 1) {
+                // Yuridik tashkilot uchun
+                $response['FIRST_NAME']        = null;
+                $response['LAST_NAME']         = null;
+                $response['MIDDLE_NAME']       = null;
+                $response['PASSPORT_SERIES']   = null;
+                $response['PASSPORT_NUMBER']   = null;
+                $response['PASSPORT_ISSUED_BY']= null;
+                $response['BIRTHDAY']          = null;
+                $response['ORGNAME']           = $subject['org_name'] ?? $response['ORGNAME'] ?? null;
+            } else {
+                // Jismoniy shaxs uchun (subject_type=0)
+                $response['FIRST_NAME']        = $subject['first_name'] ?? null;
+                $response['LAST_NAME']         = $subject['last_name'] ?? null;
+                $response['MIDDLE_NAME']       = $subject['middle_name'] ?? null;
+                $response['PASSPORT_SERIES']   = $subject['pass_sery'] ?? null;
+                $response['PASSPORT_NUMBER']   = $subject['pass_num'] ?? null;
+                $response['PASSPORT_ISSUED_BY']= $subject['pass_issued_by'] ?? null;
+                $response['BIRTHDAY'] = !empty($subject['birthday']) ? date("d.m.Y", strtotime($subject['birthday'])) : null;
+            }
             $response['ADDRESS']           = $subject['address'] ?? null;
             $response['REGION_ID']         = $subject['region_id'] ?? null;
             $response['DISTRICT_ID']       = $subject['district_id'] ?? null;
@@ -1444,9 +1458,9 @@ class Provider
 
         if (!empty($subject) && (empty($subject['address']) || empty($subject['org_name'])) && !empty($subject['pinfl_inn'])) {
             $didox_data = self::_getDidoxTinData(trim($subject['pinfl_inn']));
-            if (!empty($didox_data['address']) || !empty($didox_data['fullName'])) {
+            if (!empty($didox_data['address']) || !empty($didox_data['shortName'])) {
                 $newAddress = $didox_data['address'];
-                $newOrgname = $didox_data['fullName'];
+                $newOrgname = $didox_data['shortName'];
 
                 // 1. $subject massiviga yangi addressni yuklash (joriy so'rov uchun)
                 $subject['address'] = $newAddress;
@@ -1466,36 +1480,46 @@ class Provider
         /** ------------------------------------------------------
          *  Response tayyorlash
          * ------------------------------------------------------ */
+        // subject_type=1 (yuridik) yoki subject_type=0 (jismoniy) uchun turli ma'lumotlar
+        $isLegalEntity = !empty($subject['subject_type']) && $subject['subject_type'] == 1;
+
         $data = [
             'ERROR' => 0,
             'ERROR_MESSAGE' => null,
 
-            'PINFL' => ((empty($subject['subject_type'])) && !empty($subject['pinfl_inn'])) ? $subject['pinfl_inn'] : null,
+            'PINFL' => (!$isLegalEntity && !empty($subject['pinfl_inn'])) ? $subject['pinfl_inn'] : null,
 
-            'LAST_NAME_LATIN'   => $subject['last_name'],
-            'FIRST_NAME_LATIN'  => $subject['first_name'],
-            'MIDDLE_NAME_LATIN' => $subject['middle_name'],
+            // Yuridik tashkilot uchun - null, jismoniy shaxs uchun - ism
+            'LAST_NAME_LATIN'   => $isLegalEntity ? null : $subject['last_name'],
+            'FIRST_NAME_LATIN'  => $isLegalEntity ? null : $subject['first_name'],
+            'MIDDLE_NAME_LATIN' => $isLegalEntity ? null : $subject['middle_name'],
 
-            'BIRTH_DATE'      => date("d.m.Y", strtotime($subject['birthday'])),
+            // Yuridik tashkilot uchun - null, jismoniy shaxs uchun - sana
+            'BIRTH_DATE'      => ($isLegalEntity || empty($subject['birthday'])) ? null : date("d.m.Y", strtotime($subject['birthday'])),
 
             'OBLAST'   => $subject['region_id'],
             'RAYON'    => $subject['district_id'],
             'ADDRESS'  => $subject['address'],
 
-            'PASSPORT_ISSUE_DATE' => $subject['pass_issue_date'] ?? null,
-            'ID_CARD_TYPE'        => $subject['doc_type'] ?? null,
+            // Yuridik tashkilot uchun - null
+            'PASSPORT_ISSUE_DATE' => $isLegalEntity ? null : ($subject['pass_issue_date'] ?? null),
+            'ID_CARD_TYPE'        => $isLegalEntity ? null : ($subject['doc_type'] ?? null),
 
             // Fiz/yur undan keladi:
-            'FY' => (!empty($subject['subject_type']))
+            'FY' => $isLegalEntity
                 ? PolicyOsgo::LEGAL_TYPE_YUR
                 : PolicyOsgo::LEGAL_TYPE_FIZ,
 
-            'INN' => ((!empty($subject['subject_type'])) && !empty($subject['pinfl_inn'])) ? $subject['pinfl_inn'] : null,
+            'INN' => ($isLegalEntity && !empty($subject['pinfl_inn'])) ? $subject['pinfl_inn'] : null,
+
+            // Yuridik tashkilot uchun - org_name
+            'ORGNAME' => $isLegalEntity ? ($subject['org_name'] ?? null) : null,
         ];
 
-        $data['LICENSE_SERIA'] = $subject['license_series'] ?? null;
-        $data['LICENSE_NUMBER'] = $subject['license_number'] ?? null;
-        $data['ISSUE_DATE'] = !empty($subject['license_issue_date']) ? date("d.m.Y", strtotime($subject['license_issue_date'])) : null;
+        // Yuridik tashkilot uchun prava ma'lumotlari kerak emas
+        $data['LICENSE_SERIA'] = $isLegalEntity ? null : ($subject['license_series'] ?? null);
+        $data['LICENSE_NUMBER'] = $isLegalEntity ? null : ($subject['license_number'] ?? null);
+        $data['ISSUE_DATE'] = ($isLegalEntity || empty($subject['license_issue_date'])) ? null : date("d.m.Y", strtotime($subject['license_issue_date']));
 
         /** ------------------------------------------------------
          *  Sessionga yozish agar kerak bo‘lsa
@@ -1919,7 +1943,77 @@ class Provider
         if (isset($data['FY'])) {
             $subjectType = ($data['FY'] == PolicyOsgo::LEGAL_TYPE_YUR) ? 1 : 0;
         }
+        // Agar existing mavjud bo'lsa va subject_type=1 bo'lsa - yuridik deb hisoblaymiz
+        if ($existing && $existing['subject_type'] == 1) {
+            $subjectType = 1;
+        }
 
+        // Yuridik shaxs (subject_type=1) uchun alohida ma'lumotlar
+        if ($subjectType == 1) {
+            // Yuridik tashkilot uchun - faqat org_name, address, region_id kerak
+            // first_name, last_name, middle_name, birthday, passport, license - NULL bo'lishi kerak
+            $orgName = $data['ORGNAME'] ?? $data['FULL_NAME_TMP'] ?? null;
+
+            // Agar org_name bo'sh bo'lsa va first/last/middle name mavjud bo'lsa - ularni birlashtirish
+            if (empty($orgName)) {
+                $nameParts = array_filter([
+                    $data['LAST_NAME'] ?? $data['LAST_NAME_LATIN'] ?? null,
+                    $data['FIRST_NAME'] ?? $data['FIRST_NAME_LATIN'] ?? null,
+                    $data['MIDDLE_NAME'] ?? $data['MIDDLE_NAME_LATIN'] ?? null,
+                ]);
+                if (!empty($nameParts)) {
+                    $orgName = implode(' ', $nameParts);
+                }
+            }
+
+            $insertData = [
+                'pinfl_inn' => $pinfl,
+                'subject_type' => 1,
+                'org_name' => $orgName,
+                'first_name' => null, // Yuridik uchun NULL
+                'last_name' => null,  // Yuridik uchun NULL
+                'middle_name' => null, // Yuridik uchun NULL
+                'birthday' => null,   // Yuridik uchun NULL
+                'pass_sery' => null,  // Yuridik uchun NULL
+                'pass_num' => null,   // Yuridik uchun NULL
+                'pass_issued_by' => null, // Yuridik uchun NULL
+                'pass_issue_date' => null, // Yuridik uchun NULL
+                'license_series' => null, // Yuridik uchun NULL
+                'license_number' => null, // Yuridik uchun NULL
+                'license_issue_date' => null, // Yuridik uchun NULL
+                'region_id' => $data['REGION_ID'] ?? $data['OBLAST'] ?? null,
+                'district_id' => $data['DISTRICT_ID'] ?? $data['RAYON'] ?? null,
+                'address' => $data['ADDRESS'] ?? null,
+                'updated_at' => time(),
+            ];
+
+            // Faqat null bo'lmagan qiymatlarni saqlash (lekin NULL o'zgarishlarini ham saqlash)
+            try {
+                if ($existing) {
+                    // UPDATE - yuridik uchun noto'g'ri yozilgan ma'lumotlarni tozalash
+                    unset($insertData['pinfl_inn']);
+                    \Yii::$app->db->createCommand()
+                        ->update('data_subject', $insertData, ['id' => $existing['id']])
+                        ->execute();
+                } else {
+                    // INSERT
+                    $insertData['created_at'] = time();
+                    // NULL qiymatlarni olib tashlash (yangi yozuvda kerak emas)
+                    $insertData = array_filter($insertData, function($v) {
+                        return $v !== null;
+                    });
+                    \Yii::$app->db->createCommand()
+                        ->insert('data_subject', $insertData)
+                        ->execute();
+                }
+                return true;
+            } catch (\Exception $e) {
+                \Yii::error("_saveSubjectToLocal (yuridik) error: " . $e->getMessage(), __METHOD__);
+                return false;
+            }
+        }
+
+        // Jismoniy shaxs (subject_type=0) uchun
         // Birthday formatini to'g'rilash
         $birthday = null;
         if (!empty($data['BIRTH_DATE'])) {
