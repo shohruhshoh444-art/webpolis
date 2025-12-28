@@ -1,5 +1,6 @@
 <?php
 
+use backend\modules\policy\models\Company;
 use common\models\Settings;
 use frontend\modules\policy\assets\OsgoAsset;
 use yii\helpers\Html;
@@ -43,7 +44,12 @@ if ($modelPage->meta_description)
     <div class="policy-osgo-create">
         <div class="container pb-0">
             <div class="flex-center-block contact-us-page__container my-3">
-                <?php if ($model->checkVehicleOwnerDataManual()):?>
+                <?php if (in_array($model->company_id, Company::getListForShortOsgoForm())): ?>
+                    <?= $this->render('_form_anketa_short', [
+                        'model' => $model,
+                        'modelDrivers' => $modelDrivers,
+                    ]) ?>
+                <?php elseif ($model->checkVehicleOwnerDataManual()):?>
                     <?= $this->render('_form_anketa_manual', [
                         'model' => $model,
                         'modelDrivers' => $modelDrivers,

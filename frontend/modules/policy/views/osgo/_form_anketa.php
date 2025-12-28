@@ -56,6 +56,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                 echo Html::activeHiddenInput($model, "driver_limit_id");
                                 echo Html::activeHiddenInput($model, "company_id");
                                 echo Html::activeHiddenInput($model, "region_id");
+                                echo Html::activeHiddenInput($model, "amount_uzs");
                                 ?>
                             </div>
                         </div>
@@ -75,13 +76,13 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                             </a>
                                         </div>
                                     </div>
-                                    <div class="col-md-12 col-12 d-none">
+                                    <div class="col-md-12 col-12 owner-orgname-block <?= ($model->owner_fy != PolicyOsgo::LEGAL_TYPE_YUR) ? 'd-none' : '' ?>">
                                         <div class="row ">
                                             <div class="col-md-12 col-12 modal__field-full-col">
                                                 <?php $label = $model->getAttributeLabel('owner_orgname'); ?>
                                                 <?= $form->field($model, 'owner_orgname', ['options' => ['class' => 'form-group']])->textInput([
                                                     'maxlength' => true,
-                                                    'readonly' => true,
+                                                    'readonly' => !empty($model->owner_orgname),
                                                     'class' => 'field__input form-control latin_letters_no_number',
                                                     'oninput' => 'this.value = this.value.toUpperCase()',
                                                     'placeholder' => Yii::t('policy', '{label}ни киритинг',
@@ -90,20 +91,129 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                             </div>
                                         </div>
                                     </div>
-                                    <div id="vehicle-issue-year" class="col-md-12 col-12 <?php echo (!empty($model->vehicle_issue_year)) ? 'd-none' : ''?>">
-                                        <div class="row ">
-                                            <div class="col-md-12 col-12 modal__field-full-col">
-                                                <?php $label = $model->getAttributeLabel('vehicle_issue_year'); ?>
-                                                <?= $form->field($model, 'vehicle_issue_year', ['options' => ['class' => 'form-group']])->textInput([
-                                                    'maxlength' => 4,
-                                                    'class' => 'field__input form-control only_number',
-                                                    'placeholder' => Yii::t('policy', '{label}ни киритинг',
-                                                        ['label' => $label]),
-                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
+                                    <div id="vehicle-info" class="col-md-12 col-12 <?php echo (!empty($model->vehicle_issue_year) && !empty($model->tech_pass_issue_date)) ? 'd-none' : ''?>">
+                                        <div class="row bg-white py-3 px-1 ">
+
+                                            <div class="col-12">
+                                                <div class="row">
+                                                    <div class="col-md-6 col-12 ">
+                                                        <?php $label = $model->getAttributeLabel('vehicle_model_name'); ?>
+                                                        <?= $form->field($model, 'vehicle_model_name', ['options' => ['class' => 'form-group']])->textInput([
+                                                                'maxlength' => true,
+                                                                'autofocus' => empty($model->vehicle_model_name),
+                                                                'class' => 'field__input form-control ',
+                                                                'oninput' => 'this.value = this.value.toUpperCase()',
+                                                                'placeholder' => Yii::t('policy', '{label}ни киритинг',
+                                                                        ['label' => $label]),
+                                                        ])->label($label, ['class' => 'control-label my-2']) ?>
+                                                    </div>
+                                                    <div class="col-md-6 col-12 field modal__field modal__field-col">
+                                                        <?php $label = $model->getAttributeLabel('vehicle_type_id'); ?>
+                                                        <?= $form->field($model, 'vehicle_type_id', ['options' => ['class' => 'form-group']])
+                                                                ->dropDownList(
+                                                                        $model->getVehicleTypesList(),
+                                                                        [
+                                                                                'class' => 'field__input form-control get-calc-ajax',
+                                                                                'prompt' => Yii::t('policy', '{label}ни танланг', ['label' => $label]),
+                                                                        ]
+                                                                )
+                                                                ->label($label, ['class' => 'control-label my-2']) ?>
+
+                                                        <?php
+                                                        echo Html::hiddenInput('PolicyOsgo[vehicle_type_id]', $model->vehicle_type_id, ['id' => 'vehicle_type_id']);
+                                                        ?>
+                                                    </div>
+                                                </div>
                                             </div>
+
+                                            <?php if ($model->vehicle_owner_type != PolicyOsgo::VEHICLE_OWNER_TYPE_FOREIGN): ?>
+                                                <div class="col-12  owner-region-info ">
+                                                    <div class="row">
+                                                        <div class="col-md-6 col-12 ">
+                                                            <?php $label = $model->getAttributeLabel('owner_region'); ?>
+                                                            <?= $form->field($model, "owner_region", ['options' => ['class' => 'form-group']])->dropDownList(HandbookFondRegion::_getItemsListByInsParam(), [
+                                                                    'multiple' => false,
+                                                                    'autofocus' => empty($model->owner_region),
+                                                                    'maximumSelectionLength' => 1,
+                                                                    'class' => 'field__input form-control',
+                                                                    'prompt' => Yii::t('policy', 'Выберите'),
+                                                            ])->label($label, ['class' => 'control-label my-2']) ?>
+                                                        </div>
+                                                        <div class="col-md-6 col-12 field">
+                                                            <?php $label = $model->getAttributeLabel('owner_district'); ?>
+                                                            <?= $form->field($model, 'owner_district')->widget(DepDrop::className(), [
+                                                                    'data' => empty($model->owner_region) ? HandbookFondRegion::_getItemsListByInsParam('all') : HandbookFondRegion::_getItemsListByInsParam($model->owner_region),
+                                                                    'type' => DepDrop::TYPE_DEFAULT,
+                                                                    'options' => [
+                                                                            'multiple' => false,
+                                                                            'id' => 'policyosgo-owner_district',
+                                                                            'class' => 'field__input form-control',
+                                                                    ],
+                                                                    'select2Options' => ['hideSearch' => true],
+                                                                    'pluginOptions' => [
+                                                                            'depends' => ['policyosgo-owner_region'],
+                                                                            'url' => Url::to(['osgo/get-handbook-district']),
+                                                                            'placeholder' => Yii::t('policy', 'Выберите'),
+                                                                    ]
+                                                            ])->label($label,['class' => 'control-label my-2']) ?>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            <?php endif; ?>
+
+                                            <div class="col-12">
+                                                <div class="row">
+                                                    <div class="col-md-6 col-sm-6 col-12">
+                                                        <?php $label = $model->getAttributeLabel('vehicle_body_number'); ?>
+                                                        <?= $form->field($model, 'vehicle_body_number', ['options' => ['class' => 'form-group']])->textInput([
+                                                                'maxlength' => true,
+                                                                'class' => 'field__input form-control',
+                                                                'placeholder' => Yii::t('policy', '{label}ни киритинг',
+                                                                        ['label' => $label]),
+                                                        ])->label($label, ['class' => 'control-label my-2']) ?>
+                                                    </div>
+                                                    <div class="col-md-6 col-sm-6 col-12">
+                                                        <?php $label = $model->getAttributeLabel('vehicle_engine_number'); ?>
+                                                        <?= $form->field($model, 'vehicle_engine_number', ['options' => ['class' => 'form-group']])->textInput([
+                                                                'maxlength' => true,
+                                                                'class' => 'field__input form-control',
+                                                                'placeholder' => Yii::t('policy', '{label}ни киритинг',
+                                                                        ['label' => $label]),
+                                                        ])->label($label, ['class' => 'control-label my-2']) ?>
+                                                    </div>
+                                                    <div class="col-md-6 col-sm-6 col-12">
+                                                        <?php $label = $model->getAttributeLabel('vehicle_issue_year'); ?>
+                                                        <?= $form->field($model, 'vehicle_issue_year', ['options' => ['class' => 'form-group']])->textInput([
+                                                                'maxlength' => 4,
+                                                                'autofocus' => empty($model->vehicle_issue_year),
+                                                                'class' => 'field__input form-control only_number',
+                                                                'placeholder' => Yii::t('policy', '{label}ни киритинг',
+                                                                        ['label' => $label]),
+                                                        ])->label($label, ['class' => 'control-label my-2']) ?>
+                                                    </div>
+                                                    <div class="col-md-6 col-sm-6 col-12">
+                                                        <?php $label = $model->getAttributeLabel('tech_pass_issue_date'); ?>
+                                                        <?= $form->field($model, 'tech_pass_issue_date', ['options' => ['class' => 'form-group']])
+                                                                ->textInput(['type' => 'text',
+                                                                        'maxlength' => true,
+                                                                        'autofocus' => empty($model->tech_pass_issue_date),
+                                                                        'autocomplete' => 'off',
+                                                                        'class' => 'field__input form-control mask-birthday',
+                                                                        'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
+                                                                ])->label($label, ['class' => 'control-label my-2']) ?>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+
                                         </div>
                                     </div>
-                                    <div class="col-md-12 col-12 pinfl-block <?= (empty($model->owner_pinfl)) ? 'd-none' : '' ?>">
+                                    <div class="col-md-12 col-12 pinfl-block <?= ($model->owner_fy == PolicyOsgo::LEGAL_TYPE_YUR) ? 'd-none' : '' ?>">
+                                        <?php
+                                        echo Html::hiddenInput('vehicle_gov_number', $model->vehicle_gov_number, ['id' => 'policyosgo-vehicle_gov_number']);
+                                        echo Html::hiddenInput('owner_fy', $model->owner_fy, ['id' => 'owner_fy']);
+                                        ?>
+                                        <!-- 1-qator: Passport seriya/raqam + PINFL + Qidirish tugmasi -->
                                         <div class="row">
                                             <div class="col-md-6 col-12">
                                                 <div class="row justify-content-between">
@@ -127,18 +237,6 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                             'placeholder' => Yii::t('policy', '0000001'),
                                                         ])->label('label', ['class' => 'control-label invisible small label-color my-1 ms-2 ']) ?>
 
-                                                        <?php
-                                                        echo Html::hiddenInput('vehicle_gov_number', $model->vehicle_gov_number, ['id' => 'policyosgo-vehicle_gov_number']);
-                                                        echo Html::hiddenInput('owner_birthday', $model->owner_birthday, ['id' => 'owner_birthday']);
-                                                        echo Html::hiddenInput('owner_pinfl', $model->owner_pinfl, ['id' => 'owner_pinfl']);
-                                                        echo Html::hiddenInput('owner_pass_sery', $model->owner_pass_sery, ['id' => 'owner_pass_sery']);
-                                                        echo Html::hiddenInput('owner_pass_num', $model->owner_pass_num, ['id' => 'owner_pass_num']);
-                                                        echo Html::hiddenInput('owner_last_name', $model->app_last_name, ['id' => 'owner_last_name']);
-                                                        echo Html::hiddenInput('owner_first_name', $model->app_first_name, ['id' => 'owner_first_name']);
-                                                        echo Html::hiddenInput('owner_middle_name', $model->app_middle_name, ['id' => 'owner_middle_name']);
-//                                                        echo Html::hiddenInput('owner_address', $model->app_address, ['id' => 'owner_address']);
-                                                        echo Html::hiddenInput('owner_fy', $model->owner_fy, ['id' => 'owner_fy']);
-                                                        ?>
                                                     </div>
                                                 </div>
                                             </div>
@@ -149,7 +247,6 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                         <?= $form->field($model, 'owner_pinfl', ['options' => ['class' => 'form-group']])
                                                             ->textInput(['type' => 'text',
                                                                 'maxlength' => 14,
-                                                                'readonly' => true,
                                                                 'autocomplete' => 'off',
                                                                 'class' => 'field__input form-control only_number on-change-owner-fy-info',
                                                                 'oninput' => 'this.value = this.value.toUpperCase()',
@@ -169,6 +266,62 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                         </button>
                                                     </div>
                                                 </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-4 col-12 field">
+                                                <?php $label = $model->getAttributeLabel('owner_last_name'); ?>
+                                                <?= $form->field($model, 'owner_last_name', ['options' => ['class' => 'form-group']])->textInput([
+                                                        'maxlength' => true,
+//                                                'readonly' => true,
+                                                        'class' => 'field__input form-control latin_letters_no_number',
+                                                        'oninput' => 'this.value = this.value.toUpperCase()',
+                                                        'placeholder' => Yii::t('policy', '{label}ни киритинг',
+                                                                ['label' => $label]),
+                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
+                                            </div>
+                                            <div class="col-md-4 col-12 field">
+                                                <?php $label = $model->getAttributeLabel('owner_first_name'); ?>
+                                                <?= $form->field($model, 'owner_first_name', ['options' => ['class' => 'form-group']])->textInput([
+                                                        'maxlength' => true,
+//                                                'readonly' => true,
+                                                        'class' => 'field__input form-control latin_letters_no_number',
+                                                        'oninput' => 'this.value = this.value.toUpperCase()',
+                                                        'placeholder' => Yii::t('policy', '{label}ни киритинг',
+                                                                ['label' => $label]),
+                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
+                                            </div>
+                                            <div class="col-md-4 col-12 field">
+                                                <?php $label = $model->getAttributeLabel('owner_middle_name'); ?>
+                                                <?= $form->field($model, 'owner_middle_name', ['options' => ['class' => 'form-group']])->textInput([
+                                                        'maxlength' => true,
+//                                                'readonly' => true,
+                                                        'class' => 'field__input form-control latin_letters_no_number',
+                                                        'oninput' => 'this.value = this.value.toUpperCase()',
+                                                        'placeholder' => Yii::t('policy', '{label}ни киритинг',
+                                                                ['label' => $label]),
+                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-4 col-12 mt-2">
+                                                <?php $label = $model->getAttributeLabel('owner_birthday'); ?>
+                                                <?= $form->field($model, 'owner_birthday', ['options' => ['class' => 'form-group']])->textInput([
+                                                        'maxlength' => 10,
+                                                        'class' => 'field__input form-control mask-birthday',
+                                                        'placeholder' => Yii::t('policy', 'dd.mm.yyyy'),
+                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
+                                            </div>
+                                            <div class="col-md-8 col-12 mt-2">
+                                                <?php $label = $model->getAttributeLabel('owner_address');?>
+                                                <?= $form->field($model, 'owner_address', ['options' => ['class' => 'form-group']])
+                                                        ->textInput(['type' => 'text',
+                                                                'maxlength' => true,
+                                                                'autocomplete' => 'off',
+                                                                'class' => 'field__input form-control',
+                                                                'oninput' => 'this.value = this.value.toUpperCase()',
+                                                        ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
                                             </div>
                                         </div>
                                     </div>
@@ -205,18 +358,6 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                     'maximumSelectionLength' => 1,
                                                     'class' => 'field__input form-control on-change-owner-info get-calc-ajax',
                                                 ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-12 mt-2">
-                                                <?php $label = $model->getAttributeLabel('owner_address');?>
-                                                <?= $form->field($model, 'owner_address', ['options' => ['class' => 'form-group']])
-                                                    ->textInput(['type' => 'text',
-                                                        'maxlength' => true,
-                                                        'autocomplete' => 'off',
-                                                        'class' => 'field__input form-control',
-                                                        'oninput' => 'this.value = this.value.toUpperCase()',
-                                                    ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
                                             </div>
                                         </div>
                                     </div>
@@ -868,18 +1009,6 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                     <h4 class="fs-5 text-black fw-bold mb-2 pb-2">
                         <?= Yii::t('policy', 'Transport vositasi ma`lumotlari:'); ?>
                     </h4>
-
-                    <div class="calculator-card__item">
-                        <div class="calculator-card__label text-bold mb-1 h5">
-                            <!--| mb-0 text-bold mb-2 |-->
-                            <?php echo $model->getAttributeLabel('owner_orgname'); ?>:
-                        </div>
-                        <div class="calculator-card__value mb-2">
-                            <span class="calc_vehicle_type_name text-muted">
-                                <?= $model->owner_orgname ?>
-                            </span>
-                        </div>
-                    </div>
 
                     <div class="calculator-card__item">
                         <div class="calculator-card__label text-bold mb-1 h5">

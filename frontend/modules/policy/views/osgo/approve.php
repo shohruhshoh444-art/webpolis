@@ -44,7 +44,7 @@ $model->_ins_plus_amount = PolicyOsgo::INSURANCE_PLUS_SUM;
                 <div class="policy-driver-view calculator-card mt-4 overflow-hidden">
                     <div class="table-responsive">
                         <table class="table table-striped table-bordered detail-view bg-white">
-                            <?php if ($model->owner_fy == PolicyOsgo::LEGAL_TYPE_FIZ):?>
+                            <?php if ($model->owner_fy == PolicyOsgo::LEGAL_TYPE_FIZ && !empty($model->app_first_name)):?>
                                 <tr>
                                     <th colspan="2" class="text-center fs-md"><?=Yii::t('policy','Ваши данные')?></th>
                                 </tr>
@@ -82,51 +82,53 @@ $model->_ins_plus_amount = PolicyOsgo::INSURANCE_PLUS_SUM;
                                 </tr>
                             <?php endif;?>
 
-                            <tr>
-                                <th colspan="2" class="text-center fs-md"><?=Yii::t('policy','Владелец транспортного средства')?></th>
-                            </tr>
-                            <tr>
-                                <th>
-                                    <?=Yii::t('policy','Полное имя')?>
-                                </th>
-                                <td>
-                                    <?= $model->owner_orgname; ?>
-                                </td>
-                            </tr>
-                            <?php if ($model->owner_fy == PolicyOsgo::LEGAL_TYPE_FIZ && 0):?>
+                            <?php if (!empty($model->owner_orgname)):?>
                                 <tr>
-                                    <th>
-                                        <?=Yii::t('policy','Паспорт / ID карта')?>
-                                    </th>
-                                    <td>
-                                        <?= $model->ownerFullPassNumber; ?>
-                                    </td>
+                                    <th colspan="2" class="text-center fs-md"><?=Yii::t('policy','Владелец транспортного средства')?></th>
                                 </tr>
                                 <tr>
                                     <th>
-                                        <?=Yii::t('policy','ПИНФЛ')?>
+                                        <?=Yii::t('policy','Полное имя')?>
                                     </th>
                                     <td>
-                                        <?= $model->owner_pinfl; ?>
+                                        <?= $model->owner_orgname; ?>
                                     </td>
                                 </tr>
-                            <?php else:?>
-                                <tr>
-                                    <th>
-                                        <?=Yii::t('policy','Номер телефона')?>
-                                    </th>
-                                    <td>
-                                        <?= mask_to_phone_format($model->app_phone); ?>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th>
-                                        <?=Yii::t('policy','ИНН')?>
-                                    </th>
-                                    <td>
-                                        <?= $model->owner_inn; ?>
-                                    </td>
-                                </tr>
+                                <?php if ($model->owner_fy == PolicyOsgo::LEGAL_TYPE_FIZ && 0):?>
+                                    <tr>
+                                        <th>
+                                            <?=Yii::t('policy','Паспорт / ID карта')?>
+                                        </th>
+                                        <td>
+                                            <?= $model->ownerFullPassNumber; ?>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>
+                                            <?=Yii::t('policy','ПИНФЛ')?>
+                                        </th>
+                                        <td>
+                                            <?= $model->owner_pinfl; ?>
+                                        </td>
+                                    </tr>
+                                <?php elseif($model->owner_fy == PolicyOsgo::LEGAL_TYPE_YUR):?>
+                                    <tr>
+                                        <th>
+                                            <?=Yii::t('policy','Номер телефона')?>
+                                        </th>
+                                        <td>
+                                            <?= mask_to_phone_format($model->app_phone); ?>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>
+                                            <?=Yii::t('policy','ИНН')?>
+                                        </th>
+                                        <td>
+                                            <?= $model->owner_inn; ?>
+                                        </td>
+                                    </tr>
+                                <?php endif;?>
                             <?php endif;?>
 
 

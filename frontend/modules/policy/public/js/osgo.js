@@ -429,6 +429,76 @@ $(function () {
         }
     })
 
+    // Qo'lda kiritish uchun maydonlarni ochish (API xato qaytarganda yoki ma'lumot topilmaganda)
+    function _showManualInputFields(owner_fy = 0) {
+        $("#vehicle-info").removeClass('d-none');
+        $("#owner-info").removeClass('d-none');
+
+        // Avtomobil yili
+        $('#policyosgo-vehicle_issue_year').removeAttr('readonly');
+        $('#policyosgo-vehicle_body_number').removeAttr('readonly');
+        $('#policyosgo-vehicle_engine_number').removeAttr('readonly');
+
+        if (owner_fy == 1) {
+            // Yuridik tashkilot uchun
+            $(".inn-block").removeClass('d-none');
+            $(".owner-orgname-block").removeClass('d-none');
+            $(".pinfl-block").addClass('d-none');
+            $(".owner-is-app").addClass('d-none');
+            $(".owner_is_driver-block").addClass('d-none');
+            $('#policyosgo-owner_inn').removeAttr('readonly');
+            $('#policyosgo-owner_orgname').removeAttr('readonly');
+            $('#owner_fy').val(1).trigger('change');
+            $("#driver-info").removeClass('d-none');
+            $("#submit-button").removeClass('d-none');
+        } else {
+            // Jismoniy shaxs uchun
+            $(".pinfl-block").removeClass('d-none');
+            $(".inn-block").addClass('d-none');
+            $(".owner-orgname-block").addClass('d-none');
+            $(".owner-is-app").removeClass('d-none');
+
+            // Owner maydonlarini qo'lda kiritish uchun ochish
+            $('#policyosgo-owner_pinfl').removeAttr('readonly');
+            $('#policyosgo-owner_pass_sery').removeAttr('readonly');
+            $('#policyosgo-owner_pass_num').removeAttr('readonly');
+            $('#policyosgo-owner_last_name').removeAttr('readonly');
+            $('#policyosgo-owner_first_name').removeAttr('readonly');
+            $('#policyosgo-owner_middle_name').removeAttr('readonly');
+            $('.owner-birthday-block').removeClass('d-none');
+            $('#policyosgo-owner_birthday').removeAttr('readonly');
+            $('#policyosgo-owner_address').removeAttr('readonly');
+            $('#owner_fy').val(0).trigger('change');
+
+            if ($('#policyosgo-owner_is_applicant').is(':checked')) {
+                $("#applicant-info").addClass('d-none');
+                $("#driver-info").removeClass('d-none');
+                $("#submit-button").removeClass('d-none');
+            } else {
+                $("#applicant-info").removeClass('d-none');
+            }
+        }
+
+        _getCalc();
+    }
+
+    // Haydovchi ma'lumotlarini qo'lda kiritish uchun ochish
+    function _showDriverManualInputFields(driver_id) {
+        $('.driver-index-' + driver_id + ' .driver-license-info').removeClass('d-none');
+        $('.driver-index-' + driver_id + ' .driver-name-info').removeClass('d-none');
+        $('.driver-index-' + driver_id + ' .license-block').removeClass('d-none');
+        $('.driver-index-' + driver_id + ' .relationship-block').removeClass('d-none');
+
+        $('#policyosgodriver-' + driver_id + '-last_name').removeAttr('readonly');
+        $('#policyosgodriver-' + driver_id + '-first_name').removeAttr('readonly');
+        $('#policyosgodriver-' + driver_id + '-middle_name').removeAttr('readonly');
+        $('#policyosgodriver-' + driver_id + '-pinfl').removeAttr('readonly');
+        $('#policyosgodriver-' + driver_id + '-license_series').removeAttr('readonly');
+        $('#policyosgodriver-' + driver_id + '-license_number').removeAttr('readonly');
+        $('#policyosgodriver-' + driver_id + '-license_issue_date').removeAttr('readonly');
+        $('#policyosgodriver-' + driver_id + '-relationship_id').removeAttr('readonly');
+    }
+
     function _getTechPassData(tech_pass_series, tech_pass_number, gov_number) {
 
         // return false if form still have some validation errors #2
@@ -449,7 +519,8 @@ $(function () {
                     console.log(response);
                     if (response.ERROR > 0) {
                         toastr["error"](response.ERROR_MESSAGE)
-                        /*alert(response.ERROR_MESSAGE);*/
+                        // Ma'lumot topilmadi - qo'lda kiritish uchun maydonlarni ochish
+                        _showManualInputFields(0);
                     } else if ((response.ERROR == 0) && response) {
                         data = response;
                         if (data.MODEL_NAME) {
@@ -652,7 +723,23 @@ $(function () {
                     console.log(response);
                     if (response.ERROR > 0) {
                         toastr["error"](response.ERROR_MESSAGE)
-                        /*alert(response.ERROR_MESSAGE);*/
+                        // Ma'lumot topilmadi - qo'lda kiritish uchun maydonlarni ochish
+                        if (driver_id == null) {
+                            // Applicant uchun
+                            $(".app-name-address-info").removeClass('d-none');
+                            $("#driver-info").removeClass('d-none');
+                            $("#submit-button").removeClass('d-none');
+                            $('#policyosgo-app_last_name').removeAttr('readonly');
+                            $('#policyosgo-app_first_name').removeAttr('readonly');
+                            $('#policyosgo-app_middle_name').removeAttr('readonly');
+                            $('#policyosgo-app_pinfl').removeAttr('readonly');
+                            $('#policyosgo-app_address').removeAttr('readonly');
+                            $('#policyosgo-app_region').removeAttr('readonly');
+                            $('#policyosgo-app_district').removeAttr('readonly');
+                        } else {
+                            // Haydovchi uchun
+                            _showDriverManualInputFields(driver_id);
+                        }
                     } else if ((response.ERROR == 0) && response) {
                         data = response;
                         if (driver_id == null) {

@@ -6,6 +6,7 @@ use backend\modules\policy\models\HandBookIns;
 use backend\modules\policy\models\PolicyOsgo;
 use common\library\payment\models\PaymentTransaction;
 use Yii;
+use yii\base\InvalidConfigException;
 use yii\base\Model;
 use yii\helpers\BaseUrl;
 use yii\httpclient\Client;
@@ -140,6 +141,8 @@ class CheckPolicy extends Model
                             $response = self::_checkPaymentSemurg($model);
                         } elseif ($model->company_id == Company::COMPANY_EUROASIA) {
                             $response = self::_checkPaymentEAI($model);
+                        }  elseif ($model->company_id == Company::COMPANY_GROSS) {
+                            $response = self::_checkPaymentGross($model);
                         } else {
                             $response = self::_checkPaymentKs($model);
                         }
@@ -709,4 +712,88 @@ class CheckPolicy extends Model
 
         return $response;
     }
+
+
+    /**
+     * @param $model
+     * @return array
+     * @throws InvalidConfigException
+     */
+    public static function _checkPaymentGross($model)
+    {
+        $response = [
+            'status' => false,
+            'message' => Yii::t('frontend','Transaction not found'),
+        ];
+
+        if (!empty($model)) {
+            /* @var $model PolicyOsgo */
+            if (!empty($model->policyOrder) && !empty($model->ins_anketa_id)) {
+                if ($model->formName() == "PolicyOsgo"  || $model->formName() == "PolicyAccident") {
+
+                    $handBookService = new HandBookIns();
+                    $companyModel = Company::findOne($model->company_id);
+                    if (!empty($companyModel)) {
+                        $handBookService->setBaseUrl($companyModel->base_url);
+                        $handBookService->setLogin($companyModel->login);
+                        $handBookService->setPassword($companyModel->password);
+                        $handBookService->setMethod(HandBookIns::METHOD_OSGO_GROSS_POST_CHECK_ANKETA_STATUS);
+                    } else {
+                        $handBookService->setBaseUrl(EBASE_URL_INS);
+                        $handBookService->setBearer(EBASE_URL_INS_TOKEN);
+                    }
+
+                    $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+
+                    $handBookService->setParams([
+                        'order_id' => !empty($model->ins_anketa_id) ? $model->ins_anketa_id : null,
+                    ]);
+
+                    $data = $handBookService->sendRequestIns();
+                    if (!empty($data) && is_array($data) && !empty($data['result'])) {
+                        $data_result = $data['result'];
+                        if (!empty($data_result['policy_number'])) {
+                            $policy_info = explodePolicyNumber($data_result['policy_number']);
+                            $uuid = !empty($data_result['pdf_url']) ? explodeUuid($data_result['pdf_url']) : null;
+                            $model->uuid_fond = $uuid;
+                            $model->status = PolicyOsgo::STATUS_GIVEN;
+                            $model->ins_policy_id = !empty($data_result['POLICY_ID']) ? trim($data_result['POLICY_ID']) : $model->ins_policy_id;
+                            $model->policy_series = trim($policy_info['POLICY_SERY']);
+                            $model->policy_number = trim($policy_info['POLICY_NUMBER']);
+                        }
+                        $model->ins_log = json_encode($data);
+                        if (!$model->save(false)) {
+                            $title = "CheckController actionCheckPayment modelPolicy policy number not saved";
+                            Yii::warning("\n\n\n{$title}");
+                            Yii::warning($model->errors);
+                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                        } elseif ($model->status == PolicyOsgo::STATUS_GIVEN) {
+                            $model->policyOrder->payment_status = PaymentTransaction::STATUS_PAYMENT_PAID;
+                            if (!empty($data_result['PAYMENT_TYPE'])) {
+                                $model->policyOrder->payment_type = PaymentTransaction::getPaymentTypeFromInsType($data_result['PAYMENT_TYPE']);
+                            }
+                            if (!$model->policyOrder->save()) {
+                                $title = "CheckController actionCheckPayment order status not saved";
+                                Yii::warning("\n\n\n{$title}");
+                                Yii::warning($model->policyOrder->errors);
+                                _send_error($title,json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
+                            }
+                        }
+                        if ($model->policyOrder->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID) {
+                            $response['status'] = true;
+                            $response['message'] = Yii::t('frontend','Transaction success');
+                        }
+                    } elseif (!empty($data['ERROR'])) {
+                        $response['ERROR'] = $data['ERROR'];
+                        $response['ERROR_MESSAGE'] = !empty($data['ERROR_MESSAGE']) ? $data['ERROR_MESSAGE'] : Yii::t('policy','Data not found by pinfl');
+                    }
+
+                }
+            }
+
+        }
+
+        return $response;
+    }
+
 }

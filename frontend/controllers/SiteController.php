@@ -152,7 +152,7 @@ class SiteController extends Controller
                 'tech_pass_number' => !empty($modelOsgo->tech_pass_number) ? $modelOsgo->tech_pass_number : null,
                 'driver_limit_id' => !is_null($modelOsgo->driver_limit_id) ? $modelOsgo->driver_limit_id : PolicyOsgo::DEFAULT_DRIVER_LIMIT,
                 'vehicle_owner_type' => !empty($modelOsgo->vehicle_owner_type) ? $modelOsgo->vehicle_owner_type : null,
-                'region_id' => !empty($modelOsgo->region_id) ? $modelOsgo->region_id : null,
+                'region_id' => !empty($modelOsgo->useTerritoryIdByGovNum) ? $modelOsgo->useTerritoryIdByGovNum : $modelOsgo->region_id,
             ];
 
             $items = [
@@ -168,8 +168,29 @@ class SiteController extends Controller
                     $out = Provider::_getTechPassData($items, $modelOsgo);
                     if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
                         $result['osgo'] = $modelOsgo->calculatePremPrice([], true);
+
+                        // API dan olingan owner ma'lumotlarini sessionga saqlash (Provider helper method)
+                        Provider::saveVehicleDataToSession($out, $modelOsgo, $items);
                     } else {
-                        $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
+
+                        // API xatolari (401, 403, 503) yoki Local topilmadi - qo'lda kiritish rejimiga o'tish
+                        $apiErrorCodes = Provider::apiErrorCodes();
+                        $errorCode = $out['ERROR'] ?? 0;
+
+                        if (in_array($errorCode, $apiErrorCodes) || $errorCode > 0) {
+                            // Default vehicle type (Yengil avtomobil) bilan hisoblash
+                            if (empty($modelOsgo->vehicle_type_id)) {
+                                $modelOsgo->vehicle_type_id = PolicyOsgo::DEFAULT_VEHICLE_TYPE;
+                            }
+                            $result['osgo'] = $modelOsgo->calculatePremPrice([], true);
+                            $result['manual_mode'] = true; // Qo'lda kiritish rejimi
+                            $result['api_error'] = $out['ERROR_MESSAGE'] ?? Yii::t('policy', 'Transport vositasi topilmadi, qo\'lda kiritishingiz mumkin');
+
+                            // Session ga manual mode flagini saqlash - actionForm da ishlatiladi
+                            $session['osgo_manual_mode'] = true;
+                        } else {
+                            $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
+                        }
                     }
                 } else {
                     $result['osgo'] = $modelOsgo->calculatePremPrice([], true);
@@ -182,17 +203,8 @@ class SiteController extends Controller
             }
 
             if (!empty($result['osgo']['prem'])) {
-                $session_osgo_calc = [
-                    'vehicle_gov_number' => !empty($modelOsgo->vehicle_gov_number) ? $modelOsgo->vehicle_gov_number : null,
-                    'tech_pass_series' => !empty($modelOsgo->tech_pass_series) ? $modelOsgo->tech_pass_series : null,
-                    'tech_pass_number' => !empty($modelOsgo->tech_pass_number) ? $modelOsgo->tech_pass_number : null,
-                    'driver_limit_id' => !is_null($modelOsgo->driver_limit_id) ? $modelOsgo->driver_limit_id : PolicyOsgo::DEFAULT_DRIVER_LIMIT,
-                    'vehicle_owner_type' => !empty($modelOsgo->vehicle_owner_type) ? $modelOsgo->vehicle_owner_type : null,
-                    'region_id' => !empty($out['USE_TERRITORY']) ? $out['USE_TERRITORY'] : null,
-                ];
-
-
-                $session['model_osgo_calc'] = $session_osgo_calc;
+                // Provider helper method orqali calc ma'lumotlarini sessionga saqlash
+                Provider::saveCalcDataToSession($out ?? [], $modelOsgo);
 
                 $companies = Company::getCompanyList($use_territory_id, $modelOsgo->driver_limit_id);
             } else {

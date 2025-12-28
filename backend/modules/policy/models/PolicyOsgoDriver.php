@@ -48,6 +48,7 @@ class PolicyOsgoDriver extends \yii\db\ActiveRecord
 {
     const SCENARIO_SITE_STEP_CALC = 'site_step_calc';
     const SCENARIO_SITE_STEP_FORM = 'site_step_form';
+    const SCENARIO_SITE_STEP_SHORT_FORM = 'site_step_short_form';
 
     const SCENARIO_API = 'scenario_api';
 
@@ -114,6 +115,10 @@ class PolicyOsgoDriver extends \yii\db\ActiveRecord
                     }"
             ],
             [['first_name', 'last_name', 'middle_name'], 'required', 'message' => Yii::t('policy','Необходимо заполнить'), 'on' => self::SCENARIO_SITE_STEP_FORM],
+
+            // Short form scenario - faqat PINFL va passport
+            [['pinfl', 'pass_sery', 'pass_num'], 'required', 'on' => self::SCENARIO_SITE_STEP_SHORT_FORM, 'message' => Yii::t('policy','Необходимо заполнить')],
+
             [['resident_id', ], 'default', 'value' => self::RESIDENT_UZB],
             [['first_name', 'last_name', 'middle_name', 'pass_sery', 'pass_num', 'pass_issued_by', 'pinfl', 'license_series', 'license_number', 'phone', 'email', 'address', 'gender'], 'string', 'max' => 255],
             [['created_by'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['created_by' => 'id']],

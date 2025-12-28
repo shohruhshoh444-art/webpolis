@@ -123,6 +123,8 @@ class HandBookIns extends Model
     const METHOD_OSGO_KAFOLAT_POST_CREATE_ANKETA = 'online/ins/osago/create';
     const METHOD_OSGO_ALSKOM_POST_CREATE_ANKETA = 'v1/osago/contract';
     const METHOD_OSGO_SEMURG_POST_CREATE_ANKETA = 'ords/ins/osago/create';
+    const METHOD_OSGO_GROSS_POST_CREATE_ANKETA = 'v1/osago/save-policy';
+    const METHOD_OSGO_GROSS_POST_CHECK_ANKETA_STATUS = 'osago-gross/get-policy-status';
 
 //    const METHOD_OSGO_POST_CHECK_ANKETA_STATUS = 'osgo/check/payment';
     const METHOD_OSGO_POST_CHECK_ANKETA_STATUS = 'payments/check';

@@ -29,6 +29,17 @@ $this->params['breadcrumbs'][] = $this->title;
                     <div class="payment-page">
                         <div class="payment-page__info modal-cont-alt">
 
+                            <?php if (!empty($model->company->id)): ?>
+                                <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
+                                    <div class="col-6 calculator-card__label fw-bold">
+                                        <?=Yii::t('policy','Страховая компания')?>
+                                    </div>
+                                    <div class="col-6 calculator-card__value text-danger">
+                                        <span><?= $model->company->name ?></span>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+
                             <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
                                 <div class="col-6 calculator-card__label fw-bold">
                                     <?= Yii::t('policy', 'ORDER ID'); ?>
@@ -42,20 +53,25 @@ $this->params['breadcrumbs'][] = $this->title;
                                 </div>
                             </div>
 
-                            <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
-                                <div class="col-6 calculator-card__label fw-bold">
-                                    <?= Yii::t('policy', 'FIO'); ?>
-                                </div>
-                                <?php if ($model instanceof PolicyTravel || $model instanceof PolicyAccident): ?>
-                                    <div class="col-6 calculator-card__value text-danger">
-                                        <span><?= $model->appFullName ?></span>
+                                <?php if (($model instanceof PolicyTravel || $model instanceof PolicyAccident) && !empty($model->app_first_name)): ?>
+                                    <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
+                                        <div class="col-6 calculator-card__label fw-bold">
+                                            <?= Yii::t('policy', 'FIO'); ?>
+                                        </div>
+                                        <div class="col-6 calculator-card__value text-danger">
+                                            <span><?= $model->appFullName ?></span>
+                                        </div>
                                     </div>
-                                <?php else: ?>
-                                    <div class="col-6 calculator-card__value text-danger">
-                                        <span><?= $model->owner_orgname ?></span>
+                                <?php elseif(!empty($model->owner_orgname)): ?>
+                                    <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
+                                        <div class="col-6 calculator-card__label fw-bold">
+                                            <?= Yii::t('policy', 'FIO'); ?>
+                                        </div>
+                                        <div class="col-6 calculator-card__value text-danger">
+                                            <span><?= $model->owner_orgname ?></span>
+                                        </div>
                                     </div>
                                 <?php endif; ?>
-                            </div>
 
                             <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
                                 <div class="col-6 calculator-card__label fw-bold">

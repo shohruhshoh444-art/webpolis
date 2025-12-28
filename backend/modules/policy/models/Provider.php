@@ -23,6 +23,11 @@ class Provider
     const ENABLE_CALCULATE_INS_KS = true;
     const DEFAULT_OWNER_IS_PENSIONER = 1;
 
+    public static function apiErrorCodes()
+    {
+        return [401, 403, 422, 503];
+    }
+
     public static function setMyinsuranceBase(HandBookIns $handbookService, $methodUrl = null)
     {
         $handbookService->setBaseUrl(EBASE_URL_MYINSURANCE);
@@ -575,7 +580,7 @@ class Provider
             $response['USE_TERRITORY'] = $_use_territory_id_by_car_number;
 
             $data = $handBookService->sendRequestIns();
-            if (!empty($data) && is_array($data) && empty($data['error'])) {
+            if (!empty($data) && is_array($data) && (empty($data['error']) && empty($data['result']))) {
                 $modelOsgo = empty($model) ? new PolicyOsgo() : $model;
                 if (!empty($model->vehicle_type_id) && !empty($data['vehicle_type_id']) && PolicyOsgo::CALC_TYPE_SECOND) {
                     $modelOsgo->vehicle_type_id = $data['vehicle_type_id'];
@@ -583,7 +588,7 @@ class Provider
 
                 $response = $data;
                 $response = array_change_key_case($response, CASE_UPPER);
-                $response['VEHICLE_TYPE_NAME'] = $modelOsgo->getVehicleTypesList($data['vehicle_type_id']);
+                $response['VEHICLE_TYPE_NAME'] = !empty($data['vehicle_type_id']) ? $modelOsgo->getVehicleTypesList($data['vehicle_type_id']) : $modelOsgo->getVehicleTypesList(PolicyOsgo::DEFAULT_VEHICLE_TYPE);
                 $response['VEHICLE_TERRITORY_ID'] = $_use_territory_id_by_car_number;
                 $response['REGION_NAME'] = $_region_name;
                 $response['PASSPORT_SERIES'] = null;
@@ -694,11 +699,6 @@ class Provider
                     $session_osgo_vehicle = [
                         'region_id' => !empty($data['use_territory']) ? $data['use_territory'] : null,
                         'owner_orgname' => !empty($data['orgname']) ? $data['orgname'] : null,
-                        'owner_first_name' => !empty($data['first_name']) ? $data['first_name'] : null,
-                        'owner_last_name' => !empty($data['last_name']) ? $data['last_name'] : null,
-                        'owner_middle_name' => !empty($data['middle_name']) ? $data['middle_name'] : null,
-                        'owner_pass_issued_by' => !empty($data['passport_issued_by']) ? $data['passport_issued_by'] : null,
-                        'owner_pass_issue_date' => !empty($data['passport_issued_date']) ? date('Y-m-d', strtotime($data['passport_issued_date'])) : null,
                         'owner_fy' => !is_null($data['fy']) ? $data['fy'] : null,
                         'owner_is_pensioner' => !empty($data['ispensioner']) ? $data['ispensioner'] : PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
                         'tech_pass_issue_date' => !empty($data['tech_passport_issue_date']) ? date('Y-m-d', strtotime($data['tech_passport_issue_date'])) : 0,
@@ -709,7 +709,6 @@ class Provider
                         'vehicle_marka_id' => !empty($data['marka_id']) ? $data['marka_id'] : null,
                         'vehicle_model_id' => !empty($data['model_id']) ? $data['model_id'] : null,
                         'vehicle_type_id' => !empty($data['vehicle_type_id']) ? $data['vehicle_type_id'] : null,
-                        'vehicle_issue_year' => !empty($data['issue_year']) ? $data['issue_year'] : 0,
                         'vehicle_body_number' => !empty($data['body_number']) ? $data['body_number'] : null,
                         'vehicle_engine_number' => !empty($data['engine_number']) ? $data['engine_number'] : null,
                     ];
@@ -725,6 +724,21 @@ class Provider
                     if (!empty($data['inn'])) {
                         $session_osgo_vehicle['owner_inn'] = $data['inn'];
                     }
+                    if (!empty($data['first_name'])) {
+                        $session_osgo_vehicle['owner_first_name'] = $data['first_name'];
+                    }
+                    if (!empty($data['last_name'])) {
+                        $session_osgo_vehicle['owner_last_name'] = $data['last_name'];
+                    }
+                    if (!empty($data['middle_name'])) {
+                        $session_osgo_vehicle['owner_middle_name'] = $data['middle_name'];
+                    }
+                    if (!empty($data['passport_issued_by'])) {
+                        $session_osgo_vehicle['owner_pass_issued_by'] = $data['passport_issued_by'];
+                    }
+                    if (!empty($data['passport_issued_date'])) {
+                        $session_osgo_vehicle['owner_pass_issue_date'] = !empty($data['passport_issued_date']) ? date('Y-m-d', strtotime($data['passport_issued_date'])) : null;
+                    }
                     if (!empty($data['passport_series'])) {
                         $session_osgo_vehicle['owner_pass_sery'] = $data['passport_series'];
                     }
@@ -733,6 +747,9 @@ class Provider
                     }
                     if (!empty($data['use_territory'])) {
                         $session_osgo_vehicle['owner_region'] = $data['use_territory'];
+                    }
+                    if (!empty($data['issue_year'])) {
+                        $session_osgo_vehicle['vehicle_issue_year'] = $data['issue_year'];
                     }
                     if (!empty($data['district_id'])) {
                         $session_osgo_vehicle['owner_district'] = $data['district_id'];
@@ -2195,6 +2212,296 @@ class Provider
             \Yii::error("_saveVehicleToLocal error: " . $e->getMessage(), __METHOD__);
             return false;
         }
+    }
+
+    // ==================== SESSION HELPER METHODS ====================
+
+    /**
+     * API dan olingan vehicle/owner ma'lumotlarini sessionga saqlash
+     * Null qiymatlar saqlanmaydi va mavjud session ustiga yozilmaydi
+     *
+     * @param array $apiData - Provider::_getTechPassData() dan qaytgan ma'lumot
+     * @param PolicyOsgo|null $model - Model (driver_limit_id va vehicle_gov_number olish uchun)
+     * @param array $items - tech_pass_series, tech_pass_number, vehicle_gov_number
+     * @return array - Saqlangan ma'lumotlar
+     */
+    public static function saveVehicleDataToSession(array $apiData, $model = null, array $items = []): array
+    {
+        $session = \Yii::$app->session;
+        if (!$session->isActive) {
+            $session->open();
+        }
+
+        // Yangi ma'lumotlarni tayyorlash
+        $newData = [
+            'region_id' => $apiData['VEHICLE_TERRITORY_ID'] ?? null,
+            'driver_limit_id' => $model ? $model->driver_limit_id : ($apiData['driver_limit_id'] ?? null),
+            'owner_orgname' => $apiData['ORGNAME'] ?? null,
+            'owner_first_name' => $apiData['FIRST_NAME'] ?? null,
+            'owner_last_name' => $apiData['LAST_NAME'] ?? null,
+            'owner_middle_name' => $apiData['MIDDLE_NAME'] ?? null,
+            'owner_pass_issued_by' => $apiData['PASSPORT_ISSUED_BY'] ?? null,
+            'owner_pass_issue_date' => !empty($apiData['PASSPORT_ISSUE_DATE']) ? date('Y-m-d', strtotime($apiData['PASSPORT_ISSUE_DATE'])) : null,
+            'owner_fy' => $apiData['FY'] ?? (
+                $model ? detectOwnerTypeSmart(null, null, $model->vehicle_gov_number) : null
+            ),
+            'owner_is_pensioner' => $apiData['ISPENSIONER'] ?? PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
+            'tech_pass_issue_date' => !empty($apiData['TECH_PASSPORT_ISSUE_DATE']) ? date('Y-m-d', strtotime($apiData['TECH_PASSPORT_ISSUE_DATE'])) : null,
+            'vehicle_gov_number' => $items['vehicle_gov_number'] ?? ($model ? $model->vehicle_gov_number : null),
+            'tech_pass_series' => $items['tech_pass_series'] ?? null,
+            'tech_pass_number' => $items['tech_pass_number'] ?? null,
+            'vehicle_model_name' => $apiData['MODEL_NAME'] ?? null,
+            'vehicle_marka_id' => $apiData['MARKA_ID'] ?? null,
+            'vehicle_model_id' => $apiData['MODEL_ID'] ?? null,
+            'vehicle_type_id' => $apiData['VEHICLE_TYPE_ID'] ?? null,
+            'vehicle_issue_year' => $apiData['ISSUE_YEAR'] ?? null,
+            'vehicle_body_number' => $apiData['BODY_NUMBER'] ?? null,
+            'vehicle_engine_number' => $apiData['ENGINE_NUMBER'] ?? null,
+            'owner_pinfl' => $apiData['PINFL'] ?? null,
+            'owner_inn' => $apiData['INN'] ?? null,
+            'owner_pass_sery' => $apiData['PASSPORT_SERIES'] ?? null,
+            'owner_pass_num' => $apiData['PASSPORT_NUMBER'] ?? null,
+            'owner_region' => $apiData['REGION_ID'] ?? null,
+            'owner_district' => $apiData['DISTRICT_ID'] ?? null,
+            'owner_address' => $apiData['ADDRESS'] ?? null,
+        ];
+
+        // Birthday ni aniqlash
+        if (!empty($apiData['BIRTHDAY'])) {
+            $newData['owner_birthday'] = $apiData['BIRTHDAY'];
+        } elseif (!empty($apiData['PINFL'])) {
+            $newData['owner_birthday'] = _getBirthdayFromPinfl($apiData['PINFL']);
+        }
+
+        // Mavjud session bilan merge qilish
+        $result = self::mergeToSession('model_osgo_vehicle', $newData);
+
+        return $result;
+    }
+
+    /**
+     * API dan olingan calc ma'lumotlarini sessionga saqlash
+     *
+     * @param array $apiData - API dan qaytgan ma'lumot
+     * @param PolicyOsgo $model - Model
+     * @return array - Saqlangan ma'lumotlar
+     */
+    public static function saveCalcDataToSession(array $apiData, PolicyOsgo $model): array
+    {
+        $session = \Yii::$app->session;
+        if (!$session->isActive) {
+            $session->open();
+        }
+
+        // owner_fy ni aniqlash - API dan kelgan bo'lsa ishlatamiz, aks holda detectOwnerTypeSmart
+        $owner_fy = $apiData['FY'] ?? detectOwnerTypeSmart(null, null, $model->vehicle_gov_number);
+
+        $newData = [
+            'vehicle_gov_number' => $model->vehicle_gov_number ?? null,
+            'tech_pass_series' => $model->tech_pass_series ?? null,
+            'tech_pass_number' => $model->tech_pass_number ?? null,
+            'driver_limit_id' => $model->driver_limit_id ?? PolicyOsgo::DEFAULT_DRIVER_LIMIT,
+            'vehicle_owner_type' => $model->vehicle_owner_type ?? null,
+            'region_id' => $apiData['USE_TERRITORY'] ?? $model->useTerritoryIdByGovNum ?? $model->region_id,
+            'owner_fy' => $owner_fy,
+        ];
+
+        $result = self::mergeToSession('model_osgo_calc', $newData);
+
+        return $result;
+    }
+
+    /**
+     * Mavjud session ma'lumotlari bilan yangi ma'lumotlarni birlashtirish
+     * Null/bo'sh qiymatlar mavjud qiymatlar ustiga yozilmaydi
+     *
+     * @param string $sessionKey - Session kaliti
+     * @param array $newData - Yangi ma'lumotlar
+     * @return array - Birlashtirilgan ma'lumotlar
+     */
+    public static function mergeToSession(string $sessionKey, array $newData): array
+    {
+        $session = \Yii::$app->session;
+        if (!$session->isActive) {
+            $session->open();
+        }
+
+        // Mavjud session ma'lumotlarini olish
+        $existingData = $session->has($sessionKey) ? (array)$session->get($sessionKey) : [];
+
+        // Yangi ma'lumotlardan faqat null/bo'sh bo'lmaganlarini olish
+        $filteredNewData = self::filterEmptyValues($newData);
+
+        // Mavjud ma'lumotlar ustiga yangilarini qo'shish
+        // array_merge: yangi qiymat mavjudni ustiga yozadi
+        // Lekin biz faqat bo'sh bo'lmagan yangi qiymatlarni qo'shamiz
+        $mergedData = array_merge($existingData, $filteredNewData);
+
+        // Sessionga saqlash
+        $session[$sessionKey] = $mergedData;
+
+        return $mergedData;
+    }
+
+    /**
+     * Null, bo'sh string va 0 (agar int bo'lmasa) qiymatlarni filtrlash
+     *
+     * @param array $data
+     * @return array
+     */
+    public static function filterEmptyValues(array $data): array
+    {
+        return array_filter($data, function ($value, $key) {
+            // null qiymatlarni o'tkazmaymiz
+            if ($value === null) {
+                return false;
+            }
+            // Bo'sh stringlarni o'tkazmaymiz
+            if ($value === '') {
+                return false;
+            }
+            // 0 qiymatni owner_fy va boshqa raqamli maydonlar uchun o'tkazamiz
+            // Chunki owner_fy = 0 jismoniy shaxs ma'nosini beradi
+            if ($value === 0 || $value === '0') {
+                // Bu maydonlar uchun 0 qiymat valid
+                $zeroAllowedFields = ['owner_fy', 'owner_is_pensioner', 'driver_limit_id', 'vehicle_issue_year'];
+                return in_array($key, $zeroAllowedFields);
+            }
+            return true;
+        }, ARRAY_FILTER_USE_BOTH);
+    }
+
+    /**
+     * Session ma'lumotlarini tozalash
+     *
+     * @param array $keys - Tozalanadigan session kalitlari
+     */
+    public static function clearSessionData(array $keys = []): void
+    {
+        $session = \Yii::$app->session;
+        if (!$session->isActive) {
+            $session->open();
+        }
+
+        $defaultKeys = ['model_osgo_calc', 'model_osgo_vehicle', 'session_osgo_applicant', 'model_osgo_drivers', 'osgo_manual_mode'];
+        $keysToRemove = !empty($keys) ? $keys : $defaultKeys;
+
+        foreach ($keysToRemove as $key) {
+            $session->remove($key);
+        }
+    }
+
+    /**
+     * PINFL API dan olingan haydovchi ma'lumotlarini sessionga saqlash
+     *
+     * @param array $apiData - Provider::getDriverSummaryData() dan qaytgan ma'lumot
+     * @param int|string $driverId - Haydovchi indeksi
+     * @param array $items - pinfl, pass_series, pass_number
+     * @return array - Saqlangan ma'lumotlar
+     */
+    public static function saveDriverDataToSession(array $apiData, $driverId, array $items = []): array
+    {
+        $session = \Yii::$app->session;
+        if (!$session->isActive) {
+            $session->open();
+        }
+
+        $newData = [
+            'first_name' => $apiData['FIRST_NAME_LATIN'] ?? null,
+            'last_name' => $apiData['LAST_NAME_LATIN'] ?? null,
+            'middle_name' => $apiData['MIDDLE_NAME_LATIN'] ?? null,
+            'pass_issued_by' => $apiData['PASSPORT_ISSUED_BY'] ?? null,
+            'pass_issue_date' => $apiData['PASSPORT_ISSUE_DATE'] ?? null,
+            'pinfl' => $apiData['PINFL'] ?? ($items['pinfl'] ?? null),
+            'pass_sery' => $items['pass_series'] ?? null,
+            'pass_num' => $items['pass_number'] ?? null,
+        ];
+
+        // Birthday ni aniqlash
+        if (!empty($apiData['BIRTH_DATE'])) {
+            $newData['birthday'] = $apiData['BIRTH_DATE'];
+        } elseif (!empty($apiData['PINFL'])) {
+            $newData['birthday'] = _getBirthdayFromPinfl($apiData['PINFL']);
+        }
+
+        // Haydovchilik guvohnomasi
+        if (!empty($apiData['LICENSE_SERIA'])) {
+            $newData['license_series'] = $apiData['LICENSE_SERIA'];
+        }
+        if (!empty($apiData['LICENSE_NUMBER'])) {
+            $newData['license_number'] = $apiData['LICENSE_NUMBER'];
+        }
+        if (!empty($apiData['ISSUE_DATE'])) {
+            $newData['license_issue_date'] = date('Y-m-d', strtotime($apiData['ISSUE_DATE']));
+        }
+
+        // Mavjud drivers sessionni olish va yangilash
+        $session_osgo_drivers = $session->has('model_osgo_drivers') ? $session->get('model_osgo_drivers') : [];
+
+        // Mavjud driver ma'lumotlari bilan merge qilish
+        $existingDriverData = $session_osgo_drivers[$driverId] ?? [];
+        $filteredNewData = self::filterEmptyValues($newData);
+        $session_osgo_drivers[$driverId] = array_merge($existingDriverData, $filteredNewData);
+
+        $session['model_osgo_drivers'] = $session_osgo_drivers;
+
+        return $session_osgo_drivers[$driverId];
+    }
+
+    /**
+     * PINFL API dan olingan owner ma'lumotlarini sessionga saqlash
+     * Bu method getDriverSummaryData API dan kelgan ma'lumotlar uchun
+     * (field nomlari: FIRST_NAME_LATIN, OBLAST, BIRTH_DATE va h.k.)
+     *
+     * @param array $apiData - Provider::getDriverSummaryData() dan qaytgan ma'lumot
+     * @param array $items - pass_series, pass_number
+     * @return array - Saqlangan ma'lumotlar
+     */
+    public static function saveOwnerDataFromPinfl(array $apiData, array $items = []): array
+    {
+        $session = \Yii::$app->session;
+        if (!$session->isActive) {
+            $session->open();
+        }
+
+        $newData = [
+            'owner_pass_sery' => $items['pass_series'] ?? null,
+            'owner_pass_num' => $items['pass_number'] ?? null,
+            'owner_is_pensioner' => $apiData['ISPENSIONER'] ?? null,
+            'owner_first_name' => $apiData['FIRST_NAME_LATIN'] ?? null,
+            'owner_last_name' => $apiData['LAST_NAME_LATIN'] ?? null,
+            'owner_middle_name' => $apiData['MIDDLE_NAME_LATIN'] ?? null,
+            'owner_pass_issued_by' => $apiData['PASSPORT_ISSUED_BY'] ?? ($apiData['ISSUED_BY'] ?? null),
+            'owner_region' => is_numeric($apiData['OBLAST'] ?? null) ? $apiData['OBLAST'] : null,
+            'owner_district' => $apiData['RAYON'] ?? null,
+            'owner_address' => $apiData['ADDRESS'] ?? null,
+        ];
+
+        // Birthday ni aniqlash
+        if (!empty($apiData['BIRTH_DATE'])) {
+            $newData['owner_birthday'] = $apiData['BIRTH_DATE'];
+        } elseif (!empty($apiData['PINFL'])) {
+            $newData['owner_birthday'] = _getBirthdayFromPinfl($apiData['PINFL']);
+        }
+
+        // Passport ma'lumotlari
+        if (!empty($apiData['PASSPORT_SERIES'])) {
+            $newData['owner_pass_sery'] = $apiData['PASSPORT_SERIES'];
+        }
+        if (!empty($apiData['PASSPORT_NUMBER'])) {
+            $newData['owner_pass_num'] = $apiData['PASSPORT_NUMBER'];
+        }
+        if (!empty($apiData['PASSPORT_ISSUE_DATE'])) {
+            $newData['owner_pass_issue_date'] = $apiData['PASSPORT_ISSUE_DATE'];
+        }
+        if (!empty($apiData['START_DATE'])) {
+            $newData['owner_pass_issue_date'] = date('Y-m-d', strtotime($apiData['START_DATE']));
+        }
+
+        // Mavjud session bilan merge qilish
+        $result = self::mergeToSession('model_osgo_vehicle', $newData);
+
+        return $result;
     }
 
 }

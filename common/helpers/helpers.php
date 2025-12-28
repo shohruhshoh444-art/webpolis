@@ -1754,3 +1754,27 @@ if (!function_exists('getRegionTerritoryByPrefix')){
 }
 
 
+if (!function_exists('buildFullName')){
+    /**
+     * @param $last
+     * @param $first
+     * @param $middle
+     * @return string|null
+     */
+    function buildFullName($last, $first, $middle)
+    {
+        $parts = array_filter([
+            trim($last ?? ''),
+            trim($first ?? ''),
+            trim($middle ?? '')
+        ]);
+
+        if (empty($parts)) {
+            return null;
+        }
+
+        return implode(' ', $parts);
+    }
+}
+
+

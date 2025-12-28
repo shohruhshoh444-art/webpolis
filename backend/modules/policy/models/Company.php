@@ -263,10 +263,14 @@ class Company extends \yii\db\ActiveRecord
                 }
 
                 $user = Yii::$app->user->identity; //TODO check company id for only MY user after test
-                $allowedPhones = User::allowedPhones();
-                // Agar foydalanuvchining telefon raqami ruxsat berilgan ro'yxatda topilmasa
-                if (in_array($user->phone, $allowedPhones) && $company['id'] != Company::COMPANY_MY) {
-                    unset($companies[$key_c]);
+                if (!empty($user)) {
+                    $allowedPhones = User::allowedPhones();
+                    // Agar foydalanuvchining telefon raqami ruxsat berilgan ro'yxatda topilmasa
+                    if (in_array($user->phone, $allowedPhones) && $company['id'] != Company::COMPANY_MY) {
+                        unset($companies[$key_c]);
+                    } elseif (!in_array($user->phone, $allowedPhones) && $company['id'] == Company::COMPANY_MY) {
+                        unset($companies[$key_c]); // TODO after test to do disable this elseif
+                    }
                 }
 
             }
@@ -294,5 +298,14 @@ class Company extends \yii\db\ActiveRecord
                 return (string) substr($image,1);
             },
         ];
+    }
+
+    public static function getListForShortOsgoForm()
+    {
+        $list = [
+            self::COMPANY_MY,
+            self::COMPANY_GROSS,
+        ];
+        return $list;
     }
 }
