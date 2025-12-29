@@ -288,7 +288,24 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
 
                         <!-- Drivers Section (simplified - only PINFL and passport) -->
                         <?php if ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED): ?>
-                        <div id="drivers-info" class="mb-3">
+
+                            <div class="row owner_is_driver-block <?php echo ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED && $model->owner_fy != PolicyOsgo::LEGAL_TYPE_YUR) ? '' : 'd-none' ?>">
+                                <div class="mb-0">
+                                    <div class="page-footer-button bg-white py-3 px-3 rounded-4">
+                                        <?php
+                                        $label = $model->getAttributeLabel('owner_is_driver');
+                                        $template = '{input}{error}{hint}';
+                                        echo $form->field($model, 'owner_is_driver', [
+                                                'template' => $template
+                                        ])->checkbox([
+                                                'class' => 'on-change-owner_is_driver accent-color',
+                                        ])->label(false);
+                                        ?>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="drivers-info" class="mb-3">
                             <?php DynamicFormWidget::begin([
                                 'widgetContainer' => 'dynamicform_wrapper_driver_short',
                                 'widgetBody' => '.container-items-driver-short',
