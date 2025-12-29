@@ -192,7 +192,7 @@ class OsgoController extends Controller
     public function actionCheckOsgo()
     {
         // Identity orqali tekshiramiz
-        if (Yii::$app->user->isGuest || !Yii::$app->user->identity->can_use_api || 1) {
+        if (Yii::$app->user->isGuest || !Yii::$app->user->identity->can_use_api) {
             return $this->redirect(['/policy/osgo/calculate'], 301);
             // Yoki shunchaki Forbidden xato:
             // throw new \yii\web\ForbiddenHttpException('Ruxsat yo‘q!');

@@ -268,7 +268,7 @@ class Company extends \yii\db\ActiveRecord
                     // Agar foydalanuvchining telefon raqami ruxsat berilgan ro'yxatda topilmasa
                     if (in_array($user->phone, $allowedPhones) && $company['id'] != Company::COMPANY_MY) {
                         unset($companies[$key_c]);
-                    } elseif (!in_array($user->phone, $allowedPhones) && $company['id'] == Company::COMPANY_MY) {
+                    } elseif (!Yii::$app->user->identity->can_use_api && $company['id'] == Company::COMPANY_MY) {
                         unset($companies[$key_c]); // TODO after test to do disable this elseif
                     }
                 }
