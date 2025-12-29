@@ -1092,7 +1092,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      */
     public function getMinDriverLimit()
     {
-        return ($this->driver_limit_id == self::DRIVER_LIMITED) ? self::MIN_RDRIVER_LIMIT_1 : self::MIN_DRIVER_LIMIT;
+        return ($this->driver_limit_id == self::DRIVER_LIMITED) ? self::MIN_DRIVER_LIMIT_1 : self::MIN_DRIVER_LIMIT;
     }
 
     /**

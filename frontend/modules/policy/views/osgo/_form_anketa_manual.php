@@ -54,6 +54,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                     echo Html::activeHiddenInput($model, "id");
                                 }
                                 echo Html::activeHiddenInput($model, "driver_limit_id");
+                                echo Html::activeHiddenInput($model, "region_id");
                                 echo Html::activeHiddenInput($model, "vehicle_owner_type");
                                 echo Html::activeHiddenInput($model, "amount_uzs");
                                 ?>
@@ -233,7 +234,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                 <?php if (($model->isManual)):?>
                                     <div class="calculator-card__value mb-2">
                                         <div class="form-group field-policyosgo-company_id_select has-success my-3">
-                                            <?= $label = $model->getAttributeLabel('company_id') ?>
+                                            <?= $label = $model->getAttributeLabel('company_id'); Yii::warning($model->attributes); ?>
                                             <?= Html::activeDropDownList($model, 'company_id', Company::getCompanyListAsArray(PolicyOsgo::_getUseTerritoryIdStatic($model->region_id), $model->driver_limit_id), [
                                                 'id' => 'policyosgo-company_id_select',
                                                 'class' => 'field__input form-control on-change-company-info change-company_id',

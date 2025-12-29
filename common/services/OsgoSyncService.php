@@ -97,6 +97,7 @@ class OsgoSyncService extends Component
                 'app_address' => 's.address',
                 'app_phone' => 's.phone',
                 // Vehicle
+                'territory_id' => 'v.territory_id',
                 'vehicle_model' => 'v.vehicle_model_name',
                 'vehicle_gov' => 'v.vehicle_gov_number',
                 'vehicle_body_number' => 'v.vehicle_body_number',
@@ -406,8 +407,8 @@ class OsgoSyncService extends Component
         $model->owner_address = $data['owner_address'];
         $model->owner_region = $data['owner_region'];
         $model->owner_district = $data['owner_district'];
-        $model->driver_limit_id = $data['driver_limit_id'];
-        $model->region_id = $data['owner_region'];
+        $model->driver_limit_id = $data['driver_limit_id'] ? PolicyOsgo::DRIVER_LIMITED : PolicyOsgo::DRIVER_UNLIMITED;
+        $model->region_id = $data['territory_id'];
 
         // Applicant ma'lumotlari
         $model->app_first_name = $data['app_first_name'];
