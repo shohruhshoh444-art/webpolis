@@ -1122,7 +1122,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      * @return array|mixed
      * @throws BadRequestHttpException
      */
-    public function calculatePremPrice($driver_items = [], $local = false)
+    public function calculatePremPrice($driver_items = [], $local = true)
     {
         $response = [];
         $prem = $this->amount_uzs ?? 0;
