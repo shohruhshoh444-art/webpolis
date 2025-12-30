@@ -228,6 +228,8 @@ class Company extends \yii\db\ActiveRecord
     {
         $query = Company::find()->where(['status' => Company::STATUS_ACTIVE]);
 
+        $driver_limit == !empty($driver_limit) ? PolicyOsgo::DRIVER_LIMITED : PolicyOsgo::DRIVER_UNLIMITED;
+
         if (User::checkIsAgent()) {
             $user_id = Yii::$app->user->getId();
 
