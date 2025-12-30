@@ -165,7 +165,8 @@ class SiteController extends Controller
                 $result['osgo'] = $modelOsgo->calculatePremPrice();
             } else {
                 if ($modelOsgo->checkVehicleDataAuto()) {
-                    $out = Provider::_getTechPassData($items, $modelOsgo);
+//                $out = Provider::_getTechPassData($items, $modelOsgo);
+                    $out = [];
                     if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
                         $result['osgo'] = $modelOsgo->calculatePremPrice([], true);
 
@@ -175,7 +176,7 @@ class SiteController extends Controller
 
                         // API xatolari (401, 403, 503) yoki Local topilmadi - qo'lda kiritish rejimiga o'tish
                         $apiErrorCodes = Provider::apiErrorCodes();
-                        $errorCode = $out['ERROR'] ?? 0;
+                        $errorCode = $out['ERROR'] ?? 1;
 
                         if (in_array($errorCode, $apiErrorCodes) || $errorCode > 0) {
                             // Default vehicle type (Yengil avtomobil) bilan hisoblash

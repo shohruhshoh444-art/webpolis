@@ -409,7 +409,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             [['owner_inn', 'owner_orgname', 'owner_address', 'owner_region', 'owner_district', 'owner_oked', 'org_okonx', 'org_annual_salary', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOR_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['app_phone',], 'required', 'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_STEP_GAS_FORM], 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['company_id', 'start_date', 'end_date', 'owner_birthday', 'owner_region', 'owner_district', 'owner_is_driver', 'owner_is_pensioner', 'owner_pass_issue_date', 'app_birthday', 'app_pass_issue_date', 'app_inn', 'app_orgname', 'tech_pass_issue_date', 'vehicle_type_id', 'owner_fy', 'app_region', 'app_district', 'bot_user_id', 'ins_agent_id', 'is_document', 'pay_link_payme', 'pay_link_click', 'pay_link_uzum', 'pay_link_paynet', 'vehicle_owner_type', 'ref_user_id',], 'safe'],
-            [['vehicle_gov_number', ], 'validateVehicleNumber', 'on' => self::SCENARIO_SITE_STEP_CALC_FRONT],
+//            [['vehicle_gov_number', ], 'validateVehicleNumber', 'on' => self::SCENARIO_SITE_STEP_CALC_FRONT],
             [['owner_address', ], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить'),],
             [
                 ['start_date',],
@@ -2535,9 +2535,9 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     'passport__seria' => $driver->pass_sery,
                     'passport__number' => $driver->pass_num,
                     'driver_pinfl' => $driver->pinfl,
-                    'licenseSeria' => $driver->license_series,
-                    'licenseNumber' => $driver->license_number,
-                    'licenseIssueDate' => date('d.m.Y', strtotime($driver->license_issue_date)),
+                    'licenseSeria' => $driver->license_series ?: '',
+                    'licenseNumber' => $driver->license_number ?: '',
+                    'licenseIssueDate' => !empty($driver->license_issue_date) ? date('d.m.Y', strtotime($driver->license_issue_date)) : "",
                     'relative' => !empty($driver->relationship_id) ? $driver->relationship_id : 0,
                 ];
             }
@@ -2598,10 +2598,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $this->ins_anketa_id = $response['order_id'] ?: null;
                 $this->ins_policy_id = $response['contract_id'] ?: null;
                 $this->uuid_fond = $response['uuid'] ?: null;
-                $this->pay_link_payme = $response['payme_url'] ?: null;
-                $this->pay_link_click = $response['url'] ?: null;
-                $this->pay_link_uzum = $response['pay_link_uzum'] ?: null;
-                $this->pay_link_paynet = $response['pay_link_paynet'] ?: null;
+//                $this->pay_link_payme = $response['payme_url'] ?: null;
+//                $this->pay_link_click = $response['url'] ?: null;
+//                $this->pay_link_uzum = $response['pay_link_uzum'] ?: null;
+//                $this->pay_link_paynet = $response['pay_link_paynet'] ?: null;
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                     if (LOG_DEBUG_SITE) {

@@ -82,8 +82,8 @@ class Provider
                 $response = self::tryApiChain(
                     [
                         [self::class, '_getTechPassDataLocal'],
-                        [self::class, '_getTechPassDataMyInsurance'],
-                        [self::class, '_getTechPassDataKSV2'],
+//                        [self::class, '_getTechPassDataMyInsurance'],
+//                        [self::class, '_getTechPassDataKSV2'],
                     ],
                     [$items, $model, $sessionName]
                 );
@@ -108,8 +108,8 @@ class Provider
                 $response = self::tryApiChain(
                     [
                         [self::class, '_getPassBirthdayDataLocal'],
-                        [self::class, '_getPassBirthdayDataMyInsurance'],
-                        [self::class, '_getPassBirthdayDataKSV2'],
+//                        [self::class, '_getPassBirthdayDataMyInsurance'],
+//                        [self::class, '_getPassBirthdayDataKSV2'],
                     ],
                     [$items]
                 );
@@ -132,8 +132,8 @@ class Provider
                 $response = self::tryApiChain(
                     [
                         [self::class, '_getPassPersonalIDDataLocal'],
-                        [self::class, '_getPassPersonalIDDataMyInsurance'],
-                        [self::class, '_getPassPersonalIDDataKSV2'],
+//                        [self::class, '_getPassPersonalIDDataMyInsurance'],
+//                        [self::class, '_getPassPersonalIDDataKSV2'],
                     ],
                     [$items, $sessionName]
                 );
@@ -1008,7 +1008,7 @@ class Provider
             ->one();
 
         if (!$vehicle) {
-            return ['ERROR' => 404, 'ERROR_MESSAGE' => 'Автомобиль локал базадан топилмади'];
+            return ['ERROR' => 0, 'ERROR_MESSAGE' => 'Автомобиль локал базадан топилмади'];
         }
 
         /** -------------------------------------------------------

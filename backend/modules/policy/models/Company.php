@@ -306,6 +306,7 @@ class Company extends \yii\db\ActiveRecord
     public static function getListForShortOsgoForm()
     {
         $list = [
+            self::COMPANY_NEO,
             self::COMPANY_MY,
             self::COMPANY_GROSS,
         ];
