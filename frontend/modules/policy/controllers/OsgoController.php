@@ -144,7 +144,7 @@ class OsgoController extends Controller
                         $result['api_error'] = $out['ERROR_MESSAGE'] ?? Yii::t('policy', 'Transport vositasi topilmadi, qo\'lda kiritishingiz mumkin');
 
                         // Session ga manual mode flagini saqlash - actionForm da ishlatiladi
-                        $session['osgo_manual_mode'] = true;
+//                        $session['osgo_manual_mode'] = true;
                     } else {
                         $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
                     }

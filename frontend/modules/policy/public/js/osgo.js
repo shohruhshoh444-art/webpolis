@@ -1177,17 +1177,27 @@ $(function () {
 
     $(document).on('change', '#policyosgo-owner_is_driver', function (event) {
         if ($(this).is(':checked')) {
-            let owner_birthday = $('#owner_birthday').val();
+
+            $('.driver-index-0 .relationship-block').addClass('d-none');
+
+            let owner_birthday = $('#policyosgo-owner_birthday').val();
+            let owner_pinfl = $('#policyosgo-owner_pinfl').val();
             let owner_pass_sery = $('#policyosgo-owner_pass_sery').val();
             let owner_pass_num = $('#policyosgo-owner_pass_num').val();
 
-            if (owner_pass_sery && owner_pass_num && owner_birthday) {
+            if (owner_pass_sery && owner_pass_num && (owner_birthday || owner_pinfl)) {
                 $('#policyosgodriver-0-pass_sery').val(owner_pass_sery).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                 $('#policyosgodriver-0-pass_num').val(owner_pass_num).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                 $('#policyosgodriver-0-birthday').val(owner_birthday).attr('readonly', false).parent('div').removeClass('has-error').find('.help-block').html('');
-                $('#policyosgodriver-0-birthday').trigger('keyup');
+                $('#policyosgodriver-0-pinfl').val(owner_pinfl).attr('readonly', false).parent('div').removeClass('has-error').find('.help-block').html('');
+                // $('#policyosgodriver-0-pinfl').trigger('keyup');
             }
         } else {
+
+            $('.relationship-block').removeClass('d-none');
+            $('#policyosgodriver-' + driver_id + '-relationship_id').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
+            $('#policyosgodriver-' + driver_id + '-relationship_id').focus();
+
             $('#policyosgodriver-0-pass_sery').val('').removeAttr('readonly');
             $('#policyosgodriver-0-pass_num').val('').removeAttr('readonly');
             $('#policyosgodriver-0-birthday').val('').removeAttr('readonly');
