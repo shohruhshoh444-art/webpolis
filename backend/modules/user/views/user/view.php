@@ -252,6 +252,19 @@ $this->params['breadcrumbs'][] = $this->title;
                     'attribute' => 'can_use_api',
                     'format' => 'boolean',
                 ],
+                [
+                    'label' => 'Coin Balance',
+                    'format' => 'raw',
+                    'visible' => User::checkIsAgent(),
+                    'value' => function ($model) {
+                        $coinBalance = \backend\modules\user\models\AgentCoinTransaction::getUserCurrentCoins($model->id);
+                        return '<div style="padding: 10px; background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); border-radius: 8px; text-align: center;">'
+                            . '<i class="fa fa-coins" style="font-size: 24px; color: white; margin-bottom: 5px;"></i><br>'
+                            . '<strong style="font-size: 24px; color: white;">' . number_format($coinBalance, 0, '', ' ') . '</strong><br>'
+                            . '<span style="color: rgba(255,255,255,0.9); font-size: 12px;">Total Coins</span>'
+                            . '</div>';
+                    },
+                ],
                 'created_at:datetime',
                 'updated_at:datetime',
             ],

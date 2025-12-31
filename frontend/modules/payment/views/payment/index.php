@@ -4,6 +4,7 @@ use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyAccident;
 use backend\modules\policy\models\PolicyTravel;
 use common\library\payment\models\PaymentTransaction;
+use common\models\User;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\widgets\ActiveForm;
@@ -247,21 +248,204 @@ $this->params['breadcrumbs'][] = $this->title;
                             $_url = Url::to([$url, 'h' => $h,]);
                             $_urlAjax = Url::to([$urlAjax, 'h' => $h,]);
                             $is_tg_bot = !empty($model->botUser->t_id) ? 1 : 0;
+                            $checkCoinsUrl = Url::to(['/agent/coin/check-new-coins', 'orderId' => $model->policyOrder->id]);
+                            $isAgent = !Yii::$app->user->isGuest && !empty(User::checkIsAgent()) ? 1 : 0;
                             $js = <<<JS
 
 
 $(function () {
+    var coinAnimationShown = false; // Track if animation has been shown in this session
+    
+    // Helper to check if animation was already shown for this transaction
+    function isAnimationShown(transactionId) {
+        var shownAnimations = JSON.parse(localStorage.getItem('shownCoinAnimations') || '[]');
+        return shownAnimations.includes(transactionId);
+    }
+    
+    // Helper to mark animation as shown
+    function markAnimationShown(transactionId) {
+        var shownAnimations = JSON.parse(localStorage.getItem('shownCoinAnimations') || '[]');
+        if (!shownAnimations.includes(transactionId)) {
+            shownAnimations.push(transactionId);
+            // Keep only last 100 transaction IDs to prevent localStorage bloat
+            if (shownAnimations.length > 100) {
+                shownAnimations = shownAnimations.slice(-100);
+            }
+            localStorage.setItem('shownCoinAnimations', JSON.stringify(shownAnimations));
+        }
+    }
+    
     setInterval(function(){
         var response = myCheckTransAjaxCall('$_urlAjax','$h');
         if (response.status) {
-            if ($is_tg_bot) {
-                window.Telegram.WebApp.close();
+            // Payment successful - check for coins if user is agent
+            if ($isAgent && !coinAnimationShown) {
+                $.ajax({
+                    url: '$checkCoinsUrl',
+                    type: 'GET',
+                    success: function(coinResponse) {
+                        if (coinResponse.success && coinResponse.newCoins > 0) {
+                            // Check if animation was already shown for this transaction
+                            if (isAnimationShown(coinResponse.transactionId)) {
+                                // Animation already shown, just redirect
+                                if ($is_tg_bot) {
+                                    window.Telegram.WebApp.close();
+                                }
+                                window.location.href = "$_url";
+                            } else {
+                                // Show animation and mark as shown
+                                coinAnimationShown = true;
+                                markAnimationShown(coinResponse.transactionId);
+                                startCoinAnimation(coinResponse.newCoins, coinResponse.totalBalance, function() {
+                                    // Redirect after animation completes
+                                    if ($is_tg_bot) {
+                                        window.Telegram.WebApp.close();
+                                    }
+                                    window.location.href = "$_url";
+                                });
+                            }
+                        } else {
+                            // No coins, just redirect normally
+                            if ($is_tg_bot) {
+                                window.Telegram.WebApp.close();
+                            }
+                            window.location.href = "$_url";
+                        }
+                    },
+                    error: function() {
+                        // On error, just redirect
+                        if ($is_tg_bot) {
+                            window.Telegram.WebApp.close();
+                        }
+                        window.location.href = "$_url";
+                    }
+                });
+            } else {
+                // Not an agent or animation already shown, redirect normally
+                if ($is_tg_bot) {
+                    window.Telegram.WebApp.close();
+                }
+                window.location.href = "$_url";
             }
-            window.location.href = "$_url";
         } else {
             console.log(response);
         }
     }, 10000);
+    
+    // Coin animation function (only included if user is agent)
+    if ($isAgent) {
+        function startCoinAnimation(amount, newTotal, callback) {
+            // Create animation container if not exists
+            var container = $('#coin-animation-container');
+            if (container.length === 0) {
+                container = $('<div id="coin-animation-container" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999;"></div>');
+                $('body').append(container);
+            }
+            
+            const target = $('#agent-coin-display img');
+            if (target.length === 0) {
+                // No target, skip animation and call callback
+                if (callback) callback();
+                return;
+            }
+            
+            container.show();
+            
+            const targetPos = target.offset();
+            const targetWidth = target.width();
+            const targetHeight = target.height();
+            const targetCenterX = targetPos.left + targetWidth / 2;
+            const targetCenterY = targetPos.top + targetHeight / 2;
+            
+            const startX = window.innerWidth / 2;
+            const startY = window.innerHeight / 2;
+            
+            const coinCount = Math.min(amount, 20);
+            var completedCoins = 0;
+            
+            for (let i = 0; i < coinCount; i++) {
+                setTimeout(() => {
+                    const coin = $('<img src="/img/coin-gold.png" onerror="this.src=\'https://cdn-icons-png.flaticon.com/512/217/217853.png\'">');
+                    coin.css({
+                        position: 'absolute',
+                        left: startX + (Math.random() * 100 - 50) + 'px',
+                        top: startY + (Math.random() * 100 - 50) + 'px',
+                        width: '50px',
+                        height: '50px',
+                        opacity: 0,
+                        transform: 'scale(0.5)',
+                        transition: 'all 1s cubic-bezier(0.68, -0.55, 0.265, 1.55)'
+                    });
+                    
+                    container.append(coin);
+                    
+                    setTimeout(() => {
+                        coin.css({
+                            opacity: 1,
+                            transform: 'scale(1)'
+                        });
+                        
+                        setTimeout(() => {
+                            coin.css({
+                                left: targetCenterX + 'px',
+                                top: targetCenterY + 'px',
+                                width: '20px',
+                                height: '20px',
+                                opacity: 0,
+                                transition: 'all 0.8s ease-in'
+                            });
+                            
+                            setTimeout(() => {
+                                coin.remove();
+                                completedCoins++;
+                                if (completedCoins === coinCount) {
+                                    $('#coin-balance-value').text(newTotal.toLocaleString('ru-RU').replace(/,/g, ' '));
+                                    $('#agent-coin-display').addClass('animate__animated animate__pulse');
+                                    setTimeout(() => {
+                                        $('#agent-coin-display').removeClass('animate__animated animate__pulse');
+                                        container.hide();
+                                        if (callback) callback();
+                                    }, 1000);
+                                }
+                            }, 800);
+                        }, 1000 + (i * 100));
+                    }, 50);
+                }, i * 150);
+            }
+            
+            const earnedText = $('<div class="earned-text">+' + amount + ' Coins!</div>');
+            earnedText.css({
+                position: 'absolute',
+                left: '50%',
+                top: '40%',
+                transform: 'translate(-50%, -50%)',
+                color: '#FFD700',
+                fontSize: '48px',
+                fontWeight: 'bold',
+                textShadow: '2px 2px 4px rgba(0,0,0,0.5)',
+                opacity: 0,
+                transition: 'all 0.5s ease-out',
+                zIndex: 10000
+            });
+            
+            container.append(earnedText);
+            
+            setTimeout(() => {
+                earnedText.css({
+                    opacity: 1,
+                    top: '35%'
+                });
+                
+                setTimeout(() => {
+                    earnedText.css({
+                        opacity: 0,
+                        top: '30%'
+                    });
+                    setTimeout(() => earnedText.remove(), 500);
+                }, 2000);
+            }, 100);
+        }
+    }
 });
 JS;
                             $this->registerJs($js);

@@ -50,6 +50,14 @@ $this->params['breadcrumbs'][] = 'Agentlari';
                         },
                         'filter' => User::getStatusArray(),
                     ],
+                    [
+                        'label' => 'Coins',
+                        'format' => 'raw',
+                        'value' => function (User $data) {
+                            $coinBalance = \backend\modules\user\models\AgentCoinTransaction::getUserCurrentCoins($data->id);
+                            return '<strong class="text-warning">🪙 ' . number_format($coinBalance, 0, '', ' ') . '</strong>';
+                        },
+                    ],
                     'created_at:datetime',
 
                     [

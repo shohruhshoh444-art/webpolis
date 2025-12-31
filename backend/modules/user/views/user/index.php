@@ -80,6 +80,19 @@ $isAgent = Yii::$app->user->can('accessAgent') && !Yii::$app->user->can('accessC
             //'district_id',
             //'status',
             //'status_profile',
+            [
+                'attribute' => 'coins',
+                'label' => 'Coins',
+                'format' => 'raw',
+                'value' => function (User $data) {
+                    // Only show for agents
+                    if (User::checkIsAgent()) {
+                        return '<span class="text-muted">-</span>';
+                    }
+                    $coinBalance = \backend\modules\user\models\AgentCoinTransaction::getUserCurrentCoins($data->id);
+                    return '<strong class="text-warning">🪙 ' . number_format($coinBalance, 0, '', ' ') . '</strong>';
+                },
+            ],
             'created_at:datetime',
             //'updated_at',
 

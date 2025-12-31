@@ -315,11 +315,11 @@ class PolicyOrder extends \yii\db\ActiveRecord
     public function afterSave($insert, $changedAttributes)
     {
         parent::afterSave($insert, $changedAttributes);
-        
+
         // Handle payment status changes
         if (array_key_exists('payment_status', $changedAttributes) && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID)) {
             $this->policyModel->confirmPayment();
-            
+
             // Create balance transaction
             // Only create earning transaction if NOT paid with balance
             if (!$this->paid_with_balance && $this->agent_percent > 0) {
@@ -332,10 +332,10 @@ class PolicyOrder extends \yii\db\ActiveRecord
                 );
             }
             // Note: If paid_with_balance = 1, spending transaction is already created by processBalancePayment()
-            
+
         } elseif (array_key_exists('payment_status', $changedAttributes) && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_CANCELED || $this->payment_status == PaymentTransaction::STATUS_PAYMENT_CANCELLED_AFTER_COMPLETE)) {
             $this->policyModel->cancelPayment();
-            
+
             // Create refund transaction if was paid with balance
             if ($this->paid_with_balance) {
                 \backend\modules\user\models\AgentBalanceTransaction::createRefundTransaction(
@@ -346,7 +346,76 @@ class PolicyOrder extends \yii\db\ActiveRecord
                 );
             }
         }
+
+        // Award coins if order is paid and coins have not been awarded yet
+        Yii::info('[COIN DEBUG] Starting coin check for order #' . $this->id, 'coin-system');
+        Yii::info('[COIN DEBUG] payment_status: ' . $this->payment_status . ', coins_awarded: ' . $this->coins_awarded . ', user_id: ' . $this->user_id, 'coin-system');
         
+        if ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID && !$this->coins_awarded && $this->user_id) {
+            Yii::info('[COIN DEBUG] Conditions met! Processing coin award for order #' . $this->id, 'coin-system');
+            
+            // Find product to get coin amount from global configuration
+            $product_name = mb_strtolower($this->getProductName());
+            Yii::info('[COIN DEBUG] Product name: ' . $product_name, 'coin-system');
+
+            $productModel = InsuranceProduct::find()->where(['slug' => $product_name])->one();
+            
+            if ($productModel) {
+                Yii::info('[COIN DEBUG] Product found! ID: ' . $productModel->id . ', Title: ' . $productModel->title, 'coin-system');
+                Yii::info('[COIN DEBUG] Looking up coin config - product_id: ' . $productModel->id . ', company_id: ' . $this->company_id . ', region_id: ' . $this->region_id, 'coin-system');
+                
+                // Get coin amount from ProductCoinConfig (global configuration)
+                $coinAmount = ProductCoinConfig::getCoinAmount(
+                    $productModel->id,
+                    $this->company_id,
+                    $this->region_id
+                );
+                
+                Yii::info('[COIN DEBUG] Coin amount returned: ' . $coinAmount, 'coin-system');
+
+                // If coin amount is configured and greater than 0, award coins
+                if ($coinAmount > 0) {
+                    Yii::info('[COIN DEBUG] Creating coin transaction - user_id: ' . $this->user_id . ', order_id: ' . $this->id . ', amount: ' . $coinAmount, 'coin-system');
+                    
+                    $transaction = \backend\modules\user\models\AgentCoinTransaction::createEarningTransaction(
+                        $this->user_id,
+                        $this->id,
+                        $coinAmount,
+                        'Coins earned from order #' . $this->id
+                    );
+
+                    if ($transaction) {
+                        Yii::info('[COIN DEBUG] ✓ Transaction created successfully! Transaction ID: ' . $transaction->id, 'coin-system');
+                        
+                        // Mark as coins awarded
+                        $this->coins_awarded = 1;
+                        // Use updateAttributes to avoid triggering afterSave again recursively
+                        $this->updateAttributes(['coins_awarded']);
+                        
+                        Yii::info('[COIN DEBUG] ✓ Marked order #' . $this->id . ' as coins_awarded', 'coin-system');
+                    } else {
+                        Yii::error('[COIN ERROR] ✗ Failed to create transaction! Check AgentCoinTransaction::createEarningTransaction()', 'coin-system');
+                    }
+                } else {
+                    Yii::warning('[COIN DEBUG] No coin amount configured (amount = 0). Skipping coin award for order #' . $this->id, 'coin-system');
+                }
+            } else {
+                Yii::error('[COIN ERROR] ✗ Product not found for slug: ' . $product_name, 'coin-system');
+            }
+        } else {
+            $reasons = [];
+            if ($this->payment_status != PaymentTransaction::STATUS_PAYMENT_PAID) {
+                $reasons[] = 'payment_status is not PAID (' . $this->payment_status . ' != ' . PaymentTransaction::STATUS_PAYMENT_PAID . ')';
+            }
+            if ($this->coins_awarded) {
+                $reasons[] = 'coins already awarded';
+            }
+            if (!$this->user_id) {
+                $reasons[] = 'no user_id';
+            }
+            Yii::info('[COIN DEBUG] Skipping coin award - Reasons: ' . implode(', ', $reasons), 'coin-system');
+        }
+
         return true;
     }
 
@@ -391,12 +460,12 @@ class PolicyOrder extends \yii\db\ActiveRecord
 
         $merchantID = null;
         $merchantKey = null;
-        if ($id_model['formName'] == "PolicyTravel" ||
-            ($id_model['formName'] == "PolicyOsgo" && !empty($model->product_type) && $model->product_type == PolicyOsgo::PRODUCT_TYPE_GAZ))
-        {
-            $companyPayment = CompanyPayment::findOne(['company_id' => Company::COMPANY_KS,'type' => CompanyPayment::PAYMENT_TYPE_PAYME]);
-            if (!empty($companyPayment) && !empty($companyPayment->merchant_id))
-            {
+        if (
+            $id_model['formName'] == "PolicyTravel" ||
+            ($id_model['formName'] == "PolicyOsgo" && !empty($model->product_type) && $model->product_type == PolicyOsgo::PRODUCT_TYPE_GAZ)
+        ) {
+            $companyPayment = CompanyPayment::findOne(['company_id' => Company::COMPANY_KS, 'type' => CompanyPayment::PAYMENT_TYPE_PAYME]);
+            if (!empty($companyPayment) && !empty($companyPayment->merchant_id)) {
                 $merchantID = $companyPayment->merchant_id;
                 $merchantKey = $companyPayment->key;
             }
@@ -453,12 +522,12 @@ class PolicyOrder extends \yii\db\ActiveRecord
         $merchantID = null;
         $merchantUserID = null;
         // Fallback for Travel and GAS products to use KS company credentials
-        if ($id_model['formName'] == "PolicyTravel" || 
-            ($id_model['formName'] == "PolicyOsgo" && !empty($model->product_type) && $model->product_type == PolicyOsgo::PRODUCT_TYPE_GAZ))
-        {
-            $companyPayment = CompanyPayment::findOne(['company_id' => Company::COMPANY_KS,'type' => CompanyPayment::PAYMENT_TYPE_CLICK]);
-            if (!empty($companyPayment) && !empty($companyPayment->merchant_id))
-            {
+        if (
+            $id_model['formName'] == "PolicyTravel" ||
+            ($id_model['formName'] == "PolicyOsgo" && !empty($model->product_type) && $model->product_type == PolicyOsgo::PRODUCT_TYPE_GAZ)
+        ) {
+            $companyPayment = CompanyPayment::findOne(['company_id' => Company::COMPANY_KS, 'type' => CompanyPayment::PAYMENT_TYPE_CLICK]);
+            if (!empty($companyPayment) && !empty($companyPayment->merchant_id)) {
                 $merchantID = $companyPayment->merchant_id;
                 $merchantUserID = $companyPayment->merchant_user_id;
             }
