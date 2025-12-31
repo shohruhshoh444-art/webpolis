@@ -350,33 +350,33 @@ class PolicyOrder extends \yii\db\ActiveRecord
         // Award coins if order is paid and coins have not been awarded yet
         Yii::info('[COIN DEBUG] Starting coin check for order #' . $this->id, 'coin-system');
         Yii::info('[COIN DEBUG] payment_status: ' . $this->payment_status . ', coins_awarded: ' . $this->coins_awarded . ', user_id: ' . $this->user_id, 'coin-system');
-        
+
         if ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID && !$this->coins_awarded && $this->user_id) {
             Yii::info('[COIN DEBUG] Conditions met! Processing coin award for order #' . $this->id, 'coin-system');
-            
+
             // Find product to get coin amount from global configuration
             $product_name = mb_strtolower($this->getProductName());
             Yii::info('[COIN DEBUG] Product name: ' . $product_name, 'coin-system');
 
             $productModel = InsuranceProduct::find()->where(['slug' => $product_name])->one();
-            
+
             if ($productModel) {
                 Yii::info('[COIN DEBUG] Product found! ID: ' . $productModel->id . ', Title: ' . $productModel->title, 'coin-system');
                 Yii::info('[COIN DEBUG] Looking up coin config - product_id: ' . $productModel->id . ', company_id: ' . $this->company_id . ', region_id: ' . $this->region_id, 'coin-system');
-                
+
                 // Get coin amount from ProductCoinConfig (global configuration)
                 $coinAmount = ProductCoinConfig::getCoinAmount(
                     $productModel->id,
                     $this->company_id,
                     $this->region_id
                 );
-                
+
                 Yii::info('[COIN DEBUG] Coin amount returned: ' . $coinAmount, 'coin-system');
 
                 // If coin amount is configured and greater than 0, award coins
                 if ($coinAmount > 0) {
                     Yii::info('[COIN DEBUG] Creating coin transaction - user_id: ' . $this->user_id . ', order_id: ' . $this->id . ', amount: ' . $coinAmount, 'coin-system');
-                    
+
                     $transaction = \backend\modules\user\models\AgentCoinTransaction::createEarningTransaction(
                         $this->user_id,
                         $this->id,
@@ -386,12 +386,12 @@ class PolicyOrder extends \yii\db\ActiveRecord
 
                     if ($transaction) {
                         Yii::info('[COIN DEBUG] ✓ Transaction created successfully! Transaction ID: ' . $transaction->id, 'coin-system');
-                        
+
                         // Mark as coins awarded
                         $this->coins_awarded = 1;
                         // Use updateAttributes to avoid triggering afterSave again recursively
                         $this->updateAttributes(['coins_awarded']);
-                        
+
                         Yii::info('[COIN DEBUG] ✓ Marked order #' . $this->id . ' as coins_awarded', 'coin-system');
                     } else {
                         Yii::error('[COIN ERROR] ✗ Failed to create transaction! Check AgentCoinTransaction::createEarningTransaction()', 'coin-system');

@@ -116,12 +116,11 @@ class ProductCoinConfig extends ActiveRecord
      * @param int|null $regionId
      * @return int Coin amount (0 if not configured)
      */
-    public static function getCoinAmount($productId, $companyId = null, $regionId = null)
+    public static function getCoinAmount($productId, $companyId = null, $regionId = null, $vehicle_type_id = null)
     {
-        // Use the same pattern as UserProduct in PolicyOrder::beforeSave()
         // This allows NULL values in config to match any company/region
         $query = self::find()
-            ->where(['product_id' => $productId, 'is_active' => true])
+            ->where(['product_id' => $productId, 'is_active' => true, 'vehicle_type_id' => $vehicle_type_id])
             ->andWhere([
                 'or',
                 ['company_id' => $companyId],
@@ -136,9 +135,9 @@ class ProductCoinConfig extends ActiveRecord
                 'company_id' => SORT_DESC, // Specific company ID last (highest priority)
                 'region_id' => SORT_DESC,  // Specific region ID last (highest priority)
             ]);
-        
+
         $config = $query->one();
-        
+
         if ($config) {
             return (int) $config->coin_amount;
         }

@@ -30,6 +30,7 @@ use yii\widgets\ActiveForm;
         ['prompt' => 'Global (All Companies)']
     )->hint('Leave empty for global configuration (applies to all companies)') ?>
 
+    <?= $form->field($model, 'vehicle_type_id') ?>
     <?= $form->field($model, 'region_id')->dropDownList(
         \yii\helpers\ArrayHelper::map(
             \backend\modules\handbook\models\HandbookFondRegion::find()->all(),

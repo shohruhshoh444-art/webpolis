@@ -18,6 +18,7 @@ class m251231_173500_create_product_coin_config_table extends Migration
             'product_id' => $this->integer()->notNull()->comment('Insurance product ID'),
             'company_id' => $this->integer()->null()->comment('Company ID (null = global for all companies)'),
             'region_id' => $this->integer()->null()->comment('Region ID (null = global for all regions)'),
+            'vehicle_type_id' => $this->integer()->notNull(),
             'coin_amount' => $this->integer()->notNull()->defaultValue(0)->comment('Coins awarded for this product sale'),
             'is_active' => $this->boolean()->notNull()->defaultValue(true)->comment('Whether this config is active'),
             'created_at' => $this->integer()->notNull(),
