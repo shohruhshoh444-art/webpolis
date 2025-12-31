@@ -61,7 +61,7 @@ class UserProduct extends \yii\db\ActiveRecord
     {
         return [
             [['user_id', 'product_id', 'company_id', 'region_id'], 'default', 'value' => null],
-            [['user_id', 'product_id', 'company_id', 'region_id'], 'integer'],
+            [['user_id', 'product_id', 'company_id', 'region_id', 'coin_amount'], 'integer'],
             [['agent_percent'], 'number'],
             [['created_at'], 'safe'],
             [['company_id'], 'exist', 'skipOnError' => true, 'targetClass' => Company::className(), 'targetAttribute' => ['company_id' => 'id']],
@@ -83,6 +83,7 @@ class UserProduct extends \yii\db\ActiveRecord
             'product_id' => Yii::t('model', 'Product ID'),
             'company_id' => Yii::t('model', 'Company ID'),
             'agent_percent' => Yii::t('model', 'Mukofot (%)'),
+            'coin_amount' => Yii::t('model', 'Coin Amount'),
             'created_at' => Yii::t('model', 'Created At'),
         ];
     }

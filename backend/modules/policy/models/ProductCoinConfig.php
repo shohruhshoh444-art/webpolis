@@ -1,0 +1,148 @@
+<?php
+
+namespace backend\modules\policy\models;
+
+use backend\models\insurance\InsuranceProduct;
+use backend\modules\handbook\models\HandbookFondRegion;
+use Yii;
+use yii\behaviors\TimestampBehavior;
+use yii\db\ActiveRecord;
+
+/**
+ * This is the model class for table "{{%product_coin_config}}".
+ *
+ * @property int $id
+ * @property int $product_id Insurance product ID
+ * @property int|null $company_id Company ID (null = global)
+ * @property int|null $region_id Region ID (null = global)
+ * @property int $coin_amount Coins awarded for this product sale
+ * @property bool $is_active Whether this config is active
+ * @property int $created_at
+ * @property int $updated_at
+ *
+ * @property InsuranceProduct $product
+ * @property Company $company
+ * @property HandbookFondRegion $region
+ */
+class ProductCoinConfig extends ActiveRecord
+{
+    /**
+     * {@inheritdoc}
+     */
+    public static function tableName()
+    {
+        return '{{%product_coin_config}}';
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function behaviors()
+    {
+        return [
+            TimestampBehavior::className(),
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function rules()
+    {
+        return [
+            [['product_id', 'coin_amount'], 'required'],
+            [['product_id', 'company_id', 'region_id', 'coin_amount', 'created_at', 'updated_at'], 'integer'],
+            [['company_id', 'region_id'], 'default'],
+            [['is_active'], 'boolean'],
+            [['coin_amount'], 'integer', 'min' => 0],
+            [['product_id'], 'exist', 'skipOnError' => false, 'targetClass' => InsuranceProduct::className(), 'targetAttribute' => ['product_id' => 'id']],
+            [['company_id'], 'exist', 'skipOnError' => false, 'targetClass' => Company::className(), 'targetAttribute' => ['company_id' => 'id']],
+            [['region_id'], 'exist', 'skipOnError' => false, 'targetClass' => HandbookFondRegion::className(), 'targetAttribute' => ['region_id' => 'id']],
+            [['product_id', 'company_id', 'region_id'], 'unique', 'targetAttribute' => ['product_id', 'company_id', 'region_id'], 'message' => 'This combination already exists.'],
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id' => Yii::t('model', 'ID'),
+            'product_id' => Yii::t('model', 'Product'),
+            'company_id' => Yii::t('model', 'Company'),
+            'region_id' => Yii::t('model', 'Region'),
+            'coin_amount' => Yii::t('model', 'Coin Amount'),
+            'is_active' => Yii::t('model', 'Active'),
+            'created_at' => Yii::t('model', 'Created At'),
+            'updated_at' => Yii::t('model', 'Updated At'),
+        ];
+    }
+
+    /**
+     * Gets query for [[Product]].
+     * @return \yii\db\ActiveQuery
+     */
+    public function getProduct()
+    {
+        return $this->hasOne(InsuranceProduct::className(), ['id' => 'product_id']);
+    }
+
+    /**
+     * Gets query for [[Company]].
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCompany()
+    {
+        return $this->hasOne(Company::className(), ['id' => 'company_id']);
+    }
+
+    /**
+     * Gets query for [[Region]].
+     * @return \yii\db\ActiveQuery
+     */
+    public function getRegion()
+    {
+        return $this->hasOne(HandbookFondRegion::className(), ['id' => 'region_id']);
+    }
+
+    /**
+     * Find coin amount for a specific product/company/region combination
+     * Uses OR logic to match NULL (global) configs with specific values
+     * Priority: specific company+region > specific company > specific region > global
+     * 
+     * @param int $productId
+     * @param int|null $companyId
+     * @param int|null $regionId
+     * @return int Coin amount (0 if not configured)
+     */
+    public static function getCoinAmount($productId, $companyId = null, $regionId = null)
+    {
+        // Use the same pattern as UserProduct in PolicyOrder::beforeSave()
+        // This allows NULL values in config to match any company/region
+        $query = self::find()
+            ->where(['product_id' => $productId, 'is_active' => true])
+            ->andWhere([
+                'or',
+                ['company_id' => $companyId],
+                ['company_id' => null],
+            ])
+            ->andWhere([
+                'or',
+                ['region_id' => $regionId],
+                ['region_id' => null],
+            ])
+            ->orderBy([
+                'company_id' => SORT_DESC, // Specific company ID last (highest priority)
+                'region_id' => SORT_DESC,  // Specific region ID last (highest priority)
+            ]);
+        
+        $config = $query->one();
+        
+        if ($config) {
+            return (int) $config->coin_amount;
+        }
+
+        return 0; // No configuration found
+    }
+}

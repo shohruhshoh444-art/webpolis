@@ -11,6 +11,7 @@ use yii\widgets\Pjax;
 use kartik\typeahead\Typeahead;
 use yii\helpers\Url;
 use common\models\Settings;
+use common\models\User;
 
 /* @var $this yii\web\View */
 /* @var $phone string */
@@ -28,19 +29,17 @@ $phone = Settings::getValueByKey(Settings::KEY_MAIN_PHONE);
 function isAgentModule()
 {
     return Yii::$app->controller->module->id == "agent";
-
 }
 
 function isUrl()
 {
     return Url::to("/agent/dashboard");
-
 }
 
 $currentDate = date('Y-m-d');
 
 $latestPost = Posts::find()
-    ->joinWith('postCategory') 
+    ->joinWith('postCategory')
     ->where(['post_categories.key' => 'elon'])
     ->andWhere(['posts.status' => 1])
     ->andWhere(['<=', 'posts.published_date', $currentDate])
@@ -60,7 +59,7 @@ $marqueeText = $latestPost ? $latestPost->title : '';
     }
 </style>
 <div class="modal fade" id="confirmLogoutModal" tabindex="-1" aria-labelledby="confirmLogoutModalLabel"
-     aria-hidden="true">
+    aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header border-0 pb-2">
@@ -138,17 +137,21 @@ $marqueeText = $latestPost ? $latestPost->title : '';
                 </g>
             </svg>
         </div>
-        <div class=" justify-content-between <?=  (isAgentModule()) ? ' container-fluid' : ' container-lg container-fluid' ?>">
+        <div class=" justify-content-between <?= (isAgentModule()) ? ' container-fluid' : ' container-lg container-fluid' ?>">
             <div class="logo mb-md-4 mb-sm-0 mb-0">
-                <?= Html::a(Html::img(Settings::getLogoValue(),
-                    ['class' => 'header-nav-logo me-3', 'alt' => 'logo']),
+                <?= Html::a(
+                    Html::img(
+                        Settings::getLogoValue(),
+                        ['class' => 'header-nav-logo me-3', 'alt' => 'logo']
+                    ),
                     [isAgentModule() ? Url::to("/agent/dashboard") : Yii::$app->homeUrl],
-                    ['class' => 'd-flex align-items-center column-gap-2']) ?>
+                    ['class' => 'd-flex align-items-center column-gap-2']
+                ) ?>
             </div>
-                        <?= $this->render('inc/menu-top-main') ?>
+            <?= $this->render('inc/menu-top-main') ?>
             <a href="https://t.me/webpolisbot" target="_blank" class="d-none d-lg-block">
                 <button class="header-navbar-button fw-medium me-4" data-bs-toggle="modal"
-                        data-bs-target="#SendmessageModal" data-bs-whatever="@fat">
+                    data-bs-target="#SendmessageModal" data-bs-whatever="@fat">
                     <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/teligram-logo.svg" class="me-2" alt="">
                     <?= Yii::t('frontend', 'Biz bilan bog‘lanish') ?>
                 </button>
@@ -163,15 +166,30 @@ $marqueeText = $latestPost ? $latestPost->title : '';
                     </button>
                 <?php else: ?>
                     <a href="<?= Url::to(['/agent/dashboard']) ?>"
-                    class="bg-transparent fw-medium me-sm-4 me-2 d-flex align-items-center justify-content-center text-danger"
-                    rel="noopener">
+                        class="bg-transparent fw-medium me-sm-4 me-2 d-flex align-items-center justify-content-center text-danger"
+                        rel="noopener">
                         <i class="bx bx-user fs-5 lh-1 me-1 d-sm-block"></i>
                         <span class="d-lg-block">
-                                    <?php echo Yii::t('frontend', "<b>{username}</b>",[
-                                        'username' => Yii::$app->user->identity->getFullNameShort(),
-                                    ]); ?>
-                                </span>
+                            <?php echo Yii::t('frontend', "<b>{username}</b>", [
+                                'username' => Yii::$app->user->identity->getFullNameShort(),
+                            ]); ?>
+                        </span>
                     </a>
+                    <?php if (!empty(User::checkIsAgent())): ?>
+                        <?php
+                        $coinBalance = \backend\modules\user\models\AgentCoinTransaction::getUserCurrentCoins(Yii::$app->user->id);
+                        ?>
+                        <li class="nav-item mx-md-3 d-flex align-items-center" id="agent-coin-display">
+                            <a class="colors position-relative fw-medium ps-1 d-flex align-items-center gap-2" href="#">
+                                <div class="coin-icon-wrapper" style="position: relative;">
+                                    <!-- Coin Icon -->
+                                    <img style="width: 30px; height: 30px; object-fit: contain;" src="/img/coin-gold.png" alt="Coins" onerror="this.src='https://cdn-icons-png.flaticon.com/512/217/217853.png'">
+                                </div>
+                                <span class="coin-balance-text fw-bold text-warning" id="coin-balance-value"><?= number_format($coinBalance, 0, '', ' ') ?></span>
+                            </a>
+                        </li>
+                    <?php endif; ?>
+
 
                 <?php endif; ?>
                 <div class="d-flex align-items-center lang-selector">
@@ -183,6 +201,3 @@ $marqueeText = $latestPost ? $latestPost->title : '';
         </div>
     </nav>
 </header>
-
-
-
