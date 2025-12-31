@@ -226,8 +226,15 @@ class Company extends \yii\db\ActiveRecord
 
     public static function getCompanyList($use_territory_id = PolicyOsgo::USE_TERRITORY_REGION_OTHER, $driver_limit = PolicyOsgo::DRIVER_UNLIMITED)
     {
+        Yii::warning("getCompanyList");
+        Yii::warning($use_territory_id);
+        Yii::warning($driver_limit);
         $query = Company::find()->where(['status' => Company::STATUS_ACTIVE]);
 
+        $driver_limit == !empty($driver_limit) ? PolicyOsgo::DRIVER_LIMITED : PolicyOsgo::DRIVER_UNLIMITED;
+
+        Yii::warning("after");
+        Yii::warning($driver_limit);
         if (User::checkIsAgent()) {
             $user_id = Yii::$app->user->getId();
 
@@ -262,17 +269,17 @@ class Company extends \yii\db\ActiveRecord
                     unset($companies[$key_c]);
                 }
 
-                $user = Yii::$app->user->identity; //TODO check company id for only MY user after test
-                if (!empty($user)) {
-                    $allowedPhones = User::allowedPhones();
-                    // Agar foydalanuvchining telefon raqami ruxsat berilgan ro'yxatda topilmasa
-                    if (in_array($user->phone, $allowedPhones) && $company['id'] != Company::COMPANY_MY) {
-                        unset($companies[$key_c]);
-                    }
-//                    elseif (!Yii::$app->user->identity->can_use_api && $company['id'] == Company::COMPANY_MY) {
-//                        unset($companies[$key_c]); // TODO after test to do disable this elseif
+//                $user = Yii::$app->user->identity; //TODO check company id for only MY user after test
+//                if (!empty($user)) {
+//                    $allowedPhones = User::allowedPhones();
+//                    // Agar foydalanuvchining telefon raqami ruxsat berilgan ro'yxatda topilmasa
+//                    if (in_array($user->phone, $allowedPhones) && $company['id'] != Company::COMPANY_MY) {
+//                        unset($companies[$key_c]);
 //                    }
-                }
+////                    elseif (!Yii::$app->user->identity->can_use_api && $company['id'] == Company::COMPANY_MY) {
+////                        unset($companies[$key_c]); // TODO after test to do disable this elseif
+////                    }
+//                }
 
             }
         }
@@ -304,6 +311,7 @@ class Company extends \yii\db\ActiveRecord
     public static function getListForShortOsgoForm()
     {
         $list = [
+            self::COMPANY_NEO,
             self::COMPANY_MY,
             self::COMPANY_GROSS,
         ];

@@ -234,7 +234,7 @@ class OsgoController extends Controller
                         $model->start_date = $cur_date;
                         $model->setEndDate();
                     }
-                    $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
+                    $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                     $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                     $model->setAppPhone();
                     $model->owner_is_driver = 0;

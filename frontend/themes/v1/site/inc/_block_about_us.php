@@ -56,12 +56,6 @@ use yii\helpers\Url;
                 </article>
                 <article class="card__article">
                     <div class="card__image">
-                        <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/ingo-insurance.svg" alt="ingo"
-                             class="card__img">
-                    </div>
-                </article>
-                <article class="card__article">
-                    <div class="card__image">
                         <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/may-insurance.svg" alt="may"
                              class="card__img">
                     </div>
@@ -70,12 +64,6 @@ use yii\helpers\Url;
                     <div class="card__image">
                         <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/inson-insurance.svg" alt="inson"
                              class="card__img">
-                    </div>
-                </article>
-                <article class="card__article">
-                    <div class="card__image">
-                        <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/kapital-insurance.svg"
-                             alt="kapital" class="card__img">
                     </div>
                 </article>
 
@@ -88,12 +76,6 @@ use yii\helpers\Url;
                 </article>
                 <article class="card__article">
                     <div class="card__image">
-                        <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/ingo-insurance.svg" alt="ingo"
-                             class="card__img">
-                    </div>
-                </article>
-                <article class="card__article">
-                    <div class="card__image">
                         <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/may-insurance.svg" alt="may"
                              class="card__img">
                     </div>
@@ -102,12 +84,6 @@ use yii\helpers\Url;
                     <div class="card__image">
                         <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/inson-insurance.svg" alt="inson"
                              class="card__img">
-                    </div>
-                </article>
-                <article class="card__article">
-                    <div class="card__image">
-                        <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/kapital-insurance.svg"
-                             alt="kapital" class="card__img">
                     </div>
                 </article>
             </div>

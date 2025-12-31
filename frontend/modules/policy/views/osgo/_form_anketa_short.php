@@ -17,7 +17,7 @@ use yii\widgets\Pjax;
 $insurance_sum_coverage_health = PolicyOsgo::INSURANCE_SUM_COVERAGE_HEALTH;
 $insurance_sum_coverage_property = PolicyOsgo::INSURANCE_SUM_COVERAGE_PROPERTY;
 
-$model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
+$model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
 $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
 
 ?>
@@ -320,6 +320,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                     'pinfl',
                                     'pass_sery',
                                     'pass_num',
+                                        'relationship_id',
                                     'driver_limit',
                                 ],
                             ]); ?>
@@ -384,6 +385,20 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                     ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
                                                 </div>
                                             </div>
+
+                                            <div class="row driver-license-info relationship-block  <?= ($i == 0 && $model->owner_is_driver) ? 'd-none' : ''; ?>">
+                                                <div class="col-12 field">
+                                                    <?php $label = $modelItem->getAttributeLabel('relationship_id'); ?>
+                                                    <?= $form->field($modelItem, "[{$i}]relationship_id", ['options' => ['class' => 'form-group']])->dropDownList(PolicyOsgoDriver::_getRelationList(), [
+                                                            'multiple' => false,
+                                                            'maximumSelectionLength' => 1,
+                                                            'class' => 'field__input form-control',
+                                                            'prompt' => Yii::t('policy', 'Выберите',
+                                                                    ['label' => $label]),
+                                                    ])->label(Html::encode($label), ['class' => 'control-label small label-color my-1 ms-2 ']) ?>
+                                                </div>
+                                            </div>
+
                                         </div>
                                     </div>
                                 <?php endforeach; ?>

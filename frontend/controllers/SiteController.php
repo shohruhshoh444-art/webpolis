@@ -165,7 +165,8 @@ class SiteController extends Controller
                 $result['osgo'] = $modelOsgo->calculatePremPrice();
             } else {
                 if ($modelOsgo->checkVehicleDataAuto()) {
-                    $out = Provider::_getTechPassData($items, $modelOsgo);
+//                $out = Provider::_getTechPassData($items, $modelOsgo);
+                    $out = [];
                     if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
                         $result['osgo'] = $modelOsgo->calculatePremPrice([], true);
 
@@ -175,7 +176,7 @@ class SiteController extends Controller
 
                         // API xatolari (401, 403, 503) yoki Local topilmadi - qo'lda kiritish rejimiga o'tish
                         $apiErrorCodes = Provider::apiErrorCodes();
-                        $errorCode = $out['ERROR'] ?? 0;
+                        $errorCode = $out['ERROR'] ?? 1;
 
                         if (in_array($errorCode, $apiErrorCodes) || $errorCode > 0) {
                             // Default vehicle type (Yengil avtomobil) bilan hisoblash
@@ -187,7 +188,7 @@ class SiteController extends Controller
                             $result['api_error'] = $out['ERROR_MESSAGE'] ?? Yii::t('policy', 'Transport vositasi topilmadi, qo\'lda kiritishingiz mumkin');
 
                             // Session ga manual mode flagini saqlash - actionForm da ishlatiladi
-                            $session['osgo_manual_mode'] = true;
+//                            $session['osgo_manual_mode'] = true;
                         } else {
                             $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
                         }
@@ -197,7 +198,7 @@ class SiteController extends Controller
                 }
             }
 
-            $use_territory_id = PolicyOsgo::USE_TERRITORY_REGION_CITY;
+            $use_territory_id = $modelOsgo->_getUseTerritoryId($modelOsgo->useTerritoryIdByGovNum);
             if (!empty($out['USE_TERRITORY'])) {
                 $use_territory_id = $modelOsgo->_getUseTerritoryId($out['USE_TERRITORY']);
             }

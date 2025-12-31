@@ -122,7 +122,8 @@ class OsgoController extends Controller
 
             if ($modelOsgo->checkVehicleDataAuto()) {
 
-                $out = Provider::_getTechPassData($items, $modelOsgo);
+//                $out = Provider::_getTechPassData($items, $modelOsgo);
+                $out = [];
                 if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
                     $result['osgo'] = $modelOsgo->calculatePremPrice([], true);
 
@@ -131,7 +132,7 @@ class OsgoController extends Controller
                 } else {
                     // API xatolari (401, 403, 503) yoki Local topilmadi - qo'lda kiritish rejimiga o'tish
                     $apiErrorCodes = Provider::apiErrorCodes();
-                    $errorCode = $out['ERROR'] ?? 0;
+                    $errorCode = $out['ERROR'] ?? 1;
 
                     if (in_array($errorCode, $apiErrorCodes) || $errorCode > 0) {
                         // Default vehicle type (Yengil avtomobil) bilan hisoblash
@@ -143,7 +144,7 @@ class OsgoController extends Controller
                         $result['api_error'] = $out['ERROR_MESSAGE'] ?? Yii::t('policy', 'Transport vositasi topilmadi, qo\'lda kiritishingiz mumkin');
 
                         // Session ga manual mode flagini saqlash - actionForm da ishlatiladi
-                        $session['osgo_manual_mode'] = true;
+//                        $session['osgo_manual_mode'] = true;
                     } else {
                         $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
                     }
@@ -153,7 +154,7 @@ class OsgoController extends Controller
             }
 
 
-            $use_territory_id = PolicyOsgo::USE_TERRITORY_REGION_CITY;
+            $use_territory_id = $modelOsgo->_getUseTerritoryId($modelOsgo->useTerritoryIdByGovNum);
             if (!empty($out['USE_TERRITORY'])) {
                 $use_territory_id = $modelOsgo->_getUseTerritoryId($out['USE_TERRITORY']);
             }
@@ -395,7 +396,7 @@ class OsgoController extends Controller
                         $model->start_date = $cur_date;
                         $model->setEndDate();
                     }
-                    $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
+                    $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                     $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                     $model->setAppPhone();
                     $model->owner_is_driver = 0;

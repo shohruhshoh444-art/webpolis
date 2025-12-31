@@ -140,7 +140,7 @@ class GasController extends Controller
                         $session->remove('model_gas_calc');
 //                        return $this->redirect(['osgo/calculate'], 301);
                     }
-                    $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
+                    $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                     $model->setAppPhone();
                 }
             } else {

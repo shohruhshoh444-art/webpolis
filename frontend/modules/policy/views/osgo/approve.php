@@ -17,7 +17,7 @@ $this->title = Yii::t('policy', 'Проверьте данные');
 //$this->params['breadcrumbs'][] = ['label' => Yii::t('policy', 'Calculate Policy'), 'url' => ['calculate']];
 $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
-$model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
+$model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
 $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
 $model->_ins_plus_amount = PolicyOsgo::INSURANCE_PLUS_SUM;
 
@@ -198,22 +198,22 @@ $model->_ins_plus_amount = PolicyOsgo::INSURANCE_PLUS_SUM;
                                             <?= ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED) ? Yii::t('policy', 'Водитель: <span class="index">{0}</span>', [$key + 1]) : Yii::t('policy', 'Родственник: <span class="index">{0}</span>', [$key + 1]) ?>
                                         </th>
                                     </tr>
-                                    <tr>
-                                        <th><?= Yii::t('policy', 'Full name')?></th>
-                                        <td><?= $driver->fullName ?></td>
-                                    </tr>
-                                    <tr>
-                                        <th><?= Yii::t('policy', 'Date_birth')?></th>
-                                        <td><?= (!empty($driver->birthday)) ? date('d.m.Y', strtotime($driver->birthday)) : null ?></td>
-                                    </tr>
 <!--                                    <tr>-->
-<!--                                        <th>--><?php //= Yii::t('policy', 'Passport number')?><!--</th>-->
-<!--                                        <td>--><?php //= $driver->fullPassNumber ?><!--</td>-->
+<!--                                        <th>--><?php //= Yii::t('policy', 'Full name')?><!--</th>-->
+<!--                                        <td>--><?php //= $driver->fullName ?><!--</td>-->
+<!--                                    </tr>-->
+<!--                                    <tr>-->
+<!--                                        <th>--><?php //= Yii::t('policy', 'Date_birth')?><!--</th>-->
+<!--                                        <td>--><?php //= (!empty($driver->birthday)) ? date('d.m.Y', strtotime($driver->birthday)) : null ?><!--</td>-->
 <!--                                    </tr>-->
                                     <tr>
-                                        <th><?= Yii::t('policy', 'License number')?></th>
-                                        <td><?= $driver->fullLicenseNumber ?></td>
+                                        <th><?= Yii::t('policy', 'Passport number')?></th>
+                                        <td><?= $driver->fullPassNumber ?></td>
                                     </tr>
+<!--                                    <tr>-->
+<!--                                        <th>--><?php //= Yii::t('policy', 'License number')?><!--</th>-->
+<!--                                        <td>--><?php //= $driver->fullLicenseNumber ?><!--</td>-->
+<!--                                    </tr>-->
                                     <tr>
                                         <th><?= Yii::t('policy', 'Relationship')?></th>
                                         <td><?= $driver->_getRelationshipName() ?></td>
