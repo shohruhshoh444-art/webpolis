@@ -2728,7 +2728,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $this->amount_uzs = $data['response']['amount_uzs'];
                 $this->ins_anketa_id = $response['order_id'] ?: null;
                 $this->ins_policy_id = $response['contract_id'] ?: null;
-                $this->uuid_fond = $response['uuid'] ?: null;
+                $this->uuid_fond = !empty($response['uuid']) ? $response['uuid'] : null;
 //                $this->pay_link_payme = $response['payme_url'] ?: null;
 //                $this->pay_link_click = $response['url'] ?: null;
 //                $this->pay_link_uzum = $response['pay_link_uzum'] ?: null;
