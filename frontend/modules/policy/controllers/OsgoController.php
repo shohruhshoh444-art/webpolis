@@ -384,9 +384,9 @@ class OsgoController extends Controller
                     $attrs = ($session_model);
                     $model->attributes = (array) $attrs;
 
-                    if (!$session->has('osgo_manual_mode')) {
-                        $attrs = $this->getTechPassData($attrs);
-                    }
+//                    if (!$session->has('osgo_manual_mode')) {
+//                        $attrs = $this->getTechPassData($attrs);
+//                    }
 
                     if (!empty($attrs)) {
                         $model->attributes = $attrs;
