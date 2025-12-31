@@ -17,7 +17,7 @@ $this->title = Yii::t('policy', 'Проверьте данные');
 //$this->params['breadcrumbs'][] = ['label' => Yii::t('policy', 'Calculate Policy'), 'url' => ['calculate']];
 $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
-$model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
+$model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
 $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
 $model->_ins_plus_amount = PolicyOsgo::INSURANCE_PLUS_SUM;
 

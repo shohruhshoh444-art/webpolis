@@ -154,7 +154,7 @@ class OsgoController extends Controller
             }
 
 
-            $use_territory_id = $modelOsgo->useTerritoryIdByGovNum;
+            $use_territory_id = $modelOsgo->_getUseTerritoryId($modelOsgo->useTerritoryIdByGovNum);
             if (!empty($out['USE_TERRITORY'])) {
                 $use_territory_id = $modelOsgo->_getUseTerritoryId($out['USE_TERRITORY']);
             }
@@ -396,7 +396,7 @@ class OsgoController extends Controller
                         $model->start_date = $cur_date;
                         $model->setEndDate();
                     }
-                    $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
+                    $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                     $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                     $model->setAppPhone();
                     $model->owner_is_driver = 0;

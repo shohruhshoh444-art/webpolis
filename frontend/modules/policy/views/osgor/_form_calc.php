@@ -13,7 +13,7 @@ use yii\widgets\Pjax;
 $insurance_sum_coverage_health = PolicyOsgo::INSURANCE_SUM_COVERAGE_HEALTH;
 $insurance_sum_coverage_property = PolicyOsgo::INSURANCE_SUM_COVERAGE_PROPERTY;
 
-$model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
+$model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
 ?>
 
 

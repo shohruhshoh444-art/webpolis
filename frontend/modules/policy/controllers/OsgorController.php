@@ -140,7 +140,7 @@ class OsgorController extends Controller
                     if (strtotime($model->start_date) < strtotime($cur_date)) {
                         $session->remove('model_osgor_calc');
                     }
-                    $model->_ins_amount = PolicyOsgo::INSURANCE_SUM;
+                    $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                     $model->setAppPhone();
 
                 }

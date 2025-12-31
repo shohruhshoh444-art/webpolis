@@ -189,7 +189,9 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     const ENABLE_CALCULATE_INS = true;
     const CALC_TYPE_SECOND = true;
 
-    const INSURANCE_SUM = 40000000; // UZS
+    const INSURANCE_SUM = 40000000; // UZS (2025-yilgacha)
+    const INSURANCE_SUM_2026 = 80000000; // UZS (01.01.2026 dan boshlab)
+    const NEW_RATES_START_DATE = '2026-01-01 00:00:00'; // Yangi tariflar boshlanish sanasi
     const INSURANCE_DOCS_SUM = 500000; // UZS
     const INSURANCE_PLUS_SUM = 10000; // UZS
     const INSURANCE_SUM_COVERAGE_HEALTH = 65; // %
@@ -1174,7 +1176,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     _send_error($title, json_encode($data, JSON_UNESCAPED_UNICODE));
                     throw new BadRequestHttpException($title);
                 }
-                $this->_ins_amount = self::INSURANCE_SUM;
+                $this->_ins_amount = self::getCurrentInsuranceSum();
                 $this->_ins_plus_amount = self::INSURANCE_PLUS_SUM;
                 $this->_ins_docs_amount = self::INSURANCE_DOCS_SUM;
             } else {
@@ -1185,13 +1187,14 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 //            throw new BadRequestHttpException($title);
             }
         } else {
+            Yii::warning($this->attributes);
             $vehicle_type_coeff = is_numeric($this->_getVehicleTypesCoeffList($this->vehicle_type_id)) ? $this->_getVehicleTypesCoeffList($this->vehicle_type_id) : 1;
             $use_territory_coeff = is_numeric($this->_getUseTerritoryCoeffList($this->useTerritoryIdByGovNum)) ? $this->_getUseTerritoryCoeffList($this->useTerritoryIdByGovNum) : 1;
             $driver_limit_coeff = is_numeric($this->_getDriverLimitCoeffList($this->driver_limit_id)) ? $this->_getDriverLimitCoeffList($this->driver_limit_id) : 1;
             $period_coeff = is_numeric($this->_getPeriodCoeffList($this->period_id)) ? $this->_getPeriodCoeffList($this->period_id) : 1;
             $discount_coeff = is_numeric($this->_getDiscountCoeffList($this->owner_is_pensioner)) ? $this->_getDiscountCoeffList($this->owner_is_pensioner) : 1;
 
-            $prem = self::INSURANCE_SUM * $vehicle_type_coeff / 100 * $use_territory_coeff * $driver_limit_coeff * $period_coeff * $discount_coeff;
+            $prem = self::getCurrentInsuranceSum() * $vehicle_type_coeff / 100 * $use_territory_coeff * $driver_limit_coeff * $period_coeff * $discount_coeff;
 
             Yii::warning("\n\ncalculatePremPrice\n");
             Yii::warning($this->attributes);
@@ -1208,7 +1211,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
             $this->_policy_price_uzs = $prem ?: 0;
             $this->amount_uzs = $prem ?: 0;
-            $this->_ins_amount = self::INSURANCE_SUM;
+            $this->_ins_amount = self::getCurrentInsuranceSum();
             $this->_ins_plus_amount = self::INSURANCE_PLUS_SUM;
             $this->_ins_docs_amount = self::INSURANCE_DOCS_SUM;
         }
@@ -1660,6 +1663,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      */
     public function _getVehicleTypesCoeffList($item = null)
     {
+        // 2026 yildan boshlab yangi tariflar
+        if (self::isNewRatesActive()) {
+            return $this->_getVehicleTypesCoeffList2026($item);
+        }
+
         $arr = [
             self::VEHICLE_TYPE_CAR => 0.1,
             self::VEHICLE_TYPE_TRACK => 0.12,
@@ -1679,6 +1687,12 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      */
     public function _getUseTerritoryCoeffList($item = null)
     {
+        // 2026 yildan boshlab yangi tariflar
+        if (self::isNewRatesActive()) {
+            $isForeign = !empty($this->vehicle_owner_type) && $this->vehicle_owner_type == self::VEHICLE_OWNER_TYPE_FOREIGN;
+            return $this->_getUseTerritoryCoeffList2026($item, $isForeign);
+        }
+
         Yii::warning($item);
         $arr = [
             self::USE_TERRITORY_REGION_CITY => 1.4,
@@ -1709,6 +1723,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      */
     public function _getDriverLimitCoeffList($item = null)
     {
+        // 2026 yildan boshlab yangi tariflar
+        if (self::isNewRatesActive()) {
+            return $this->_getDriverLimitCoeffList2026($item);
+        }
+
         $arr = [
             self::DRIVER_UNLIMITED => 3,
             self::DRIVER_LIMITED => 1,
@@ -1719,6 +1738,118 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
         return $arr;
     }
+
+    // ============================================================================
+    // 2026 YILDAN BOSHLAB YANGI TARIFLAR (01.01.2026 00:00:00)
+    // ============================================================================
+
+    /**
+     * Yangi tariflar boshlanganligini tekshirish
+     * @return bool
+     */
+    public static function isNewRatesActive(): bool
+    {
+        return time() >= strtotime(self::NEW_RATES_START_DATE);
+    }
+
+    /**
+     * Joriy sug'urta summasini qaytarish (sanaga qarab)
+     * @return int
+     */
+    public static function getCurrentInsuranceSum(): int
+    {
+        return self::isNewRatesActive() ? self::INSURANCE_SUM_2026 : self::INSURANCE_SUM;
+    }
+
+    /**
+     * 2026 yildan boshlab Transport vositasi turi bo'yicha yillik bazaviy stavka
+     * Yengil avtomobillar: 0.2% (0.002)
+     * Yuk mashinalari: 0.35% (0.0035)
+     * Avtobuslar: 0.4% (0.004)
+     * Mototsikllar/traktorlar: 0.075% (0.00075)
+     *
+     * @param $item
+     * @return float|float[]|mixed
+     */
+    public function _getVehicleTypesCoeffList2026($item = null)
+    {
+        $arr = [
+            self::VEHICLE_TYPE_CAR => 0.2,    // Yengil avtomobillar: 0.2%
+            self::VEHICLE_TYPE_TRACK => 0.35, // Yuk mashinalari: 0.35%
+            self::VEHICLE_TYPE_BUS => 0.4,    // Avtobuslar: 0.4%
+            self::VEHICLE_TYPE_TRAMS => 0.075, // Mototsikllar/traktorlar: 0.075%
+        ];
+
+        if (!empty($item)) {
+            return !empty($arr[$item]) ? $arr[$item] : $item;
+        }
+        return $arr;
+    }
+
+    /**
+     * 2026 yildan boshlab Hudud koeffitsienti
+     * Toshkent va Toshkent viloyati: 1.2
+     * Boshqa hududlar: 1.0
+     * Xorijiy ro'yxatdan o'tgan: 2.0
+     *
+     * @param $item
+     * @param bool $isForeign - Xorijiy transport vositasi
+     * @return array|mixed
+     */
+    public function _getUseTerritoryCoeffList2026($item = null, $isForeign = false)
+    {
+        // Xorijiy transport vositasi uchun
+        if ($isForeign) {
+            return 2.0;
+        }
+
+        $arr = [
+            self::USE_TERRITORY_REGION_CITY => 1.2, // Toshkent shahri
+            2 => 1.2,                                // Toshkent viloyati
+            self::USE_TERRITORY_REGION_DISTRICT => 1.0, // Boshqa hududlar
+            4 => 1.0,
+            5 => 1.0,
+            6 => 1.0,
+            7 => 1.0,
+            8 => 1.0,
+            9 => 1.0,
+            10 => 1.0,
+            11 => 1.0,
+            12 => 1.0,
+            13 => 1.0,
+            14 => 1.0,
+        ];
+
+        if (!empty($item)) {
+            return !empty($arr[$item]) ? $arr[$item] : 1.0;
+        }
+        return $arr;
+    }
+
+    /**
+     * 2026 yildan boshlab Haydovchilar soni bo'yicha koeffitsient
+     * Cheklangan: 1
+     * Cheklanmagan: 2
+     *
+     * @param $item
+     * @return int|int[]|mixed
+     */
+    public function _getDriverLimitCoeffList2026($item = null)
+    {
+        $arr = [
+            self::DRIVER_UNLIMITED => 2, // Cheklanmagan
+            self::DRIVER_LIMITED => 1,   // Cheklangan
+        ];
+
+        if (!is_null($item)) {
+            return isset($arr[$item]) ? $arr[$item] : $item;
+        }
+        return $arr;
+    }
+
+    // ============================================================================
+    // 2026 YANGI TARIFLAR TUGADI
+    // ============================================================================
 
     /**
      * @param $item
@@ -2773,7 +2904,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'discountId' => $this->owner_is_pensioner ?: '1',
             'discountSum' => ($this->owner_is_pensioner == self::DISCOUNT_TYPE_PENSIONER) ? ($this->amount_uzs / 2) : '0',
             'insurancePremium' => $this->amount_uzs ?: '',
-            'sumInsured' => $this->amount_uzs ? PolicyOsgo::INSURANCE_SUM : '',
+            'sumInsured' => $this->amount_uzs ? PolicyOsgo::getCurrentInsuranceSum() : '',
             'useTerritoryId' => $this->_getUseTerritoryId($regionId) ?: '',
             'commission' => '0',
             'insurancePremiumPaidToInsurer' => $this->amount_uzs ?: 0,
@@ -3027,7 +3158,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'discountId' => $this->owner_is_pensioner,
             'discountSum' => ($this->owner_is_pensioner == self::DISCOUNT_TYPE_PENSIONER) ? ($this->amount_uzs / 2) : 0,
             'insurancePremium' => $this->amount_uzs,
-            'sumInsured' => PolicyOsgo::INSURANCE_SUM,
+            'sumInsured' => PolicyOsgo::getCurrentInsuranceSum(),
             'useTerritoryId' => $this->_getUseTerritoryId(),
             'commission' => '10000',
             'insurancePremiumPaidToInsurer' => $this->amount_uzs,
@@ -3280,7 +3411,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'discountId' => $this->owner_is_pensioner,
             'discountSum' => ($this->owner_is_pensioner == self::DISCOUNT_TYPE_PENSIONER) ? ($this->amount_uzs / 2) : 0,
             'insurancePremium' => $this->amount_uzs,
-            'sumInsured' => PolicyOsgo::INSURANCE_SUM,
+            'sumInsured' => PolicyOsgo::getCurrentInsuranceSum(),
             'useTerritoryId' => $this->_getUseTerritoryId(),
             'commission' => '0',
             'insurancePremiumPaidToInsurer' => $this->amount_uzs,
@@ -3533,7 +3664,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $cost = [
             'discountId' => $this->owner_is_pensioner,
             'insurancePremium' => $this->amount_uzs,
-            'insuranceLiability' => PolicyOsgo::INSURANCE_SUM,
+            'insuranceLiability' => PolicyOsgo::getCurrentInsuranceSum(),
             'useTerritoryId' => $this->_getUseTerritoryId($regionId),
         ];
         $data['cost'] = $cost;
@@ -4839,7 +4970,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $this->setEndDate();
                 $this->end_date = date('d.m.Y', strtotime($this->end_date));
                 $response['end_date'] = $this->end_date;
-                $this->_ins_amount = self::INSURANCE_SUM;
+                $this->_ins_amount = self::getCurrentInsuranceSum();
             } else {
                 $this->_policy_price_usd = 0;
                 $this->_policy_price_uzs = 0;
@@ -4898,7 +5029,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             $this->setEndDate();
             $this->end_date = date('d.m.Y', strtotime($this->end_date));
             $response['end_date'] = $this->end_date;
-            $this->_ins_amount = self::INSURANCE_SUM;
+            $this->_ins_amount = self::getCurrentInsuranceSum();
         } else {
             $this->_policy_price_usd = 0;
             $this->_policy_price_uzs = 0;
@@ -5483,7 +5614,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $this->end_date = date('d.m.Y', strtotime($this->end_date));
                 $response['end_date'] = $this->end_date;
                 $response['period_name'] = $this->getPeriodName();
-                $this->_ins_amount = self::INSURANCE_SUM;
+                $this->_ins_amount = self::getCurrentInsuranceSum();
             } else {
                 $this->_policy_price_usd = 0;
                 $this->_policy_price_uzs = 0;
@@ -5539,7 +5670,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $this->end_date = date('d.m.Y', strtotime($this->end_date));
                 $response['end_date'] = $this->end_date;
                 $response['period_name'] = $this->getPeriodName();
-                $this->_ins_amount = self::INSURANCE_SUM;
+                $this->_ins_amount = self::getCurrentInsuranceSum();
             } else {
                 $this->_policy_price_usd = 0;
                 $this->_policy_price_uzs = 0;
@@ -6254,6 +6385,9 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             }
         }
 
+        Yii::warning("getUseTerritoryIdByGovNum");
+        Yii::warning($_use_territory_id_by_car_number);
+        Yii::warning($this->region_id);
         return $_use_territory_id_by_car_number ?? $this->region_id;
     }
 
@@ -6385,7 +6519,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 return (string)$this->appFullName ?: '';
             },
             'insurance_sum' => function () {
-                return (string) PolicyOsgo::INSURANCE_SUM;
+                return (string) PolicyOsgo::getCurrentInsuranceSum();
             },
             'policy' => function () {
                 return $this['policy_series'] . $this['policy_number'];
@@ -6443,7 +6577,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'anketa_id' => (string)$policy['ins_anketa_id'] ?: '',
             'payment_sum' => (string) $policy['amount_uzs'],
             'app_full_name' => (string)$policy->appFullName ?: '',
-            'insurance_sum' => (string) PolicyOsgo::INSURANCE_SUM,
+            'insurance_sum' => (string) PolicyOsgo::getCurrentInsuranceSum(),
             'policy' => $policy['policy_series'] . $policy['policy_number'],
             'company' => [
                 'company_id' => $policy['company_id'] ?? 0,
