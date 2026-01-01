@@ -1187,7 +1187,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 //            throw new BadRequestHttpException($title);
             }
         } else {
-            Yii::warning($this->attributes);
+//            Yii::warning($this->attributes);
             $vehicle_type_coeff = is_numeric($this->_getVehicleTypesCoeffList($this->vehicle_type_id)) ? $this->_getVehicleTypesCoeffList($this->vehicle_type_id) : 1;
             $use_territory_coeff = is_numeric($this->_getUseTerritoryCoeffList($this->useTerritoryIdByGovNum)) ? $this->_getUseTerritoryCoeffList($this->useTerritoryIdByGovNum) : 1;
             $driver_limit_coeff = is_numeric($this->_getDriverLimitCoeffList($this->driver_limit_id)) ? $this->_getDriverLimitCoeffList($this->driver_limit_id) : 1;
@@ -1196,16 +1196,16 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
             $prem = self::getCurrentInsuranceSum() * $vehicle_type_coeff / 100 * $use_territory_coeff * $driver_limit_coeff * $period_coeff * $discount_coeff;
 
-            Yii::warning("\n\ncalculatePremPrice\n");
-            Yii::warning($this->attributes);
-            Yii::warning("\n\nvehicle_type_coeff\n");
-            Yii::warning($vehicle_type_coeff);
-            Yii::warning("\n\nuse_territory_coeff\n");
-            Yii::warning($use_territory_coeff);
-            Yii::warning("\n\ndriver_limit_coeff\n");
-            Yii::warning($driver_limit_coeff);
-            Yii::warning("\n\nperiod_coeff\n");
-            Yii::warning($period_coeff);
+//            Yii::warning("\n\ncalculatePremPrice\n");
+//            Yii::warning($this->attributes);
+//            Yii::warning("\n\nvehicle_type_coeff\n");
+//            Yii::warning($vehicle_type_coeff);
+//            Yii::warning("\n\nuse_territory_coeff\n");
+//            Yii::warning($use_territory_coeff);
+//            Yii::warning("\n\ndriver_limit_coeff\n");
+//            Yii::warning($driver_limit_coeff);
+//            Yii::warning("\n\nperiod_coeff\n");
+//            Yii::warning($period_coeff);
             Yii::warning("\n\nprem\n");
             Yii::warning($prem);
 
@@ -6385,9 +6385,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             }
         }
 
-        Yii::warning("getUseTerritoryIdByGovNum");
-        Yii::warning($_use_territory_id_by_car_number);
-        Yii::warning($this->region_id);
         return $_use_territory_id_by_car_number ?? $this->region_id;
     }
 

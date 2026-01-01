@@ -526,6 +526,7 @@ class OsgoController extends Controller
                     }
                     $model->setEndDate();
                     $model->owner_birthday = !empty($model->owner_birthday) ?  date('Y-m-d', strtotime($model->owner_birthday)) : null;
+                    $model->tech_pass_issue_date = !empty($model->tech_pass_issue_date) ?  date('Y-m-d', strtotime($model->tech_pass_issue_date)) : null;
                     $model->start_date = date('Y-m-d', strtotime($model->start_date));
                     $model->app_phone = clear_phone_full($model->app_phone);
                     if ($model->owner_is_applicant && $model->owner_fy == PolicyOsgo::LEGAL_TYPE_FIZ) {
