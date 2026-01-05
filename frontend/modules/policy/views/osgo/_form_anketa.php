@@ -594,7 +594,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
 
                             </div>
 
-                            <div id="driver-info"  class="px-0 <?= (((empty($model->policyOsgoDrivers)) && $model->isNewRecord) && $model->owner_fy === PolicyOsgo::LEGAL_TYPE_FIZ) ? 'd-none' : ''; ?> <?php echo ($model->driver_limit_id == PolicyOsgo::DRIVER_UNLIMITED) ? 'd-none' : '' ?>">
+                            <div id="driver-info"  class="px-0 <?php echo ($model->driver_limit_id == PolicyOsgo::DRIVER_UNLIMITED) ? 'd-none' : '' ?>">
 
                                 <div class="row owner_is_driver-block <?php echo ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED && $model->owner_fy != PolicyOsgo::LEGAL_TYPE_YUR) ? '' : 'd-none' ?>">
                                     <div class="mb-0">
@@ -793,7 +793,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                     </div>
                                                 </div>
 
-                                                <div class="row driver-license-info pinfl-block <?= ($modelItem->isNewRecord) ? 'd-none' : ''; ?>">
+                                                <div class="row driver-license-info pinfl-block">
                                                     <div class="col-md-4 col-12 field">
                                                         <?php $label = $modelItem->getAttributeLabel('last_name'); ?>
                                                         <?= $form->field($modelItem, "[{$i}]last_name", ['options' => ['class' => 'form-group']])->textInput([
@@ -854,7 +854,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                     </div>
                                                 </div>
 
-                                                <div class="row driver-license-info license-block <?= ($modelItem->isNewRecord) ? 'd-none' : ''; ?>">
+                                                <div class="row driver-license-info license-block">
                                                     <div class="col-lg-7 col-12 field">
                                                         <?php $label = $modelItem->getAttributeLabel('license_issue_date'); ?>
                                                         <?= $form->field($modelItem, "[{$i}]license_issue_date", ['options' => ['class' => 'form-group']])
@@ -895,7 +895,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                     </div>
                                                 </div>
 
-                                                <div class="row driver-license-info relationship-block  <?= ($modelItem->isNewRecord) ? 'd-none' : ''; ?>">
+                                                <div class="row driver-license-info relationship-block ">
                                                     <div class="col-12 field">
                                                         <?php $label = $modelItem->getAttributeLabel('relationship_id'); ?>
                                                         <?= $form->field($modelItem, "[{$i}]relationship_id", ['options' => ['class' => 'form-group']])->dropDownList(PolicyOsgoDriver::_getRelationList(), [
