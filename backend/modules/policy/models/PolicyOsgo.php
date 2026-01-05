@@ -3045,6 +3045,25 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 if (!$session->isActive)
                     $session->open();
                 $session->addFlash('error', $title);
+            } elseif (!empty($data['error']) && !empty($data['error_message'])) {
+                $this->ins_log = json_encode($data);
+                if (!$this->save(false)) {
+                    _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
+                    if (LOG_DEBUG_SITE) {
+                        $session = Yii::$app->session;
+                        if (!$session->isActive)
+                            $session->open();
+                        $session->addFlash('error', _generate_error($this->errors));
+                    }
+                }
+                $title = $data['error_message'];
+                $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik error_message bor');
+                $this->_tmp_message = $title;
+                //                    _send_error($titleLog, json_encode($data,JSON_UNESCAPED_UNICODE));
+                $session = Yii::$app->session;
+                if (!$session->isActive)
+                    $session->open();
+                $session->addFlash('error', $title);
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
