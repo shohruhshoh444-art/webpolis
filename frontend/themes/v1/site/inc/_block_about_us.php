@@ -132,7 +132,7 @@ use yii\helpers\Url;
                         <div class="all-insurance-card  p-4 d-md-flex align-items-center">
                             <div class="all-description d-flex flex-column align-items-center align-items-md-start">
                                 <h3 class="fw-bold text-center text-md-start"><?= Yii::t('frontend', 'Tibbiy sug\'urta') ?></h3>
-                                <p class="fw-normal mb-4 text-center text-md-start"><?= Yii::t('frontend', 'WebPolis tibbiy sug‘urtasi
+                                <p class="fw-normal mb-4 text-center text-md-start"><?= Yii::t('frontend', 'WebPolis tibbiy sug\'urtasi
                                     orqali siz va oilangizga kerakli davolash, tekshiruvlar va ekstranot holatlarda
                                     yordamni oldindan ta’minlang. Shifokorlarga ishonch bilan murojaat qiling —
                                     sarflaringizni esa biz qoplaymiz!') ?></p>
