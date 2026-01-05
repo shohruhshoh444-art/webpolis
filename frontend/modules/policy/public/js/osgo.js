@@ -1195,8 +1195,8 @@ $(function () {
         } else {
 
             $('.relationship-block').removeClass('d-none');
-            $('#policyosgodriver-' + driver_id + '-relationship_id').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
-            $('#policyosgodriver-' + driver_id + '-relationship_id').focus();
+            $('#policyosgodriver-' + 0 + '-relationship_id').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
+            $('#policyosgodriver-' + 0 + '-relationship_id').focus();
 
             $('#policyosgodriver-0-pass_sery').val('').removeAttr('readonly');
             $('#policyosgodriver-0-pass_num').val('').removeAttr('readonly');

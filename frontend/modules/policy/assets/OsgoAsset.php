@@ -11,6 +11,9 @@ class OsgoAsset extends AssetBundle
     public $css = ['css/osgo.css'];
     public $js = ['js/osgo.js'];
 
+    public $publishOptions = [
+        'linkAssets' => true,
+    ];
 
     public $depends = [
         'frontend\modules\policy\assets\PolicyModuleAsset',
