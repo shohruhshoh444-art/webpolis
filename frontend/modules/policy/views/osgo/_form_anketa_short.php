@@ -290,7 +290,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                         <?php if ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED): ?>
 
                             <div class="row owner_is_driver-block <?php echo ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED && $model->owner_fy != PolicyOsgo::LEGAL_TYPE_YUR) ? '' : 'd-none' ?>">
-                                <div class="mb-0">
+                                <div class="mb-0 px-0">
                                     <div class="page-footer-button bg-white py-3 px-3 rounded-4">
                                         <?php
                                         $label = $model->getAttributeLabel('owner_is_driver');
@@ -305,9 +305,9 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                 </div>
                             </div>
 
-                            <div id="drivers-info" class="mb-3">
+                            <div id="drivers-info" class="row mb-3">
                             <?php DynamicFormWidget::begin([
-                                'widgetContainer' => 'dynamicform_wrapper_driver_short',
+                                'widgetContainer' => 'dynamicform_wrapper_driver_short px-0',
                                 'widgetBody' => '.container-items-driver-short',
                                 'widgetItem' => '.item-driver-short',
                                 'limit' => PolicyOsgo::MAX_DRIVER_LIMIT,
