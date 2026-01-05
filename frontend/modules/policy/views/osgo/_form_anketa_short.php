@@ -386,7 +386,8 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                 </div>
                                             </div>
 
-                                            <div class="row driver-license-info relationship-block  <?= ($i == 0 && $model->owner_is_driver) ? 'd-none' : ''; ?>">
+
+                                            <div class="row driver-license-info relationship-block  <?= ($i == 0 && $model->owner_is_driver) ? '' : ''; ?>">
                                                 <div class="col-12 field">
                                                     <?php $label = $modelItem->getAttributeLabel('relationship_id'); ?>
                                                     <?= $form->field($modelItem, "[{$i}]relationship_id", ['options' => ['class' => 'form-group']])->dropDownList(PolicyOsgoDriver::_getRelationList(), [
