@@ -11,6 +11,9 @@ class PolicyModuleAsset extends AssetBundle
     public $css = ['css/policy.css'];
     public $js = ['js/policy.js'];
 
+    public $publishOptions = [
+        'linkAssets' => true,
+    ];
 
     public $depends = [
         'yii\web\YiiAsset',
