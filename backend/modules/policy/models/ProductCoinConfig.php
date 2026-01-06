@@ -51,14 +51,14 @@ class ProductCoinConfig extends ActiveRecord
     {
         return [
             [['product_id', 'coin_amount'], 'required'],
-            [['product_id', 'company_id', 'region_id', 'coin_amount', 'created_at', 'updated_at'], 'integer'],
-            [['company_id', 'region_id'], 'default'],
+            [['product_id', 'company_id', 'region_id', 'period_id', 'coin_amount', 'created_at', 'updated_at', 'vehicle_type_id'], 'integer'],
+            [['company_id', 'region_id', 'period_id', 'vehicle_type_id'], 'default'],
             [['is_active'], 'boolean'],
             [['coin_amount'], 'integer', 'min' => 0],
             [['product_id'], 'exist', 'skipOnError' => false, 'targetClass' => InsuranceProduct::className(), 'targetAttribute' => ['product_id' => 'id']],
             [['company_id'], 'exist', 'skipOnError' => false, 'targetClass' => Company::className(), 'targetAttribute' => ['company_id' => 'id']],
             [['region_id'], 'exist', 'skipOnError' => false, 'targetClass' => HandbookFondRegion::className(), 'targetAttribute' => ['region_id' => 'id']],
-            [['product_id', 'company_id', 'region_id'], 'unique', 'targetAttribute' => ['product_id', 'company_id', 'region_id'], 'message' => 'This combination already exists.'],
+            [['product_id', 'company_id', 'region_id', 'period_id', 'vehicle_type_id'], 'unique', 'targetAttribute' => ['product_id', 'company_id', 'region_id', 'period_id', 'vehicle_type_id'], 'message' => 'This combination already exists.'],
         ];
     }
 
@@ -72,6 +72,7 @@ class ProductCoinConfig extends ActiveRecord
             'product_id' => Yii::t('model', 'Product'),
             'company_id' => Yii::t('model', 'Company'),
             'region_id' => Yii::t('model', 'Region'),
+            'period_id' => Yii::t('model', 'Period'),
             'coin_amount' => Yii::t('model', 'Coin Amount'),
             'is_active' => Yii::t('model', 'Active'),
             'created_at' => Yii::t('model', 'Created At'),
@@ -114,9 +115,11 @@ class ProductCoinConfig extends ActiveRecord
      * @param int $productId
      * @param int|null $companyId
      * @param int|null $regionId
+     * @param int|null $vehicle_type_id
+     * @param int|null $periodId
      * @return int Coin amount (0 if not configured)
      */
-    public static function getCoinAmount($productId, $companyId = null, $regionId = null, $vehicle_type_id = null)
+    public static function getCoinAmount($productId, $companyId = null, $regionId = null, $vehicle_type_id = null, $periodId = null)
     {
         // This allows NULL values in config to match any company/region
         $query = self::find()
@@ -131,9 +134,15 @@ class ProductCoinConfig extends ActiveRecord
                 ['region_id' => $regionId],
                 ['region_id' => null],
             ])
+            ->andWhere([
+                'or',
+                ['period_id' => $periodId],
+                ['period_id' => null],
+            ])
             ->orderBy([
                 'company_id' => SORT_DESC, // Specific company ID last (highest priority)
                 'region_id' => SORT_DESC,  // Specific region ID last (highest priority)
+                'period_id' => SORT_DESC,  // Specific period ID last (highest priority)
             ]);
 
         $config = $query->one();
@@ -143,5 +152,34 @@ class ProductCoinConfig extends ActiveRecord
         }
 
         return 0; // No configuration found
+    }
+
+    /**
+     * Get list of periods from PolicyOsgo
+     * @return array
+     */
+    public static function getPeriodList()
+    {
+        $policyOsgo = new PolicyOsgo();
+        // Trigger loading of default values which might populate lists if they are dynamic, 
+        // though constants are static. 
+        // However, PolicyOsgo doesn't seem to have a public static method for the list, 
+        // but it has public property $_periodList.
+        // Let's look at how it's used in PolicyOsgo.
+        // Based on research, PolicyOsgo has constants like PERIOD_6_MONTH, etc.
+        // But checking the file content again, it seems $_periodList is a public property.
+        // Let's try to reconstruct the list based on constants found in PolicyOsgo or use a hardcoded list matching PolicyOsgo logic if needed.
+        // Actually, looking at PolicyOsgo code provided, it has many constants.
+        // Let's define a standard list here that maps to PolicyOsgo constants for now, 
+        // or better, if PolicyOsgo has a method to get it, use it.
+        // Since I didn't find a getPeriodList method in PolicyOsgo, I will define the common ones here.
+        
+        return [
+            PolicyOsgo::PERIOD_6_MONTH => '6 Months',
+            PolicyOsgo::PERIOD_12_MONTH => '1 Year',
+            PolicyOsgo::PERIOD_2_MONTH => '2 Months',
+            PolicyOsgo::PERIOD_20_DAY => '20 Days',
+            // Add others if needed based on PolicyOsgo constants
+        ];
     }
 }

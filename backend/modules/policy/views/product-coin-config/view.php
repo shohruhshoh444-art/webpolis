@@ -39,7 +39,19 @@ $this->params['breadcrumbs'][] = $this->title;
             ],
             [
                 'attribute' => 'region_id',
-                'value' => $model->region ? $model->region->shortName: 'Global (All Regions)',
+                'value' => $model->region ? $model->region->shortName : 'Global (All Regions)',
+            ],
+            [
+                'attribute' => 'vehicle_type_id',
+            ],
+            [
+                'attribute' => 'period_id',
+                'value' => function ($model) {
+                    $periods = \backend\modules\policy\models\ProductCoinConfig::getPeriodList();
+                    return $model->period_id && isset($periods[$model->period_id])
+                        ? $periods[$model->period_id]
+                        : 'Global (All Periods)';
+                },
             ],
             'coin_amount',
             [

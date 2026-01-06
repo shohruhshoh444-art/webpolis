@@ -368,7 +368,9 @@ class PolicyOrder extends \yii\db\ActiveRecord
                 $coinAmount = ProductCoinConfig::getCoinAmount(
                     $productModel->id,
                     $this->company_id,
-                    $this->region_id
+                    $this->region_id,
+                    $this->policyModel->vehicle_type_id,
+                    $this->policyModel->period_id
                 );
 
                 Yii::info('[COIN DEBUG] Coin amount returned: ' . $coinAmount, 'coin-system');

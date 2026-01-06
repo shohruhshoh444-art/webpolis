@@ -59,6 +59,17 @@ $this->params['breadcrumbs'][] = $this->title;
                 ),
             ],
             [
+                'attribute' => 'period_id',
+                'value' => function($model) {
+                    $periods = \backend\modules\policy\models\ProductCoinConfig::getPeriodList();
+                    return $model->period_id && isset($periods[$model->period_id]) 
+                        ? $periods[$model->period_id] 
+                        : '<span class="text-muted">Global (All)</span>';
+                },
+                'format' => 'raw',
+                'filter' => \backend\modules\policy\models\ProductCoinConfig::getPeriodList(),
+            ],
+            [
                 'attribute' => 'coin_amount',
                 'value' => function($model) {
                     return '<strong class="text-warning">' . $model->coin_amount . ' coins</strong>';

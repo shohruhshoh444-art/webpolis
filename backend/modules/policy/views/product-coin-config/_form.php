@@ -40,6 +40,11 @@ use yii\widgets\ActiveForm;
         ['prompt' => 'Global (All Regions)']
     )->hint('Leave empty for global configuration (applies to all regions)') ?>
 
+    <?= $form->field($model, 'period_id')->dropDownList(
+        \backend\modules\policy\models\ProductCoinConfig::getPeriodList(),
+        ['prompt' => 'Global (All Periods)']
+    )->hint('Leave empty for global configuration (applies to all periods)') ?>
+
     <?= $form->field($model, 'coin_amount')->textInput([
         'type' => 'number',
         'min' => 0,
