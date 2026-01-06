@@ -91,6 +91,14 @@ return [
                     'class' => 'yii\log\FileTarget',
                     'levels' => ['error', 'warning'],
                 ],
+                [
+                    'class' => 'yii\log\FileTarget',
+                    'levels' => ['info', 'warning', 'error'],
+                    'categories' => ['coin-system'],
+                    'logFile' => '@runtime/logs/coin-system.log',
+                    'maxFileSize' => 1024 * 10, // 10MB
+                    'maxLogFiles' => 5,
+                ]
             ],
         ],
         'languagepicker' => [
@@ -103,11 +111,10 @@ return [
             'errorAction' => 'site/error',
         ],
         'urlManager' => [
-            'scriptUrl'=>'/mypanel/index.php',
+            'scriptUrl' => '/mypanel/index.php',
             'enablePrettyUrl' => true,
             'showScriptName' => false,
-            'rules' => [
-            ],
+            'rules' => [],
         ],
         'assetManager' => [
             'bundles' => [
@@ -135,7 +142,7 @@ return [
                         'assets/styles/bootstrap.min.css'
                     ],
                     'js' => [
-//                        'assets/script/bootstrap.bundle.min.js'
+                        //                        'assets/script/bootstrap.bundle.min.js'
                     ],
                 ],
                 'yii\bootstrap4\BootstrapAsset' => [
@@ -177,7 +184,7 @@ return [
             'access' => ['@'],
             'plugin' => [
                 [
-                    'class'=>'\mihaildev\elfinder\plugin\Sluggable',
+                    'class' => '\mihaildev\elfinder\plugin\Sluggable',
                     'lowercase' => true,
                     'replacement' => '-'
                 ]
