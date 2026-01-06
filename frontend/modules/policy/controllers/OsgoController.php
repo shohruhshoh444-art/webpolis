@@ -754,6 +754,7 @@ class OsgoController extends Controller
                 $session->open();
 
             $session->remove('model_osgo_calc');
+
             $session->remove('model_osgo_vehicle');
             $session->remove('session_osgo_applicant');
             $session->remove('model_osgo_drivers');
