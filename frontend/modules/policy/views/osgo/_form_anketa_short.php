@@ -307,7 +307,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
 
                             <div id="drivers-info" class="row mb-3">
                             <?php DynamicFormWidget::begin([
-                                'widgetContainer' => 'dynamicform_wrapper_driver_short px-0',
+                                'widgetContainer' => 'dynamicform_wrapper_driver_short',
                                 'widgetBody' => '.container-items-driver-short',
                                 'widgetItem' => '.item-driver-short',
                                 'limit' => PolicyOsgo::MAX_DRIVER_LIMIT,

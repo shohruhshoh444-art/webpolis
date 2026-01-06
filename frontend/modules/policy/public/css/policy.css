@@ -257,3 +257,8 @@ input[readonly] {
         white-space: wrap !important;
     }
 }
+
+.dynamicform_wrapper_driver_short {
+    padding-left: 0;
+    padding-right: 0;
+}
