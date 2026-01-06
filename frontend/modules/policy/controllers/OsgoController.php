@@ -762,7 +762,7 @@ class OsgoController extends Controller
             $session->addFlash('success', $message);
             return $this->redirect(['/payment/payment/index', 'h' => _model_encrypt($model), 'p' => $p], 301);
         } else {
-            return $this->redirect(['osgo/form', 'h' => _model_encrypt($model)], 301);
+            return $this->redirect(['osgo/approve', 'h' => _model_encrypt($model)], 301);
         }
     }
 
