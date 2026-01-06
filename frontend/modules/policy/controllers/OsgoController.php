@@ -530,6 +530,9 @@ class OsgoController extends Controller
                     $model->start_date = date('Y-m-d', strtotime($model->start_date));
                     $model->app_phone = clear_phone_full($model->app_phone);
                     if ($model->owner_is_applicant && $model->owner_fy == PolicyOsgo::LEGAL_TYPE_FIZ) {
+                        if (empty($model->owner_birthday) && !empty($model->owner_pinfl)) {
+                            $model->owner_birthday = !empty(_getBirthdayFromPinfl($model->owner_pinfl)) ? date('Y-m-d', strtotime(_getBirthdayFromPinfl($model->owner_pinfl))) : null;
+                        }
                         $model->app_first_name = mb_strtoupper($model->owner_first_name);
                         $model->app_last_name = mb_strtoupper($model->owner_last_name);
                         $model->app_middle_name = mb_strtoupper($model->owner_middle_name);
@@ -543,6 +546,9 @@ class OsgoController extends Controller
                         $model->app_district = ($model->owner_district);
                         $model->app_address = !empty($model->owner_address) ? $model->owner_address : $model->app_address;
                     } else {
+                        if (empty($model->app_birthday) && !empty($model->app_pinfl)) {
+                            $model->app_birthday = !empty(_getBirthdayFromPinfl($model->app_pinfl)) ? date('Y-m-d', strtotime(_getBirthdayFromPinfl($model->app_pinfl))) : null;
+                        }
                         $model->app_first_name = mb_strtoupper($model->app_first_name);
                         $model->app_last_name = mb_strtoupper($model->app_last_name);
                         $model->app_middle_name = mb_strtoupper($model->app_middle_name);
@@ -572,6 +578,10 @@ class OsgoController extends Controller
                                     // Primary key va avtomatik ustunlarni tozalaymiz
                                     unset($modelItem->id); // agar `id` primary key bo‘lsa
                                     $modelItem->isNewRecord = true;
+                                }
+
+                                if (empty($modelItem->birthday) && !empty($modelItem->pinfl)) {
+                                    $modelItem->birthday = !empty(_getBirthdayFromPinfl($modelItem->pinfl)) ? date('Y-m-d', strtotime(_getBirthdayFromPinfl($modelItem->pinfl))) : null;
                                 }
                                 $modelItem->policy_osgo_id = $model->id;
                                 $modelItem->first_name = mb_strtoupper($modelItem->first_name);
