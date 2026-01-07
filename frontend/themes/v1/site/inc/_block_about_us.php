@@ -2,8 +2,10 @@
 
 use yii\helpers\Html;
 use yii\helpers\Url;
+use backend\models\post\PostCategories;
 
 /* @var $model \backend\models\parts\HtmlParts */
+/* @var $faqHtml string */
 
 ?>
     <section class="about">
@@ -231,136 +233,7 @@ use yii\helpers\Url;
                 </div>
 
                 <div class="value__accordion">
-                    <div class="value__accordion-item mb-4 pe-lg-5 ps-lg-5 p-4">
-                        <header class="value__accordion-header d-flex align-items-center justify-content-between">
-                            <h3 class="value__accordion-title fw-bold">
-                                <?= Yii::t('frontend', ' OSAGO (transport vositalari egalarining fuqarolik javobgarligini majburiy sug\'urta qilish) nima?') ?>
-                            </h3>
-                            <div class="value__accordion-arrow ms-3">
-                                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/arrow-up.svg" alt="">
-                            </div>
-                        </header>
-
-                        <div class="value__accordion-content">
-                            <p class="value__accordion-description fw-normal pt-3">
-                                <?= Yii::t('frontend', 'OSAGO (transport vositalari egalarining fuqarolik javobgarligini majburiy sugʻurta
-                                qilish) — koʻpchilik mamlakatlarda fuqarolarning manfaatlarini va mol-mulkini
-                                yoʻl-transport hodisalari oqibatida yuzaga kelishi mumkin boʻlgan yoʻqotishlardan
-                                himoya qilish uchun qonun bilan belgilangan majburiy sugʻurta turi. Avtotransport
-                                vositasining fuqarolik javobgarligini majburiy sug‘urta qilishning asosiy maqsadi
-                                transport vositasining egasi aybdor bo‘lgan yo‘l-transport hodisasi natijasida
-                                uchinchi shaxslarning sog‘lig‘i yoki hayotiga yetkazilgan moddiy zararning o‘rnini
-                                qoplash va zararni qoplashdan iborat. Odatda, avtotransport vositalarining
-                                javobgarligi majburiy sug\'urtasi davolanish, transport vositalarini ta\'mirlash va
-                                jabrlanuvchiga etkazilgan zararni qoplash xarajatlarini qoplaydi.') ?>
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="value__accordion-item mb-4 pe-lg-5 ps-lg-5 p-4">
-                        <header class="value__accordion-header d-flex align-items-center justify-content-between">
-                            <h3 class="value__accordion-title fw-bold">
-                                <?= Yii::t('frontend', 'KASKO qanday ishlaydi ?') ?>
-                            </h3>
-                            <div class="value__accordion-arrow ms-3">
-                                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/arrow-up.svg" alt="">
-                            </div>
-                        </header>
-
-                        <div class="value__accordion-content">
-                            <p class="value__accordion-description fw-normal pt-3">
-                                <?= Yii::t('frontend', 'OSAGO (transport vositalari egalarining fuqarolik javobgarligini majburiy sugʻurta
-                                qilish) — koʻpchilik mamlakatlarda fuqarolarning manfaatlarini va mol-mulkini
-                                yoʻl-transport hodisalari oqibatida yuzaga kelishi mumkin boʻlgan yoʻqotishlardan
-                                himoya qilish uchun qonun bilan belgilangan majburiy sugʻurta turi. Avtotransport
-                                vositasining fuqarolik javobgarligini majburiy sug‘urta qilishning asosiy maqsadi
-                                transport vositasining egasi aybdor bo‘lgan yo‘l-transport hodisasi natijasida
-                                uchinchi shaxslarning sog‘lig‘i yoki hayotiga yetkazilgan moddiy zararning o‘rnini
-                                qoplash va zararni qoplashdan iborat. Odatda, avtotransport vositalarining
-                                javobgarligi majburiy sug\'urtasi davolanish, transport vositalarini ta\'mirlash va
-                                jabrlanuvchiga etkazilgan zararni qoplash xarajatlarini qoplaydi.') ?>
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="value__accordion-item mb-4 pe-lg-5 ps-lg-5 p-4">
-                        <header class="value__accordion-header d-flex align-items-center justify-content-between">
-                            <h3 class="value__accordion-title fw-bold">
-                                <?= Yii::t('frontend', 'Mijoz uchun sug‘urta shartnomasini tuzishdan qanday foyda bor?') ?>
-                            </h3>
-                            <div class="value__accordion-arrow ms-3">
-                                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/arrow-up.svg" alt="">
-                            </div>
-                        </header>
-
-                        <div class="value__accordion-content">
-                            <p class="value__accordion-description fw-normal pt-3">
-                                <?= Yii::t('frontend', 'OSAGO (transport vositalari egalarining fuqarolik javobgarligini majburiy sugʻurta
-                                qilish) — koʻpchilik mamlakatlarda fuqarolarning manfaatlarini va mol-mulkini
-                                yoʻl-transport hodisalari oqibatida yuzaga kelishi mumkin boʻlgan yoʻqotishlardan
-                                himoya qilish uchun qonun bilan belgilangan majburiy sugʻurta turi. Avtotransport
-                                vositasining fuqarolik javobgarligini majburiy sug‘urta qilishning asosiy maqsadi
-                                transport vositasining egasi aybdor bo‘lgan yo‘l-transport hodisasi natijasida
-                                uchinchi shaxslarning sog‘lig‘i yoki hayotiga yetkazilgan moddiy zararning o‘rnini
-                                qoplash va zararni qoplashdan iborat. Odatda, avtotransport vositalarining
-                                javobgarligi majburiy sug\'urtasi davolanish, transport vositalarini ta\'mirlash va
-                                jabrlanuvchiga etkazilgan zararni qoplash xarajatlarini qoplaydi.') ?>
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="value__accordion-item mb-4 pe-lg-5 ps-lg-5 p-4">
-                        <header class="value__accordion-header d-flex align-items-center justify-content-between">
-                            <h3 class="value__accordion-title fw-bold">
-                                <?= Yii::t('frontend', '“Sug‘urta summasi” va “sug‘urta qiymati” nima ?') ?>
-                            </h3>
-                            <div class="value__accordion-arrow ms-3">
-                                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/arrow-up.svg" alt="">
-                            </div>
-                        </header>
-
-                        <div class="value__accordion-content">
-                            <p class="value__accordion-description fw-normal pt-3">
-                                <?= Yii::t('frontend', 'OSAGO (transport vositalari egalarining fuqarolik javobgarligini majburiy sugʻurta
-                                qilish) — koʻpchilik mamlakatlarda fuqarolarning manfaatlarini va mol-mulkini
-                                yoʻl-transport hodisalari oqibatida yuzaga kelishi mumkin boʻlgan yoʻqotishlardan
-                                himoya qilish uchun qonun bilan belgilangan majburiy sugʻurta turi. Avtotransport
-                                vositasining fuqarolik javobgarligini majburiy sug‘urta qilishning asosiy maqsadi
-                                transport vositasining egasi aybdor bo‘lgan yo‘l-transport hodisasi natijasida
-                                uchinchi shaxslarning sog‘lig‘i yoki hayotiga yetkazilgan moddiy zararning o‘rnini
-                                qoplash va zararni qoplashdan iborat. Odatda, avtotransport vositalarining
-                                javobgarligi majburiy sug\'urtasi davolanish, transport vositalarini ta\'mirlash va
-                                jabrlanuvchiga etkazilgan zararni qoplash xarajatlarini qoplaydi.') ?>
-                            </p>
-                        </div>
-                    </div>
-
-
-                    <div class="value__accordion-item mb-4 pe-lg-5 ps-lg-5 p-4">
-                        <header class="value__accordion-header d-flex align-items-center justify-content-between">
-                            <h3 class="value__accordion-title fw-bold">
-                                <?= Yii::t('frontend', 'Menga polis kelmadi. Nima qilishim kerak?') ?>
-                            </h3>
-                            <div class="value__accordion-arrow ms-3">
-                                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/arrow-up.svg" alt="">
-                            </div>
-                        </header>
-
-                        <div class="value__accordion-content">
-                            <p class="value__accordion-description fw-normal pt-3">
-                                <?= Yii::t('frontend', 'OSAGO (transport vositalari egalarining fuqarolik javobgarligini majburiy sugʻurta
-                                qilish) — koʻpchilik mamlakatlarda fuqarolarning manfaatlarini va mol-mulkini
-                                yoʻl-transport hodisalari oqibatida yuzaga kelishi mumkin boʻlgan yoʻqotishlardan
-                                himoya qilish uchun qonun bilan belgilangan majburiy sugʻurta turi. Avtotransport
-                                vositasining fuqarolik javobgarligini majburiy sug‘urta qilishning asosiy maqsadi
-                                transport vositasining egasi aybdor bo‘lgan yo‘l-transport hodisasi natijasida
-                                uchinchi shaxslarning sog‘lig‘i yoki hayotiga yetkazilgan moddiy zararning o‘rnini
-                                qoplash va zararni qoplashdan iborat. Odatda, avtotransport vositalarining
-                                javobgarligi majburiy sug\'urtasi davolanish, transport vositalarini ta\'mirlash va
-                                jabrlanuvchiga etkazilgan zararni qoplash xarajatlarini qoplaydi.') ?>
-                            </p>
-                        </div>
-                    </div>
+                    <?= $faqHtml ?? '' ?>
                 </div>
 
                 <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/circle-bottom.svg"

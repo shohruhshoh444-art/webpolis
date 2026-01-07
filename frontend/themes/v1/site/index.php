@@ -21,6 +21,7 @@
 /* @var $product_list_online \backend\models\insurance\InsuranceProduct */
 
 use backend\models\insurance\InsuranceProduct;
+use backend\models\post\PostCategories;
 
 $this->title = $title;
 
@@ -46,6 +47,15 @@ if (!empty($product_list_online)) {
     }
 }
 
+$faqHtml = '';
+$faqCategory = PostCategories::getItemByKey(PostCategories::KEY_FAQ);
+if ($faqCategory) {
+    $faqs = $faqCategory->getActivePosts()->all();
+    foreach ($faqs as $faq) {
+        $faqHtml .= $this->render('@frontend/themes/v1/post/_item_faq', ['model' => $faq]);
+    }
+}
+
 ?>
 
 <?= $this->render('inc/_block_header_intro', [
@@ -62,7 +72,10 @@ if (!empty($product_list_online)) {
     ]) ?>
 <?php endif; ?>
 
-<?= $this->render('inc/_block_about_us') ?>
+<?= $this->render('inc/_block_about_us', [
+    'companies' => $companies,
+    'faqHtml' => $faqHtml,
+]) ?>
 
 <?php if (!empty($videos)): ?>
     <!--SECTION VIDEOS-->
