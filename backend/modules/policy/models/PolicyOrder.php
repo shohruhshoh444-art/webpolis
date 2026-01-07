@@ -353,6 +353,18 @@ class PolicyOrder extends \yii\db\ActiveRecord
         }
 
         // Award coins if order is paid and coins have not been awarded yet
+        $this->checkAndAwardCoins();
+
+        return true;
+    }
+
+    /**
+     * Check and award coins for this order
+     * Can be called manually (e.g. from console command) or automatically (from afterSave)
+     * @return bool true if coins were awarded, false otherwise
+     */
+    public function checkAndAwardCoins()
+    {
         Yii::info('[COIN DEBUG] Starting coin check for order #' . $this->id, 'coin-system');
         Yii::info('[COIN DEBUG] payment_status: ' . $this->payment_status . ', coins_awarded: ' . $this->coins_awarded . ', user_id: ' . $this->user_id, 'coin-system');
 
@@ -374,8 +386,8 @@ class PolicyOrder extends \yii\db\ActiveRecord
                     $productModel->id,
                     $this->company_id,
                     $this->region_id,
-                    $this->policyModel->vehicle_type_id,
-                    $this->policyModel->period_id
+                    $this->policyModel->vehicle_type_id ?? null,
+                    $this->policyModel->period_id ?? null
                 );
 
                 Yii::info('[COIN DEBUG] Coin amount returned: ' . $coinAmount, 'coin-system');
@@ -400,6 +412,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
                         $this->updateAttributes(['coins_awarded']);
 
                         Yii::info('[COIN DEBUG] ✓ Marked order #' . $this->id . ' as coins_awarded', 'coin-system');
+                        return true;
                     } else {
                         Yii::error('[COIN ERROR] ✗ Failed to create transaction! Check AgentCoinTransaction::createEarningTransaction()', 'coin-system');
                     }
@@ -422,6 +435,8 @@ class PolicyOrder extends \yii\db\ActiveRecord
             }
             Yii::info('[COIN DEBUG] Skipping coin award - Reasons: ' . implode(', ', $reasons), 'coin-system');
         }
+
+        return false;
 
         return true;
     }
