@@ -24,6 +24,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
 
 <?php $form = ActiveForm::begin([
     'id' => 'policy-osgo-short-form',
+    'enableClientValidation' => true,
     'options' => [
         'data-pjax' => false,
         'class' => 'v-form',

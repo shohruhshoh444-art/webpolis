@@ -1777,4 +1777,122 @@ if (!function_exists('buildFullName')){
     }
 }
 
+if (!function_exists('check_valid_date')) {
+    /**
+     * Checks if the given date string is valid in DD.MM.YYYY format
+     * Oracle equivalent: check_valid_date
+     *
+     * @param string $date Date string in DD.MM.YYYY format
+     * @return string Returns the date if valid, '0' if invalid
+     */
+    function check_valid_date($date)
+    {
+        try {
+            if (empty($date)) {
+                return '0';
+            }
+
+            // Parse the date in DD.MM.YYYY format
+            $parts = explode('.', $date);
+            if (count($parts) !== 3) {
+                return '0';
+            }
+
+            $day = (int)$parts[0];
+            $month = (int)$parts[1];
+            $year = (int)$parts[2];
+
+            // Validate using checkdate (month, day, year)
+            if (checkdate($month, $day, $year)) {
+                return $date;
+            }
+
+            return '0';
+        } catch (\Exception $e) {
+            return '0';
+        }
+    }
+}
+
+if (!function_exists('check_pinfl')) {
+    /**
+     * Validates PINFL (Personal Identification Number)
+     * Oracle equivalent: check_pinfl (improved version)
+     *
+     * PINFL structure (14 digits):
+     * - Position 1: Century/Gender code (1-2 = 18xx, 3-4 = 19xx, 5-6 = 20xx)
+     * - Positions 2-3: Day of birth
+     * - Positions 4-5: Month of birth
+     * - Positions 6-7: Year of birth (last 2 digits)
+     * - Positions 8-13: Serial number
+     * - Position 14: Check digit
+     *
+     * @param string $pinfl 14-digit PINFL
+     * @return int Returns 1 if valid, 0 if invalid
+     */
+    function check_pinfl($pinfl)
+    {
+        try {
+            $result = 0;
+
+            // Check if PINFL is exactly 14 characters and numeric
+            if (strlen($pinfl) !== 14 || !is_numeric($pinfl)) {
+                return 0;
+            }
+
+            // Get first digit to determine century
+            $firstDigit = (int)substr($pinfl, 0, 1);
+
+            // Check if first digit is valid (1-6)
+            if ($firstDigit < 1 || $firstDigit > 6) {
+                return 0;
+            }
+
+            // Determine century based on first digit
+            $yearPrefix = '20'; // Default for 5, 6
+            if (in_array($firstDigit, [3, 4])) {
+                $yearPrefix = '19';
+            } elseif (in_array($firstDigit, [1, 2])) {
+                $yearPrefix = '18';
+            }
+
+            // Extract date parts
+            $day = substr($pinfl, 1, 2);
+            $month = substr($pinfl, 3, 2);
+            $year = substr($pinfl, 5, 2);
+
+            // Construct full date with correct century prefix
+            $fullDate = $day . '.' . $month . '.' . $yearPrefix . $year;
+
+            // Validate the date
+            if (check_valid_date($fullDate) === '0') {
+                return 0;
+            }
+
+            // Calculate checksum
+            // Weights: [7, 3, 1, 7, 3, 1, 7, 3, 1, 7, 3, 1, 7]
+            $weights = [7, 3, 1, 7, 3, 1, 7, 3, 1, 7, 3, 1, 7];
+            $sum = 0;
+
+            for ($i = 0; $i < 13; $i++) {
+                $digit = (int)substr($pinfl, $i, 1);
+                $sum += $digit * $weights[$i];
+            }
+
+            // Oracle formula: mod((sum/10), 1) * 10 = check_digit
+            // This is equivalent to: sum % 10
+            $checkDigit = (int)substr($pinfl, 13, 1);
+            $calculatedCheck = $sum % 10;
+
+            if ($calculatedCheck === $checkDigit) {
+                $result = 1;
+            }
+
+            return $result;
+        } catch (\Exception $e) {
+            return 0;
+        }
+    }
+}
+
 

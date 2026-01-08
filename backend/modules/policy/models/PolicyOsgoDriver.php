@@ -3,6 +3,7 @@
 namespace backend\modules\policy\models;
 
 use common\models\User;
+use common\validators\PinflValidator;
 use Yii;
 use yii\helpers\Html;
 
@@ -113,6 +114,11 @@ class PolicyOsgoDriver extends \yii\db\ActiveRecord
                         let driver_id = (attr_id_ar[1]) ? attr_id_ar[1] : null;
                         return ($('#policyosgodriver-'+driver_id+'-resident_id').val() == {$resident_id_uz});
                     }"
+            ],
+            [
+                ['pinfl', ],
+                PinflValidator::class,
+                'on' => [self::SCENARIO_SITE_STEP_SHORT_FORM],
             ],
             [['first_name', 'last_name', 'middle_name'], 'required', 'message' => Yii::t('policy','Необходимо заполнить'), 'on' => self::SCENARIO_SITE_STEP_FORM],
 

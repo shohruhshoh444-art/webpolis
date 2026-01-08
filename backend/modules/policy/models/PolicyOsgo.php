@@ -24,6 +24,7 @@ use yii\helpers\ArrayHelper;
 use yii\helpers\Url;
 use yii\web\BadRequestHttpException;
 use yii\web\NotFoundHttpException;
+use common\validators\PinflValidator;
 
 /**
  * This is the model class for table "{{%policy_osgo}}".
@@ -453,6 +454,29 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 },
                 'whenClient' => "function (attribute, value) {
                         return ($('#owner_fy').val() == 0);
+                    }"
+            ],
+            // PINFL validation
+            [
+                ['owner_pinfl', ],
+                PinflValidator::class,
+                'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_API, self::SCENARIO_SITE_POLICY_MANUAL, self::SCENARIO_SITE_STEP_SHORT_FORM, ],
+                'when' => function ($model) {
+                    return $model->owner_fy != self::LEGAL_TYPE_YUR;
+                },
+                'whenClient' => "function (attribute, value) {
+                        return ($('#owner_fy').val() == 0);
+                    }"
+            ],
+            [
+                ['app_pinfl',],
+                PinflValidator::class,
+                'on' => [self::SCENARIO_SITE_API, self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_API, self::SCENARIO_SITE_POLICY_MANUAL, self::SCENARIO_SITE_STEP_SHORT_FORM, ],
+                'when' => function ($model) {
+                    return !$model->owner_is_applicant;
+                },
+                'whenClient' => "function (attribute, value) {
+                        return !($('#policyosgo-owner_is_applicant').is(':checked'));
                     }"
             ],
             [
@@ -3980,6 +4004,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                             $session->open();
                         $session->addFlash('error', _generate_error($this->errors));
                     }
+                    return false;
                 }
                 $this->policyOrder->total_amount = $this->amount_uzs;
                 if (!$this->policyOrder->save(false)) {
