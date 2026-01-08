@@ -49,45 +49,34 @@ use backend\models\post\PostCategories;
 
         <div class="marquee">
             <div class="marquee-track">
-                <!-- 1-5: asl rasmlar -->
-                <article class="card__article">
-                    <div class="card__image">
-                        <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/neo-insurance.svg" alt="neo"
-                             class="card__img">
-                    </div>
-                </article>
-                <article class="card__article">
-                    <div class="card__image">
-                        <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/may-insurance.svg" alt="may"
-                             class="card__img">
-                    </div>
-                </article>
-                <article class="card__article">
-                    <div class="card__image">
-                        <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/inson-insurance.svg" alt="inson"
-                             class="card__img">
-                    </div>
-                </article>
+                <?php
+                $activeCompanies = \backend\modules\policy\models\Company::find()
+                    ->where(['status' => \backend\modules\policy\models\Company::STATUS_ACTIVE])
+                    ->andWhere(['!=', 'logo', ''])
+                    ->andWhere(['IS NOT', 'logo', null])
+                    ->orderBy(['weight' => SORT_ASC])
+                    ->all();
 
-                <!-- 6-10: nusxa uchun, cheksiz aylanish -->
-                <article class="card__article">
-                    <div class="card__image">
-                        <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/neo-insurance.svg" alt="neo"
-                             class="card__img">
-                    </div>
-                </article>
-                <article class="card__article">
-                    <div class="card__image">
-                        <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/may-insurance.svg" alt="may"
-                             class="card__img">
-                    </div>
-                </article>
-                <article class="card__article">
-                    <div class="card__image">
-                        <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/inson-insurance.svg" alt="inson"
-                             class="card__img">
-                    </div>
-                </article>
+                foreach ($activeCompanies as $company): ?>
+                    <article class="card__article">
+                        <div class="card__image">
+                            <img src="<?= Yii::getAlias('@web') . $company->logo ?>"
+                                 alt="<?= htmlspecialchars($company->name) ?>"
+                                 class="card__img">
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+
+                <?php
+                foreach ($activeCompanies as $company): ?>
+                    <article class="card__article">
+                        <div class="card__image">
+                            <img src="<?= Yii::getAlias('@web') . $company->logo ?>"
+                                 alt="<?= htmlspecialchars($company->name) ?>"
+                                 class="card__img">
+                        </div>
+                    </article>
+                <?php endforeach; ?>
             </div>
         </div>
     </section>
