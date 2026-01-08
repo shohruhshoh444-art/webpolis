@@ -132,6 +132,15 @@ return [
                     'class' => 'yii\log\FileTarget',
                     'levels' => ['error', 'warning'],
                 ],
+                // Coin system logs (predictions and awards)
+                [
+                    'class' => 'yii\log\FileTarget',
+                    'levels' => ['info', 'warning', 'error'],
+                    'categories' => ['coin-system'],
+                    'logFile' => '@runtime/logs/coin-system.log',
+                    'maxFileSize' => 1024 * 10, // 10MB
+                    'maxLogFiles' => 5,
+                ],
             ],
         ],
         'languagepicker' => [

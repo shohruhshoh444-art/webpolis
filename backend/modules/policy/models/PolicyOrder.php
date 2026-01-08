@@ -316,6 +316,11 @@ class PolicyOrder extends \yii\db\ActiveRecord
     {
         parent::afterSave($insert, $changedAttributes);
 
+        // Log predicted coins when order is created
+        if ($insert) {
+            $this->logPredictedCoins();
+        }
+
         // Handle payment status changes
         if (array_key_exists('payment_status', $changedAttributes) && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID)) {
             $this->policyModel->confirmPayment();
@@ -348,6 +353,18 @@ class PolicyOrder extends \yii\db\ActiveRecord
         }
 
         // Award coins if order is paid and coins have not been awarded yet
+        $this->checkAndAwardCoins();
+
+        return true;
+    }
+
+    /**
+     * Check and award coins for this order
+     * Can be called manually (e.g. from console command) or automatically (from afterSave)
+     * @return bool true if coins were awarded, false otherwise
+     */
+    public function checkAndAwardCoins()
+    {
         Yii::info('[COIN DEBUG] Starting coin check for order #' . $this->id, 'coin-system');
         Yii::info('[COIN DEBUG] payment_status: ' . $this->payment_status . ', coins_awarded: ' . $this->coins_awarded . ', user_id: ' . $this->user_id, 'coin-system');
 
@@ -368,7 +385,9 @@ class PolicyOrder extends \yii\db\ActiveRecord
                 $coinAmount = ProductCoinConfig::getCoinAmount(
                     $productModel->id,
                     $this->company_id,
-                    $this->region_id
+                    $this->region_id,
+                    $this->policyModel->vehicle_type_id ?? null,
+                    $this->policyModel->period_id ?? null
                 );
 
                 Yii::info('[COIN DEBUG] Coin amount returned: ' . $coinAmount, 'coin-system');
@@ -393,6 +412,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
                         $this->updateAttributes(['coins_awarded']);
 
                         Yii::info('[COIN DEBUG] ✓ Marked order #' . $this->id . ' as coins_awarded', 'coin-system');
+                        return true;
                     } else {
                         Yii::error('[COIN ERROR] ✗ Failed to create transaction! Check AgentCoinTransaction::createEarningTransaction()', 'coin-system');
                     }
@@ -416,7 +436,57 @@ class PolicyOrder extends \yii\db\ActiveRecord
             Yii::info('[COIN DEBUG] Skipping coin award - Reasons: ' . implode(', ', $reasons), 'coin-system');
         }
 
+        return false;
+
         return true;
+    }
+
+    /**
+     * Log predicted coin earnings for this order
+     * This runs when order is created, before payment
+     */
+    private function logPredictedCoins()
+    {
+        if (!$this->user_id) {
+            Yii::info('[COIN PREDICTION] No user_id set for order #' . $this->id, 'coin-system');
+            return;
+        }
+
+        $product_name = mb_strtolower($this->getProductName());
+        Yii::info('[COIN PREDICTION] Order #' . $this->id . ' created - predicting coin earnings. Product: ' . $product_name . ', User ID: ' . $this->user_id, 'coin-system');
+
+        $productModel = InsuranceProduct::find()->where(['slug' => $product_name])->one();
+
+        if (!$productModel) {
+            Yii::info('[COIN PREDICTION] Product not found for slug: ' . $product_name, 'coin-system');
+            return;
+        }
+
+        Yii::info('[COIN PREDICTION] Product found - ID: ' . $productModel->id . ', Title: ' . $productModel->title, 'coin-system');
+
+        // Get vehicle_type_id and period_id from policy model if available
+        $vehicleTypeId = null;
+        $periodId = null;
+        if ($this->policyModel) {
+            $vehicleTypeId = $this->policyModel->vehicle_type_id ?? null;
+            $periodId = $this->policyModel->period_id ?? null;
+        }
+
+        $coinAmount = ProductCoinConfig::getCoinAmount(
+            $productModel->id,
+            $this->company_id,
+            $this->region_id,
+            $vehicleTypeId,
+            $periodId
+        );
+
+        if ($coinAmount > 0) {
+            Yii::info('[COIN PREDICTION] ✓ Order #' . $this->id . ' WILL award ' . $coinAmount . ' coins once paid', 'coin-system');
+            Yii::info('[COIN PREDICTION] Config match - product_id: ' . $productModel->id . ', company_id: ' . ($this->company_id ?? 'null') . ', region_id: ' . ($this->region_id ?? 'null') . ', vehicle_type_id: ' . ($vehicleTypeId ?? 'null') . ', period_id: ' . ($periodId ?? 'null'), 'coin-system');
+        } else {
+            Yii::info('[COIN PREDICTION] ✗ Order #' . $this->id . ' will NOT award coins (amount = 0 or no config found)', 'coin-system');
+            Yii::info('[COIN PREDICTION] Searched for - product_id: ' . $productModel->id . ', company_id: ' . ($this->company_id ?? 'null') . ', region_id: ' . ($this->region_id ?? 'null') . ', vehicle_type_id: ' . ($vehicleTypeId ?? 'null') . ', period_id: ' . ($periodId ?? 'null'), 'coin-system');
+        }
     }
 
     /**
