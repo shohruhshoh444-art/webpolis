@@ -311,13 +311,13 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
 
                             <div id="drivers-info" class="row mb-3">
                             <?php DynamicFormWidget::begin([
-                                'widgetContainer' => 'dynamicform_wrapper_driver_short',
-                                'widgetBody' => '.container-items-driver-short',
-                                'widgetItem' => '.item-driver-short',
+                                'widgetContainer' => 'dynamicform_wrapper_driver',
+                                'widgetBody' => '.container-items-driver',
+                                'widgetItem' => '.item-driver',
                                 'limit' => PolicyOsgo::MAX_DRIVER_LIMIT,
                                 'min' => 1,
-                                'insertButton' => '.add-item-driver-short',
-                                'deleteButton' => '.remove-item-driver-short',
+                                'insertButton' => '.add-item-driver',
+                                'deleteButton' => '.remove-item-driver',
                                 'model' => $modelDrivers[0],
                                 'formId' => 'policy-osgo-form',
                                 'formFields' => [
@@ -329,16 +329,16 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                 ],
                             ]); ?>
 
-                            <div class="container-items-driver-short">
+                            <div class="container-items-driver">
                                 <?php foreach ($modelDrivers as $i => $modelItem): ?>
-                                    <div class="item-driver-short panel panel-default bg-white rounded-4 py-4 px-3 my-3" data-index="<?= $i ?>">
+                                    <div class="item-driver panel panel-default bg-white rounded-4 py-4 px-3 my-3" data-index="<?= $i ?>">
                                         <div class="panel-heading position-relative my-2">
                                             <h5 class="panel-title pull-left contact-us-page__label text-bold">
                                                 <?= Yii::t('policy', 'Водитель: <span class="index">{0}</span>', [$i + 1]) ?>
                                             </h5>
                                             <div class="pull-right page-footer-button">
                                                 <button type="button"
-                                                        class="remove-item-driver-short btn btn-danger border-0 text-white btn-xs d-flex align-items-center justify-content-center"
+                                                        class="remove-item-driver btn btn-danger border-0 text-white btn-xs d-flex align-items-center justify-content-center"
                                                         title="<?= Yii::t('policy', 'Delete') ?>">
                                                     <i class='bx bx-minus bx-sm'></i>
                                                 </button>
@@ -411,7 +411,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
 
                             <div class="pull-right- page-footer-button mb-3">
                                 <button type="button"
-                                        class="add-item-driver-short btn text-white py-2 px-3"
+                                        class="add-item-driver btn text-white py-2 px-3"
                                         style="background-color: rgba(182, 55, 52, 1); border-color: rgba(182, 55, 52, 1)">
                                     <?= Yii::t('policy', 'Добавить водителя') ?>
                                 </button>
@@ -576,7 +576,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
 $jsShortForm = <<<JS
 $(function() {
     // Toggle applicant section based on checkbox
-    $('.on-change-insurer-short').on('change', function() {
+    $('.on-change-insurer').on('change', function() {
         if ($(this).is(':checked')) {
             $('#applicant-info').addClass('d-none');
         } else {
