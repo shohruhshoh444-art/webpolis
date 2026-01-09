@@ -258,7 +258,7 @@ input[readonly] {
     }
 }
 
-#drivers-info .dynamicform_wrapper_driver_short {
+#drivers-info .dynamicform_wrapper_driver {
     padding-left: 0 !important;
     padding-right: 0 !important;
 }
