@@ -2562,6 +2562,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
         if (!empty($data)) {
+            $requestData = $data;
+            $requestUrl = $handBookService->baseUrl . $handBookService->method;
             $handBookService->setParams($data);
             $data = $handBookService->sendRequestIns();
             if (!empty($data['result']) && !empty($data['result_message']) && ($data['result_message'] == 'Authorization incorrect')) {
@@ -2647,7 +2649,9 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $title = $data['error_text'];
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik error_message bor');
                 $this->_tmp_message = $title;
-                //                    _send_error($titleLog, json_encode($data,JSON_UNESCAPED_UNICODE));
+
+                Provider::sendCompanyTelegramError($this->company_id, $requestUrl, $requestData, $data);
+
                 $session = Yii::$app->session;
                 if (!$session->isActive)
                     $session->open();
@@ -2740,7 +2744,9 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $handBookService->setMethod(HandBookIns::METHOD_OSGO_NEO_POST_CREATE_ANKETA);
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
         $handBookService->setTimeout(HandBookIns::HTTP_CLIENT_TIMEOUT_MAX);
+        $requestUrl = $handBookService->baseUrl.HandBookIns::METHOD_OSGO_NEO_POST_CREATE_ANKETA;
         if (!empty($data)) {
+            $requestData = $data;
             $handBookService->setParams($data);
             $data = $handBookService->sendRequestIns();
             if (empty($data['result']) && empty($data['response'])) {
@@ -2753,10 +2759,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $this->ins_anketa_id = $response['order_id'] ?: null;
                 $this->ins_policy_id = $response['contract_id'] ?: null;
                 $this->uuid_fond = !empty($response['uuid']) ? $response['uuid'] : null;
-//                $this->pay_link_payme = $response['payme_url'] ?: null;
-//                $this->pay_link_click = $response['url'] ?: null;
-//                $this->pay_link_uzum = $response['pay_link_uzum'] ?: null;
-//                $this->pay_link_paynet = $response['pay_link_paynet'] ?: null;
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                     if (LOG_DEBUG_SITE) {
@@ -2808,7 +2810,9 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $title = $data['message'];
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik error_message bor');
                 $this->_tmp_message = $title;
-                //                    _send_error($titleLog, json_encode($data,JSON_UNESCAPED_UNICODE));
+
+                Provider::sendCompanyTelegramError(Company::COMPANY_NEO, $requestUrl, $requestData, $data);
+
                 $session = Yii::$app->session;
                 if (!$session->isActive)
                     $session->open();
@@ -3000,21 +3004,18 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
         $handBookService->setTimeout(HandBookIns::HTTP_CLIENT_TIMEOUT_MAX);
         if (!empty($data)) {
+            $requestData = $data;
             $handBookService->setParams($data);
-            $data = $handBookService->sendRequestIns();
-            if (empty($data['contract_id']) && empty($data['UUID'])) {
-                $data = $handBookService->sendRequestIns();
+            $dataResponse = $handBookService->sendRequestIns();
+            if (empty($dataResponse['contract_id']) && empty($dataResponse['UUID'])) {
+                $dataResponse = $handBookService->sendRequestIns();
             }
-            if (!empty($data['contract_id']) && !empty($data['UUID'])) {
-                $response = $data;
-                $this->ins_log = json_encode($data);
-                $this->amount_uzs = $data['amount'] ?: $this->amount_uzs;
+            if (!empty($dataResponse['contract_id']) && !empty($dataResponse['UUID'])) {
+                $response = $dataResponse;
+                $this->ins_log = json_encode($dataResponse);
+                $this->amount_uzs = $dataResponse['amount'] ?: $this->amount_uzs;
                 $this->ins_anketa_id = $response['contract_id'] ?: null;
                 $this->uuid_fond = $response['UUID'] ?: null;
-//                $this->pay_link_payme = !empty($response['payme_url']) ? $response['payme_url'] : null;
-//                $this->pay_link_click = !empty($response['url']) ? $response['url'] : null;
-//                $this->pay_link_uzum = !empty($response['pay_link_uzum']) ? $response['pay_link_uzum'] : null;
-//                $this->pay_link_paynet = !empty($response['pay_link_paynet']) ? $response['pay_link_paynet'] : null;
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                     if (LOG_DEBUG_SITE) {
@@ -3030,8 +3031,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     _send_error($title,json_encode(['error' => $this->policyOrder->errors],JSON_UNESCAPED_UNICODE));
                 }
                 return true;
-            } elseif (!empty($data['contract_id'])) {
-                $this->ins_log = json_encode($data);
+            } elseif (!empty($dataResponse['contract_id'])) {
+                $this->ins_log = json_encode($dataResponse);
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                     if (LOG_DEBUG_SITE) {
@@ -3044,15 +3045,16 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik uuid bosh qaytdi');
                 $this->_tmp_message = $title;
-                _send_error($titleLog, json_encode($data, JSON_UNESCAPED_UNICODE));
+                _send_error($titleLog, json_encode($dataResponse, JSON_UNESCAPED_UNICODE));
+
                 $session = Yii::$app->session;
                 if (!$session->isActive)
                     $session->open();
                 $session->addFlash('error', $title);
                 //                    throw new BadRequestHttpException($title);
 
-            } elseif (!empty($data['result']) && !empty($data['result_message'])) {
-                $this->ins_log = json_encode($data);
+            } elseif (!empty($dataResponse['result']) && !empty($dataResponse['result_message'])) {
+                $this->ins_log = json_encode($dataResponse);
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                     if (LOG_DEBUG_SITE) {
@@ -3062,16 +3064,19 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                         $session->addFlash('error', _generate_error($this->errors));
                     }
                 }
-                $title = $data['result_message'];
+                $title = $dataResponse['result_message'];
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik error_message bor');
                 $this->_tmp_message = $title;
-                //                    _send_error($titleLog, json_encode($data,JSON_UNESCAPED_UNICODE));
+
+                $requestUrl = $handBookService->baseUrl . $handBookService->method;
+                Provider::sendCompanyTelegramError(Company::COMPANY_MY, $requestUrl, $requestData, $dataResponse);
+
                 $session = Yii::$app->session;
                 if (!$session->isActive)
                     $session->open();
                 $session->addFlash('error', $title);
-            } elseif (!empty($data['error']) && !empty($data['error_message'])) {
-                $this->ins_log = json_encode($data);
+            } elseif (!empty($dataResponse['error']) && !empty($dataResponse['error_message'])) {
+                $this->ins_log = json_encode($dataResponse);
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                     if (LOG_DEBUG_SITE) {
@@ -3081,10 +3086,13 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                         $session->addFlash('error', _generate_error($this->errors));
                     }
                 }
-                $title = $data['error_message'];
+                $title = $dataResponse['error_message'];
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik error_message bor');
                 $this->_tmp_message = $title;
-                //                    _send_error($titleLog, json_encode($data,JSON_UNESCAPED_UNICODE));
+
+                $requestUrl = $handBookService->baseUrl . $handBookService->method;
+                Provider::sendCompanyTelegramError(Company::COMPANY_MY, $requestUrl, $requestData, $dataResponse);
+
                 $session = Yii::$app->session;
                 if (!$session->isActive)
                     $session->open();
@@ -3093,18 +3101,21 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
                 $this->_tmp_message = $title;
-                _send_error($titleLog, json_encode($data, JSON_UNESCAPED_UNICODE));
+                _send_error($titleLog, json_encode($dataResponse, JSON_UNESCAPED_UNICODE));
+
+                $requestUrl = $handBookService->baseUrl . $handBookService->method;
+                Provider::sendCompanyTelegramError(Company::COMPANY_MY, $requestUrl, $requestData, $dataResponse);
 
                 $session = Yii::$app->session;
                 if (!$session->isActive)
                     $session->open();
 
-                if (!empty($data['message']) && !empty($data['error'])) {
-                    $session->addFlash('error', $data['message']);
+                if (!empty($dataResponse['message']) && !empty($dataResponse['error'])) {
+                    $session->addFlash('error', $dataResponse['message']);
                 } else {
                     $session->addFlash('error', $title);
                 }
-                $this->ins_log = json_encode($data);
+                $this->ins_log = json_encode($dataResponse);
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                     if (LOG_DEBUG_SITE) {
@@ -3965,13 +3976,13 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         if (!empty($data)) {
 //            dd($handBookService);
             $handBookService->setParams($data);
-            $data = $handBookService->sendRequestIns();
-            if (empty($data['data']['contract_id'])) {
-                $data = $handBookService->sendRequestIns();
+            $dataResponse = $handBookService->sendRequestIns();
+            if (empty($dataResponse['data']['contract_id'])) {
+                $dataResponse = $handBookService->sendRequestIns();
             }
-            if (!empty($data['data']['contract_id']) && !empty($data['data']['policy_id'])) {
-                $response = $data['data'];
-                $this->ins_log = json_encode($data);
+            if (!empty($dataResponse['data']['contract_id']) && !empty($dataResponse['data']['policy_id'])) {
+                $response = $dataResponse['data'];
+                $this->ins_log = json_encode($dataResponse);
                 $this->ins_anketa_id = $response['policy_id'] ?: null;
                 $this->ins_policy_id = $response['policy_id'] ?: null;
 
@@ -3982,19 +3993,19 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     $handBookService->setParams($params);
                     $method = HandBookIns::METHOD_POST_OSGO_EAI_GET_INVOICE_LINK.'/'.$this->ins_policy_id.'/payments';
                     $handBookService->setMethod($method);
-                    $dataMc1 = $handBookService->sendRequestIns();
+                    $dataResponseMc1 = $handBookService->sendRequestIns();
 
                     $params = [
                         'gateway' => PaymentTransaction::PAYMENT_TYPE_CLICK,
                     ];
                     $handBookService->setParams($params);
-                    $dataMc2 = $handBookService->sendRequestIns();
+                    $dataResponseMc2 = $handBookService->sendRequestIns();
 
-                    if (!empty($dataMc1['data']['amount']['amount'])) {
-                        $this->amount_uzs = $dataMc1['data']['amount']['amount'] ?: $this->amount_uzs;
+                    if (!empty($dataResponseMc1['data']['amount']['amount'])) {
+                        $this->amount_uzs = $dataResponseMc1['data']['amount']['amount'] ?: $this->amount_uzs;
                     }
-                    if (!empty($dataMc2['data']['amount']['amount'])) {
-                        $this->amount_uzs = $dataMc2['data']['amount']['amount'] ?: $this->amount_uzs;
+                    if (!empty($dataResponseMc2['data']['amount']['amount'])) {
+                        $this->amount_uzs = $dataResponseMc2['data']['amount']['amount'] ?: $this->amount_uzs;
                     }
                 }
                 if (!$this->save(false)) {
@@ -4013,8 +4024,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     _send_error($title,json_encode(['error' => $this->policyOrder->errors],JSON_UNESCAPED_UNICODE));
                 }
                 return true;
-            } elseif (!empty($data['data']['contract_id'])) {
-                $this->ins_log = json_encode($data);
+            } elseif (!empty($dataResponse['data']['contract_id'])) {
+                $this->ins_log = json_encode($dataResponse);
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                     if (LOG_DEBUG_SITE) {
@@ -4027,15 +4038,15 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik uuid bosh qaytdi');
                 $this->_tmp_message = $title;
-                _send_error($titleLog, json_encode($data, JSON_UNESCAPED_UNICODE));
+                _send_error($titleLog, json_encode($dataResponse, JSON_UNESCAPED_UNICODE));
                 $session = Yii::$app->session;
                 if (!$session->isActive)
                     $session->open();
                 $session->addFlash('error', $title);
                 //                    throw new BadRequestHttpException($title);
 
-            } elseif (empty($data['success']) && !empty($data['message'])) {
-                $this->ins_log = json_encode($data);
+            } elseif (empty($dataResponse['success']) && !empty($dataResponse['message'])) {
+                $this->ins_log = json_encode($dataResponse);
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                     if (LOG_DEBUG_SITE) {
@@ -4045,17 +4056,20 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                         $session->addFlash('error', _generate_error($this->errors));
                     }
                 }
-                $title = $data['message'];
-                $title .= !empty($data['status']['errors'][0]) ? '<br>' . $data['status']['errors'][0] : '';
+                $title = $dataResponse['message'];
+                $title .= !empty($dataResponse['status']['errors'][0]) ? '<br>' . $dataResponse['status']['errors'][0] : '';
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik error_message bor');
                 $this->_tmp_message = $title;
-                //                    _send_error($titleLog, json_encode($data,JSON_UNESCAPED_UNICODE));
+
+                $requestUrl = $handBookService->baseUrl.HandBookIns::METHOD_OSGO_EAI_POST_CREATE_ANKETA;
+                Provider::sendCompanyTelegramError(Company::COMPANY_EUROASIA, $requestUrl, $data, $dataResponse);
+
                 $session = Yii::$app->session;
                 if (!$session->isActive)
                     $session->open();
                 $session->addFlash('error', $title);
-                if (!empty($data['error'])) {
-                    $session->addFlash('error', $data['error']);
+                if (!empty($dataResponse['error'])) {
+                    $session->addFlash('error', $dataResponse['error']);
                 }
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
@@ -4067,12 +4081,12 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 if (!$session->isActive)
                     $session->open();
 
-                if (!empty($data['message']) && empty($data['success'])) {
-                    $session->addFlash('error', $data['message']);
+                if (!empty($dataResponse['message']) && empty($dataResponse['success'])) {
+                    $session->addFlash('error', $dataResponse['message']);
                 } else {
                     $session->addFlash('error', $title);
                 }
-                $this->ins_log = json_encode($data);
+                $this->ins_log = json_encode($dataResponse);
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                     if (LOG_DEBUG_SITE) {

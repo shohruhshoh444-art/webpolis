@@ -2505,4 +2505,62 @@ class Provider
         return $result;
     }
 
+    /**
+     * Kompaniyaga tegishli Telegram guruhga xatolik xabarini yuborish
+     * @param int $companyId Kompaniya ID si
+     * @param string $requestUrl So'rov yuborilgan URL
+     * @param array $requestData So'rov ma'lumotlari
+     * @param array $responseData Javob ma'lumotlari
+     * @return bool
+     */
+    public static function sendCompanyTelegramError($companyId, $requestUrl, $requestData, $responseData)
+    {
+        $chatId = null;
+        $markUser = '';
+
+        switch ($companyId) {
+            case Company::COMPANY_KS:
+                $chatId = Company::COMPANY_KS_CHAT_ID;
+                $markUser = Company::COMPANY_KS_CHAT_MARK_USER;
+                break;
+            case Company::COMPANY_NEO:
+                $chatId = Company::COMPANY_NEO_CHAT_ID;
+                $markUser = Company::COMPANY_NEO_CHAT_MARK_USER;
+                break;
+            case Company::COMPANY_MY:
+                $chatId = Company::COMPANY_MY_CHAT_ID;
+                $markUser = Company::COMPANY_MY_CHAT_MARK_USER;
+                break;
+            case Company::COMPANY_EUROASIA:
+                $chatId = Company::COMPANY_EUROASIA_CHAT_ID;
+                $markUser = Company::COMPANY_EUROASIA_CHAT_MARK_USER;
+                break;
+            case Company::COMPANY_GROSS:
+                $chatId = Company::COMPANY_GROSS_CHAT_ID;
+                $markUser = Company::COMPANY_GROSS_CHAT_MARK_USER;
+                break;
+            default:
+                return false;
+        }
+
+        if (empty($chatId)) {
+            return false;
+        }
+
+        $appName = \Yii::$app->name;
+        $message = "<b>$appName:</b>\n\n";
+        $message .= "<b>🔗 URL:</b>\n<code>{$requestUrl}</code>\n\n";
+        $message .= "<b>📤 REQUEST:</b>\n<code>" . json_encode($requestData, JSON_UNESCAPED_UNICODE) . "</code>\n\n";
+        $message .= "<b>📥 RESPONSE:</b>\n<code>" . json_encode($responseData, JSON_UNESCAPED_UNICODE) . "</code>\n\n";
+        $message .= $markUser;
+
+        sendTelegramData('sendMessage', [
+            'chat_id' => $chatId,
+            'text' => $message,
+            'parse_mode' => 'HTML'
+        ]);
+
+        return true;
+    }
+
 }
