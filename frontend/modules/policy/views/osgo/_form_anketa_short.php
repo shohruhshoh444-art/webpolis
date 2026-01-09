@@ -333,7 +333,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                 <?php foreach ($modelDrivers as $i => $modelItem): ?>
                                     <div class="item-driver panel panel-default bg-white rounded-4 py-4 px-3 my-3" data-index="<?= $i ?>">
                                         <div class="panel-heading position-relative my-2">
-                                            <h5 class="panel-title pull-left contact-us-page__label text-bold">
+                                            <h5 class="panel-title pull-left panel-title-driver contact-us-page__label text-bold">
                                                 <?= Yii::t('policy', 'Водитель: <span class="index">{0}</span>', [$i + 1]) ?>
                                             </h5>
                                             <div class="pull-right page-footer-button">
@@ -465,6 +465,12 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
             </div>
 
             <input type="hidden" id="url_post_price_calc" value="<?= Url::to(['osgo/calculate-price']) ?>">
+            <input type="hidden" id="url_post_tech_pass_data" value="<?= Url::to(['osgo/get-tech-pass-data']) ?>">
+            <input type="hidden" id="url_post_pass_birthday" value="<?= Url::to(['osgo/get-pass-birthday-data']) ?>">
+            <input type="hidden" id="url_post_pass_pinfl" value="<?= Url::to(['osgo/get-pass-pinfl-data']) ?>">
+            <input type="hidden" id="label_driver" value="<?= ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED) ? Yii::t('policy', 'Водитель') : Yii::t('policy', 'Родственник'); ?>">
+            <input type="hidden" id="label_add_driver_0" value="<?= Yii::t('policy', 'Добавить родственник'); ?>">
+            <input type="hidden" id="label_add_driver_1" value="<?= Yii::t('policy', 'Добавить водитель'); ?>">
             <?php ActiveForm::end(); ?>
         </div>
 

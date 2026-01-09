@@ -216,11 +216,14 @@ $(function () {
 
             $('#policyosgodriver-' + index + '-driver_limit').val(driver_limit_id_cur).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
             $('#policyosgodriver-' + index + '-owner_fy_driver').val(owner_fy_cur).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
-            if ($('#policyosgodriver-' + index + '-birthday').val().length < 1) {
+
+            // birthday qiymatini oldindan tekshirish
+            if (!$('#policyosgodriver-' + index + '-birthday').val()) {
                 $('#policyosgodriver-' + index + '-birthday').removeAttr('readonly');
                 $('#policyosgodriver-' + index + '-pass_sery').removeAttr('readonly');
                 $('#policyosgodriver-' + index + '-pass_num').removeAttr('readonly');
             }
+
             $('#policyosgodriver-' + index + '-relationship_id').attr('readonly', false).parent('div').removeClass('has-error').find('.help-block').html('');
         });
 
