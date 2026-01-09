@@ -319,7 +319,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                 'insertButton' => '.add-item-driver-short',
                                 'deleteButton' => '.remove-item-driver-short',
                                 'model' => $modelDrivers[0],
-                                'formId' => 'policy-osgo-short-form',
+                                'formId' => 'policy-osgo-form',
                                 'formFields' => [
                                     'pinfl',
                                     'pass_sery',
