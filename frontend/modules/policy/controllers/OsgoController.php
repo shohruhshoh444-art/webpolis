@@ -107,6 +107,7 @@ class OsgoController extends Controller
         if ($modelOsgo->load(Yii::$app->request->post()) && Yii::$app->request->isAjax && $modelOsgo->validate()) {
             $session_osgo_calc = [
                 'vehicle_gov_number' => !empty($modelOsgo->vehicle_gov_number) ? $modelOsgo->vehicle_gov_number : null,
+                'vehicle_type_id' => !empty($modelOsgo->vehicle_type_id) ? $modelOsgo->vehicle_type_id : PolicyOsgo::DEFAULT_VEHICLE_TYPE,
                 'tech_pass_series' => !empty($modelOsgo->tech_pass_series) ? $modelOsgo->tech_pass_series : null,
                 'tech_pass_number' => !empty($modelOsgo->tech_pass_number) ? $modelOsgo->tech_pass_number : null,
                 'driver_limit_id' => !is_null($modelOsgo->driver_limit_id) ? $modelOsgo->driver_limit_id : PolicyOsgo::DEFAULT_DRIVER_LIMIT,
@@ -778,9 +779,11 @@ class OsgoController extends Controller
         $out = [];
         $model = new PolicyOsgo();
         $model->_loadDefaultValues();
+        Yii::warning($model->attributes);
+        Yii::warning(Yii::$app->request->post());
         if ($model->load(Yii::$app->request->post())) {
             Yii::warning($model->attributes);
-            $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM,'driver_limit' => $model->driver_limit_id]);
+            $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_SHORT_FORM,'driver_limit' => $model->driver_limit_id]);
 
             $modelDrivers = Model::createMultiple(PolicyOsgoDriver::classname());
             Model::loadMultiple($modelDrivers, Yii::$app->request->post());

@@ -144,6 +144,23 @@ $isShow = !empty($result['osgo']['prem']);
                         </div>
                     </div>
 
+                    <!-- Vehicle type Dropdown -->
+                    <div class="input-wrapper kalkulator-dropown d-flex align-items-center align-items-md-start flex-column">
+                        <div class="custom-select-wrapper px-0">
+                            <?php $label = $model->getAttributeLabel('vehicle_type_id'); ?>
+                            <?= $form->field($model, 'vehicle_type_id', ['options' => ['class' => 'form-group']])
+                                    ->dropDownList(
+                                            $model->getVehicleTypesList(),
+                                            [
+                                                    'class' => 'form-control get-calc-ajax custom-dropdown-select on-change-vehicle',
+                                                    'prompt' => Yii::t('policy', '{label}ни танланг', ['label' => $label]),
+                                            ]
+                                    )
+                                    ->label($label, ['class' => 'form-label fw-medium ms-1']) ?>
+
+                        </div>
+                    </div>
+
                     </div>
                 </div>
 

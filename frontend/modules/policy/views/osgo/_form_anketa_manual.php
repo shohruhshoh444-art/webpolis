@@ -126,10 +126,6 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                         ]
                                                     )
                                                     ->label($label, ['class' => 'control-label my-2']) ?>
-
-                                            <?php
-                                            echo Html::hiddenInput('PolicyOsgo[vehicle_type_id]', $model->vehicle_type_id, ['id' => 'vehicle_type_id']);
-                                            ?>
                                         </div>
                                     </div>
                                 </div>

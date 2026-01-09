@@ -2298,6 +2298,7 @@ class Provider
 
         $newData = [
             'vehicle_gov_number' => $model->vehicle_gov_number ?? null,
+            'vehicle_type_id' => !empty($model->vehicle_type_id) ? $model->vehicle_type_id : null,
             'tech_pass_series' => $model->tech_pass_series ?? null,
             'tech_pass_number' => $model->tech_pass_number ?? null,
             'driver_limit_id' => $model->driver_limit_id ?? PolicyOsgo::DEFAULT_DRIVER_LIMIT,

@@ -1148,7 +1148,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      * @return array|mixed
      * @throws BadRequestHttpException
      */
-    public function calculatePremPrice($driver_items = [], $local = false)
+    public function calculatePremPrice($driver_items = [], $local = true)
     {
         $response = [];
         $prem = $this->amount_uzs ?? 0;
@@ -1291,7 +1291,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 self::VEHICLE_TYPE_CAR => Yii::t('policy', 'Легковые автомобили'),
                 self::VEHICLE_TYPE_TRACK => Yii::t('policy', 'Грузовые автомобили'),
                 self::VEHICLE_TYPE_BUS => Yii::t('policy', 'Автобусы и микроавтобусы'),
-                self::VEHICLE_TYPE_TRAMS => Yii::t('policy', 'Трамваи, мотоциклы и мотороллеры, тракторы, самоходные дорожно-строительные и иные машины'),
+                self::VEHICLE_TYPE_TRAMS => Yii::t('policy', 'Maxsus texnika'),
             ];
         }
 

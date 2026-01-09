@@ -23,7 +23,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
 ?>
 
 <?php $form = ActiveForm::begin([
-    'id' => 'policy-osgo-short-form',
+    'id' => 'policy-osgo-form',
     'enableClientValidation' => true,
     'options' => [
         'data-pjax' => false,
@@ -51,6 +51,9 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                 echo Html::activeHiddenInput($model, "company_id");
                                 echo Html::activeHiddenInput($model, "region_id");
                                 echo Html::activeHiddenInput($model, "amount_uzs");
+                                echo Html::activeHiddenInput($model, "vehicle_type_id");
+                                echo Html::hiddenInput('PolicyOsgo[vehicle_type_id]', $model->vehicle_type_id, ['id' => 'vehicle_type_id']);
+
                                 echo Html::hiddenInput('vehicle_gov_number', $model->vehicle_gov_number, ['id' => 'policyosgo-vehicle_gov_number']);
                                 echo Html::hiddenInput('owner_fy', $model->owner_fy, ['id' => 'owner_fy']);
                                 ?>

@@ -137,6 +137,14 @@ $(function () {
                 data: form.serialize(),
                 success: function (response) {
                     console.log(response);
+                    if (!response || typeof response.prem === 'undefined') {
+                        console.error('Noto\'g\'ri response:', response);
+                        overlay_right.hide();
+                        // Xatolik haqida foydalanuvchiga xabar
+                        alert('Ma\'lumot olishda xatolik yuz berdi');
+                        return false;
+                    }
+
                     let amount_uzs = response.prem;
                     let end_date = response.end_date;
                     let period_name = response.period_name;
