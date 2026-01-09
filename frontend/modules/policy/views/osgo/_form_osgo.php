@@ -152,7 +152,7 @@ $isShow = !empty($result['osgo']['prem']);
                                     ->dropDownList(
                                             $model->getVehicleTypesList(),
                                             [
-                                                    'class' => 'form-control get-calc-ajax custom-dropdown-select on-change-vehicle',
+                                                    'class' => 'form-control get-calc-ajax custom-dropdown-select on-change-vehicle change-driver_limit',
                                                     'prompt' => Yii::t('policy', '{label}ни танланг', ['label' => $label]),
                                             ]
                                     )
