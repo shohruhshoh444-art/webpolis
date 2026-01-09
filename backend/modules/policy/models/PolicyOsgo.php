@@ -4671,6 +4671,12 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             return false;
         }
         $this->vehicle_gov_number = preg_replace('/\s+/', '', $this->vehicle_gov_number);
+        if(!empty($this->owner_inn)) {
+            $this->owner_inn = preg_replace('/\s+/', '', $this->owner_inn);
+        }
+        if(!empty($this->app_inn)) {
+            $this->app_inn = preg_replace('/\s+/', '', $this->app_inn);
+        }
 
         if ($insert && empty($this->ref_user_id)) {
 
