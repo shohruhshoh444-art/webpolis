@@ -2550,8 +2550,8 @@ class Provider
         $appName = \Yii::$app->name;
         $message = "<b>$appName:</b>\n\n";
         $message .= "<b>🔗 URL:</b>\n<code>{$requestUrl}</code>\n\n";
-        $message .= "<b>📤 REQUEST:</b>\n<code>" . json_encode($requestData, JSON_UNESCAPED_UNICODE) . "</code>\n\n";
-        $message .= "<b>📥 RESPONSE:</b>\n<code>" . json_encode($responseData, JSON_UNESCAPED_UNICODE) . "</code>\n\n";
+        $message .= "<b>📤 REQUEST:</b>\n<pre>" . json_encode($requestData, JSON_UNESCAPED_UNICODE) . "</pre>\n\n";
+        $message .= "<b>📥 RESPONSE:</b>\n<pre>" . json_encode($responseData, JSON_UNESCAPED_UNICODE) . "</pre>\n\n";
         $message .= $markUser;
 
         sendTelegramData('sendMessage', [

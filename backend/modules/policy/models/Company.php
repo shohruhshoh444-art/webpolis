@@ -68,8 +68,8 @@ class Company extends \yii\db\ActiveRecord
     const COMPANY_NEO_CHAT_ID = '-4815536471';
     const COMPANY_NEO_CHAT_MARK_USER = '@musaevsherzod @Ayxanov';
     const COMPANY_MY_CHAT_ID = '-1002551542682';
-    const COMPANY_MY_CHAT_MARK_USER = '@Kamoliddin5858';
-    const COMPANY_EUROASIA_CHAT_ID = '-1003103347465';
+    const COMPANY_MY_CHAT_MARK_USER = ' ';
+    const COMPANY_EUROASIA_CHAT_ID = '-4161745862';
     const COMPANY_EUROASIA_CHAT_MARK_USER = '@Abbos555 @sarvar1919';
     const COMPANY_GROSS_CHAT_ID = '-4161745862';
     const COMPANY_GROSS_CHAT_MARK_USER = '@pmgross @Ali_MuhammadSodiq';
