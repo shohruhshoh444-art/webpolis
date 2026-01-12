@@ -10,6 +10,7 @@ use backend\modules\handbook\models\InsAgent;
 use backend\modules\telegram\models\BotUser;
 use backend\modules\telegram\models\BotUserMessage;
 use common\components\behaviors\AuthorBehavior;
+use common\components\InsuranceErrorParser;
 use common\library\payment\models\PaymentTransaction;
 use common\models\Settings;
 use common\models\User;
@@ -21,6 +22,7 @@ use yii\behaviors\TimestampBehavior;
 use yii\data\ActiveDataProvider;
 use yii\db\Exception;
 use yii\helpers\ArrayHelper;
+use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\web\BadRequestHttpException;
 use yii\web\NotFoundHttpException;
@@ -178,6 +180,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     const SCENARIO_SITE_STEP_CALC = 'site_step_calc';
     const SCENARIO_SITE_STEP_FORM = 'site_step_form';
     const SCENARIO_SITE_STEP_SHORT_FORM = 'site_step_short_form';
+    const SCENARIO_SITE_STEP_SHORT_FORM_BIRTH = 'site_step_short_form_birth';
     const SCENARIO_SITE_STEP_GAS_FORM = 'site_step_gas_form';
     const SCENARIO_SITE_POLICY_MANUAL = 'site_policy_manual';
 
@@ -216,6 +219,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
     const DEFAULT_OWNER_IS_PENSIONER = 1; // DEFAULT OWNER_IS_APPLICANT
     const DEFAULT_OWNER_IS_APPLICANT = 1; // DEFAULT OWNER_IS_APPLICANT
+
+    const DEFAULT_OWNER_NO_APPLICANT = 0; // NOT OWNER_IS_APPLICANT
 
     const DEFAULT_VEHICLE_TYPE = 1; // DEFAULT VEHICLE TYPE - Passenger cars
     const DEFAULT_USE_TERRITORY_REGION = 1; // TASHKENT
@@ -491,6 +496,29 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                         return !($('#policyosgo-owner_is_applicant').is(':checked'));
                     }"
             ],
+            [
+                ['app_birthday', 'app_pass_sery', 'app_pass_num',],
+                'required',
+                'message' => Yii::t('validation', 'Необходимо заполнить'),
+                'on' => self::SCENARIO_SITE_STEP_SHORT_FORM_BIRTH,
+                'when' => function ($model) {
+                    return !$model->owner_is_applicant;
+                },
+                'whenClient' => "function (attribute, value) {
+                        return !($('#policyosgo-owner_is_applicant').is(':checked'));
+                    }"
+            ],
+//            [
+//                ['app_birthday', 'app_pass_sery', 'app_pass_num', ],
+//                PassportBirthdayValidator::class,
+//                'on' => [self::SCENARIO_SITE_STEP_SHORT_FORM_BIRTH, ],
+//                'when' => function ($model) {
+//                    return !$model->owner_is_applicant;
+//                },
+//                'whenClient' => "function (attribute, value) {
+//                        return !($('#policyosgo-owner_is_applicant').is(':checked'));
+//                    }"
+//            ],
             [
                 'owner_address',
                 'required',
@@ -2816,7 +2844,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $session = Yii::$app->session;
                 if (!$session->isActive)
                     $session->open();
-                $session->addFlash('error', $title);
+                // Xatolikni parse qilish
+                $parsed = InsuranceErrorParser::parse($data, $this->company_id);
+                // O'zbekcha xabarni olish
+                $session->addFlash('error', Html::decode($parsed['message']));
+
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
@@ -2853,12 +2885,26 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
         if ($this->owner_fy) {
             $applicant_info = [
-                'organization' => [
-                    'inn' => $this->owner_inn ?: '',
-                    'name' => $this->owner_orgname ?: '',
+                'person' => [
+                    'passportData' => [
+                        'pinfl' => $this->app_pinfl ?: '',
+                        'seria' => $this->app_pass_sery ?: '',
+                        'number' => $this->app_pass_num ?: '',
+                        'issuedBy' => $this->app_pass_issued_by ?: '',
+                        'issueDate' => $this->app_pass_issue_date ?: '',
+                    ],
+                    'fullName' => [
+                        'firstname' => $this->app_first_name ?: '',
+                        'lastname' => $this->app_last_name ?: '',
+                        'middlename' => $this->app_middle_name ?: '',
+                    ],
                     'phoneNumber' => clear_phone_full($this->app_phone) ?: '',
+                    'gender' => '',
+                    'birthDate' => $this->app_birthday ?: '',
+                    'regionId' => $this->app_region ?: '',
+                    'districtId' => $this->app_district ?: '',
                 ],
-                "address" => $this->app_address ?: '',
+                'address' => $this->app_address ?: '',
                 "email" => $this->app_email ?: '',
                 "residentOfUzb" => "1",
                 "citizenshipId" => "210"
@@ -2919,6 +2965,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $data['owner'] = $owner_info;
 
         $details = [
+            'specialNote' => '',
+            'insuredActivityType' => 'OSAGO',
             'issueDate' => date('Y-m-d', ($this->updated_at ?: time())),
             'startDate' => $this->start_date ?: '',
             'endDate' => $this->end_date ?: '',
@@ -2972,6 +3020,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
 
         $vehicle = [
+            'isJuridical' => ($this->owner_fy == PolicyOsgo::LEGAL_TYPE_YUR) ? true : false,
             'techPassport' => [
                 'seria' => $this->tech_pass_series ?: '',
                 'number' => $this->tech_pass_number ?: '',
@@ -3000,7 +3049,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             $handBookService->setBaseUrl(EBASE_URL_INS);
             $handBookService->setBearer(EBASE_URL_INS_TOKEN);
         }
-        $handBookService->setMethod(HandBookIns::METHOD_OSGO_MY_POST_CREATE_ANKETA);
+        $handBookService->setMethod(HandBookIns::METHOD_OSGO_MY_POST_CREATE_ANKETA_2);
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
         $handBookService->setTimeout(HandBookIns::HTTP_CLIENT_TIMEOUT_MAX);
         if (!empty($data)) {
@@ -3050,7 +3099,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $session = Yii::$app->session;
                 if (!$session->isActive)
                     $session->open();
-                $session->addFlash('error', $title);
+                // Xatolikni parse qilish
+                $parsed = InsuranceErrorParser::parse($dataResponse, $this->company_id);
+                // O'zbekcha xabarni olish
+                $session->addFlash('error', Html::decode($parsed['message']));
                 //                    throw new BadRequestHttpException($title);
 
             } elseif (!empty($dataResponse['result']) && !empty($dataResponse['result_message'])) {
@@ -3074,7 +3126,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $session = Yii::$app->session;
                 if (!$session->isActive)
                     $session->open();
-                $session->addFlash('error', $title);
+                // Xatolikni parse qilish
+                $parsed = InsuranceErrorParser::parse($dataResponse, $this->company_id);
+                // O'zbekcha xabarni olish
+                $session->addFlash('error', Html::decode($parsed['message']));
             } elseif (!empty($dataResponse['error']) && !empty($dataResponse['error_message'])) {
                 $this->ins_log = json_encode($dataResponse);
                 if (!$this->save(false)) {
@@ -3090,13 +3145,18 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik error_message bor');
                 $this->_tmp_message = $title;
 
-                $requestUrl = $handBookService->baseUrl . $handBookService->method;
-                Provider::sendCompanyTelegramError(Company::COMPANY_MY, $requestUrl, $requestData, $dataResponse);
+                if ($dataResponse['error'] != 404) {
+                    $requestUrl = $handBookService->baseUrl . $handBookService->method;
+                    Provider::sendCompanyTelegramError(Company::COMPANY_MY, $requestUrl, $requestData, $dataResponse);
 
+                }
                 $session = Yii::$app->session;
                 if (!$session->isActive)
                     $session->open();
-                $session->addFlash('error', $title);
+                // Xatolikni parse qilish
+                $parsed = InsuranceErrorParser::parse($dataResponse, $this->company_id);
+                // O'zbekcha xabarni olish
+                $session->addFlash('error', Html::decode($parsed['message']));
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
@@ -3353,7 +3413,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $session = Yii::$app->session;
                 if (!$session->isActive)
                     $session->open();
-                $session->addFlash('error', $title);
+                // Xatolikni parse qilish
+                $parsed = InsuranceErrorParser::parse($dataResponse, $this->company_id);
+                // O'zbekcha xabarni olish
+                $session->addFlash('error', Html::decode($parsed['message']));
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
@@ -3601,7 +3664,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $session = Yii::$app->session;
                 if (!$session->isActive)
                     $session->open();
-                $session->addFlash('error', $title);
+                // Xatolikni parse qilish
+                $parsed = InsuranceErrorParser::parse($data, $this->company_id);
+                // O'zbekcha xabarni olish
+                $session->addFlash('error', Html::decode($parsed['message']));
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
@@ -3852,7 +3918,14 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $session = Yii::$app->session;
                 if (!$session->isActive)
                     $session->open();
-                $session->addFlash('error', $title);
+
+
+                // Xatolikni parse qilish
+                $parsed = InsuranceErrorParser::parse($data, $this->company_id);
+
+                // O'zbekcha xabarni olish
+                $session->addFlash('error', Html::decode($parsed['message']));
+
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
@@ -4067,10 +4140,12 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $session = Yii::$app->session;
                 if (!$session->isActive)
                     $session->open();
-                $session->addFlash('error', $title);
-                if (!empty($dataResponse['error'])) {
-                    $session->addFlash('error', $dataResponse['error']);
-                }
+
+                // Xatolikni parse qilish
+                $parsed = InsuranceErrorParser::parse($dataResponse, $this->company_id);
+
+                // O'zbekcha xabarni olish
+                $session->addFlash('error', Html::decode($parsed['message']));
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
@@ -4255,7 +4330,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     $session = Yii::$app->session;
                     if (!$session->isActive)
                         $session->open();
-                    $session->addFlash('error', $step2Response['message']);
+                    // Xatolikni parse qilish
+                    $parsed = InsuranceErrorParser::parse($step2Response, $this->company_id);
+                    // O'zbekcha xabarni olish
+                    $session->addFlash('error', Html::decode($parsed['message']));
                     return false;
                 }
 
@@ -4270,7 +4348,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $session = Yii::$app->session;
                 if (!$session->isActive)
                     $session->open();
-                $session->addFlash('error', $title);
+
+                // Xatolikni parse qilish
+                $parsed = InsuranceErrorParser::parse($responseData, $this->company_id);
+                // O'zbekcha xabarni olish
+                $session->addFlash('error', Html::decode($parsed['message']));
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $titleLog = Yii::t('policy', 'sendRequestIns GROSS Anketa saqlashda xatolik');

@@ -1,6 +1,7 @@
 <?php
 
 use backend\modules\policy\models\Company;
+use backend\modules\policy\models\PolicyOsgo;
 use common\models\Settings;
 use frontend\modules\policy\assets\OsgoAsset;
 use yii\helpers\Html;
@@ -46,6 +47,14 @@ if ($modelPage->meta_description)
             <div class="flex-center-block contact-us-page__container my-3">
                 <?php if (in_array($model->company_id, Company::getListForShortOsgoForm())): ?>
                     <?= $this->render('_form_anketa_short', [
+                        'model' => $model,
+                        'modelDrivers' => $modelDrivers,
+                    ]) ?>
+                <?php elseif (in_array($model->company_id, Company::getListForShortOsgoFormBirth())): ?>
+                    <?php if (($model->owner_fy == PolicyOsgo::LEGAL_TYPE_YUR)){
+                        $model->owner_is_applicant = PolicyOsgo::DEFAULT_OWNER_NO_APPLICANT;
+                    }?>
+                    <?= $this->render('_form_anketa_short_birth', [
                         'model' => $model,
                         'modelDrivers' => $modelDrivers,
                     ]) ?>

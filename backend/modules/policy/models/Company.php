@@ -236,17 +236,12 @@ class Company extends \yii\db\ActiveRecord
 
     public static function getCompanyList($use_territory_id = PolicyOsgo::USE_TERRITORY_REGION_OTHER, $driver_limit = PolicyOsgo::DRIVER_UNLIMITED)
     {
-        Yii::warning("getCompanyList use_territory_id, driver_limit");
-        Yii::warning($use_territory_id);
-        Yii::warning($driver_limit);
         $query = Company::find()->where(['status' => Company::STATUS_ACTIVE]);
 
         $driver_limit == !empty($driver_limit) ? PolicyOsgo::DRIVER_LIMITED : PolicyOsgo::DRIVER_UNLIMITED;
 
         if (User::checkIsAgent()) {
             $user_id = Yii::$app->user->getId();
-            Yii::warning("getCompanyList checkIsAgent id");
-            Yii::warning($user_id);
 
             $restricted_companies = (new Query())
                 ->select(['company_id'])
@@ -255,8 +250,6 @@ class Company extends \yii\db\ActiveRecord
                 ->column();
 
             if (!empty($restricted_companies)) {
-                Yii::warning("getCompanyList restricted_companies");
-                Yii::warning($restricted_companies);
                 $query->andWhere(['not in', 'id', $restricted_companies]);
             }
         }
@@ -269,21 +262,15 @@ class Company extends \yii\db\ActiveRecord
             {
                 $osgo_config = ($company->osgo_config);
                 $tmp_use_t = false;
-                Yii::warning("company key osgo_config");
-                Yii::warning($osgo_config);
                 foreach ($osgo_config as $use_t_id => $config) {
                     if ($use_territory_id == $use_t_id) {
                         $tmp_use_t = true;
                         if (($driver_limit == PolicyOsgo::DRIVER_LIMITED && (isset($config['osgo_limit']) && $config['osgo_limit'] === false)) || ($driver_limit == PolicyOsgo::DRIVER_UNLIMITED && (isset($config['osgo']) && $config['osgo'] === false))) {
                             unset($companies[$key_c]);
-                            Yii::warning("unset company key in foreach");
-                            Yii::warning($key_c);
                         }
                     }
                 }
                 if (!$tmp_use_t) {
-                    Yii::warning("unset company key after foreach");
-                    Yii::warning($key_c);
                     unset($companies[$key_c]);
                 }
 
@@ -330,9 +317,15 @@ class Company extends \yii\db\ActiveRecord
     {
         $list = [
             self::COMPANY_NEO,
+            self::COMPANY_GROSS,
+        ];
+        return $list;
+    }
+    public static function getListForShortOsgoFormBirth()
+    {
+        $list = [
             self::COMPANY_MY,
             self::COMPANY_EUROASIA,
-            self::COMPANY_GROSS,
         ];
         return $list;
     }

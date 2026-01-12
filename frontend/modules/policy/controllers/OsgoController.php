@@ -412,7 +412,7 @@ class OsgoController extends Controller
 
         $model->company_id = !empty($model->company_id) ? $model->company_id : $cid;
 
-        // Short form uchun scenariyoni o'zgartirish (GROSS kompaniyasi)
+        // Short form uchun scenariyoni o'zgartirish
         $isShortForm = in_array($model->company_id, Company::getListForShortOsgoForm());
         if ($isShortForm) {
             $model->scenario = PolicyOsgo::SCENARIO_SITE_STEP_SHORT_FORM;
@@ -420,6 +420,18 @@ class OsgoController extends Controller
             if (!empty($modelDrivers)) {
                 foreach ($modelDrivers as $driver) {
                     $driver->scenario = PolicyOsgoDriver::SCENARIO_SITE_STEP_SHORT_FORM;
+                }
+            }
+        }
+
+        // Short form uchun scenariyoni o'zgartirish birth
+        $isShortFormBirth = in_array($model->company_id, Company::getListForShortOsgoFormBirth());
+        if ($isShortFormBirth) {
+            $model->scenario = PolicyOsgo::SCENARIO_SITE_STEP_SHORT_FORM_BIRTH;
+            // Driverlar uchun ham short form scenariyosini o'rnatish
+            if (!empty($modelDrivers)) {
+                foreach ($modelDrivers as $driver) {
+                    $driver->scenario = PolicyOsgoDriver::SCENARIO_SITE_STEP_SHORT_FORM_BIRTH;
                 }
             }
         }
@@ -493,7 +505,6 @@ class OsgoController extends Controller
                 $model->owner_orgname = $fullName;
             }
 
-            Yii::warning($modelDrivers);
             $driver_items = [];
             if (!empty($modelDrivers)) {
                 foreach ($modelDrivers as $driver) {
@@ -504,8 +515,6 @@ class OsgoController extends Controller
                     }
                 }
             }
-            Yii::warning("\n\ndriver_items\n");
-            Yii::warning($driver_items);
             $model->calculatePremPrice($driver_items);
 
             // validate all models
@@ -664,7 +673,7 @@ class OsgoController extends Controller
             }
         }
         // Default driver scenariyosini aniqlash
-        $driverScenario = $isShortForm ? PolicyOsgoDriver::SCENARIO_SITE_STEP_SHORT_FORM : PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM;
+        $driverScenario = $isShortForm ? PolicyOsgoDriver::SCENARIO_SITE_STEP_SHORT_FORM : ($isShortFormBirth ? PolicyOsgoDriver::SCENARIO_SITE_STEP_SHORT_FORM_BIRTH : PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM);
 
         return $this->render('fill_from', [
             'model' => $model,
@@ -779,11 +788,19 @@ class OsgoController extends Controller
         $out = [];
         $model = new PolicyOsgo();
         $model->_loadDefaultValues();
-        Yii::warning($model->attributes);
-        Yii::warning(Yii::$app->request->post());
         if ($model->load(Yii::$app->request->post())) {
-            Yii::warning($model->attributes);
-            $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_SHORT_FORM,'driver_limit' => $model->driver_limit_id]);
+            $scenario = PolicyOsgoDriver::SCENARIO_SITE_STEP_SHORT_FORM;
+            // Short form uchun scenariyoni o'zgartirish
+            $isShortForm = in_array($model->company_id, Company::getListForShortOsgoForm());
+            $isShortFormBirth = in_array($model->company_id, Company::getListForShortOsgoFormBirth());
+            if ($isShortForm) {
+                $model->scenario = PolicyOsgo::SCENARIO_SITE_STEP_SHORT_FORM;
+                $scenario = PolicyOsgoDriver::SCENARIO_SITE_STEP_SHORT_FORM;
+            } elseif ($isShortFormBirth) {
+                $model->scenario = PolicyOsgo::SCENARIO_SITE_STEP_SHORT_FORM_BIRTH;
+                $scenario = PolicyOsgoDriver::SCENARIO_SITE_STEP_SHORT_FORM_BIRTH;
+            }
+            $modelDrivers[] = new PolicyOsgoDriver(['scenario' => $scenario,'driver_limit' => $model->driver_limit_id]);
 
             $modelDrivers = Model::createMultiple(PolicyOsgoDriver::classname());
             Model::loadMultiple($modelDrivers, Yii::$app->request->post());
@@ -791,7 +808,6 @@ class OsgoController extends Controller
             $post = Yii::$app->request->post()['PolicyOsgo'];
             $model->region_id = !empty($post['region_id']) ? $post['region_id'] : $model->region_id;
 
-            Yii::warning($modelDrivers);
             $driver_items = [];
             if (!empty($modelDrivers)) {
                 foreach ($modelDrivers as $driver) {
@@ -802,8 +818,6 @@ class OsgoController extends Controller
                     }
                 }
             }
-            Yii::warning("\n\ndriver_items\n");
-            Yii::warning($driver_items);
             $out = $model->calculatePremPrice($driver_items);
         }
         return $out;

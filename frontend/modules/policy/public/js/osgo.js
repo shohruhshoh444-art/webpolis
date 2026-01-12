@@ -365,6 +365,8 @@ $(function () {
                 $('#policyosgo-owner_is_applicant').prop('checked', true);
             } else {
                 $("#applicant-info").removeClass('d-none');
+                $("#driver-info").removeClass('d-none');
+                $('#policyosgo-owner_is_applicant').prop('checked', false);
             }
         }
     });
@@ -615,7 +617,7 @@ $(function () {
                             {
                                 $(".add-item-driver").addClass('d-none');
                             }
-                            $("#policyosgo-owner_is_applicant").prop('checked', true);
+                            $("#policyosgo-owner_is_applicant").prop('checked', false);
                             $("#policyosgo-owner_is_driver").prop('checked', false).trigger('change');
                             $(".owner_is_driver-block").addClass('d-none');
                             $(".inn-block").removeClass('d-none');
