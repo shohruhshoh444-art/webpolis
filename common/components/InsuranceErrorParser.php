@@ -40,7 +40,7 @@ class InsuranceErrorParser
      */
     private static $messages = [
         self::ERROR_TYPE_VEHICLE_NOT_FOUND => "Transport vositasi ma`lumotlari topilmadi. Iltimos, texnik passport ma`lumotlarini tekshiring.",
-        self::ERROR_TYPE_DRIVER_NOT_FOUND => "Haydovchi ma`lumotlari topilmadi. Iltimos, passport yoki PINFL ma`lumotlarini tekshiring.",
+        self::ERROR_TYPE_DRIVER_NOT_FOUND => "Haydovchi ma`lumotlari topilmadi. Iltimos, passport yoki PINFL yoki tug`ilgan kun ma`lumotlarini tekshiring.",
         self::ERROR_TYPE_APPLICANT_NOT_FOUND => "Ariza beruvchi ma`lumotlari topilmadi. Iltimos, shaxsiy ma`lumotlarni tekshiring.",
         self::ERROR_TYPE_SERVICE_UNAVAILABLE => "Tizim vaqtincha ishlamayapti. Iltimos, bir ozdan so'ng qayta urinib ko'ring.",
         self::ERROR_TYPE_VALIDATION_ERROR => "Ma`lumotlarda xatolik bor. Iltimos, barcha maydonlarni to'g'ri to'ldiring.",
