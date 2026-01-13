@@ -120,6 +120,28 @@ $model->_ins_plus_amount = PolicyOsgo::INSURANCE_PLUS_SUM;
                                             <?= mask_to_phone_format($model->app_phone); ?>
                                         </td>
                                     </tr>
+                                    <?php if (!empty($model->owner_inn)):?>
+                                        <tr>
+                                            <th>
+                                                <?=Yii::t('policy','ИНН')?>
+                                            </th>
+                                            <td>
+                                                <?= $model->owner_inn; ?>
+                                            </td>
+                                        </tr>
+                                    <?php endif;?>
+                                <?php endif;?>
+
+                            <?php elseif($model->owner_fy == PolicyOsgo::LEGAL_TYPE_YUR):?>
+                                <tr>
+                                    <th>
+                                        <?=Yii::t('policy','Номер телефона')?>
+                                    </th>
+                                    <td>
+                                        <?= mask_to_phone_format($model->app_phone); ?>
+                                    </td>
+                                </tr>
+                                <?php if (!empty($model->owner_inn)):?>
                                     <tr>
                                         <th>
                                             <?=Yii::t('policy','ИНН')?>
@@ -159,6 +181,17 @@ $model->_ins_plus_amount = PolicyOsgo::INSURANCE_PLUS_SUM;
                                     <?= $model->vehicle_gov_number; ?>
                                 </td>
                             </tr>
+                            <tr>
+                                <th>
+                                    <?=Yii::t('policy','Технический паспорт	')?>
+                                </th>
+                                <td>
+                                    <?= $model->fullTechPassNumber; ?>
+                                    <?php if (!empty($model->tech_pass_issue_date)):?>
+                                        (<?= date('d.m.Y', strtotime($model->tech_pass_issue_date))?>)
+                                    <?php endif;?>
+                                </td>
+                            </tr>
                             <?php if (0):?>
                                 <tr>
                                     <th>
@@ -174,14 +207,6 @@ $model->_ins_plus_amount = PolicyOsgo::INSURANCE_PLUS_SUM;
                                     </th>
                                     <td>
                                         <?= $model->vehicle_engine_number; ?>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th>
-                                        <?=Yii::t('policy','Технический паспорт	')?>
-                                    </th>
-                                    <td>
-                                        <?= $model->fullTechPassNumber; ?> (<?= date('d.m.Y', strtotime($model->tech_pass_issue_date))?>)
                                     </td>
                                 </tr>
                             <?php endif;?>
@@ -202,13 +227,13 @@ $model->_ins_plus_amount = PolicyOsgo::INSURANCE_PLUS_SUM;
 <!--                                        <th>--><?php //= Yii::t('policy', 'Full name')?><!--</th>-->
 <!--                                        <td>--><?php //= $driver->fullName ?><!--</td>-->
 <!--                                    </tr>-->
-<!--                                    <tr>-->
-<!--                                        <th>--><?php //= Yii::t('policy', 'Date_birth')?><!--</th>-->
-<!--                                        <td>--><?php //= (!empty($driver->birthday)) ? date('d.m.Y', strtotime($driver->birthday)) : null ?><!--</td>-->
-<!--                                    </tr>-->
                                     <tr>
                                         <th><?= Yii::t('policy', 'Passport number')?></th>
                                         <td><?= $driver->fullPassNumber ?></td>
+                                    </tr>
+                                    <tr>
+                                        <th><?= Yii::t('policy', 'Date_birth')?></th>
+                                        <td><?= (!empty($driver->birthday)) ? date('d.m.Y', strtotime($driver->birthday)) : null ?></td>
                                     </tr>
 <!--                                    <tr>-->
 <!--                                        <th>--><?php //= Yii::t('policy', 'License number')?><!--</th>-->

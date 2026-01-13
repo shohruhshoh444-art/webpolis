@@ -562,6 +562,7 @@ class SignupForm extends Model
         $this->first_name = $user->first_name;
         $this->last_name = $user->last_name;
         $this->middle_name = $user->middle_name;
+        $this->user_id = $user->user_id;
         // ❌ MUAMMO:
         // $this->phone = $user->username;
         // ✅ TO'G'RI:
@@ -667,6 +668,7 @@ class SignupForm extends Model
         $user->middle_name = $this->middle_name;
         $user->status = $this->status;
         $user->address = $this->address;
+        $user->user_id = $this->user_id;
 
         // Birth date - form formatdan DB formatiga o'girish
         $user->birth_date = $this->convertDateToDb($this->birth_date);
