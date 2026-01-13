@@ -95,7 +95,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     }
                     return $policy_link;
                 },
-                'visible' => (empty($model->policy_series)),
+                'visible' => (!empty($model->policy_series)),
             ],
 //            'created_by',
 //            'updated_by',
