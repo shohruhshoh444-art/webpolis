@@ -64,6 +64,7 @@ use yii\web\BadRequestHttpException;
  * @property string|null $created_at
  * @property string|null $updated_at
  * @property string|null $deleted_at
+ * @property string|null $download_url
  *
  * @property string|null $osgo_id
  *
@@ -219,7 +220,7 @@ class PolicyAccident extends ActiveRecord
                 'on' => self::SCENARIO_SITE_STEP_FORM, 'message' => Yii::t('validation','Неверный формат телефона')
             ],
             [['ins_log'], 'string'],
-            [['doc_type', 'type', 'sport_type', 'sport_list', 'osgo_id'], 'safe'],
+            [['doc_type', 'type', 'sport_type', 'sport_list', 'osgo_id', 'download_url'], 'safe'],
             [['policy_series', 'policy_number', 'app_first_name', 'app_last_name', 'app_middle_name', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_pass_issued_by', 'app_phone', 'app_email', 'app_address', 'app_gender', 'uuid_ins'], 'string', 'max' => 255],
             [['bot_user_id'], 'exist', 'skipOnError' => true, 'targetClass' => BotUser::className(), 'targetAttribute' => ['bot_user_id' => 'id']],
             [['region_id'], 'exist', 'skipOnError' => true, 'targetClass' => HandbookFondRegion::className(), 'targetAttribute' => ['region_id' => 'ins_id']],
@@ -940,8 +941,13 @@ class PolicyAccident extends ActiveRecord
     public function sendNewPolicyInfoMessage($message_id=null, $only_bot=false)
     {
         $policy_number = !empty($this->fullPolicyNumber) ? $this->fullPolicyNumber : '<b>'.Yii::t('policy', 'Polis nomer topilmadi.').'</b>';
-        $policy_link = !empty($this->ins_policy_id) ? '<a href="https://openapi.ksc.uz/p/'.$this->ins_policy_id.'/'.$this->ins_anketa_id.'">'.$policy_number.'</a>' : '<b>'.Yii::t('policy', 'Xatolik!!! Polis uuid berilmadi.').'</b>';
-        $policy_link_dw = !empty($this->ins_policy_id) ? '<a href="https://openapi.ksc.uz/p/'.$this->ins_policy_id.'/'.$this->ins_anketa_id.'"><b>'.Yii::t('policy','Download policy').'</b></a>' : '<b>'.Yii::t('policy', 'Xatolik!!! Polis uuid berilmadi.').'</b>';
+        if (!empty($this->download_url)) {
+            $policy_link = '<a href="'.$this->download_url.'">'.$policy_number.'</a>';
+            $policy_link_dw = '<a href="'.$this->download_url.'"><b>'.Yii::t('policy','Download policy').'</b></a>';
+        } else {
+            $policy_link = !empty($this->ins_policy_id) ? '<a href="https://openapi.ksc.uz/p/'.$this->ins_policy_id.'/'.$this->ins_anketa_id.'">'.$policy_number.'</a>' : '<b>'.Yii::t('policy', 'Xatolik!!! Polis uuid berilmadi.').'</b>';
+            $policy_link_dw = !empty($this->ins_policy_id) ? '<a href="https://openapi.ksc.uz/p/'.$this->ins_policy_id.'/'.$this->ins_anketa_id.'"><b>'.Yii::t('policy','Download policy').'</b></a>' : '<b>'.Yii::t('policy', 'Xatolik!!! Polis uuid berilmadi.').'</b>';
+        }
         $text = Yii::t('policy',"🌐 {website}.\n E-{type}{buy_message}.\n Telefon: {phone}.\n Summasi: {amount_uzs} UZS.\n To`lov turi: {payment_type}. \n Polis: {policy}.\n Vaqti: {time}\n",[
             'website' => Yii::$app->name,
             'type' => self::getTypeArray($this->type),

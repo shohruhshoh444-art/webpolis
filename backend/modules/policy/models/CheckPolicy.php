@@ -203,14 +203,24 @@ class CheckPolicy extends Model
                             $model->ins_policy_id = !empty($data['POLICY_ID']) ? trim($data['POLICY_ID']) : $model->ins_policy_id;
                             $model->policy_series = trim($data['POLICY_SERY']);
                             $model->policy_number = trim($data['POLICY_NUMBER']);
+                            if (!empty($data['URL'])) {
+                                $model->download_url = trim($data['URL']);
+                            }
                         } elseif (!empty($data['STATUS_PAYMENT']) && $data['STATUS_PAYMENT'] == PaymentTransaction::STATUS_PAYMENT_PAID && empty($data['POLICY_SERY'])) {
                             sleep(10);
                             $data = $handBookService->sendRequestIns();
+                            if (!empty($data) && is_array($data)) {
+                                $data = array_change_key_case($data, CASE_UPPER);
+                            }
                             if (!empty($data['POLICY_SERY']) && !empty($data['POLICY_NUMBER'])) {
                                 $model->ins_policy_id = !empty($data['POLICY_ID']) ? trim($data['POLICY_ID']) : $model->ins_policy_id;
                                 $model->policy_series = trim($data['POLICY_SERY']);
                                 $model->policy_number = trim($data['POLICY_NUMBER']);
-                            } elseif (!empty($data['STATUS_PAYMENT']) && $data['STATUS_PAYMENT'] == PaymentTransaction::STATUS_PAYMENT_PAID && ($data['STATUS_POLICY'] == PolicyOsgo::STATUS_GIVEN) && empty($data['POLICY_SERY'])) {
+                                if (!empty($data['URL'])) {
+                                    $model->download_url = trim($data['URL']);
+                                }
+                            }
+ elseif (!empty($data['STATUS_PAYMENT']) && $data['STATUS_PAYMENT'] == PaymentTransaction::STATUS_PAYMENT_PAID && ($data['STATUS_POLICY'] == PolicyOsgo::STATUS_GIVEN) && empty($data['POLICY_SERY'])) {
                                 $title = "CheckController actionCheckPayment policy number is EMPTY";
                                 Yii::warning("\n\n\n{$title}");
                                 Yii::warning($data);
