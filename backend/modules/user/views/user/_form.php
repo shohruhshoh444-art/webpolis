@@ -207,9 +207,26 @@ use yii\helpers\Url;
         <div class="col-md-3">
             <?= $form->field($model, 'can_use_api')->checkbox() ?>
         </div>
-        <?php if (empty($model->id)): ?>
+        <?php
+        $showCuratorSelect = false;
+
+        if (empty($model->id)) {
+            $showCuratorSelect = true;
+        }
+
+        if (!empty($model->id) && (Yii::$app->user->can('administrator'))) {
+            $role = User::getRoleName($model->id);
+            if ($role=='agent'){
+                $showCuratorSelect = true;
+            }
+        }
+        ?>
+
+        <?php if ($showCuratorSelect): ?>
             <div class="col-md-3">
-                <?= $form->field($model, 'user_id')->label(Yii::t('frontend', 'Kurator'))->dropDownList(User::getCuratorsAsArray()) ?>
+                <?= $form->field($model, 'user_id')
+                        ->label(Yii::t('frontend', 'Kurator'))
+                        ->dropDownList(User::getCuratorsAsArray(), ['prompt' => 'Tanlang']) ?>
             </div>
         <?php endif; ?>
     </div>
