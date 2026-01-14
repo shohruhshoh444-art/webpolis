@@ -11,6 +11,28 @@ window.addEventListener("load", function (eventObject) {
     $('.load').fadeOut("slow");
 });
 
+let loadingTimeout;
+function showGlobalLoader() {
+    overlay.show().css('display', 'flex');
+    clearTimeout(loadingTimeout);
+    loadingTimeout = setTimeout(function () {
+        overlay.hide();
+    }, 5000); // 5 second timeout safety
+}
+
+function hideGlobalLoader() {
+    overlay.hide();
+    clearTimeout(loadingTimeout);
+}
+
+$(document).ajaxStart(function () {
+    showGlobalLoader();
+});
+
+$(document).ajaxStop(function () {
+    hideGlobalLoader();
+});
+
 /*=============== HEADER FIXED ===============*/
 if ($("#myHeader").length) {
     window.onscroll = function () {
@@ -121,7 +143,7 @@ if ($("#video-file").length && $("#video-button").length && $("#video-icon").len
         videoIcon.classList.add('bx-play')
     }
 
-// ended, when the video ends
+    // ended, when the video ends
     videoFile.addEventListener('ended', finalVideo)
 }
 $(document).on('DOMContentLoaded', function () {
@@ -304,7 +326,7 @@ $(document).ready(function () {
     });
 
     jQuery(document).on('click', '.run-loader', function () {
-        overlay.show();
+        showGlobalLoader();
     });
 
 });
@@ -327,6 +349,6 @@ function myCheckTransAjaxCall(url, hash) {
 }
 
 /* ************************************************************ */
-function ceil_custom(val, ceil=1000) {
-    return Math.ceil(val/ceil)*ceil;
+function ceil_custom(val, ceil = 1000) {
+    return Math.ceil(val / ceil) * ceil;
 }
