@@ -26,11 +26,12 @@ use yii\helpers\Url;
  * @property string|null $image
  * @property string|null $icon
  * @property string|null $calc_link
- * @property string|null $buy_link
- * @property int|null $is_main
+ * @property string|null $group_by
  * @property string|null $meta_title
  * @property string|null $meta_keywords
  * @property string|null $meta_description
+ * @property int|null $is_main
+ * @property int|null $is_online
  * @property int|null $is_popular
  * @property int|null $views
  * @property int|null $weight
@@ -43,6 +44,9 @@ use yii\helpers\Url;
  *
  * @property InsuranceProduct $parent
  * @property InsuranceProduct[] $insuranceProducts
+ * @property InsuranceProduct[] $insuranceProductsActive
+ * @property InsuranceProductItem[] $insuranceProductItems
+ * @property InsuranceProductToLegalType[] $insuranceProductToLegalTypes
  * @property HandbookLegalType[] $legalTypes
  */
 class InsuranceProduct extends \yii\db\ActiveRecord
@@ -80,7 +84,7 @@ class InsuranceProduct extends \yii\db\ActiveRecord
             ],
             [
                 'class' => TranslateDatabaseBehavior::className(),
-                'translateAttributes' => ['title', 'description', 'meta_title', 'meta_keywords', 'meta_description'],
+                'translateAttributes' => ['title', 'subtitle', 'summary', 'description', 'meta_title', 'meta_keywords', 'meta_description'],
                 'tableName' => static::tableName(),
             ],
             'sitemap' => [
@@ -109,16 +113,15 @@ class InsuranceProduct extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['title', 'summary', 'icon', 'description', ], 'required'],
-            [['subtitle', 'summary', 'description', 'slug', 'meta_description'], 'string'],
+            [['subtitle', 'summary', 'description', 'slug', 'calc_link', 'meta_description', 'group_by'], 'string'],
             [['parent_id', 'created_at', 'updated_at'], 'default', 'value' => null],
             [['parent_id', 'views', 'weight', 'status', 'created_at', 'updated_at'], 'integer'],
-            [['is_main', ], 'safe'],
-            [['legal_type_ids', ], 'required'],
+            [['is_main', 'is_popular', 'is_online'], 'safe'],
+            [['legal_type_ids',], 'required'],
             [['legal_type_ids'], 'each', 'rule' => ['integer']],
-            [['legal_type_id', ], 'integer'],
-            [['weight', ], 'default', 'value' => 0],
-            [['status', ], 'default', 'value' => self::STATUS_INACTIVE],
+            [['legal_type_id',], 'integer'],
+            [['weight',], 'default', 'value' => 0],
+            [['status',], 'default', 'value' => self::STATUS_ACTIVE],
             [['title', 'image', 'icon', 'meta_title', 'meta_keywords'], 'string', 'max' => 255],
             [['parent_id'], 'exist', 'skipOnError' => true, 'targetClass' => InsuranceProduct::className(), 'targetAttribute' => ['parent_id' => 'id']],
         ];
@@ -139,8 +142,11 @@ class InsuranceProduct extends \yii\db\ActiveRecord
             'parent_id' => Yii::t('model', 'Parent ID'),
             'image' => Yii::t('model', 'Image'),
             'icon' => Yii::t('model', 'Icon'),
+            'calc_link' => Yii::t('model', 'Calculator link'),
+            'group_by' => Yii::t('model', 'Categories'),
             'is_main' => Yii::t('model', 'Is main'),
             'is_popular' => Yii::t('model', 'Is popular'),
+            'is_online' => Yii::t('model', 'Is online'),
             'legal_type_ids' => Yii::t('model', 'Legal Types'),
             'legal_type_id' => Yii::t('model', 'Legal Type'),
             'meta_title' => Yii::t('model', 'Meta Title'),
@@ -172,6 +178,48 @@ class InsuranceProduct extends \yii\db\ActiveRecord
     public function getInsuranceProducts()
     {
         return $this->hasMany(InsuranceProduct::className(), ['parent_id' => 'id']);
+    }
+
+    /**
+     * Gets query for [[InsuranceProductsActive]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getInsuranceProductsActive()
+    {
+        return $this->hasMany(InsuranceProduct::className(), ['parent_id' => 'id'])
+            ->onCondition(['status' => InsuranceProduct::STATUS_ACTIVE])->orderBy(['weight' => SORT_ASC, 'id' => SORT_DESC,]);
+    }
+
+    /**
+     * Gets query for [[InsuranceProductItems]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getInsuranceProductItems($type = null)
+    {
+        $null = new Expression('NULL');
+        if ($type == InsuranceProductItem::TYPE_WHAT_INCLUDED) {
+            return $this->hasMany(InsuranceProductItem::className(), ['insurance_product_id' => 'id'])
+                ->onCondition(['type' => InsuranceProductItem::TYPE_WHAT_INCLUDED])
+                ->andOnCondition(['is', 'parent_id', $null])->orderBy(['weight' => SORT_ASC]);
+        } elseif ($type == InsuranceProductItem::TYPE_WHAT_TO_DO) {
+            return $this->hasMany(InsuranceProductItem::className(), ['insurance_product_id' => 'id'])
+                ->onCondition(['type' => InsuranceProductItem::TYPE_WHAT_TO_DO])
+                ->andOnCondition(['is', 'parent_id', $null])->orderBy(['weight' => SORT_ASC]);
+        }
+        return $this->hasMany(InsuranceProductItem::className(), ['insurance_product_id' => 'id'])
+            ->orderBy(['weight' => SORT_ASC]);
+    }
+
+    /**
+     * Gets query for [[InsuranceProductToLegalTypes]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getInsuranceProductToLegalTypes()
+    {
+        return $this->hasMany(InsuranceProductToLegalType::className(), ['product_id' => 'id']);
     }
 
     /**
@@ -302,7 +350,166 @@ class InsuranceProduct extends \yii\db\ActiveRecord
     {
         parent::afterSave($insert, $changedAttributes);
 
-        return true;
+        if (!empty($legal_type_ids = $this->legal_type_ids)) {
+            if (!$insert) InsuranceProductToLegalType::deleteAll(['product_id' => $this->id]);
+            foreach ($legal_type_ids as $legal_type_id) {
+                $relation = new InsuranceProductToLegalType();
+                $relation->product_id = $this->id;
+                $relation->legal_type_id = $legal_type_id;
+                $relation->save();
+            }
+        }
+
+    }
+
+    // =================================
+    // YANGI GRUP METODLARI
+    // =================================
+
+    /**
+     * Guruh ro'yxati
+     */
+    public static function getGroupList()
+    {
+        return [
+            self::GROUP_AUTO => Yii::t('model', 'Автострахование'),
+            self::GROUP_PROPERTY => Yii::t('model', 'Имущество'),
+            self::GROUP_TRAVEL => Yii::t('model', 'Путешествие'),
+            self::GROUP_HEALTH => Yii::t('model', 'Здоровье'),
+            self::GROUP_COMPULSORY => Yii::t('model', 'Обязательное'),
+        ];
+    }
+
+    /**
+     * Guruhlarning iconlari
+     */
+    public static function getGroupIcons()
+    {
+        return [
+            self::GROUP_AUTO => 'fas fa-car',
+            self::GROUP_PROPERTY => 'fas fa-home',
+            self::GROUP_TRAVEL => 'fas fa-globe',
+            self::GROUP_HEALTH => 'fas fa-heartbeat',
+            self::GROUP_COMPULSORY => 'fas fa-gavel',
+        ];
+    }
+
+    /**
+     * Mahsulotning guruhlarini array sifatida qaytarish
+     */
+    public function getGroupsArray()
+    {
+        if (empty($this->group_by)) {
+            return [];
+        }
+
+        return array_map('trim', explode(',', $this->group_by));
+    }
+
+    /**
+     * Guruh nomlarini array sifatida qaytarish
+     */
+    public function getGroupNames()
+    {
+        $groups = $this->getGroupsArray();
+        $groupList = self::getGroupList();
+        $names = [];
+
+        foreach ($groups as $group) {
+            if (isset($groupList[$group])) {
+                $names[] = $groupList[$group];
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * Mahsulot muayyan guruhga tegishlimi
+     */
+    public function belongsToGroup($group)
+    {
+        return in_array($group, $this->getGroupsArray());
+    }
+
+    /**
+     * Guruhlarni saqlash
+     */
+    public function setGroups($groups)
+    {
+        if (is_array($groups)) {
+            $this->group_by = implode(',', array_filter($groups));
+        } else {
+            $this->group_by = $groups;
+        }
+    }
+
+    /**
+     * Guruh bo'yicha mahsulotlar (bir nechta guruh qo'llab-quvvatlaydi)
+     */
+    public static function getProductsByGroup($group)
+    {
+        if ($group === 'all') {
+            return self::_getOnlineItems();
+        }
+
+        return self::find()
+            ->where(['status' => self::STATUS_ACTIVE, 'is_online' => self::IS_MAIN])
+            ->andWhere(['OR',
+                ['group_by' => $group],                    // Aynan shu guruh
+                ['LIKE', 'group_by', $group . ',%', false], // Boshida
+                ['LIKE', 'group_by', '%,' . $group, false], // Oxirida
+                ['LIKE', 'group_by', '%,' . $group . ',%', false] // O'rtada
+            ])
+            ->orderBy(['weight' => SORT_ASC, 'id' => SORT_DESC])
+            ->all();
+    }
+
+    /**
+     * Guruhlab olingan mahsulotlar
+     */
+    public static function getGroupedProducts()
+    {
+        $products = self::_getOnlineItems();
+        $grouped = [];
+
+        // "Hammasi" kategoriyasini qo'shamiz
+        $grouped['all'] = $products;
+
+        foreach ($products as $product) {
+            $groups = $product->getGroupsArray();
+
+            foreach ($groups as $group) {
+                if (!isset($grouped[$group])) {
+                    $grouped[$group] = [];
+                }
+                $grouped[$group][] = $product;
+            }
+        }
+
+        return $grouped;
+    }
+
+    /**
+     * Guruh bo'yicha mahsulotlar sonini olish
+     */
+    public static function getGroupCounts()
+    {
+        $products = self::_getOnlineItems();
+        $counts = ['all' => count($products)];
+
+        foreach ($products as $product) {
+            $groups = $product->getGroupsArray();
+
+            foreach ($groups as $group) {
+                if (!isset($counts[$group])) {
+                    $counts[$group] = 0;
+                }
+                $counts[$group]++;
+            }
+        }
+
+        return $counts;
     }
 
 }

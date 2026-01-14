@@ -79,7 +79,7 @@ use yii\helpers\Url;
 <!-- content -->
 <?= $this->render('content', ['content' => $content]) ?>
 <div class="overlay">
-    <div class="spinner"></div>
+    <img src="<?= Url::base() ?>/themes/v1/images/circle.png" class="loader-img" alt="loading...">
 </div>
 <!-- //content -->
 <?= $this->render('footer') ?>
