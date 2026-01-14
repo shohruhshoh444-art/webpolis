@@ -44,26 +44,26 @@ $model->_ins_plus_amount = PolicyOsgo::INSURANCE_PLUS_SUM;
                 <div class="policy-driver-view calculator-card mt-4 overflow-hidden">
                     <div class="table-responsive">
                         <table class="table table-striped table-bordered detail-view bg-white">
-                            <?php if ($model->owner_fy == PolicyOsgo::LEGAL_TYPE_FIZ && !empty($model->app_first_name)):?>
+                            <?php if ($model->owner_fy == PolicyOsgo::LEGAL_TYPE_FIZ):?>
                                 <tr>
                                     <th colspan="2" class="text-center fs-md"><?=Yii::t('policy','Ваши данные')?></th>
                                 </tr>
-                                <tr>
-                                    <th>
-                                        <?=Yii::t('policy','Полное имя')?>
-                                    </th>
-                                    <td>
-                                        <?= $model->appFullName; ?>
-                                    </td>
-                                </tr>
 <!--                                <tr>-->
 <!--                                    <th>-->
-<!--                                        --><?php //=Yii::t('policy','Паспорт / ID карта')?>
+<!--                                        --><?php //=Yii::t('policy','Полное имя')?>
 <!--                                    </th>-->
 <!--                                    <td>-->
-<!--                                        --><?php //= $model->appFullPassNumber; ?>
+<!--                                        --><?php //= $model->appFullName; ?>
 <!--                                    </td>-->
 <!--                                </tr>-->
+                                <tr>
+                                    <th>
+                                        <?=Yii::t('policy','Паспорт / ID карта')?>
+                                    </th>
+                                    <td>
+                                        <?= $model->appFullPassNumber; ?>
+                                    </td>
+                                </tr>
 <!--                                <tr>-->
 <!--                                    <th>-->
 <!--                                        --><?php //=Yii::t('policy','ПИНФЛ')?>

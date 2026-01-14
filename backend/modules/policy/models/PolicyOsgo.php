@@ -536,7 +536,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 ['app_phone'],
                 'match',
                 'pattern' => '/^\+998 \((\d{2})\) (\d{3})-(\d{2})-(\d{2})$/',
-                'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_STEP_OSGOR_FORM, self::SCENARIO_SITE_STEP_OSGOP_FORM, self::SCENARIO_SITE_POLICY_MANUAL, self::SCENARIO_SITE_STEP_SHORT_FORM],
+                'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_STEP_OSGOR_FORM, self::SCENARIO_SITE_STEP_OSGOP_FORM, self::SCENARIO_SITE_POLICY_MANUAL, self::SCENARIO_SITE_STEP_SHORT_FORM, self::SCENARIO_SITE_STEP_SHORT_FORM_BIRTH],
                 'message' => Yii::t('validation', 'Неверный формат телефона')
             ],
             [
@@ -556,6 +556,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     self::SCENARIO_SITE_API,               // API uchun
                     self::SCENARIO_SITE_POLICY_MANUAL,               // Policy manual uchun
                     self::SCENARIO_SITE_STEP_SHORT_FORM,               // Policy manual uchun
+                    self::SCENARIO_SITE_STEP_SHORT_FORM_BIRTH,               // Policy manual uchun
                 ]
             ],
             [
