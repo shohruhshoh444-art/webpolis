@@ -1087,4 +1087,27 @@ class OsgoController extends Controller
         else
             throw new NotFoundHttpException(Yii::t('frontend', 'The requested page does not exist.'));
     }
+
+    public function actionGetOwnerInnData()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+        $inn = Yii::$app->request->post('inn');
+        if (empty($inn)) {
+            return ['success' => false];
+        }
+
+        $out = Provider::_getDidoxTinData($inn);
+
+        if (!empty($out) && empty($out['ERROR'])) {
+            return [
+                'success' => true,
+                'address' => $out['address'] ?? $out['ADDRESS'] ?? null,
+                'name'    => $out['shortName'] ?? $out['name'] ?? $out['NAME'] ?? null,
+            ];
+        }
+
+        return ['success' => false];
+    }
+
 }

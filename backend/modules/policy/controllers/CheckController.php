@@ -136,6 +136,11 @@ class CheckController extends Controller
         if (!empty($h)) {
 
             $model = PolicyOsgo::findOne(['uuid_fond' => $h]);
+
+            // TODO disable reklama polis pdf
+            if (!empty($model->downloadPolicyFondUrlView)) {
+                return $this->redirect($model->downloadPolicyFondUrlView);
+            }
             if (($path = $model->getDownloadedPolicyPdf())) {
                 return Yii::$app->response->sendFile($path, $model->fullFileName.'.pdf');
             } else {

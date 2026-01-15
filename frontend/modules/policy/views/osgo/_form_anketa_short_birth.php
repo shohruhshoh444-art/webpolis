@@ -173,7 +173,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                 <?php $label = $model->getAttributeLabel('owner_inn'); ?>
                                                 <?= $form->field($model, 'owner_inn', ['options' => ['class' => 'form-group']])
                                                     ->textInput(['type' => 'text',
-                                                        'maxlength' => 14,
+                                                        'maxlength' => 9,
                                                         'autocomplete' => 'off',
                                                         'class' => 'field__input form-control only_number',
                                                         'placeholder' => Yii::t('policy', '000000001')
@@ -470,6 +470,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
             <input type="hidden" id="url_post_tech_pass_data" value="<?= Url::to(['osgo/get-tech-pass-data']) ?>">
             <input type="hidden" id="url_post_pass_birthday" value="<?= Url::to(['osgo/get-pass-birthday-data']) ?>">
             <input type="hidden" id="url_post_pass_pinfl" value="<?= Url::to(['osgo/get-pass-pinfl-data']) ?>">
+            <input type="hidden" id="url_get_owner_inn" value="/policy/osgo/get-owner-inn-data">
             <input type="hidden" id="label_driver" value="<?= ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED) ? Yii::t('policy', 'Водитель') : Yii::t('policy', 'Родственник'); ?>">
             <input type="hidden" id="label_add_driver_0" value="<?= Yii::t('policy', 'Добавить родственник'); ?>">
             <input type="hidden" id="label_add_driver_1" value="<?= Yii::t('policy', 'Добавить водитель'); ?>">
@@ -621,4 +622,82 @@ $(function() {
 JS;
 
 $this->registerJs($jsShortForm);
+
+$jsInnAutoFill = <<<JS
+$(function () {
+    let timer = null;
+    let \$form = $('#policy-osgo-form');
+    let \$innInput = $('#policyosgo-owner_inn');
+    let \$addressInput = $('#policyosgo-owner_address');
+
+    \$innInput.on('input', function () {
+        clearTimeout(timer);
+
+        let inn = $(this).val().replace(/\\D/g, '');
+        $(this).val(inn);
+
+        \$form.yiiActiveForm('updateAttribute', 'policyosgo-owner_inn', []);
+
+        if (inn.length === 0) {
+            \$addressInput.val('');
+            return;
+        }
+
+        timer = setTimeout(function () {
+            if (inn.length === 9) {
+            overlay.show();
+                $.ajax({
+                    url: $('#url_get_owner_inn').val(),
+                    type: 'POST',
+                    dataType: 'json',
+                    data: { inn: inn },
+                    success: function (res) {
+                        
+                    overlay.hide();
+                        if (!res || res.success !== true || (!res.address && !res.name)) {
+                            \$addressInput.val('');
+                            \$form.yiiActiveForm('updateAttribute', 'policyosgo-owner_inn', [
+                                'Bunday STIR bo‘yicha maʼlumot topilmadi'
+                            ]);
+                            return;
+                        }
+
+                        let address = res.address ? res.address.toUpperCase().trim() : '';
+                        
+                        address = address.replace(/^,+|,+$/g, '').replace(/\\s*,\\s*/g, ', ').trim();
+
+                        if (address.replace(/[,\\s]/g, '') !== '') {
+                            \$addressInput.val(address);
+                        } else {
+                            \$addressInput.val('');
+                        }
+
+                        \$form.yiiActiveForm('updateAttribute', 'policyosgo-owner_inn', []);
+                    },
+                    error: function () {
+                        
+                    overlay.hide();
+                        \$form.yiiActiveForm('updateAttribute', 'policyosgo-owner_inn', [
+                            'Server bilan aloqa xatosi'
+                        ]);
+                    }
+                });
+            }
+        }, 400);
+    });
+
+    \$innInput.on('blur', function () {
+        let inn = $(this).val();
+        if (inn.length > 0 && inn.length !== 9) {
+            \$addressInput.val('');
+            \$form.yiiActiveForm('updateAttribute', 'policyosgo-owner_inn', [
+                'STIR 9 xonali bo‘lishi kerak'
+            ]);
+        }
+    });
+});
+JS;
+
+$this->registerJs($jsInnAutoFill);
+
 ?>
