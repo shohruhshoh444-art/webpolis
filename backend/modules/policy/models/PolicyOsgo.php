@@ -4589,7 +4589,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 'autoTexpsery' => mb_strtoupper($this->tech_pass_series),
                 'autoTexpnumber' => $this->tech_pass_number,
                 'autoModel' => $this->vehicle_model_name,
-                'autoTexpdate' => date('d.m.Y', strtotime($this->tech_pass_issue_date)),
+                'autoTexpdate' => !empty($this->tech_pass_issue_date) ? date('d.m.Y', strtotime($this->tech_pass_issue_date)) : '',
                 'autoYear' => $this->vehicle_issue_year,
                 'autoKuzov' => $this->vehicle_body_number,
                 'autoDvigatel' => $this->vehicle_engine_number,
@@ -4597,7 +4597,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 'ownSurname' => $this->owner_last_name,
                 'ownFirstname' => $this->owner_first_name,
                 'ownPatronym' => $this->owner_middle_name,
-                'ownDateBirth' => date('d.m.Y', strtotime($this->owner_birthday)),
+                'ownDateBirth' => !empty($this->owner_birthday) ? date('d.m.Y', strtotime($this->owner_birthday)) : '',
                 'ownPinfl' => $this->owner_pinfl,
                 'ownPassSery' => mb_strtoupper($this->owner_pass_sery),
                 'ownPassNum' => $this->owner_pass_num,
@@ -4608,8 +4608,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 'ownDistrict' => $this->owner_district,
                 'ownPhone' => clear_phone_full($this->app_phone),
                 'appIsOwner' => !empty($this->owner_is_applicant) ? "1" : "0",
-                'dogStartDate' => date('d.m.Y', strtotime($this->start_date)),
-                'dogEndDate' => date('d.m.Y', strtotime($this->end_date)),
+                'dogStartDate' => !empty($this->start_date) ? date('d.m.Y', strtotime($this->start_date)) : '',
+                'dogEndDate' => !empty($this->end_date) ? date('d.m.Y', strtotime($this->end_date)) : '',
             ];
             if (empty($this->owner_is_applicant)) {
                 $applicant_info = [
@@ -4617,7 +4617,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     'appSurname' => $this->app_last_name,
                     'appFirstname' => $this->app_first_name,
                     'appPatronym' => $this->app_middle_name,
-                    'appDateBirth' => date('d.m.Y', strtotime($this->app_birthday)),
+                    'appDateBirth' => !empty($this->app_birthday) ? date('d.m.Y', strtotime($this->app_birthday)) : '',
                     'appPinfl' => $this->app_pinfl,
                     'appPassSery' => mb_strtoupper($this->app_pass_sery),
                     'appPassNum' => $this->app_pass_num,
