@@ -174,7 +174,11 @@ class GasController extends Controller
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
             if ($session->has('model_gas_vehicle') && !empty($session['model_gas_vehicle'])) {
                 $tmp_is_pensioner = $model->owner_is_pensioner;
-                $model->attributes = $session['model_gas_vehicle'];
+                foreach ($session['model_gas_vehicle'] as $key => $value) {
+                    if (empty($model->$key)) {
+                        $model->$key = $value;
+                    }
+                }
                 if ($model->owner_is_pensioner != $tmp_is_pensioner) {
                     $model->owner_is_pensioner = $tmp_is_pensioner;
                 }
@@ -193,6 +197,14 @@ class GasController extends Controller
                     $model->start_date = date('Y-m-d', strtotime($model->start_date));
                     $model->app_phone = clear_phone_full($model->app_phone);
                     if ($model->owner_is_applicant && $model->owner_fy == PolicyOsgo::LEGAL_TYPE_FIZ) {
+                        // If owner names are empty but we have owner_orgname (Full Name), split it
+                        if (empty($model->owner_first_name) && !empty($model->owner_orgname)) {
+                            $name_parts = explode(' ', trim($model->owner_orgname));
+                            $model->owner_last_name = $name_parts[0] ?? null;
+                            $model->owner_first_name = $name_parts[1] ?? null;
+                            $model->owner_middle_name = isset($name_parts[2]) ? implode(' ', array_slice($name_parts, 2)) : null;
+                        }
+
                         $model->app_first_name = mb_strtoupper($model->owner_first_name);
                         $model->app_last_name = mb_strtoupper($model->owner_last_name);
                         $model->app_middle_name = mb_strtoupper($model->owner_middle_name);
@@ -212,7 +224,7 @@ class GasController extends Controller
                         $model->app_birthday = date('Y-m-d', strtotime($model->app_birthday));
                         $model->app_region = !empty($model->app_region) ? $model->app_region : ($model->owner_region);
                         $model->app_district = !empty($model->app_district) ? $model->app_district : $model->owner_district;
-                        
+
                         // If owner_birthday is empty but we have app_birthday, use it for owner
                         if (empty($model->owner_birthday) && !empty($model->app_birthday)) {
                             $model->owner_birthday = $model->app_birthday;
@@ -375,7 +387,7 @@ class GasController extends Controller
                     'owner_pass_issue_date' => !empty($out['PASSPORT_ISSUE_DATE']) ? date('Y-m-d',strtotime($out['PASSPORT_ISSUE_DATE'])) : null,
                     'owner_pinfl' => !empty($out['PINFL']) ? $out['PINFL'] : null,
                     'owner_inn' => !empty($out['INN']) ? $out['INN'] : null,
-                    'owner_fy' => !is_null($out['FY']) ? $out['FY'] : null,
+                    'owner_fy' => isset($out['FY']) ? $out['FY'] : null,
                     'owner_is_pensioner' => !empty($out['ISPENSIONER']) ? $out['ISPENSIONER'] : PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
                     'tech_pass_issue_date' => !empty($out['TECH_PASSPORT_ISSUE_DATE']) ? date('Y-m-d',strtotime($out['TECH_PASSPORT_ISSUE_DATE'])) : null,
                     'vehicle_gov_number' => !empty($items['vehicle_gov_number']) ? $items['vehicle_gov_number'] : null,

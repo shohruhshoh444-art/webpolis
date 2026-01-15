@@ -95,9 +95,18 @@ class PolicyController extends Controller
                 $model = $modelClassName::findOne($id_model['id']);
 
                 if (!empty($model) && !empty($model->policyOrder)) {
+
+                    if ($model->policyOrder->payment_status != \common\library\payment\models\PaymentTransaction::STATUS_PAYMENT_PAID
+                        && !empty($model->ins_anketa_id)
+                        && strtotime($model->start_date) >= strtotime(date('Y-m-d'))
+                    ) {
+                        return $this->redirect(['/payment/payment/index', 'h' => $h]);
+                    }
+
                     return $this->render('status', [
                         'model' => $model,
                         'h' => $h,
+                        'response' => $response,
                     ]);
                 }
             }

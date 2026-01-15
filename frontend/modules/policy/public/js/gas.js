@@ -4,13 +4,13 @@ let url_post_pass_birthday = jQuery('#url_post_pass_birthday').val();
 let url_post_pass_pinfl = jQuery('#url_post_pass_pinfl').val();
 let label_driver = jQuery('#label_driver').val();
 
-$(function() {
+$(function () {
 
     var currentDate = new Date();
     var driver_limit_id_cur = $('input[name="PolicyOsgo[driver_limit_id]"]:checked').val();
     var owner_fy_cur = $('input[name="PolicyOsgo[owner_fy]"]').val();
-    eighteenYearsAgo = currentDate.setFullYear(currentDate.getFullYear()-18);
-    hundredYearsAgo = currentDate.setFullYear(currentDate.getFullYear()-100);
+    eighteenYearsAgo = currentDate.setFullYear(currentDate.getFullYear() - 18);
+    hundredYearsAgo = currentDate.setFullYear(currentDate.getFullYear() - 100);
 
 
     if ($('body').find('#policyosgo-start_date')) {
@@ -19,8 +19,8 @@ $(function() {
 
         startDate.datepicker({
             autoHide: true,
-            startDate: new Date((new Date()).valueOf() + 1000*3600*24*0),
-            minDate: new Date((new Date()).valueOf() + 1000*3600*24*0),
+            startDate: new Date((new Date()).valueOf() + 1000 * 3600 * 24 * 0),
+            minDate: new Date((new Date()).valueOf() + 1000 * 3600 * 24 * 0),
             endDate: new Date(new Date().setDate(new Date().getDate() + 30)),
             maxDate: new Date(new Date().setDate(new Date().getDate() + 30)),
             format: 'dd.mm.yyyy'
@@ -51,7 +51,7 @@ $(function() {
             var date_split = date.split(".");
             // console.log("date_split");
             // console.log(date_split);
-            var new_date = date_split[2]+"-"+date_split[1]+"-"+date_split[0];
+            var new_date = date_split[2] + "-" + date_split[1] + "-" + date_split[0];
             // console.log("new_date");
             // console.log(new_date);
             var result = new Date(new_date);
@@ -61,24 +61,24 @@ $(function() {
             // console.log("result2");
             // console.log(result);
             var year_curr = result.getFullYear();
-            var month_curr = result.getMonth()<9?'0'+(result.getMonth()+1):(result.getMonth()+1);
-            var date_cur = result.getDate()<10?'0'+result.getDate():result.getDate();
-            var full_date = date_cur+'.'+month_curr+'.'+year_curr;
+            var month_curr = result.getMonth() < 9 ? '0' + (result.getMonth() + 1) : (result.getMonth() + 1);
+            var date_cur = result.getDate() < 10 ? '0' + result.getDate() : result.getDate();
+            var full_date = date_cur + '.' + month_curr + '.' + year_curr;
             // console.log("Full_date");
             // console.log(full_date);
             return full_date;
         }
 
-        function subtractDays(strdate1, strdate2){
+        function subtractDays(strdate1, strdate2) {
             var date_split = strdate1.split(".");
-            var new_strdate1 = date_split[2]+"-"+date_split[1]+"-"+date_split[0];
+            var new_strdate1 = date_split[2] + "-" + date_split[1] + "-" + date_split[0];
             const date1 = new Date(new_strdate1);
             date_split = strdate2.split(".");
-            var new_strdate2 = date_split[2]+"-"+date_split[1]+"-"+date_split[0];
+            var new_strdate2 = date_split[2] + "-" + date_split[1] + "-" + date_split[0];
             const date2 = new Date(new_strdate2);
             const diffTime = Math.abs(date2 - date1);
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            return diffDays+1;
+            return diffDays + 1;
         }
 
         $(document).on('change', "#policyosgo-start_date", function (e) {
@@ -94,28 +94,28 @@ $(function() {
             aggregated('TO');
         })
 
-        function aggregated(TARGET){
-            switch(TARGET){
+        function aggregated(TARGET) {
+            switch (TARGET) {
                 case 'FROM':
-                    if(!days){
-                        days=365;
+                    if (!days) {
+                        days = 365;
                     }
                     $('#policyosgo-days').val(days);
-                    $('#policyosgo-end_date').attr('min',from)
+                    $('#policyosgo-end_date').attr('min', from)
                     $('#policyosgo-end_date').val(addDays(from, days))
                     break;
                 case 'TO':
-                    if(!from)
+                    if (!from)
                         break;
                     days = subtractDays(from, to);
-                    $('#policyosgo-end_date').attr('min',from)
+                    $('#policyosgo-end_date').attr('min', from)
                     $("#policyosgo-days").val(days);
                     break;
                 case 'DAYS':
-                    if(!from)
+                    if (!from)
                         break;
                     // console.log(from,days)
-                    $('#policyosgo-end_date').attr('min',from)
+                    $('#policyosgo-end_date').attr('min', from)
                     $('#policyosgo-end_date').val(addDays(from, days))
                     break;
             }
@@ -127,16 +127,14 @@ $(function() {
 
         var form = $('#policy-osgo-form');
         // return false if form still have some validation errors
-        if ((1))
-        {
+        if ((1)) {
             overlay_right.show();
             // submit form
             $.ajax({
-                url    : url_post_price_calc,
-                type   : 'post',
-                data   : form.serialize(),
-                success: function (response)
-                {
+                url: url_post_price_calc,
+                type: 'post',
+                data: form.serialize(),
+                success: function (response) {
                     // console.log(response);
                     let amount_uzs = response.prem;
                     $('#policy_price').html(amount_uzs.toLocaleString('fr'));
@@ -144,8 +142,7 @@ $(function() {
                     overlay_right.hide();
                     return true;
                 },
-                error  : function ()
-                {
+                error: function () {
                     overlay_right.hide();
                     console.log('internal server error');
                 }
@@ -160,7 +157,7 @@ $(function() {
 
     }
 
-    $(document).on('change', '.get-calc-ajax', function(e) {
+    $(document).on('change', '.get-calc-ajax', function (e) {
         // _getCalc();
         return true;
     })
@@ -194,28 +191,28 @@ $(function() {
     }
 
     // Dynamicform
-    jQuery(".dynamicform_wrapper_driver").on("afterInsert", function(e, item) {
-        $('.item-driver').attr('class', function(i, c){
+    jQuery(".dynamicform_wrapper_driver").on("afterInsert", function (e, item) {
+        $('.item-driver').attr('class', function (i, c) {
             return c.replace(/(^|\s)driver-index-\S+/g, '');
         });
 
-        jQuery(".dynamicform_wrapper_driver .item-driver").each(function(index) {
+        jQuery(".dynamicform_wrapper_driver .item-driver").each(function (index) {
             jQuery(this).addClass("driver-index-" + (index))
-            jQuery(this).find('button.check-driver').addClass("check-driver-index-" + (index)).data('index',index);
+            jQuery(this).find('button.check-driver').addClass("check-driver-index-" + (index)).data('index', index);
 
-            $('#policyosgodriver-'+index+'-driver_limit').val(driver_limit_id_cur).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
-            $('#policyosgodriver-'+index+'-owner_fy_driver').val(owner_fy_cur).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
-            if ($('#policyosgodriver-'+index+'-birthday').val().length<1) {
-                $('#policyosgodriver-'+index+'-birthday').removeAttr('readonly');
-                $('#policyosgodriver-'+index+'-pass_sery').removeAttr('readonly');
-                $('#policyosgodriver-'+index+'-pass_num').removeAttr('readonly');
+            $('#policyosgodriver-' + index + '-driver_limit').val(driver_limit_id_cur).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+            $('#policyosgodriver-' + index + '-owner_fy_driver').val(owner_fy_cur).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+            if ($('#policyosgodriver-' + index + '-birthday').val().length < 1) {
+                $('#policyosgodriver-' + index + '-birthday').removeAttr('readonly');
+                $('#policyosgodriver-' + index + '-pass_sery').removeAttr('readonly');
+                $('#policyosgodriver-' + index + '-pass_num').removeAttr('readonly');
             }
-            $('#policyosgodriver-'+index+'-relationship_id').attr('readonly', false).parent('div').removeClass('has-error').find('.help-block').html('');
+            $('#policyosgodriver-' + index + '-relationship_id').attr('readonly', false).parent('div').removeClass('has-error').find('.help-block').html('');
         });
 
         let last_index = 0;
-        jQuery(".dynamicform_wrapper_driver .panel-title-driver").each(function(index) {
-            jQuery(this).html(label_driver+": " + (index + 1))
+        jQuery(".dynamicform_wrapper_driver .panel-title-driver").each(function (index) {
+            jQuery(this).html(label_driver + ": " + (index + 1))
             last_index = index;
         });
         if (last_index >= 4) {
@@ -243,10 +240,10 @@ $(function() {
 
     });
 
-    jQuery(".dynamicform_wrapper_driver").on("beforeDelete", function(e, item) {
+    jQuery(".dynamicform_wrapper_driver").on("beforeDelete", function (e, item) {
         let last_index = 0;
-        jQuery(".dynamicform_wrapper_driver .panel-title-driver").each(function(index) {
-            jQuery(this).html(label_driver+": " + (index + 1));
+        jQuery(".dynamicform_wrapper_driver .panel-title-driver").each(function (index) {
+            jQuery(this).html(label_driver + ": " + (index + 1));
             last_index = index;
         });
         if (driver_limit_id_cur == 1 && last_index < 1) {
@@ -256,21 +253,21 @@ $(function() {
         }
     });
 
-    jQuery(".dynamicform_wrapper_driver").on("afterDelete", function(e) {
+    jQuery(".dynamicform_wrapper_driver").on("afterDelete", function (e) {
 
-        $('.item-driver').attr('class', function(i, c){
+        $('.item-driver').attr('class', function (i, c) {
             return c.replace(/(^|\s)driver-index-\S+/g, '');
         });
 
-        jQuery(".dynamicform_wrapper_driver .item-driver").each(function(index) {
-            console.log("afterDelete",index);
+        jQuery(".dynamicform_wrapper_driver .item-driver").each(function (index) {
+            console.log("afterDelete", index);
             jQuery(this).addClass("driver-index-" + (index))
             jQuery(this).find('button.check-driver').addClass("check-driver-index-" + (index))
         });
 
         let last_index = 0;
-        jQuery(".dynamicform_wrapper_driver .panel-title-driver").each(function(index) {
-            jQuery(this).html(label_driver+": " + (index + 1));
+        jQuery(".dynamicform_wrapper_driver .panel-title-driver").each(function (index) {
+            jQuery(this).html(label_driver + ": " + (index + 1));
             last_index = index;
         });
 
@@ -299,7 +296,7 @@ $(function() {
     });
 
 
-    $(document).on('change', '#policyosgo-owner_is_applicant', function(event) {
+    $(document).on('change', '#policyosgo-owner_is_applicant', function (event) {
         let owner_fy = parseInt($('#owner_fy').val());
         $('#policyosgo-owner_is_pensioner').val('1').trigger('change');
         $('#policyosgo-owner_is_pensioner').attr('readonly', true);
@@ -345,7 +342,7 @@ $(function() {
         }
     })
 
-    $(document).on('change', '.change-driver_limit', function(event) {
+    $(document).on('change', '.change-driver_limit', function (event) {
         let add_driver_label = $(this).data('add_driver_label');
         let driver_label = $(this).data('driver_label');
         let driver_limit_val = $(this).val();
@@ -356,19 +353,19 @@ $(function() {
             owner_fy_cur = owner_fy_val;
             label_driver = driver_label;
 
-            jQuery(".dynamicform_wrapper_driver .item-driver").each(function(index) {
-                console.log("afterCHange Limit",index);
-                $('#policyosgodriver-'+index+'-driver_limit').val(driver_limit_val).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
-                $('#policyosgodriver-'+index+'-owner_fy_driver').val(owner_fy_val).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
-                $('#policyosgodriver-'+index+'-relationship_id').attr('readonly', false).parent('div').removeClass('has-error').find('.help-block').html('');
+            jQuery(".dynamicform_wrapper_driver .item-driver").each(function (index) {
+                console.log("afterCHange Limit", index);
+                $('#policyosgodriver-' + index + '-driver_limit').val(driver_limit_val).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                $('#policyosgodriver-' + index + '-owner_fy_driver').val(owner_fy_val).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                $('#policyosgodriver-' + index + '-relationship_id').attr('readonly', false).parent('div').removeClass('has-error').find('.help-block').html('');
 
             });
 
-            jQuery(".dynamicform_wrapper_driver .panel-title-driver").each(function(index) {
-                jQuery(this).html(label_driver+": " + (index + 1))
+            jQuery(".dynamicform_wrapper_driver .panel-title-driver").each(function (index) {
+                jQuery(this).html(label_driver + ": " + (index + 1))
             });
 
-            jQuery(".dynamicform_wrapper_driver .add-item-driver").each(function(index) {
+            jQuery(".dynamicform_wrapper_driver .add-item-driver").each(function (index) {
                 jQuery(this).html(add_driver_label)
             });
         }
@@ -378,7 +375,7 @@ $(function() {
             jQuery('.owner_is_driver-block').removeClass('d-none');
 
             let last_index = 0;
-            jQuery(".dynamicform_wrapper_driver .item-driver").each(function(index) {
+            jQuery(".dynamicform_wrapper_driver .item-driver").each(function (index) {
                 last_index++;
             });
             if (last_index == 0) {
@@ -393,7 +390,7 @@ $(function() {
         } else if (driver_limit_val == 1 && owner_fy == 1) {
 
             let last_index = 0;
-            jQuery(".dynamicform_wrapper_driver .item-driver").each(function(index) {
+            jQuery(".dynamicform_wrapper_driver .item-driver").each(function (index) {
                 last_index++;
             });
             if (last_index == 0) {
@@ -419,16 +416,14 @@ $(function() {
     function _getTechPassData(tech_pass_series, tech_pass_number, gov_number) {
 
         // return false if form still have some validation errors
-        if ((tech_pass_series && tech_pass_number && gov_number))
-        {
+        if ((tech_pass_series && tech_pass_number && gov_number)) {
             overlay.show();
             // submit form
             $.ajax({
-                url    : url_post_tech_pass_data,
-                type   : 'post',
-                data   : {csrfParam: csrfToken, tech_pass_series: tech_pass_series, tech_pass_number: tech_pass_number, vehicle_gov_number: gov_number},
-                success: function (response)
-                {
+                url: url_post_tech_pass_data,
+                type: 'post',
+                data: { csrfParam: csrfToken, tech_pass_series: tech_pass_series, tech_pass_number: tech_pass_number, vehicle_gov_number: gov_number },
+                success: function (response) {
                     overlay.hide();
                     console.log(response);
                     if (response.ERROR > 0) {
@@ -437,7 +432,7 @@ $(function() {
                             // title: '<strong>Warning</strong>',
                             // icon: 'bx bxs-info-circle',
                             message: response.ERROR_MESSAGE,
-                        },{
+                        }, {
                             // settings
                             element: 'body',
                             position: null,
@@ -467,7 +462,7 @@ $(function() {
                             icon_type: 'class',
                         });
                         /*alert(response.ERROR_MESSAGE);*/
-                    } else if ( (response.ERROR == 0) && response) {
+                    } else if ((response.ERROR == 0) && response) {
                         data = response;
                         if (data.MODEL_NAME) {
 
@@ -539,6 +534,7 @@ $(function() {
                         $('#owner_middle_name').val(data.MIDDLE_NAME);
                         $('#owner_address').val(data.ADDRESS);
                         $('#owner_birthday').val(data.BIRTHDAY);
+                        $('#tech_pass_issue_date').val(data.TECH_PASSPORT_ISSUE_DATE);
                         $('#owner_fy').val(data.FY).trigger('change');
                         let owner_fy_val = parseInt($('#owner_fy').val());
                         owner_fy_cur = owner_fy_val;
@@ -589,7 +585,7 @@ $(function() {
                                 if (data.PASSPORT_NUMBER) {
                                     $('#policyosgo-app_pass_num').val(data.PASSPORT_NUMBER).attr('readonly', true);
                                 }
-                                if (data.ISPENSIONER && data.ISPENSIONER>1) {
+                                if (data.ISPENSIONER && data.ISPENSIONER > 1) {
                                     $('.owner-pensioner-info').removeClass('d-none');
                                 } else {
                                     $('.owner-pensioner-info').addClass('d-none');
@@ -619,7 +615,7 @@ $(function() {
                         }
                         if (data.FY == 1) {
 
-                            $('#policyosgodriver-'+index+'-owner_fy_driver').val(1).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                            $('#policyosgodriver-' + index + '-owner_fy_driver').val(1).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
 
                             if (data.INN) {
                                 $('#policyosgo-app_phone').focus();
@@ -635,8 +631,7 @@ $(function() {
                         }
                     }
                 },
-                error  : function ()
-                {
+                error: function () {
                     overlay.hide();
                     console.log('internal server error');
                 }
@@ -649,16 +644,14 @@ $(function() {
     function _getPassBirthdayData(birthday, pass_series, pass_number, driver_id = null) {
 
         // return false if form still have some validation errors
-        if ((pass_series && pass_number && birthday))
-        {
+        if ((pass_series && pass_number && birthday)) {
             overlay.show();
             // submit form
             $.ajax({
-                url    : url_post_pass_birthday,
-                type   : 'post',
-                data   : {csrfParam: csrfToken, pass_series: pass_series, pass_number: pass_number, birthday: birthday, driver_id: driver_id},
-                success: function (response)
-                {
+                url: url_post_pass_birthday,
+                type: 'post',
+                data: { csrfParam: csrfToken, pass_series: pass_series, pass_number: pass_number, birthday: birthday, driver_id: driver_id },
+                success: function (response) {
                     overlay.hide();
                     console.log(response);
                     if (response.ERROR > 0) {
@@ -667,7 +660,7 @@ $(function() {
                             // icon: 'bx bxs-info-circle',
                             message: "<br>" + response.ERROR_MESSAGE,
 
-                        },{
+                        }, {
                             // settings
                             element: 'body',
                             position: null,
@@ -697,14 +690,14 @@ $(function() {
                             icon_type: 'class',
                         });
                         /*alert(response.ERROR_MESSAGE);*/
-                    } else if ( (response.ERROR == 0) && response) {
+                    } else if ((response.ERROR == 0) && response) {
                         if (response.ERROR_MESSAGE) {
                             $.notify({
                                 // options
                                 // icon: 'bx bxs-info-circle',
                                 message: "<br>" + response.ERROR_MESSAGE,
 
-                            },{
+                            }, {
                                 // settings
                                 element: 'body',
                                 position: null,
@@ -787,67 +780,66 @@ $(function() {
                             $("#submit-button").removeClass('d-none');
                         } else if (driver_id) {
 
-                            $("button.check-driver.check-driver-index-"+driver_id).removeClass('check').addClass('clear');
-                            $('#policyosgodriver-'+driver_id+'-_full_name').val(data.FULL_NAME_TMP).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                            $("button.check-driver.check-driver-index-" + driver_id).removeClass('check').addClass('clear');
+                            $('#policyosgodriver-' + driver_id + '-_full_name').val(data.FULL_NAME_TMP).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
 
                             if (data.LAST_NAME) {
-                                $('#policyosgodriver-'+driver_id+'-last_name').val(data.LAST_NAME).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-last_name').val(data.LAST_NAME).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                             } else {
-                                $('#policyosgodriver-'+driver_id+'-last_name').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-last_name').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
                             }
 
                             if (data.FIRST_NAME) {
-                                $('#policyosgodriver-'+driver_id+'-first_name').val(data.FIRST_NAME).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-first_name').val(data.FIRST_NAME).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                             } else {
-                                $('#policyosgodriver-'+driver_id+'-first_name').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-first_name').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
                             }
 
                             if (data.MIDDLE_NAME) {
-                                $('#policyosgodriver-'+driver_id+'-middle_name').val(data.MIDDLE_NAME).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-middle_name').val(data.MIDDLE_NAME).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                             } else {
-                                $('#policyosgodriver-'+driver_id+'-middle_name').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-middle_name').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
                             }
 
                             if (data.PINFL) {
-                                $('#policyosgodriver-'+driver_id+'-pinfl').val(data.PINFL).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-pinfl').val(data.PINFL).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                             } else {
-                                $('#policyosgodriver-'+driver_id+'-pinfl').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-pinfl').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
                             }
 
                             if (data.LICENSE_SERIA) {
-                                $('#policyosgodriver-'+driver_id+'-license_series').val(data.LICENSE_SERIA).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-license_series').val(data.LICENSE_SERIA).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                             } else {
-                                $('#policyosgodriver-'+driver_id+'-license_series').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-license_series').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
                             }
 
                             if (data.LICENSE_NUMBER) {
-                                $('#policyosgodriver-'+driver_id+'-license_number').val(data.LICENSE_NUMBER).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-license_number').val(data.LICENSE_NUMBER).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                             } else {
-                                $('#policyosgodriver-'+driver_id+'-license_number').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-license_number').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
                             }
 
                             if (data.ISSUE_DATE) {
-                                $('#policyosgodriver-'+driver_id+'-license_issue_date').val(data.ISSUE_DATE).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-license_issue_date').val(data.ISSUE_DATE).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                             } else {
-                                $('#policyosgodriver-'+driver_id+'-license_issue_date').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-license_issue_date').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
                             }
 
-                            $('#policyosgodriver-'+driver_id+'-relationship_id').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
-                            $('.driver-index-'+driver_id+' .driver-license-info').removeClass('d-none');
+                            $('#policyosgodriver-' + driver_id + '-relationship_id').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
+                            $('.driver-index-' + driver_id + ' .driver-license-info').removeClass('d-none');
 
                             if ($('#policyosgo-owner_is_driver').is(':checked')) {
                                 $('.driver-index-0 .relationship-block').addClass('d-none');
                             } else {
                                 $('.relationship-block').removeClass('d-none');
-                                $('#policyosgodriver-'+driver_id+'-relationship_id').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
-                                $('#policyosgodriver-'+driver_id+'-relationship_id').focus();
+                                $('#policyosgodriver-' + driver_id + '-relationship_id').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-relationship_id').focus();
                             }
                         }
 
                     }
                 },
-                error  : function ()
-                {
+                error: function () {
                     overlay.hide();
                     console.log('internal server error');
                 }
@@ -862,16 +854,14 @@ $(function() {
 
         let vehicle_gov_number = $('#policyosgo-vehicle_gov_number').val();
         // return false if form still have some validation errors
-        if ((pass_series && pass_number && pinfl && vehicle_gov_number))
-        {
+        if ((pass_series && pass_number && pinfl && vehicle_gov_number)) {
             overlay.show();
             // submit form
             $.ajax({
-                url    : url_post_pass_pinfl,
-                type   : 'post',
-                data   : {csrfParam: csrfToken, pass_series: pass_series, pass_number: pass_number, pinfl: pinfl, driver_id: driver_id, vehicle_gov_number: vehicle_gov_number},
-                success: function (response)
-                {
+                url: url_post_pass_pinfl,
+                type: 'post',
+                data: { csrfParam: csrfToken, pass_series: pass_series, pass_number: pass_number, pinfl: pinfl, driver_id: driver_id, vehicle_gov_number: vehicle_gov_number },
+                success: function (response) {
                     overlay.hide();
                     if (response.ERROR > 0) {
 
@@ -880,7 +870,7 @@ $(function() {
                             // icon: 'bx bxs-info-circle',
                             message: "<br>" + response.ERROR_MESSAGE,
 
-                        },{
+                        }, {
                             // settings
                             element: 'body',
                             position: null,
@@ -909,7 +899,7 @@ $(function() {
                             onClosed: null,
                             icon_type: 'class',
                         });
-                    } else if ( (response.ERROR == 0) && response) {
+                    } else if ((response.ERROR == 0) && response) {
                         data = response;
                         if (driver_id == null) {
                             $(".app-name-address-info").removeClass('d-none');
@@ -918,7 +908,7 @@ $(function() {
 
                             if ($('#policyosgo-owner_is_applicant').is(':checked')) {
 
-                                if (data.ISPENSIONER && data.ISPENSIONER>1) {
+                                if (data.ISPENSIONER && data.ISPENSIONER > 1) {
                                     $('.owner-pensioner-info').removeClass('d-none');
                                 } else {
                                     $('.owner-pensioner-info').addClass('d-none');
@@ -926,49 +916,48 @@ $(function() {
                             }
                         } else if (driver_id) {
 
-                            $("button.check-driver.check-driver-index-"+driver_id).removeClass('check').addClass('clear');
-                            $('#policyosgodriver-'+driver_id+'-_full_name').val(data.FULL_NAME_TMP).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                            $("button.check-driver.check-driver-index-" + driver_id).removeClass('check').addClass('clear');
+                            $('#policyosgodriver-' + driver_id + '-_full_name').val(data.FULL_NAME_TMP).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
 
                             if (data.LICENSE_SERIA) {
-                                $('#policyosgodriver-'+driver_id+'-license_series').val(data.LICENSE_SERIA).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-license_series').val(data.LICENSE_SERIA).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                             } else {
-                                $('#policyosgodriver-'+driver_id+'-license_series').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-license_series').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
                             }
 
                             if (data.LICENSE_NUMBER) {
-                                $('#policyosgodriver-'+driver_id+'-license_number').val(data.LICENSE_NUMBER).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-license_number').val(data.LICENSE_NUMBER).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                             } else {
-                                $('#policyosgodriver-'+driver_id+'-license_number').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-license_number').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
                             }
 
                             if (data.ISSUE_DATE) {
-                                $('#policyosgodriver-'+driver_id+'-license_issue_date').val(data.ISSUE_DATE).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-license_issue_date').val(data.ISSUE_DATE).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                             } else {
-                                $('#policyosgodriver-'+driver_id+'-license_issue_date').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-license_issue_date').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
                             }
 
                             if (data.PINFL) {
-                                $('#policyosgodriver-'+driver_id+'-pinfl').val(data.PINFL).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-pinfl').val(data.PINFL).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                             } else {
-                                $('#policyosgodriver-'+driver_id+'-pinfl').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-pinfl').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
                             }
 
-                            $('#policyosgodriver-'+driver_id+'-relationship_id').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
-                            $('.driver-index-'+driver_id+' .driver-license-info').removeClass('d-none');
+                            $('#policyosgodriver-' + driver_id + '-relationship_id').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
+                            $('.driver-index-' + driver_id + ' .driver-license-info').removeClass('d-none');
 
                             if ($('#policyosgo-owner_is_driver').is(':checked')) {
                                 $('.driver-index-0 .relationship-block').addClass('d-none');
                             } else {
                                 $('.relationship-block').removeClass('d-none');
-                                $('#policyosgodriver-'+driver_id+'-relationship_id').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
-                                $('#policyosgodriver-'+driver_id+'-relationship_id').focus();
+                                $('#policyosgodriver-' + driver_id + '-relationship_id').removeAttr('readonly').parent('div').removeClass('has-error').find('.help-block').html('');
+                                $('#policyosgodriver-' + driver_id + '-relationship_id').focus();
                             }
                         }
 
                     }
                 },
-                error  : function ()
-                {
+                error: function () {
                     overlay.hide();
                     console.log('internal server error');
                 }
@@ -979,7 +968,7 @@ $(function() {
 
     }
 
-    function hideInfoBlock(block = 'all'){
+    function hideInfoBlock(block = 'all') {
         if (block == 'all') {
             $(".pinfl-block").addClass('d-none');
             $(".inn-block").addClass('d-none');
@@ -995,7 +984,7 @@ $(function() {
     }
 
     // VEHICLE
-    $(document).on('click', '#check-vehicle', function(e) {
+    $(document).on('click', '#check-vehicle', function (e) {
         if ($(this).hasClass('clear')) {
             $('#policyosgo-vehicle_gov_number').val('').removeAttr('readonly').focus();
             $('#policyosgo-tech_pass_series').val('').removeAttr('readonly');
@@ -1006,21 +995,21 @@ $(function() {
         }
     })
 
-    $(document).on('keyup', '#policyosgo-vehicle_gov_number', function(e) {
+    $(document).on('keyup', '#policyosgo-vehicle_gov_number', function (e) {
         let maxLength = $(this).attr('maxlength');
         if ($(this).val().length >= maxLength) {
             $('#policyosgo-tech_pass_series').focus();
         }
     })
 
-    $(document).on('keyup', '#policyosgo-tech_pass_series', function(e) {
+    $(document).on('keyup', '#policyosgo-tech_pass_series', function (e) {
         let maxLength = $(this).attr('maxlength');
         if ($(this).val().length >= maxLength) {
             $('#policyosgo-tech_pass_number').focus();
         }
     })
 
-    $(document).on('keyup', '.on-change-vehicle', function(e) {
+    $(document).on('keyup', '.on-change-vehicle', function (e) {
         let vehicle_gov_number = $('#policyosgo-vehicle_gov_number');
         let tech_pass_series = $('#policyosgo-tech_pass_series');
         let tech_pass_number = $('#policyosgo-tech_pass_number');
@@ -1032,21 +1021,21 @@ $(function() {
         }
     })
 
-    $(document).on('keyup', '#policyosgo-owner_pinfl', function(e) {
+    $(document).on('keyup', '#policyosgo-owner_pinfl', function (e) {
         let maxLength = $(this).attr('maxlength');
         if ($(this).val().length >= maxLength) {
             $('#policyosgo-owner_pass_sery').focus();
         }
     })
 
-    $(document).on('keyup', '#policyosgo-owner_pass_sery', function(e) {
+    $(document).on('keyup', '#policyosgo-owner_pass_sery', function (e) {
         let maxLength = $(this).attr('maxlength');
         if ($(this).val().length >= maxLength) {
             $('#policyosgo-owner_pass_num').focus();
         }
     })
 
-    $(document).on('keyup', '#policyosgo-owner_pass_num', function(e) {
+    $(document).on('keyup', '#policyosgo-owner_pass_num', function (e) {
         let maxLength = $(this).attr('maxlength');
         if ($(this).val().length >= maxLength) {
             $('#policyosgo-app_phone').focus();
@@ -1054,7 +1043,7 @@ $(function() {
     })
 
     // ON change owner info
-    $(document).on('keyup', '.on-change-owner-fy-info', function(e) {
+    $(document).on('keyup', '.on-change-owner-fy-info', function (e) {
         let owner_pinfl = $('#policyosgo-owner_pinfl');
         let owner_pass_sery = $('#policyosgo-owner_pass_sery');
         let owner_pass_num = $('#policyosgo-owner_pass_num');
@@ -1069,7 +1058,7 @@ $(function() {
     })
 
     // APPLICANT
-    $(document).on('click', '#check-applicant', function(e) {
+    $(document).on('click', '#check-applicant', function (e) {
         if ($(this).hasClass('clear')) {
             $('#policyosgo-app_birthday').val('').removeAttr('readonly').focus();
             $('#policyosgo-app_pass_sery').val('').removeAttr('readonly');
@@ -1081,7 +1070,7 @@ $(function() {
         }
     })
 
-    $(document).on('keyup', '#policyosgo-app_birthday', function(e) {
+    $(document).on('keyup', '#policyosgo-app_birthday', function (e) {
         let maxLength = $(this).attr('maxlength');
         if ($(this).val().length >= maxLength) {
             $(this).trigger('change');
@@ -1090,14 +1079,14 @@ $(function() {
         }
     })
 
-    $(document).on('keyup', '#policyosgo-app_pass_sery', function(e) {
+    $(document).on('keyup', '#policyosgo-app_pass_sery', function (e) {
         let maxLength = $(this).attr('maxlength');
         if ($(this).val().length >= maxLength) {
             $('#policyosgo-app_pass_num').focus();
         }
     })
 
-    $(document).on('keyup', '.on-change-app-info', function(e) {
+    $(document).on('keyup', '.on-change-app-info', function (e) {
         let app_birthday = $('#policyosgo-app_birthday');
         let app_pass_sery = $('#policyosgo-app_pass_sery');
         let app_pass_num = $('#policyosgo-app_pass_num');
@@ -1117,27 +1106,27 @@ $(function() {
     })
 
     // DRIVER
-    $(document).on('click', 'button.check-driver', function(e) {
+    $(document).on('click', 'button.check-driver', function (e) {
         let driver_id = $(this).data('index') ? $(this).data('index') : 0;
         if ($(this).hasClass('clear')) {
-            $('#policyosgodriver-'+driver_id+'-birthday').val('').removeAttr('readonly').focus();
-            $('#policyosgodriver-'+driver_id+'-pass_sery').val('').removeAttr('readonly');
-            $('#policyosgodriver-'+driver_id+'-pass_num').val('').removeAttr('readonly');
-            $('#policyosgodriver-'+driver_id+'-_full_name').val('').removeAttr('readonly');
-            $('#policyosgodriver-'+driver_id+'-pinfl').val('').removeAttr('readonly');
-            $('#policyosgodriver-'+driver_id+'-license_series').val('').removeAttr('readonly');
-            $('#policyosgodriver-'+driver_id+'-license_number').val('').removeAttr('readonly');
-            $('#policyosgodriver-'+driver_id+'-license_issue_date').val('').removeAttr('readonly');
-            $('#policyosgodriver-'+driver_id+'-relationship_id').val('').removeAttr('readonly');
-            $('.driver-index-'+driver_id+' .driver-license-info').addClass('d-none');
+            $('#policyosgodriver-' + driver_id + '-birthday').val('').removeAttr('readonly').focus();
+            $('#policyosgodriver-' + driver_id + '-pass_sery').val('').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-pass_num').val('').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-_full_name').val('').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-pinfl').val('').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-license_series').val('').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-license_number').val('').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-license_issue_date').val('').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-relationship_id').val('').removeAttr('readonly');
+            $('.driver-index-' + driver_id + ' .driver-license-info').addClass('d-none');
             $(this).addClass('check').removeClass('clear');
         } else if ($(this).hasClass('check')) {
             $('.driver_birthday').datepicker('hide');
-            $('#policyosgodriver-'+driver_id+'-pass_num').trigger('keyup');
+            $('#policyosgodriver-' + driver_id + '-pass_num').trigger('keyup');
         }
     })
 
-    $(document).on('change', '#policyosgo-owner_is_driver', function(event) {
+    $(document).on('change', '#policyosgo-owner_is_driver', function (event) {
         if ($(this).is(':checked')) {
             let owner_birthday = $('#owner_birthday').val();
             let owner_pass_sery = $('#policyosgo-owner_pass_sery').val();
@@ -1165,45 +1154,45 @@ $(function() {
         }
     })
 
-    $(document).on('change', '.change-resident_id', function(e) {
+    $(document).on('change', '.change-resident_id', function (e) {
         let attr_id = $(this).attr('id');
         const attr_id_ar = attr_id.split("-");
         let driver_id = (attr_id_ar[1]) ? attr_id_ar[1] : null;
         if ($(this).val() == $(this).data('id-uz')) {
             $('#policyosgo-owner_is_driver').prop('checked', false).removeAttr('readonly');
-            $('#policyosgodriver-'+driver_id+'-birthday').datepicker('hide').trigger('change');
-            $('.driver-index-'+driver_id+' .driver-name-info').addClass('d-none');
+            $('#policyosgodriver-' + driver_id + '-birthday').datepicker('hide').trigger('change');
+            $('.driver-index-' + driver_id + ' .driver-name-info').addClass('d-none');
         } else {
-            $("button.check-driver.check-driver-index-"+driver_id).addClass('check').removeClass('clear');
+            $("button.check-driver.check-driver-index-" + driver_id).addClass('check').removeClass('clear');
             $('#policyosgo-owner_is_driver').prop('checked', false).attr('readonly', true);
-            $('.driver-index-'+driver_id+' .driver-license-info.pinfl-block').addClass('d-none');
-            $('.driver-index-'+driver_id+' .driver-name-info').removeClass('d-none');
-            $('.driver-index-'+driver_id+' .license-block').removeClass('d-none');
-            $('.driver-index-'+driver_id+' .relationship-block').removeClass('d-none');
-            if ($('#policyosgodriver-'+driver_id+'-birthday').val() && $('#policyosgodriver-'+driver_id+'-pass_sery').val() && $('#policyosgodriver-'+driver_id+'-pass_num').val()) {
-                $('#policyosgodriver-'+driver_id+'-first_name').focus();
-            } else if ($('#policyosgodriver-'+driver_id+'-birthday').val() && $('#policyosgodriver-'+driver_id+'-pass_sery').val()) {
-                $('#policyosgodriver-'+driver_id+'-pass_num').focus();
-            } else if ($('#policyosgodriver-'+driver_id+'-birthday').val()) {
-                $('#policyosgodriver-'+driver_id+'-pass_sery').focus();
+            $('.driver-index-' + driver_id + ' .driver-license-info.pinfl-block').addClass('d-none');
+            $('.driver-index-' + driver_id + ' .driver-name-info').removeClass('d-none');
+            $('.driver-index-' + driver_id + ' .license-block').removeClass('d-none');
+            $('.driver-index-' + driver_id + ' .relationship-block').removeClass('d-none');
+            if ($('#policyosgodriver-' + driver_id + '-birthday').val() && $('#policyosgodriver-' + driver_id + '-pass_sery').val() && $('#policyosgodriver-' + driver_id + '-pass_num').val()) {
+                $('#policyosgodriver-' + driver_id + '-first_name').focus();
+            } else if ($('#policyosgodriver-' + driver_id + '-birthday').val() && $('#policyosgodriver-' + driver_id + '-pass_sery').val()) {
+                $('#policyosgodriver-' + driver_id + '-pass_num').focus();
+            } else if ($('#policyosgodriver-' + driver_id + '-birthday').val()) {
+                $('#policyosgodriver-' + driver_id + '-pass_sery').focus();
             } else {
-                $('#policyosgodriver-'+driver_id+'-birthday').focus();
+                $('#policyosgodriver-' + driver_id + '-birthday').focus();
             }
-            $('#policyosgodriver-'+driver_id+'-resident_id').removeAttr('readonly');
-            $('#policyosgodriver-'+driver_id+'-birthday').removeAttr('readonly');
-            $('#policyosgodriver-'+driver_id+'-pass_sery').removeAttr('readonly');
-            $('#policyosgodriver-'+driver_id+'-pass_num').removeAttr('readonly');
-            $('#policyosgodriver-'+driver_id+'-first_name').val('').removeAttr('readonly');
-            $('#policyosgodriver-'+driver_id+'-last_name').val('').removeAttr('readonly');
-            $('#policyosgodriver-'+driver_id+'-middle_name').val('').removeAttr('readonly');
-            $('#policyosgodriver-'+driver_id+'-license_series').val('').removeAttr('readonly');
-            $('#policyosgodriver-'+driver_id+'-license_number').val('').removeAttr('readonly');
-            $('#policyosgodriver-'+driver_id+'-license_issue_date').val('').removeAttr('readonly');
-            $('#policyosgodriver-'+driver_id+'-relationship_id').val('').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-resident_id').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-birthday').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-pass_sery').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-pass_num').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-first_name').val('').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-last_name').val('').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-middle_name').val('').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-license_series').val('').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-license_number').val('').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-license_issue_date').val('').removeAttr('readonly');
+            $('#policyosgodriver-' + driver_id + '-relationship_id').val('').removeAttr('readonly');
         }
     })
 
-    $(document).on('keyup', '.on-change-driver-info', function(e) {
+    $(document).on('keyup', '.on-change-driver-info', function (e) {
         let attr_id = $(this).attr('id');
         const attr_id_ar = attr_id.split("-");
         let driver_id = (attr_id_ar[1]) ? attr_id_ar[1] : null;
@@ -1211,43 +1200,43 @@ $(function() {
         let maxLength = 0;
         if (param_name && driver_id) {
             switch (param_name) {
-                case 'birthday' :
-                    maxLength = $('#policyosgodriver-'+driver_id+'-'+param_name).attr('maxlength');
-                    if ($('#policyosgodriver-'+driver_id+'-'+param_name).val().length >= maxLength) {
+                case 'birthday':
+                    maxLength = $('#policyosgodriver-' + driver_id + '-' + param_name).attr('maxlength');
+                    if ($('#policyosgodriver-' + driver_id + '-' + param_name).val().length >= maxLength) {
                         $(this).trigger('change');
                         $(this).datepicker('hide');
-                        $('#policyosgodriver-'+driver_id+'-pass_sery').focus();
+                        $('#policyosgodriver-' + driver_id + '-pass_sery').focus();
                     }
                     break;
-                case 'pass_sery' :
-                    maxLength = $('#policyosgodriver-'+driver_id+'-'+param_name).attr('maxlength');
-                    if ($('#policyosgodriver-'+driver_id+'-'+param_name).val().length >= maxLength) {
-                        $('#policyosgodriver-'+driver_id+'-pass_num').focus();
+                case 'pass_sery':
+                    maxLength = $('#policyosgodriver-' + driver_id + '-' + param_name).attr('maxlength');
+                    if ($('#policyosgodriver-' + driver_id + '-' + param_name).val().length >= maxLength) {
+                        $('#policyosgodriver-' + driver_id + '-pass_num').focus();
                     }
                     break;
             }
         }
         if (driver_id) {
-            let birthday = $('#policyosgodriver-'+driver_id+'-birthday');
-            let pass_sery = $('#policyosgodriver-'+driver_id+'-pass_sery');
-            let pass_num = $('#policyosgodriver-'+driver_id+'-pass_num');
+            let birthday = $('#policyosgodriver-' + driver_id + '-birthday');
+            let pass_sery = $('#policyosgodriver-' + driver_id + '-pass_sery');
+            let pass_num = $('#policyosgodriver-' + driver_id + '-pass_num');
 
             let birthday_maxLength = birthday.attr('maxlength');
             let pass_sery_maxLength = pass_sery.attr('maxlength');
             let pass_num_maxLength = pass_num.attr('maxlength');
             if (birthday.val().length >= birthday_maxLength && pass_sery.val().length >= pass_sery_maxLength && pass_num.val().length >= pass_num_maxLength) {
                 $(this).trigger('change');
-                $('#policyosgodriver-'+driver_id+'-birthday').datepicker('hide');
-                $('#policyosgodriver-'+driver_id+'-birthday').trigger('change');
+                $('#policyosgodriver-' + driver_id + '-birthday').datepicker('hide');
+                $('#policyosgodriver-' + driver_id + '-birthday').trigger('change');
                 _getPassBirthdayData(birthday.val(), pass_sery.val(), pass_num.val(), driver_id);
             } else {
-                $('#policyosgodriver-'+driver_id+'-_full_name').val('').removeAttr('readonly');
-                $('#policyosgodriver-'+driver_id+'-pinfl').val('').removeAttr('readonly');
-                $('#policyosgodriver-'+driver_id+'-license_series').val('').removeAttr('readonly');
-                $('#policyosgodriver-'+driver_id+'-license_number').val('').removeAttr('readonly');
-                $('#policyosgodriver-'+driver_id+'-license_issue_date').val('').removeAttr('readonly');
-                $('#policyosgodriver-'+driver_id+'-relationship_id').val('').removeAttr('readonly');
-                $('.driver-index-'+driver_id+' .driver-license-info').addClass('d-none');
+                $('#policyosgodriver-' + driver_id + '-_full_name').val('').removeAttr('readonly');
+                $('#policyosgodriver-' + driver_id + '-pinfl').val('').removeAttr('readonly');
+                $('#policyosgodriver-' + driver_id + '-license_series').val('').removeAttr('readonly');
+                $('#policyosgodriver-' + driver_id + '-license_number').val('').removeAttr('readonly');
+                $('#policyosgodriver-' + driver_id + '-license_issue_date').val('').removeAttr('readonly');
+                $('#policyosgodriver-' + driver_id + '-relationship_id').val('').removeAttr('readonly');
+                $('.driver-index-' + driver_id + ' .driver-license-info').addClass('d-none');
             }
         }
     })
@@ -1258,7 +1247,7 @@ $(function() {
             $('.submitFormOsgo').removeAttr('disabled')
             return true;
         } else {
-            $('.submitFormOsgo').attr('disabled',true)
+            $('.submitFormOsgo').attr('disabled', true)
             return false;
         }
     }
@@ -1269,7 +1258,7 @@ $(function() {
         if ($(this).prop('checked')) {
             $('.submitFormOsgo').removeAttr('disabled')
         } else {
-            $('.submitFormOsgo').attr('disabled',true)
+            $('.submitFormOsgo').attr('disabled', true)
         }
     });
 

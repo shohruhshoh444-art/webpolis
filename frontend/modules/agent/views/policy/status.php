@@ -77,7 +77,20 @@ $this->params['breadcrumbs'][] = $this->title;
                 <?php else:?>
                     <div class="">
                         <div class="alert alert-danger">
-                            <?=Yii::t('policy','Policy not payed yet')?>
+                            <p class="mb-1"><b><?=Yii::t('policy','Policy not payed yet')?></b></p>
+                            <ul class="mb-0 ps-3">
+                                <?php if (empty($model->ins_anketa_id)): ?>
+                                    <li><?= Yii::t('policy', 'Anketa sug‘urta kompaniyasida hali ro‘yxatdan o‘tmagan (Anketa ID yo‘q).') ?></li>
+                                <?php endif; ?>
+
+                                <?php if (strtotime($model->start_date) < strtotime(date('Y-m-d'))): ?>
+                                    <li><?= Yii::t('policy', 'Polis boshlanish sanasi o‘tib ketgan ({date}). Iltimos, sanani yangilang.', ['date' => date('d.m.Y', strtotime($model->start_date))]) ?></li>
+                                <?php endif; ?>
+
+                                <?php if (!empty($response['ERROR_MESSAGE'])): ?>
+                                    <li><?= $response['ERROR_MESSAGE'] ?></li>
+                                <?php endif; ?>
+                            </ul>
                         </div>
                         <div class="row align-items-center mx-0 modal__container mt-3 w-100"><!--modal__mid-->
                             <div class="col-xl-6 col-lg-6 col-md-6 field col-12  modal__field ms-auto  order-1 order-md-1">

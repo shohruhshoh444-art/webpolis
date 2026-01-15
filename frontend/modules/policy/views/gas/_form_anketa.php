@@ -59,7 +59,7 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                         <?= $form->field($model, 'vehicle_gov_number', ['options' => ['class' => 'form-group w-100']])
                                             ->textInput(['type' => 'text',
                                                 'maxlength' => 8,
-                                                'readonly' => !empty($model->vehicle_gov_number) ? $model->vehicle_gov_number : false,
+                                                'readonly' => false,
                                                 'autocomplete' => 'off',
                                                 'autofocus' => empty($model->vehicle_gov_number),
                                                 'class' => 'field__input form-control on-change-vehicle form__anketa latin_letters_and_number',
@@ -76,7 +76,7 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                             <?= $form->field($model, 'tech_pass_series', ['options' => ['class' => 'form-group']])->textInput([
                                                 'maxlength' => 3,
                                                 'autocomplete' => 'off',
-                                                'readonly' => !empty($model->tech_pass_series),
+                                                'readonly' => false,
                                                 'class' => 'field__input form-control latin_letters_no_number on-change-vehicle form__anketa',
                                                 'oninput' => 'this.value = this.value.toUpperCase()',
                                                 'placeholder' => Yii::t('policy', 'AAF'),
@@ -87,7 +87,7 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                             <?= $form->field($model, 'tech_pass_number', ['options' => ['class' => 'form-group']])->textInput([
                                                 'maxlength' => 7,
                                                 'autocomplete' => 'off',
-                                                'readonly' => !empty($model->tech_pass_number),
+                                                'readonly' => false,
                                                 'class' => 'field__input form-control only_number on-change-vehicle form__anketa',
                                                 'placeholder' => Yii::t('policy', '0000000'),
                                                 'onkeypress' => 'return (event.charCode >= 48 && event.charCode <= 57)',
@@ -148,7 +148,7 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                             <?php $label = $model->getAttributeLabel('vehicle_model_name'); ?>
                                             <?= $form->field($model, 'vehicle_model_name', ['options' => ['class' => 'form-group']])->textInput([
                                                 'maxlength' => true,
-                                                'readonly' => true,
+                                                'readonly' => false,
                                                 'class' => 'field__input form-control latin_letters_no_number',
                                                 'oninput' => 'this.value = this.value.toUpperCase()',
                                                 'placeholder' => Yii::t('policy', '{label}ни киритинг',
@@ -157,18 +157,18 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
 
                                         </div>
                                         <div class="col-md-6 col-12 field modal__field modal__field-col">
-                                            <?php $label = $model->getAttributeLabel('vehicle_type_id'); ?>
-                                            <?= $form->field($model, 'vehicle_type_id', ['options' => ['class' => 'form-group']])->textInput([
+                                            <?= Html::label($label, null, ['class' => 'control-label main-form-label']) ?>
+                                            <?= Html::textInput('vehicle_type_name', $model->getVehicleTypesList($model->vehicle_type_id), [
                                                 'maxlength' => true,
-                                                'readonly' => true,
-                                                'value' => $model->getVehicleTypesList($model->vehicle_type_id),
+                                                'readonly' => false,
+                                                'id' => 'policyosgo-vehicle_type_id_display',
                                                 'class' => 'field__input form-control latin_letters_no_number',
                                                 'placeholder' => Yii::t('policy', '{label}ни киритинг',
                                                     ['label' => $label]),
-                                            ])->label($label, ['class' => 'control-label main-form-label']) ?>
+                                            ]) ?>
 
                                             <?php
-                                            echo Html::hiddenInput('PolicyOsgo[vehicle_type_id]', $model->vehicle_type_id, ['id' => 'vehicle_type_id']);
+                                            echo $form->field($model, 'vehicle_type_id', ['template' => '{input}'])->hiddenInput(['id' => 'vehicle_type_id'])->label(false);
                                             ?>
                                         </div>
                                     </div>
@@ -180,7 +180,7 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                             <?php $label = $model->getAttributeLabel('owner_region'); ?>
                                             <?= $form->field($model, "owner_region", ['options' => ['class' => 'form-group']])->dropDownList(HandbookFondRegion::_getItemsListByInsParam(), [
                                                 'multiple' => false,
-                                                'readonly' => true,
+                                                'readonly' => false,
                                                 'maximumSelectionLength' => 1,
                                                 'class' => 'field__input form-control',
                                                 'prompt' => Yii::t('policy', 'Выберите'),
@@ -210,24 +210,24 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                 <div class="col-12">
                                     <div class="row custom-row--sm">
                                         <div class="col-md-6 col-12 ">
-                                            <?php $label = $model->getAttributeLabel('region_id'); ?>
-                                            <?= $form->field($model, 'region_id', ['options' => ['class' => 'form-group']])->textInput([
+                                            <?= Html::label($label, null, ['class' => 'control-label main-form-label']) ?>
+                                            <?= Html::textInput('region_name', $use_territory_name, [
                                                 'maxlength' => true,
-                                                'readonly' => true,
-                                                'value' => $use_territory_name,
+                                                'readonly' => false,
+                                                'id' => 'policyosgo-region_id_display',
                                                 'class' => 'field__input form-control latin_letters_no_number',
                                                 'placeholder' => Yii::t('policy', '{label}ни киритинг',
                                                     ['label' => $label]),
-                                            ])->label($label, ['class' => 'control-label main-form-label']) ?>
+                                            ]) ?>
                                             <?php
-                                            echo Html::hiddenInput('PolicyOsgo[region_id]', $model->region_id, ['id' => 'region_id']);
+                                            echo $form->field($model, 'region_id', ['template' => '{input}'])->hiddenInput(['id' => 'region_id'])->label(false);
                                             ?>
                                         </div>
                                         <div class="col-md-6 col-12 ">
                                             <?php $label = $model->getAttributeLabel('vehicle_issue_year'); ?>
                                             <?= $form->field($model, 'vehicle_issue_year', ['options' => ['class' => 'form-group']])->textInput([
                                                 'maxlength' => 4,
-                                                'readonly' => true,
+                                                'readonly' => false,
                                                 'class' => 'field__input form-control only_number',
                                                 'placeholder' => Yii::t('policy', '{label}ни киритинг',
                                                     ['label' => $label]),
@@ -242,7 +242,7 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                             <?php $label = $model->getAttributeLabel('vehicle_body_number'); ?>
                                             <?= $form->field($model, 'vehicle_body_number', ['options' => ['class' => 'form-group']])->textInput([
                                                 'maxlength' => 30,
-                                                'readonly' => !empty($model->vehicle_body_number),
+                                                'readonly' => false,
                                                 'class' => 'field__input form-control latin_letters_and_number',
                                                 'placeholder' => Yii::t('policy', '{label}ни киритинг',
                                                     ['label' => $label]),
@@ -252,7 +252,7 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                             <?php $label = $model->getAttributeLabel('vehicle_engine_number'); ?>
                                             <?= $form->field($model, 'vehicle_engine_number', ['options' => ['class' => 'form-group']])->textInput([
                                                 'maxlength' => 20,
-                                                'readonly' => !empty($model->vehicle_engine_number),
+                                                'readonly' => false,
                                                 'class' => 'field__input form-control latin_letters_and_number',
                                                 'placeholder' => Yii::t('policy', '{label}ни киритинг',
                                                     ['label' => $label]),
@@ -274,7 +274,7 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                                     <?php $label = $model->getAttributeLabel('owner_orgname'); ?>
                                                     <?= $form->field($model, 'owner_orgname', ['options' => ['class' => 'form-group']])->textInput([
                                                         'maxlength' => true,
-                                                        'readonly' => true,
+                                                        'readonly' => false,
                                                         'class' => 'field__input form-control latin_letters_no_number',
                                                         'oninput' => 'this.value = this.value.toUpperCase()',
                                                         'placeholder' => Yii::t('policy', '{label}ни киритинг',
@@ -320,15 +320,16 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                                             ])->label($label, ['class' => 'control-label main-form-label']) ?>
 
                                                             <?php
-                                                            echo Html::hiddenInput('owner_birthday', $model->owner_birthday, ['id' => 'owner_birthday']);
-                                                            echo Html::hiddenInput('owner_pinfl', $model->owner_pinfl, ['id' => 'owner_pinfl']);
-                                                            echo Html::hiddenInput('owner_pass_sery', $model->owner_pass_sery, ['id' => 'owner_pass_sery']);
-                                                            echo Html::hiddenInput('owner_pass_num', $model->owner_pass_num, ['id' => 'owner_pass_num']);
-                                                            echo Html::hiddenInput('owner_last_name', $model->app_last_name, ['id' => 'owner_last_name']);
-                                                            echo Html::hiddenInput('owner_first_name', $model->app_first_name, ['id' => 'owner_first_name']);
-                                                            echo Html::hiddenInput('owner_middle_name', $model->app_middle_name, ['id' => 'owner_middle_name']);
-                                                            echo Html::hiddenInput('owner_inn', $model->owner_inn, ['id' => 'owner_inn']);
-                                                            echo Html::activeHiddenInput($model, 'owner_fy', ['id' => 'owner_fy', 'value' => $model->owner_fy ? $model->owner_fy : 0]);
+                                                            echo $form->field($model, 'owner_birthday', ['template' => '{input}'])->hiddenInput(['id' => 'owner_birthday'])->label(false);
+                                                            echo $form->field($model, 'owner_pinfl', ['template' => '{input}'])->hiddenInput(['id' => 'owner_pinfl'])->label(false);
+                                                            echo $form->field($model, 'owner_pass_sery', ['template' => '{input}'])->hiddenInput(['id' => 'owner_pass_sery'])->label(false);
+                                                            echo $form->field($model, 'owner_pass_num', ['template' => '{input}'])->hiddenInput(['id' => 'owner_pass_num'])->label(false);
+                                                            echo $form->field($model, 'owner_last_name', ['template' => '{input}'])->hiddenInput(['id' => 'owner_last_name'])->label(false);
+                                                            echo $form->field($model, 'owner_first_name', ['template' => '{input}'])->hiddenInput(['id' => 'owner_first_name'])->label(false);
+                                                            echo $form->field($model, 'owner_middle_name', ['template' => '{input}'])->hiddenInput(['id' => 'owner_middle_name'])->label(false);
+                                                            echo $form->field($model, 'owner_inn', ['template' => '{input}'])->hiddenInput(['id' => 'owner_inn'])->label(false);
+                                                            echo $form->field($model, 'owner_fy', ['template' => '{input}'])->hiddenInput(['id' => 'owner_fy'])->label(false);
+                                                            echo $form->field($model, 'tech_pass_issue_date', ['template' => '{input}'])->hiddenInput(['id' => 'tech_pass_issue_date'])->label(false);
                                                             ?>
                                                         </div>
                                                     </div>
