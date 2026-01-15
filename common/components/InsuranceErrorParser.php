@@ -23,6 +23,7 @@ class InsuranceErrorParser
     const ERROR_TYPE_VALIDATION_ERROR = 'validation_error';
     const ERROR_TYPE_LICENSE_NOT_FOUND = 'license_not_found';
     const ERROR_TYPE_DOCUMENT_NOT_FOUND = 'document_not_found';
+    const ERROR_TYPE_ORGANIZATION_NOT_FOUND = 'organization_not_found';
     const ERROR_TYPE_SYSTEM_ERROR = 'system_error';
     const ERROR_TYPE_UNKNOWN = 'unknown';
 
@@ -42,11 +43,12 @@ class InsuranceErrorParser
         self::ERROR_TYPE_VEHICLE_NOT_FOUND => "Transport vositasi ma`lumotlari topilmadi. Iltimos, texnik passport ma`lumotlarini tekshiring.",
         self::ERROR_TYPE_DRIVER_NOT_FOUND => "Haydovchi ma`lumotlari topilmadi. Iltimos, passport yoki PINFL yoki tug`ilgan kun ma`lumotlarini tekshiring.",
         self::ERROR_TYPE_APPLICANT_NOT_FOUND => "Ariza beruvchi ma`lumotlari topilmadi. Iltimos, shaxsiy ma`lumotlarni tekshiring.",
-        self::ERROR_TYPE_SERVICE_UNAVAILABLE => "Tizim vaqtincha ishlamayapti. Iltimos, bir ozdan so'ng qayta urinib ko'ring.",
-        self::ERROR_TYPE_VALIDATION_ERROR => "Ma`lumotlarda xatolik bor. Iltimos, barcha maydonlarni to'g'ri to'ldiring.",
+        self::ERROR_TYPE_SERVICE_UNAVAILABLE => "Tizim vaqtincha ishlamayapti. Iltimos, bir ozdan so`ng qayta urinib ko`ring.",
+        self::ERROR_TYPE_VALIDATION_ERROR => "Ma`lumotlarda xatolik bor. Iltimos, barcha maydonlarni to`g'ri to`ldiring.",
         self::ERROR_TYPE_LICENSE_NOT_FOUND => "Haydovchilik guvohnomasi topilmadi. Iltimos, guvohnoma ma`lumotlarini tekshiring.",
         self::ERROR_TYPE_DOCUMENT_NOT_FOUND => "Hujjat ma`lumotlari topilmadi. Iltimos, hujjat ma`lumotlarini tekshiring.",
-        self::ERROR_TYPE_SYSTEM_ERROR => "Tizimda xatolik yuz berdi. Iltimos, bir ozdan so'ng qayta urinib ko'ring.",
+        self::ERROR_TYPE_ORGANIZATION_NOT_FOUND => "Tashkilot ma`lumotlari topilmadi. Iltimos, INN ma`lumotlarini tekshiring.",
+        self::ERROR_TYPE_SYSTEM_ERROR => "Tizimda xatolik yuz berdi. Iltimos, bir ozdan so`ng qayta urinib ko`ring.",
         self::ERROR_TYPE_UNKNOWN => "Noma`lum xatolik yuz berdi. Iltimos, operatorga murojaat qiling.",
     ];
 
@@ -104,6 +106,12 @@ class InsuranceErrorParser
             '/driver document is nil/i',
             '/document not found/i',
             '/hujjat topilmadi/i',
+        ],
+        // Tashkilot topilmadi
+        self::ERROR_TYPE_ORGANIZATION_NOT_FOUND => [
+            '/organization is nil/i',
+            '/organization not found/i',
+            '/tashkilot topilmadi/i',
         ],
         // Tizim xatoligi
         self::ERROR_TYPE_SYSTEM_ERROR => [
