@@ -34,6 +34,11 @@ class AgentCoinTransaction extends ActiveRecord
     const TRANSACTION_TYPE_ADJUSTMENT = 'adjustment';
 
     /**
+     * @var int Virtual property for aggregation
+     */
+    public $total_earned;
+
+    /**
      * {@inheritdoc}
      */
     public static function tableName()
@@ -266,5 +271,51 @@ class AgentCoinTransaction extends ActiveRecord
         ];
 
         return $type === null ? $array : ($array[$type] ?? $type);
+    }
+
+    /**
+     * Get top users by total earned coins
+     * @param int $limit
+     * @return array
+     */
+    public static function getTopUsers($limit = 10)
+    {
+        $query = self::find()
+            ->select(['user_id', 'SUM(amount) as total_earned'])
+            ->where(['transaction_type' => self::TRANSACTION_TYPE_EARNING])
+            ->groupBy(['user_id'])
+            ->orderBy(['total_earned' => SORT_DESC])
+            ->limit($limit)
+            ->with(['user']); // Eager load user data
+
+        return $query->all();
+    }
+
+    /**
+     * Get user rank based on total earned coins
+     * @param int $userId
+     * @return int
+     */
+    public static function getUserRank($userId)
+    {
+        // Calculate total earned for the user
+        $userTotal = (float) self::find()
+            ->where(['user_id' => $userId, 'transaction_type' => self::TRANSACTION_TYPE_EARNING])
+            ->sum('amount');
+
+        // Count users with more coins
+        $subquery = self::find()
+            ->select(['total' => 'SUM(amount)'])
+            ->where(['transaction_type' => self::TRANSACTION_TYPE_EARNING])
+            ->groupBy('user_id')
+            ->having(['>', 'SUM(amount)', $userTotal]);
+        
+        // In Yii2, count() on a grouped query can be tricky. 
+        // Using a subquery to get the actual count of users.
+        $rank = (new \yii\db\Query())
+            ->from(['sub' => $subquery])
+            ->count();
+
+        return (int)$rank + 1;
     }
 }
