@@ -51,13 +51,18 @@ class PolicyAccidentSearch extends PolicyAccident
      *
      * @return ActiveDataProvider
      */
-    public function search($params,$type = PolicyAccident::TYPE_ACCIDENT)
+    public function search($params, $type = PolicyAccident::TYPE_ACCIDENT, $returnQuery = false, $useAliases = false)
     {
-        $query = PolicyAccident::find()->andWhere(['policy_accident.type' => $type]);
+        $tableAlias = $useAliases ? 'policy' : 'policy_accident';
+        $orderAlias = $useAliases ? 'po' : 'policy_order';
+
+        $query = PolicyAccident::find()->alias($tableAlias)->andWhere([$tableAlias . '.type' => $type]);
 
         // add conditions that should always apply here
         $query->joinWith(['policyOrder']);
-        $query->andWhere(['policy_order.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
+        if (!$useAliases) {
+            $query->andWhere(['policy_order.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
+        }
 
 
         $dataProvider = new ActiveDataProvider([
@@ -67,14 +72,14 @@ class PolicyAccidentSearch extends PolicyAccident
 
         // Lets do the same with country now
         $dataProvider->sort->attributes['payment_type'] = [
-            'asc' => ['policy_order.payment_type' => SORT_ASC],
-            'desc' => ['policy_order.payment_type' => SORT_DESC],
+            'asc' => [$orderAlias . '.payment_type' => SORT_ASC],
+            'desc' => [$orderAlias . '.payment_type' => SORT_DESC],
         ];
 
         // Lets do the same with country now
         $dataProvider->sort->attributes['payment_status'] = [
-            'asc' => ['policy_order.payment_status' => SORT_ASC],
-            'desc' => ['policy_order.payment_status' => SORT_DESC],
+            'asc' => [$orderAlias . '.payment_status' => SORT_ASC],
+            'desc' => [$orderAlias . '.payment_status' => SORT_DESC],
         ];
 
         $this->load($params);
@@ -104,30 +109,30 @@ class PolicyAccidentSearch extends PolicyAccident
 
                 $query->andWhere([
                     'or',
-                    ['policy_accident.created_by' => $this->created_by], // O‘zi yaratganlar
-                    ['policy_accident.created_by' => $subAgentIds] // Uning sub-agentlari yaratganlar
+                    [$tableAlias . '.created_by' => $this->created_by], // O‘zi yaratganlar
+                    [$tableAlias . '.created_by' => $subAgentIds] // Uning sub-agentlari yaratganlar
                 ]);
 
                 // Agar `sub_agent` filteri ham tanlangan bo‘lsa, faqat shu sub_agent ma’lumotlarini olib kelamiz
                 if ($this->sub_agent) {
-                    $query->andWhere(['policy_accident.created_by' => $this->sub_agent]);
+                    $query->andWhere([$tableAlias . '.created_by' => $this->sub_agent]);
                 }
             } else {
                 // Agar user agent bo‘lmasa, faqat `created_by` bo‘yicha filtr
-                $query->andWhere(['policy_accident.created_by' => $this->created_by]);
+                $query->andWhere([$tableAlias . '.created_by' => $this->created_by]);
             }
         }
 
         if (!empty($this->dateRange)) {
             list($this->pickerStartDate, $this->pickerEndDate) = explode(Yii::t('app', ' dan '), $this->dateRange);
             $query->andFilterWhere([
-                'between', "policy_order.created_at", strtotime($this->pickerStartDate . ' 00:00:00'), strtotime($this->pickerEndDate . ' 23:59:59')
+                'between', $orderAlias . ".created_at", strtotime($this->pickerStartDate . ' 00:00:00'), strtotime($this->pickerEndDate . ' 23:59:59')
             ]);
         }
 
         // grid filtering conditions
         $query->andFilterWhere([
-            'policy_accident.id' => $this->id,
+            $tableAlias . '.id' => $this->id,
             'start_date' => $this->start_date,
             'end_date' => $this->end_date,
             'amount_uzs' => $this->amount_uzs,
@@ -141,12 +146,21 @@ class PolicyAccidentSearch extends PolicyAccident
             'ins_anketa_id' => $this->ins_anketa_id,
             'ins_agent_id' => $this->ins_agent_id,
             'ins_policy_id' => $this->ins_policy_id,
-            'policy_accident.status' => $this->status,
-        ])->andFilterWhere(["DATE(policy_accident.created_at)" => $this->created_at])
-            ->andFilterWhere([
-                'policy_order.payment_type' => $this->payment_type,
-                'policy_order.payment_status' => $this->payment_status,
-            ]);;
+            $tableAlias . '.status' => $this->status,
+        ]);
+
+        if ($useAliases) {
+            $query->andFilterWhere([
+                $orderAlias . '.payment_type' => $this->payment_type,
+                $orderAlias . '.payment_status' => $this->payment_status,
+            ]);
+        } else {
+            $query->andFilterWhere(["DATE(" . $tableAlias . ".created_at)" => $this->created_at])
+                ->andFilterWhere([
+                    'policy_order.payment_type' => $this->payment_type,
+                    'policy_order.payment_status' => $this->payment_status,
+                ]);
+        }
 
         $query->andFilterWhere(['ilike', 'policy_series', $this->policy_series])
             ->andFilterWhere(['ilike', 'policy_number', $this->policy_number])
@@ -163,6 +177,10 @@ class PolicyAccidentSearch extends PolicyAccident
             ->andFilterWhere(['ilike', 'app_gender', $this->app_gender])
             ->andFilterWhere(['ilike', 'uuid_ins', $this->uuid_ins])
             ->andFilterWhere(['ilike', 'ins_log', $this->ins_log]);
+
+        if ($returnQuery) {
+            return $query;
+        }
 
         return $dataProvider;
     }

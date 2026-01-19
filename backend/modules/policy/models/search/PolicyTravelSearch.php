@@ -49,9 +49,12 @@ class PolicyTravelSearch extends PolicyTravel
      *
      * @return ActiveDataProvider
      */
-    public function search($params)
+    public function search($params, $returnQuery = false, $useAliases = false)
     {
-        $query = PolicyTravel::find();
+        $tableAlias = $useAliases ? 'policy' : 'policy_travel';
+        $orderAlias = $useAliases ? 'po' : 'policy_order';
+
+        $query = PolicyTravel::find()->alias($tableAlias);
 
         // add conditions that should always apply here
 
@@ -60,14 +63,16 @@ class PolicyTravelSearch extends PolicyTravel
             'sort' => ['defaultOrder' => ['id' => SORT_DESC]],
         ]);
         $dataProvider->sort->attributes['payment_type'] = [
-            'asc' => ['policy_order.payment_type' => SORT_ASC],
-            'desc' => ['policy_order.payment_type' => SORT_DESC],
+            'asc' => [$orderAlias . '.payment_type' => SORT_ASC],
+            'desc' => [$orderAlias . '.payment_type' => SORT_DESC],
         ];
-        $query->joinWith(['policyOrder']);
+        $query->joinWith(['policyOrder' => function ($q) use ($orderAlias) {
+            $q->alias($orderAlias);
+        }]);
         // Lets do the same with country now
         $dataProvider->sort->attributes['payment_status'] = [
-            'asc' => ['policy_order.payment_status' => SORT_ASC],
-            'desc' => ['policy_order.payment_status' => SORT_DESC],
+            'asc' => [$orderAlias . '.payment_status' => SORT_ASC],
+            'desc' => [$orderAlias . '.payment_status' => SORT_DESC],
         ];
         $this->load($params);
 
@@ -88,12 +93,12 @@ class PolicyTravelSearch extends PolicyTravel
         if (!empty($this->dateRange)) {
             list($this->pickerStartDate, $this->pickerEndDate) = explode(Yii::t('app', ' dan '), $this->dateRange);
             $query->andFilterWhere([
-                'between', "policy_order.created_at", strtotime($this->pickerStartDate . ' 00:00:00'), strtotime($this->pickerEndDate . ' 23:59:59')
+                'between', $orderAlias . ".created_at", strtotime($this->pickerStartDate . ' 00:00:00'), strtotime($this->pickerEndDate . ' 23:59:59')
             ]);
         }
         // grid filtering conditions
         $query->andFilterWhere([
-            'id' => $this->id,
+            $tableAlias . '.id' => $this->id,
             'start_date' => $this->start_date,
             'end_date' => $this->end_date,
             'days' => $this->days,
@@ -106,14 +111,23 @@ class PolicyTravelSearch extends PolicyTravel
             'app_birthday' => $this->app_birthday,
             'ins_anketa_id' => $this->ins_anketa_id,
             'ins_policy_id' => $this->ins_policy_id,
-            'status' => $this->status,
-            'created_by' => $this->created_by,
-            'updated_by' => $this->updated_by,
-        ])->andFilterWhere(["to_timestamp(policy_travel.created_at)::date" => $this->created_at])
-            ->andFilterWhere([
-                'policy_order.payment_type' => $this->payment_type,
-                'policy_order.payment_status' => $this->payment_status,
+            $tableAlias . '.status' => $this->status,
+            $tableAlias . '.created_by' => $this->created_by,
+            $tableAlias . '.updated_by' => $this->updated_by,
+        ]);
+
+        if ($useAliases) {
+            $query->andFilterWhere([
+                $orderAlias . '.payment_type' => $this->payment_type,
+                $orderAlias . '.payment_status' => $this->payment_status,
             ]);
+        } else {
+            $query->andFilterWhere(["to_timestamp(" . $tableAlias . ".created_at)::date" => $this->created_at])
+                ->andFilterWhere([
+                    'policy_order.payment_type' => $this->payment_type,
+                    'policy_order.payment_status' => $this->payment_status,
+                ]);
+        }
 
         $query->andFilterWhere(['ilike', 'policy_series', $this->policy_series])
             ->andFilterWhere(['ilike', 'policy_number', $this->policy_number])
@@ -125,6 +139,10 @@ class PolicyTravelSearch extends PolicyTravel
             ->andFilterWhere(['ilike', 'app_email', $this->app_email])
             ->andFilterWhere(['ilike', 'app_address', $this->app_address])
             ->andFilterWhere(['ilike', 'source', $this->source]);
+
+        if ($returnQuery) {
+            return $query;
+        }
 
         return $dataProvider;
     }
