@@ -29,8 +29,8 @@ $js = <<<JS
                                     </div>
                                 </div>
                                 <div class="text-right font-weight-bold text-warning" style="font-size: 1.2em;">
-                                    \${new Intl.NumberFormat('ru-RU').format(response.currentUser.total_earned)} 
                                     <img src="/img/coin-gold.png" alt="Coins" style="width: 24px; height: 24px; vertical-align: text-bottom;" onerror="this.src='https://cdn-icons-png.flaticon.com/512/217/217853.png'">
+                                    \${new Intl.NumberFormat('ru-RU').format(response.currentUser.total_earned)}
                                 </div>
                             </div>
                         `;
@@ -69,14 +69,13 @@ $js = <<<JS
                                 <td class="text-center align-middle font-weight-bold" style="font-size: 1.2em;">\${rankIcon}</td>
                                 <td class="align-middle">
                                     <div class="d-flex align-items-center">
-                                        <img src="\${user.avatar}" class="rounded-circle mr-3" style="width: 40px; height: 40px; object-fit: cover; margin-right: 10px;">
                                         <span class="font-weight-bold">\${user.name}</span>
                                         \${isCurrentUser ? '<span class="badge badge-primary ml-2" style="margin-left: 10px;">' + response.currentUser.translations.you + '</span>' : ''}
                                     </div>
                                 </td>
                                 <td class="text-right align-middle font-weight-bold text-warning">
-                                    \${new Intl.NumberFormat('ru-RU').format(user.total_earned)} 
-                                    <img src="/img/coin-gold.png" alt="Coins" style="width: 20px; height: 20px; vertical-align: text-bottom;" onerror="this.src='https://cdn-icons-png.flaticon.com/512/217/217853.png'">
+                                <img src="/img/coin-gold.png" alt="Coins" style="width: 20px; height: 20px; vertical-align: text-bottom;" onerror="this.src='https://cdn-icons-png.flaticon.com/512/217/217853.png'">
+                                  \${new Intl.NumberFormat('ru-RU').format(user.total_earned)} 
                                 </td>
                             </tr>
                         `;
@@ -110,7 +109,7 @@ $this->registerJs($js);
               <thead>
                 <tr>
                   <th class="text-center" style="width: 80px;"><?= Yii::t('frontend', 'Rank') ?></th>
-                  <th><?= Yii::t('app', 'Agent') ?></th>
+                  <th><?= Yii::t('frontend', 'Agent') ?></th>
                   <th class="text-right"><?= Yii::t('frontend', 'Total Earned') ?></th>
                 </tr>
               </thead>
