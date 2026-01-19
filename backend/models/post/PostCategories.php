@@ -701,7 +701,7 @@ class PostCategories extends ActiveRecord
                 } else {
                     $response[] = [
                         'title' => $post->title,
-                        'summary' => replaceBrRemoveTag($post->body),
+                        'summary' => replaceBrRemoveTag($post->summary),
                     ];
                 }
             }

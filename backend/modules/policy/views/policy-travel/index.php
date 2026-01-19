@@ -229,25 +229,26 @@ $gridColumns = [
                 </div>
                 <?php ActiveForm::end(); ?>
             </div>
-        </div>
-    </div>
+            <div class="col-lg-4 col-md-4 col-sm-4">
+                <div class="text-right">
+                    <label class="form-label has-star">
+                    </label>
 
-    <div>
-        <?php $controller_name = Yii::$app->controller->id; ?>
-        <?php $report_name = 'Report_' . $controller_name . '_' . date('Y-m-d_-_H_i_s'); ?>
-        <div class="action-buttons">
-            <?= ExportMenu::widget([
-                'dataProvider' => $dataProvider,
-                'columns' => $gridColumns,
-                'filename' => $report_name,
-                'target' => ExportMenu::TARGET_SELF,
-                'fontAwesome' => true,
-                'showFooter' => true,
-                'dropdownOptions' => [
-                    'label' => Yii::t('app', 'Export All'),
-                    'class' => 'btn btn-secondary'
-                ],
-            ]); ?>
+                    <div class="action-buttons" style="margin-top: 10px;">
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-info dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <?= Yii::t('policy', 'Yuklab olish') ?>
+                            </button>
+                            <div class="dropdown-menu">
+                                <?= Html::a('XLSX', Url::current(['export-large', 'format' => 'xlsx']), ['class' => 'dropdown-item', 'data-pjax' => 0]) ?>
+                                <?= Html::a('CSV', Url::current(['export-large', 'format' => 'csv']), ['class' => 'dropdown-item', 'data-pjax' => 0]) ?>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
         </div>
     </div>
     <div class="table-responsive">
@@ -258,3 +259,15 @@ $gridColumns = [
         ]); ?>
     </div>
 </div>
+<style>
+    .action-buttons {
+        display: flex;
+        justify-content: end;
+    }
+</style>
+<?php
+$this->registerJsFile(
+    'https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js',
+    ['depends' => [\yii\web\JqueryAsset::class]]
+);
+
