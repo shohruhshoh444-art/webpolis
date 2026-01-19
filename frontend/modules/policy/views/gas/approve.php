@@ -62,7 +62,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                     <?=Yii::t('policy','Дата рождения')?>
                                 </th>
                                 <td class="text-muted">
-                                    <?= $model->app_birthday; ?>
+                                    <?= (!empty($model->app_birthday) && strtotime($model->app_birthday)) ? date('d.m.Y', strtotime($model->app_birthday)) : ''; ?>
                                 </td>
                             </tr>
                             <tr>
@@ -201,7 +201,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                     <?=Yii::t('policy','Технический паспорт	')?>
                                 </th>
                                 <td class="text-muted">
-                                    <?= $model->fullTechPassNumber; ?> (<?= date('d.m.Y', strtotime($model->tech_pass_issue_date))?>)
+                                    <?= $model->fullTechPassNumber; ?> <?php if (!empty($model->tech_pass_issue_date) && strtotime($model->tech_pass_issue_date)): ?>(<?= date('d.m.Y', strtotime($model->tech_pass_issue_date))?>)<?php endif; ?>
                                 </td>
                             </tr>
                             <tr>

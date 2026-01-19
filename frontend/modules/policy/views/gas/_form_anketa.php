@@ -259,6 +259,18 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                             ])->label($label, ['class' => 'control-label main-form-label']) ?>
                                         </div>
                                     </div>
+                                    <div class="row custom-row--sm">
+                                        <div class="col-md-6 col-12 ">
+                                            <?php $label = $model->getAttributeLabel('tech_pass_issue_date'); ?>
+                                            <?= $form->field($model, 'tech_pass_issue_date', ['options' => ['class' => 'form-group']])->textInput([
+                                                'maxlength' => 10,
+                                                'readonly' => false,
+                                                'class' => 'field__input form-control mask-date tech_pass_issue_date datepicker',
+                                                'placeholder' => Yii::t('policy', 'dd.mm.yyyy'),
+                                                'id' => 'tech_pass_issue_date'
+                                            ])->label($label, ['class' => 'control-label main-form-label']) ?>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div class="row custom-row--sm mt-5">
@@ -329,7 +341,6 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                                             echo $form->field($model, 'owner_middle_name', ['template' => '{input}'])->hiddenInput(['id' => 'owner_middle_name'])->label(false);
                                                             echo $form->field($model, 'owner_inn', ['template' => '{input}'])->hiddenInput(['id' => 'owner_inn'])->label(false);
                                                             echo $form->field($model, 'owner_fy', ['template' => '{input}'])->hiddenInput(['id' => 'owner_fy'])->label(false);
-                                                            echo $form->field($model, 'tech_pass_issue_date', ['template' => '{input}'])->hiddenInput(['id' => 'tech_pass_issue_date'])->label(false);
                                                             ?>
                                                         </div>
                                                     </div>
@@ -351,27 +362,45 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-md-12 col-12">
-                                            <div class="row custom-row--sm">
-                                                <div class="col-md-6 col-12">
-                                                    <?php $label = $model->getAttributeLabel('app_phone'); ?>
-                                                    <?= $form->field($model, 'app_phone', ['options' => ['class' => 'form-group']])->textInput([
+                                        <div class="row">
+                                            <div class="col-md-6 col-12">
+                                                <?php $label = $model->getAttributeLabel('app_birthday'); ?>
+                                                <?= $form->field($model, 'app_birthday', ['options' => ['class' => 'form-group']])
+                                                    ->textInput([
+                                                        'type' => 'text',
+                                                        'maxlength' => true,
+                                                        'autocomplete' => 'off',
+                                                        'class' => 'field__input form-control mask-birthday app_birthday on-change-app-info datepicker',
+                                                        'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
+                                                    ])->label($label, ['class' => 'control-label main-form-label']) ?>
+                                            </div>
+
+                                            <div class="col-md-6 col-12">
+                                                <?php $label = $model->getAttributeLabel('app_phone'); ?>
+                                                <?= $form->field($model, 'app_phone', ['options' => ['class' => 'form-group']])
+                                                    ->textInput([
                                                         'type' => 'tel',
                                                         'maxlength' => true,
                                                         'autocomplete' => 'off',
                                                         'class' => 'field__input field--mask form-control mask-phone',
                                                         'placeholder' => Yii::t('policy', '+998XX-XXX-XX-XX'),
                                                     ])->label($label, ['class' => 'control-label main-form-label']) ?>
-                                                    <div class="help-block-hint small"><small><i><?=Yii::t('policy','Iltimos mavjud telefon raqamni kiriting, chunki polis sotib olinganligi haqida sms shu raqamga jo`natiladi.')?></i></small></div>
+
+                                                <div class="help-block-hint small">
+                                                    <small><i>
+                                                            <?= Yii::t('policy','Iltimos mavjud telefon raqamni kiriting, chunki polis sotib olinganligi haqida sms shu raqamga jo`natiladi.') ?>
+                                                        </i></small>
                                                 </div>
-                                                <div class="col-md-6 col-12 owner-pensioner-info d-none">
-                                                    <?php $label = $model->getAttributeLabel('owner_is_pensioner'); ?>
-                                                    <?= $form->field($model, "owner_is_pensioner", ['options' => ['class' => 'form-group']])->dropDownList($model->_getDiscountList(), [
-                                                        'multiple' => false,
-                                                        'maximumSelectionLength' => 1,
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6 col-12 owner-pensioner-info d-none">
+                                                <?php $label = $model->getAttributeLabel('owner_is_pensioner'); ?>
+                                                <?= $form->field($model, "owner_is_pensioner", ['options' => ['class' => 'form-group']])
+                                                    ->dropDownList($model->_getDiscountList(), [
                                                         'class' => 'field__input form-control on-change-owner-info get-calc-ajax',
                                                     ])->label($label, ['class' => 'control-label main-form-label']) ?>
-                                                </div>
                                             </div>
                                         </div>
                                         <div class="col-md-12 col-12 owner-is-app <?= ($model->owner_fy == PolicyOsgo::LEGAL_TYPE_YUR) ? 'd-none' : '' ?>">
@@ -403,17 +432,6 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
 
                                     <div class="">
                                         <div class="row custom-row--sm align-start">
-                                            <div class="col-md-6 col-12">
-                                                <?php $label = $model->getAttributeLabel('app_birthday'); ?>
-                                                <?= $form->field($model, 'app_birthday', ['options' => ['class' => 'form-group']])
-                                                    ->textInput(['type' => 'text',
-                                                        'maxlength' => true,
-                                                        'readonly' => !empty($model->app_birthday),
-                                                        'autocomplete' => 'off',
-                                                        'class' => 'field__input form-control mask-birthday app_birthday on-change-app-info',
-                                                        'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
-                                                    ])->label($label, ['class' => 'control-label main-form-label']) ?>
-                                            </div>
                                             <div class="col-md-6 col-12">
                                                 <div class="row custom-row--sm align-start justify-space-between">
                                                     <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 col-4 series-two-things">

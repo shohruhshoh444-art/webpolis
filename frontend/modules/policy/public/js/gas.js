@@ -316,7 +316,7 @@ $(function () {
                 let owner_address = $('#owner_address').val();
 
                 if (owner_fy == 0 && owner_birthday) {
-                    $('#policyosgo-app_birthday').val(owner_birthday).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                    $('#policyosgo-app_birthday').val(owner_birthday).parent('div').removeClass('has-error').find('.help-block').html('');
                     $('#policyosgo-app_pass_sery').val(owner_pass_sery).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                     $('#policyosgo-app_pass_num').val(owner_pass_num).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                     $('#policyosgo-app_last_name').val(owner_last_name).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
@@ -327,7 +327,7 @@ $(function () {
                 }
             } else {
                 $("#applicant-info").removeClass('d-none');
-                $('#policyosgo-app_birthday').val('').removeAttr('readonly');
+                $('#policyosgo-app_birthday').val('');
                 $('#policyosgo-app_pass_sery').val('').removeAttr('readonly');
                 $('#policyosgo-app_pass_num').val('').removeAttr('readonly');
                 $('#policyosgo-app_last_name').val('').removeAttr('readonly');
@@ -577,7 +577,7 @@ $(function () {
 
                             if ($('#policyosgo-owner_is_applicant').is(':checked')) {
                                 if (data.BIRTHDAY) {
-                                    $('#policyosgo-app_birthday').val(data.BIRTHDAY).attr('readonly', true);
+                                    $('#policyosgo-app_birthday').val(data.BIRTHDAY);
                                 }
                                 if (data.PASSPORT_SERIES) {
                                     $('#policyosgo-app_pass_sery').val(data.PASSPORT_SERIES).attr('readonly', true);
@@ -731,7 +731,7 @@ $(function () {
                         data = response;
                         if (driver_id == null) {
 
-                            $('#policyosgo-app_birthday').attr('readonly', true);
+                            // $('#policyosgo-app_birthday').attr('readonly', true);
                             $('#policyosgo-app_pass_sery').attr('readonly', true);
                             $('#policyosgo-app_pass_num').attr('readonly', true);
 
@@ -1060,7 +1060,7 @@ $(function () {
     // APPLICANT
     $(document).on('click', '#check-applicant', function (e) {
         if ($(this).hasClass('clear')) {
-            $('#policyosgo-app_birthday').val('').removeAttr('readonly').focus();
+            $('#policyosgo-app_birthday').val('').focus();
             $('#policyosgo-app_pass_sery').val('').removeAttr('readonly');
             $('#policyosgo-app_pass_num').val('').removeAttr('readonly').trigger('keyup');
             $(this).addClass('check').removeClass('clear');
