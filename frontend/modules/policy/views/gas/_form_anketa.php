@@ -42,9 +42,6 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                     <h3 class="main-title-sm text-uppercase"><?= Yii::t('policy', 'Fill in personal information'); ?></h3>
 
                     <div class="row custom-row--sm">
-                        <div class="col-12">
-                            <h4 class="form-section-title mb-0 text-bold"><?= Yii::t('policy', 'Данные свидетельства о регистрации (техпаспорта) транспортного средства') ?></h4>
-                        </div>
                         <div class="col-12 mt-2">
                             <div class="row custom-row--sm">
                                 <div class="col-md-6 col-sm-5 col-12">
@@ -277,9 +274,9 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                 <div id="owner-info"
                                      class="col-12 <?= ($model->isNewRecord) ? 'd-none' : '' ?>">
                                     <div class="row custom-row--sm">
-                                        <p class="col-12 contact-us-page__label mb-0 text-bold">
+                                        <h3 class="col-12 contact-us-page__label mb-0 text-bold">
                                             <?= Yii::t('policy', 'Данные собственника транспортного средства') ?>
-                                        </p>
+                                        </h3>
                                         <div class="col-md-12 col-12">
                                             <div class="row custom-row--sm">
                                                 <div class="col-md-12 col-12 modal__field-full-col">
