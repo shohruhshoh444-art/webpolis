@@ -87,7 +87,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 </th>
                                 <td class="text-muted">
                                     <?php
-                                    $region = HandbookFondRegion::findOne($model->app_region);
+                                    $region = HandbookFondRegion::_getByInsId($model->app_region);
                                     echo $region ? $region->shortName : $model->app_region;
                                     ?>
                                 </td>
@@ -98,7 +98,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 </th>
                                 <td class="text-muted">
                                     <?php
-                                    $district = HandbookFondRegion::findOne($model->app_district);
+                                    $district = HandbookFondRegion::_getByInsId($model->app_district);
                                     echo $district ? $district->shortName : $model->app_district;
                                     ?>
                                 </td>
