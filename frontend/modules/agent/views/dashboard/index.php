@@ -816,16 +816,16 @@ $unreadCount = count($user->getNotifications(true));
                                     <?php if ($productData && $productData['policy_count'] > 0): ?>
                                         <div class="company-percent success">
                                             <small class="policy-count"><?= number_format($productData['total_sold'], 0, '.', ' ') ?>
-                                                so'm</small>
+                                                <?= Yii::t('frontend', 'so\'m') ?></small>
                                             <small class="agent-earning"><?= number_format($productData['total_earning'], 0, '.', ' ') ?>
-                                                so'm</small>
+                                                <?= Yii::t('frontend', 'so\'m') ?></small>
                                             <small class="policy-count">(<?= $productData['policy_count'] ?> ta)</small>
                                         </div>
                                     <?php else: ?>
                                         <div class="company-percent empty">
-                                            <small class="text-muted">0 so'm</small>
-                                            <small class="text-muted">0 so'm</small>
-                                            <small class="text-muted">(0 ta)</small>
+                                            <small class="text-muted">0 <?= Yii::t('frontend', 'so\'m') ?></small>
+                                            <small class="text-muted">0 <?= Yii::t('frontend', 'so\'m') ?></small>
+                                            <small class="text-muted">(0 <?= Yii::t('frontend', 'ta') ?>)</small>
                                         </div>
                                     <?php endif; ?>
                                 </td>
@@ -877,17 +877,17 @@ $unreadCount = count($user->getNotifications(true));
                                             <?php if ($productData && $productData['policy_count'] > 0): ?>
                                                 <div class="company-percent success">
                                                     <small class="policy-count"><?= number_format($productData['total_sold'], 0, '.', ' ') ?>
-                                                        so'm</small>
+                                                        <?= Yii::t('frontend', 'so\'m') ?></small>
                                                     <small class="agent-earning"><?= number_format($productData['total_earning'], 0, '.', ' ') ?>
-                                                        so'm</small>
+                                                        <?= Yii::t('frontend', 'so\'m') ?></small>
                                                     <small class="policy-count">(<?= $productData['policy_count'] ?>
-                                                        ta)</small>
+                                                        <?= Yii::t('frontend', 'ta') ?>)</small>
                                                 </div>
                                             <?php else: ?>
                                                 <div class="company-percent empty">
-                                                    <small class="text-muted">0 so'm</small>
-                                                    <small class="text-muted">0 so'm</small>
-                                                    <small class="text-muted">(0 ta)</small>
+                                                    <small class="text-muted">0 <?= Yii::t('frontend', 'so\'m') ?></small>
+                                                    <small class="text-muted">0 <?= Yii::t('frontend', 'so\'m') ?></small>
+                                                    <small class="text-muted">(0 <?= Yii::t('frontend', 'ta') ?>)</small>
                                                 </div>
                                             <?php endif; ?>
                                         </td>
@@ -926,15 +926,15 @@ $unreadCount = count($user->getNotifications(true));
                             <td class="text-center font-bold company-total" data-company="<?= $company->id ?>">
                                 <?php if ($totalPolicies > 0): ?>
                                     <div class="company-percent success">
-                                        <small><?= number_format($totalSoldForCompany, 0, '.', ' ') ?> so'm</small>
-                                        <small><?= number_format($totalEarning, 0, '.', ' ') ?> so'm</small>
+                                        <small><?= number_format($totalSoldForCompany, 0, '.', ' ') ?> <?= Yii::t('frontend', 'so\'m') ?></small>
+                                        <small><?= number_format($totalEarning, 0, '.', ' ') ?> s<?= Yii::t('frontend', 'so\'m') ?></small>
                                         <small>(<?= $totalPolicies ?> ta)</small>
                                     </div>
                                 <?php else: ?>
                                     <div class="company-percent empty">
                                         <span>0</span>
                                         <span>0</span>
-                                        <small>(0 ta)</small>
+                                        <small>(0 <?= Yii::t('frontend', 'ta') ?>)</small>
                                     </div>
                                 <?php endif; ?>
                             </td>
