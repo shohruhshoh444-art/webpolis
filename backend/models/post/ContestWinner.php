@@ -494,7 +494,7 @@ class ContestWinner extends ActiveRecord
                 'end_date' => $contest->end_date,              // ← Tugash sanasi
                 'winners' => [],
                 'status' => 'active',
-                'status_text' => 'Faol',
+                'status_text' => Yii::t('frontend', 'FAOL'),
                 'winners_count' => 0
             ];
 
@@ -502,17 +502,17 @@ class ContestWinner extends ActiveRecord
             if ($contest->isContest()) {
                 if ($contest->isContestComing()) {
                     $contestData['status'] = 'coming';
-                    $contestData['status_text'] = 'Tez orada';
+                    $contestData['status_text'] = Yii::t('frontend', 'Tez orada');
                 } elseif ($contest->isContestActive()) {
                     $contestData['status'] = 'active';
-                    $contestData['status_text'] = 'Faol';
+                    $contestData['status_text'] = Yii::t('frontend', 'Faol');
                 } elseif ($contest->isContestFinished()) {
                     $contestData['status'] = 'finished';
-                    $contestData['status_text'] = 'Tugagan';
+                    $contestData['status_text'] = Yii::t('frontend', 'Tugagan');
                 } else {
                     // Fallback - agar boshqa holat bo'lsa
                     $contestData['status'] = 'active';
-                    $contestData['status_text'] = 'Faol';
+                    $contestData['status_text'] = Yii::t('frontend', 'Faol');
                 }
             }
 
