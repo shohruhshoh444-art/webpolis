@@ -365,7 +365,7 @@ $(function () {
             
             for (let i = 0; i < coinCount; i++) {
                 setTimeout(() => {
-                    const coin = $('<img src="/img/coin-gold.png" onerror="this.src=\'https://cdn-icons-png.flaticon.com/512/217/217853.png\'">');
+                    const coin = $('<img src="/themes/v1/img/coin-gold.png" onerror="this.src=\'https://cdn-icons-png.flaticon.com/512/217/217853.png\'">');
                     coin.css({
                         position: 'absolute',
                         left: startX + (Math.random() * 100 - 50) + 'px',
