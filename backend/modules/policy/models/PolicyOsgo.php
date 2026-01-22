@@ -236,6 +236,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     const USE_TERRITORY_REGION_CITY = 1; // Регион регистрации транспортного средства - г.Ташкент и Ташкентская область
     const USE_TERRITORY_REGION_OTHER = 2; // Регион регистрации транспортного средства - Другие регионы
     const USE_TERRITORY_REGION_DISTRICT = 3; // Регион регистрации транспортного средства - Другие регионы
+    const USE_TERRITORY_REGION_CITY_2 = 15; // Регион регистрации транспортного средства - Другие регионы
 
 
     const DRIVER_LIMITED = 1; // Количество водителей - Ограничено до 5 человек
@@ -1391,6 +1392,40 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
         return $arr;
     }
+
+    /**
+     * @param $item
+     * @return array|mixed
+     */
+    public function _getUseTerritoryIdForCompany($item = null)
+    {
+        $arr = [
+            1 => self::USE_TERRITORY_REGION_CITY,
+            2 => self::USE_TERRITORY_REGION_CITY_2,
+            3 => self::USE_TERRITORY_REGION_OTHER,
+            4 => self::USE_TERRITORY_REGION_OTHER,
+            5 => self::USE_TERRITORY_REGION_OTHER,
+            6 => self::USE_TERRITORY_REGION_OTHER,
+            7 => self::USE_TERRITORY_REGION_OTHER,
+            8 => self::USE_TERRITORY_REGION_OTHER,
+            9 => self::USE_TERRITORY_REGION_OTHER,
+            10 => self::USE_TERRITORY_REGION_OTHER,
+            11 => self::USE_TERRITORY_REGION_OTHER,
+            12 => self::USE_TERRITORY_REGION_OTHER,
+            13 => self::USE_TERRITORY_REGION_OTHER,
+            14 => self::USE_TERRITORY_REGION_OTHER,
+        ];
+
+        if (!empty($item)) {
+            return !empty($arr[$item]) ? $arr[$item] : $item;
+        } elseif (!empty($this->region_id)) {
+            return !empty($arr[$this->region_id]) ? $arr[$this->region_id] : $this->region_id;
+        } elseif (!empty($this->owner_region) && ($region = HandbookFondRegion::_getByInsId($this->owner_region))) {
+            return !empty($arr[$region->territory_id]) ? $arr[$region->territory_id] : $this->region_id;
+        }
+        return $arr;
+    }
+
     public function _getCarRegionIdByNumber($auto_number)
     {
         $prefix = _getCarAutoNumberPrefix($auto_number);
@@ -2604,7 +2639,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $this->ins_log = json_encode($data);
                 $this->ins_anketa_id = $response['anketa_id'] ?: null;
                 $this->amount_uzs = $response['insurance_premium'] ?: $this->amount_uzs;
-                $this->uuid_fond = $response['uuid'] ?: null;
+                $this->uuid_fond = !empty($response['uuid']) ? $response['uuid'] : null;
                 if (!empty($data['doc_ank_id'])) {
                     $this->policyAccident->ins_anketa_id = $data['doc_ank_id'];
                     $this->policyAccident->amount_uzs = $data['doc_ins_premium'];
@@ -3612,10 +3647,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $this->amount_uzs = $data['amount'];
                 $this->ins_anketa_id = $response['contract_id'] ?: null;
                 $this->uuid_fond = $response['UUID'] ?: null;
-                $this->pay_link_payme = !empty($response['payme_url']) ? $response['payme_url'] : null;
-                $this->pay_link_click = !empty($response['url']) ? $response['url'] : null;
-                $this->pay_link_uzum = !empty($response['pay_link_uzum']) ? $response['pay_link_uzum'] : null;
-                $this->pay_link_paynet = !empty($response['pay_link_paynet']) ? $response['pay_link_paynet'] : null;
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                     if (LOG_DEBUG_SITE) {

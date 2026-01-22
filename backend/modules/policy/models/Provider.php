@@ -2563,4 +2563,146 @@ class Provider
         return true;
     }
 
+
+    /**
+     * Transport vositasini API orqali tekshirish
+     *
+     * @param array $items ['tech_pass_series', 'tech_pass_number', 'vehicle_gov_number']
+     * @return array ['status', 'found', 'vehicle_type_id', 'fizur', 'ERROR', 'ERROR_MESSAGE']
+     */
+    public static function _checkVehicle($items = []): array
+    {
+        $response = [
+            'status' => 'ERROR',
+            'found' => false,
+            'vehicle_type_id' => -1,
+            'fizur' => 0,
+            'ERROR' => 0,
+            'ERROR_MESSAGE' => null,
+        ];
+
+        if (empty($items['tech_pass_series']) || empty($items['tech_pass_number']) || empty($items['vehicle_gov_number'])) {
+            $response['ERROR'] = 422;
+            $response['ERROR_MESSAGE'] = Yii::t('policy', 'Ma\'lumotlar to\'liq kiritilmagan');
+            return $response;
+        }
+
+        try {
+            $handBookService = new HandBookIns();
+            $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
+            $handBookService->setLogin(Yii::$app->params["myinsurance_api_username"]);
+            $handBookService->setPassword(Yii::$app->params["myinsurance_api_password"]);
+            $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+            $handBookService->setMethod('online/ins/osago/check_avto');
+            $handBookService->setHeaders([
+                ['key' => 'mtd', 'value' => HandBookIns::METHOD_REQUEST_POST],
+                ['key' => 'param', 'value' => '/api/provider/osago/vehicle'],
+            ]);
+
+            $handBookService->setParams([
+                'techSeria' => mb_strtoupper($items['tech_pass_series']),
+                'techNumber' => mb_strtoupper($items['tech_pass_number']),
+                'govNumber' => mb_strtoupper($items['vehicle_gov_number']),
+            ]);
+
+            $data = $handBookService->sendRequestIns();
+
+            if (!empty($data) && is_array($data)) {
+                if (isset($data['status']) && $data['status'] === 'SUCCESS' && isset($data['found']) && $data['found'] === true) {
+                    $response['status'] = 'SUCCESS';
+                    $response['found'] = true;
+                    $response['vehicle_type_id'] = $data['vehicle_type_id'] ?? 1;
+                    $response['fizur'] = $data['fizur'] ?? 0;
+                    $response['ERROR'] = 0;
+                } else {
+                    $response['status'] = 'SUCCESS';
+                    $response['found'] = false;
+                    $response['ERROR'] = 404;
+                    $response['ERROR_MESSAGE'] = Yii::t('policy', 'Transport vositasi topilmadi');
+                }
+            } else {
+                $response['ERROR'] = 503;
+                $response['ERROR_MESSAGE'] = Yii::t('policy', 'Tizimda xatolik yuz berdi');
+            }
+        } catch (\Exception $e) {
+            Yii::error("_checkVehicle error: " . $e->getMessage(), __METHOD__);
+            $response['ERROR'] = 500;
+            $response['ERROR_MESSAGE'] = Yii::t('policy', 'Serverda xatolik yuz berdi');
+        }
+
+        return $response;
+    }
+
+    /**
+     * Passport va tug'ilgan sana bo'yicha shaxsni API orqali tekshirish
+     *
+     * @param array $items ['pass_series', 'pass_number', 'birthday', 'driver_id']
+     * @return array ['status', 'found', 'ERROR', 'ERROR_MESSAGE']
+     */
+    public static function _checkPassportBirthday($items = []): array
+    {
+        $response = [
+            'status' => 'ERROR',
+            'found' => false,
+            'ERROR' => 0,
+            'ERROR_MESSAGE' => null,
+        ];
+
+        if (empty($items['pass_series']) || empty($items['pass_number']) || empty($items['birthday'])) {
+            $response['ERROR'] = 422;
+            $response['ERROR_MESSAGE'] = Yii::t('policy', 'Ma\'lumotlar to\'liq kiritilmagan');
+            return $response;
+        }
+
+        // Birthday formatini YYYY-MM-DD ga o'zgartirish
+        $birthday = $items['birthday'];
+        if (preg_match('/^\d{2}\.\d{2}\.\d{4}$/', $birthday)) {
+            $dt = \DateTime::createFromFormat('d.m.Y', $birthday);
+            $birthday = $dt ? $dt->format('Y-m-d') : $birthday;
+        }
+
+        try {
+            $handBookService = new HandBookIns();
+            $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
+            $handBookService->setLogin(Yii::$app->params["myinsurance_api_username"]);
+            $handBookService->setPassword(Yii::$app->params["myinsurance_api_password"]);
+            $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+            $handBookService->setMethod('online/ins/osago/check_pasp');
+            $handBookService->setHeaders([
+                ['key' => 'mtd', 'value' => HandBookIns::METHOD_REQUEST_POST],
+                ['key' => 'param', 'value' => '/api/provider/osago/vehicle'],
+            ]);
+
+            $handBookService->setParams([
+                'passportSeria' => mb_strtoupper($items['pass_series']),
+                'passportNumber' => mb_strtoupper($items['pass_number']),
+                'birthDate' => $birthday,
+            ]);
+
+            $data = $handBookService->sendRequestIns();
+
+            if (!empty($data) && is_array($data)) {
+                if (isset($data['status']) && $data['status'] === 'SUCCESS' && isset($data['found']) && $data['found'] === true) {
+                    $response['status'] = 'SUCCESS';
+                    $response['found'] = true;
+                    $response['ERROR'] = 0;
+                } else {
+                    $response['status'] = 'SUCCESS';
+                    $response['found'] = false;
+                    $response['ERROR'] = 404;
+                    $response['ERROR_MESSAGE'] = Yii::t('policy', 'Mijoz topilmadi');
+                }
+            } else {
+                $response['ERROR'] = 503;
+                $response['ERROR_MESSAGE'] = Yii::t('policy', 'Tizimda xatolik yuz berdi');
+            }
+        } catch (\Exception $e) {
+            Yii::error("_checkPassportBirthday error: " . $e->getMessage(), __METHOD__);
+            $response['ERROR'] = 500;
+            $response['ERROR_MESSAGE'] = Yii::t('policy', 'Serverda xatolik yuz berdi');
+        }
+
+        return $response;
+    }
+
 }

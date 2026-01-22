@@ -91,7 +91,6 @@ class OsgoController extends Controller
         unset($session['model_osgo_calc_drivers'], $session['model_osgo_vehicle']);
 
         if ($modelOsgo->load(Yii::$app->request->post()) && Yii::$app->request->isAjax && $modelOsgo->validate()) {
-            Yii::warning(count($companies));
             $session_osgo_calc = [
                 'vehicle_gov_number' => !empty($modelOsgo->vehicle_gov_number) ? $modelOsgo->vehicle_gov_number : null,
                 'tech_pass_series' => !empty($modelOsgo->tech_pass_series) ? $modelOsgo->tech_pass_series : null,
@@ -108,19 +107,17 @@ class OsgoController extends Controller
             ];
 
             $out = Provider::_getTechPassData($items, $modelOsgo);
-            Yii::warning($out);
             if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
                 $result['osgo'] = $modelOsgo->calculatePremPrice();
             } else {
                 $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
             }
-            Yii::warning($result);
 
             $use_territory_id = PolicyOsgo::USE_TERRITORY_REGION_CITY;
             if (!empty($out['USE_TERRITORY'])) {
-                $use_territory_id = $modelOsgo->_getUseTerritoryId($out['USE_TERRITORY']);
+                $use_territory_id = $modelOsgo->_getUseTerritoryIdForCompany($out['USE_TERRITORY']);
             } elseif (!empty($session_osgo_calc['region_id'])) {
-                $use_territory_id = $modelOsgo->_getUseTerritoryId($session_osgo_calc['region_id']);
+                $use_territory_id = $modelOsgo->_getUseTerritoryIdForCompany($session_osgo_calc['region_id']);
             }
 
             if (!empty($result['osgo']['prem'])) {
@@ -240,17 +237,9 @@ class OsgoController extends Controller
                     $model->owner_is_driver = 0;
 
                     $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id]);
-                    $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id]);
-                    $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id]);
-                    $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id]);
-                    $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id]);
                 }
             } else {
                 $model->_loadDefaultValues();
-                $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id]);
-                $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id]);
-                $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id]);
-                $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id]);
                 $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id]);
             }
         }
