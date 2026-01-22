@@ -213,7 +213,7 @@ class PolicyAccident extends ActiveRecord
         $end_Date = ($this->isNewRecord) ? date('d.m.Y',strtotime("+{$start_day_max} days", time())) : $this->end_date;
 
         return [
-            [['start_date', 'end_date', 'app_birthday', 'app_pass_issue_date','insured_birthday', 'created_at', 'updated_at', 'deleted_at'], 'safe'],
+            [['start_date', 'end_date', 'app_birthday', 'app_pass_issue_date','insured_birthday','app_pinfl', 'created_at', 'updated_at', 'deleted_at'], 'safe'],
             [['tariff_id', 'region_id', 'district_id', 'source', 'bot_user_id', 'ins_anketa_id', 'ins_agent_id', 'ins_policy_id', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
             [['tariff_id', 'region_id', 'district_id', 'source', 'bot_user_id', 'ins_anketa_id', 'ins_agent_id', 'ins_policy_id', 'status', 'created_by', 'updated_by'], 'integer'],
             [['start_date', 'app_birthday', 'app_pass_sery', 'app_pass_num', 'app_first_name', 'app_last_name', 'region_id', 'district_id', 'app_address', 'amount_uzs',], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'message' => Yii::t('validation','Необходимо заполнить') ],
