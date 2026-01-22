@@ -927,7 +927,7 @@ $unreadCount = count($user->getNotifications(true));
                                 <?php if ($totalPolicies > 0): ?>
                                     <div class="company-percent success">
                                         <small><?= number_format($totalSoldForCompany, 0, '.', ' ') ?> <?= Yii::t('frontend', 'so\'m') ?></small>
-                                        <small><?= number_format($totalEarning, 0, '.', ' ') ?> s<?= Yii::t('frontend', 'so\'m') ?></small>
+                                        <small><?= number_format($totalEarning, 0, '.', ' ') ?> <?= Yii::t('frontend', 'so\'m') ?></small>
                                         <small>(<?= $totalPolicies ?> ta)</small>
                                     </div>
                                 <?php else: ?>
