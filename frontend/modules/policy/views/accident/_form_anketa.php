@@ -171,6 +171,16 @@ $startSumInsurance = PolicyAccident::START_SUM_INSURANCE;
                                                     ['label' => $label]),
                                             ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
                                         </div>
+                                        <div class="col-md-4 col-12 field">
+                                            <?php $label = $model->getAttributeLabel('app_pinfl'); ?>
+                                            <?= $form->field($model, 'app_pinfl', ['options' => ['class' => 'form-group']])->textInput([
+                                                'maxlength' => 14,
+                                                'readonly' => false,
+                                                'class' => 'field__input form-control only_number',
+                                                'placeholder' => Yii::t('policy', '{label}ни киритинг',
+                                                    ['label' => $label]),
+                                            ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
