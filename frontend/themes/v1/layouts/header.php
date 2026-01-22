@@ -211,7 +211,7 @@ $marqueeText = $latestPost ? $latestPost->title : '';
                             <a class="colors position-relative fw-medium ps-1 d-flex align-items-center gap-2" href="<?= Url::to(['/agent/coin/leaderboard']) ?>">
                                 <div class="coin-icon-wrapper" style="position: relative;">
                                     <!-- Coin Icon -->
-                                    <img style="width: 30px; height: 30px; object-fit: contain;" src="/img/coin-gold.png" alt="Coins" onerror="this.src='https://cdn-icons-png.flaticon.com/512/217/217853.png'">
+                                    <img style="width: 30px; height: 30px; object-fit: contain;" src="/themes/v1/img/coin-gold.png" alt="Coins" onerror="this.src='https://cdn-icons-png.flaticon.com/512/217/217853.png'">
                                 </div>
                                 <span class="coin-balance-text fw-bold text-warning" id="coin-balance-value"><?= number_format($coinBalance, 0, '', ' ') ?></span>
                             </a>

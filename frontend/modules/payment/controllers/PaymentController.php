@@ -134,12 +134,12 @@ class PaymentController extends Controller
                             $merchantUserID = null;
                             $serviceID = null;
                             $secretKey = null;
-                            if ($model instanceof \backend\modules\policy\models\PolicyTravel ||
-                                ($model instanceof \backend\modules\policy\models\PolicyOsgo && !empty($model->product_type) && $model->product_type == \backend\modules\policy\models\PolicyOsgo::PRODUCT_TYPE_GAZ))
-                            {
-                                $companyPayment = \backend\modules\policy\models\CompanyPayment::findOne(['company_id' => \backend\modules\policy\models\Company::COMPANY_KS,'type' => \backend\modules\policy\models\CompanyPayment::PAYMENT_TYPE_CLICK]);
-                                if (!empty($companyPayment) && !empty($companyPayment->merchant_id))
-                                {
+                            if (
+                                $model instanceof \backend\modules\policy\models\PolicyTravel ||
+                                ($model instanceof \backend\modules\policy\models\PolicyOsgo && !empty($model->product_type) && $model->product_type == \backend\modules\policy\models\PolicyOsgo::PRODUCT_TYPE_GAZ)
+                            ) {
+                                $companyPayment = \backend\modules\policy\models\CompanyPayment::findOne(['company_id' => \backend\modules\policy\models\Company::COMPANY_KS, 'type' => \backend\modules\policy\models\CompanyPayment::PAYMENT_TYPE_CLICK]);
+                                if (!empty($companyPayment) && !empty($companyPayment->merchant_id)) {
                                     $merchantID = $companyPayment->merchant_id;
                                     $merchantUserID = $companyPayment->merchant_user_id;
                                     $serviceID = $companyPayment->service_id;
@@ -170,12 +170,12 @@ class PaymentController extends Controller
 
                             $merchantID = null;
                             $merchantKey = null;
-                            if ($model instanceof \backend\modules\policy\models\PolicyTravel ||
-                                ($model instanceof \backend\modules\policy\models\PolicyOsgo && !empty($model->product_type) && $model->product_type == \backend\modules\policy\models\PolicyOsgo::PRODUCT_TYPE_GAZ))
-                            {
-                                $companyPayment = \backend\modules\policy\models\CompanyPayment::findOne(['company_id' => \backend\modules\policy\models\Company::COMPANY_KS,'type' => \backend\modules\policy\models\CompanyPayment::PAYMENT_TYPE_PAYME]);
-                                if (!empty($companyPayment) && !empty($companyPayment->merchant_id))
-                                {
+                            if (
+                                $model instanceof \backend\modules\policy\models\PolicyTravel ||
+                                ($model instanceof \backend\modules\policy\models\PolicyOsgo && !empty($model->product_type) && $model->product_type == \backend\modules\policy\models\PolicyOsgo::PRODUCT_TYPE_GAZ)
+                            ) {
+                                $companyPayment = \backend\modules\policy\models\CompanyPayment::findOne(['company_id' => \backend\modules\policy\models\Company::COMPANY_KS, 'type' => \backend\modules\policy\models\CompanyPayment::PAYMENT_TYPE_PAYME]);
+                                if (!empty($companyPayment) && !empty($companyPayment->merchant_id)) {
                                     $merchantID = $companyPayment->merchant_id;
                                     $merchantKey = $companyPayment->key;
                                 }
@@ -252,16 +252,16 @@ class PaymentController extends Controller
             return $this->redirect(['/payment/payment', 'h' => $h]);
         }
         // Check if balance payment is available for this order
-        // if (!$order->isBalancePaymentAvailable()) {
-            //Yii::$app->session->setFlash('error', Yii::t('policy', 'Balance payment not available for this order'));
-            //return $this->redirect(['/payment/payment', 'h' => $h]);
-        //}
+        if (!$order->isBalancePaymentAvailable()) {
+            Yii::$app->session->setFlash('error', Yii::t('policy', 'Balance payment not available for this order'));
+            return $this->redirect(['/payment/payment', 'h' => $h]);
+        }
 
         // Check if user has sufficient balance
-        //if (!$order->canPayWithBalance($userId)) {
-        //    Yii::$app->session->setFlash('error', Yii::t('policy', 'Insufficient balance'));
-         //   return $this->redirect(['/payment/payment', 'h' => $h]);
-        //}
+        if (!$order->canPayWithBalance($userId)) {
+            Yii::$app->session->setFlash('error', Yii::t('policy', 'Insufficient balance'));
+            return $this->redirect(['/payment/payment', 'h' => $h]);
+        }
 
         // Get balance info
         $availableBalance = \common\models\User::getAvailableBalance($userId);

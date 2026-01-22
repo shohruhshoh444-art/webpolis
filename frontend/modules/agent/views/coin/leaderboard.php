@@ -29,7 +29,7 @@ $js = <<<JS
                                     </div>
                                 </div>
                                 <div class="text-right font-weight-bold text-warning" style="font-size: 1.2em;">
-                                    <img src="/img/coin-gold.png" alt="Coins" style="width: 24px; height: 24px; vertical-align: text-bottom;" onerror="this.src='https://cdn-icons-png.flaticon.com/512/217/217853.png'">
+                                    <img src="/themes/v1/img/coin-gold.png" alt="Coins" style="width: 24px; height: 24px; vertical-align: text-bottom;" onerror="this.src='https://cdn-icons-png.flaticon.com/512/217/217853.png'">
                                     \${new Intl.NumberFormat('ru-RU').format(response.currentUser.total_earned)}
                                 </div>
                             </div>
@@ -74,7 +74,7 @@ $js = <<<JS
                                     </div>
                                 </td>
                                 <td class="text-right align-middle font-weight-bold text-warning">
-                                <img src="/img/coin-gold.png" alt="Coins" style="width: 20px; height: 20px; vertical-align: text-bottom;" onerror="this.src='https://cdn-icons-png.flaticon.com/512/217/217853.png'">
+                                <img src="/themes/v1/img/coin-gold.png" alt="Coins" style="width: 20px; height: 20px; vertical-align: text-bottom;" onerror="this.src='https://cdn-icons-png.flaticon.com/512/217/217853.png'">
                                   \${new Intl.NumberFormat('ru-RU').format(user.total_earned)} 
                                 </td>
                             </tr>

@@ -1170,6 +1170,7 @@ class User extends ActiveRecord implements IdentityInterface
         $allowedPhones = [
             '998940481840',
             '998901804949',
+            '998992261020'
         ];
         return $allowedPhones;
     }
