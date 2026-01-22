@@ -5,6 +5,9 @@ namespace backend\modules\policy\controllers;
 use Yii;
 use backend\modules\policy\models\PolicyTravel;
 use backend\modules\policy\models\search\PolicyTravelSearch;
+use common\components\export\StreamDataExport;
+use common\library\payment\models\PaymentTransaction;
+use common\models\User;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -107,6 +110,190 @@ class PolicyTravelController extends Controller
         $this->findModel($id)->delete();
 
         return $this->redirect(['index']);
+    }
+
+    public function actionExportLarge($format = 'xlsx')
+    {
+        @ini_set('display_errors', 0);
+        @ini_set('log_errors', 0);
+        error_reporting(0);
+        Yii::$app->log->targets = [];
+
+        @session_write_close();
+        while (ob_get_level()) ob_end_clean();
+        ob_start();
+        Yii::$app->response->format = \yii\web\Response::FORMAT_RAW;
+
+        $searchModel = new PolicyTravelSearch();
+        $query = $searchModel->search(Yii::$app->request->queryParams, true, true);
+
+        // Build a RAW query that joins everything you need
+        $rawQuery = (new \yii\db\Query())
+            ->select([
+                'policy.id',
+                'policy.created_by',
+                'policy.status',
+                'policy.policy_series',
+                'policy.policy_number',
+                'policy.start_date',
+                'policy.end_date',
+                'policy.days',
+                'policy.amount_uzs',
+                'policy.purpose_id',
+                'policy.program_id',
+                'policy.app_name',
+                'policy.app_phone',
+                'policy.ins_anketa_id',
+                'policy.created_at',
+                'u.username AS agent_username',
+                'u.first_name AS agent_first_name',
+                'u.last_name AS agent_last_name',
+                'po.payment_type',
+                'po.payment_status',
+            ])
+            ->from(['policy' => PolicyTravel::tableName()])
+            ->leftJoin(['u' => 'user'], 'u.id = policy.created_by')
+            ->leftJoin(['po' => 'policy_order'], "po.revision_id = policy.id AND po.revision_model = 'PolicyTravel'")
+            ->where($query->where)
+            ->orderBy($query->orderBy);
+
+        $columns = [
+            [
+                'attribute' => 'id',
+                'label' => Yii::t('policy', 'ID'),
+                'value' => function ($row) {
+                    return $row['id'];
+                },
+                'visible' => Yii::$app->user->can('administrator'),
+            ],
+            [
+                'attribute' => 'created_by',
+                'label' => Yii::t('model', 'Agent'),
+                'value' => function ($row) {
+                    return trim($row['agent_first_name'] . ' ' . $row['agent_last_name']) ?: $row['created_by'];
+                },
+            ],
+            [
+                'attribute' => 'policy_series',
+                'label' => Yii::t('policy', 'Policy Series'),
+                'value' => function ($row) {
+                    return $row['policy_series'];
+                },
+            ],
+            [
+                'attribute' => 'policy_number',
+                'label' => Yii::t('policy', 'Policy Number'),
+                'value' => function ($row) {
+                    return $row['policy_number'];
+                },
+            ],
+            [
+                'attribute' => 'start_date',
+                'label' => Yii::t('policy', 'Start Date'),
+                'value' => function ($row) {
+                    return $row['start_date'];
+                },
+            ],
+            [
+                'attribute' => 'end_date',
+                'label' => Yii::t('policy', 'End Date'),
+                'value' => function ($row) {
+                    return $row['end_date'];
+                },
+            ],
+            [
+                'attribute' => 'days',
+                'label' => Yii::t('policy', 'Days'),
+                'value' => function ($row) {
+                    return $row['days'];
+                },
+            ],
+            [
+                'attribute' => 'amount_uzs',
+                'label' => Yii::t('policy', "Sug'urta mukofoti"),
+                'value' => function ($row) {
+                    return (float) $row['amount_uzs'];
+                },
+            ],
+            [
+                'attribute' => 'purpose_id',
+                'label' => Yii::t('policy', 'Purpose'),
+                'value' => function ($row) {
+                    return $row['purpose_id'];
+                },
+            ],
+            [
+                'attribute' => 'program_id',
+                'label' => Yii::t('policy', 'Program'),
+                'value' => function ($row) {
+                    return $row['program_id'];
+                },
+            ],
+            [
+                'attribute' => 'app_name',
+                'label' => Yii::t('policy', 'Mijoz'),
+                'value' => function ($row) {
+                    return $row['app_name'];
+                },
+            ],
+            [
+                'attribute' => 'app_phone',
+                'label' => Yii::t('policy', 'Phone'),
+                'value' => function ($row) {
+                    return mask_to_phone_format('+' . $row['app_phone']);
+                },
+            ],
+            [
+                'attribute' => 'payment_type',
+                'label' => Yii::t('policy', "To'lov turi"),
+                'value' => function ($row) {
+                    if (empty($row['payment_type'])) {
+                        return null;
+                    }
+                    $payment_type = PaymentTransaction::getPaymentTypeImgArray($row['payment_type']);
+                    return (!is_array($payment_type)) ? $payment_type : null;
+                },
+                'visible' => Yii::$app->user->can('administrator'),
+            ],
+            [
+                'attribute' => 'payment_status',
+                'label' => Yii::t('policy', "To'lov holati"),
+                'value' => function ($row) {
+                    return !empty($row['payment_status']) ? PaymentTransaction::getPaymentStatusArray($row['payment_status']) : null;
+                },
+            ],
+            [
+                'attribute' => 'status',
+                'label' => Yii::t('model', 'Status'),
+                'value' => function ($row) {
+                    return PolicyTravel::getStatusArray($row['status']);
+                },
+                'visible' => Yii::$app->user->can('administrator'),
+            ],
+            [
+                'attribute' => 'ins_anketa_id',
+                'label' => Yii::t('policy', 'Anketa ID'),
+                'value' => function ($row) {
+                    return $row['ins_anketa_id'];
+                },
+            ],
+            [
+                'attribute' => 'created_at',
+                'label' => Yii::t('policy', 'Yaratilgan sana'),
+                'value' => function ($row) {
+                    return $row['created_at'];
+                },
+            ],
+        ];
+
+        $filename = 'policy-travel-' . date('Y-m-d-H-i-s') . '.' . $format;
+
+        $buffer = ob_get_clean();
+        if (!empty($buffer)) {
+            file_put_contents('/tmp/debug_output.txt', $buffer);
+            die("Something outputted! Check /tmp/debug_output.txt");
+        }
+        StreamDataExport::generate($rawQuery, $columns, $filename, $format);
     }
 
     /**

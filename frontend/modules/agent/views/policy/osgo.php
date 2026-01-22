@@ -244,7 +244,7 @@ $gridColumns = [
                         'class' => 'btn btn-sm text-white d-flex align-items-center justify-content-center',
                         'target' => '_blank',
                         'data-pjax' => '0',
-                        'style' => 'background-color: rgba(182, 55, 52, 1); color: white; padding: 6px 8px; font-size: 12px; line-height: 1.2;',
+                        'style' => 'background-color: #165ab7; color: white; padding: 6px 8px; font-size: 12px; line-height: 1.2;',
                     ]
                 );
             }

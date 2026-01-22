@@ -193,6 +193,9 @@ class GasController extends Controller
                 $transaction = \Yii::$app->db->beginTransaction();
                 try {
                     $model->setEndDate();
+                    $model->tech_pass_issue_date = (!empty($model->tech_pass_issue_date) && strtotime($model->tech_pass_issue_date)) ? date('Y-m-d', strtotime($model->tech_pass_issue_date)) : null;
+                    $model->owner_pass_issue_date = (!empty($model->owner_pass_issue_date) && strtotime($model->owner_pass_issue_date)) ? date('Y-m-d', strtotime($model->owner_pass_issue_date)) : null;
+                    $model->app_pass_issue_date = (!empty($model->app_pass_issue_date) && strtotime($model->app_pass_issue_date)) ? date('Y-m-d', strtotime($model->app_pass_issue_date)) : null;
                     $model->owner_birthday = !empty($model->owner_birthday) ? date('Y-m-d', strtotime($model->owner_birthday)) : null;
                     $model->start_date = date('Y-m-d', strtotime($model->start_date));
                     $model->app_phone = clear_phone_full($model->app_phone);
@@ -213,7 +216,12 @@ class GasController extends Controller
                         $model->app_pinfl = ($model->owner_pinfl);
                         $model->app_pass_issued_by = ($model->owner_pass_issued_by);
                         $model->app_pass_issue_date = ($model->owner_pass_issue_date);
-                        $model->app_birthday = date('Y-m-d', strtotime($model->owner_birthday));
+                        if (!empty($model->app_birthday) && strtotime($model->app_birthday)) {
+                            $model->app_birthday = date('Y-m-d', strtotime($model->app_birthday));
+                            $model->owner_birthday = $model->app_birthday;
+                        } else {
+                            $model->app_birthday = (!empty($model->owner_birthday) && strtotime($model->owner_birthday)) ? date('Y-m-d', strtotime($model->owner_birthday)) : null;
+                        }
                         $model->app_region = ($model->owner_region);
                         $model->app_district = ($model->owner_district);
                     } else {
@@ -221,7 +229,7 @@ class GasController extends Controller
                         $model->app_last_name = mb_strtoupper($model->app_last_name);
                         $model->app_middle_name = mb_strtoupper($model->app_middle_name);
                         $model->app_pass_sery = mb_strtoupper($model->app_pass_sery);
-                        $model->app_birthday = date('Y-m-d', strtotime($model->app_birthday));
+                        $model->app_birthday = (!empty($model->app_birthday) && strtotime($model->app_birthday)) ? date('Y-m-d', strtotime($model->app_birthday)) : null;
                         $model->app_region = !empty($model->app_region) ? $model->app_region : ($model->owner_region);
                         $model->app_district = !empty($model->app_district) ? $model->app_district : $model->owner_district;
 
@@ -384,12 +392,12 @@ class GasController extends Controller
                     'owner_last_name' => !empty($out['LAST_NAME']) ? $out['LAST_NAME'] : null,
                     'owner_middle_name' => !empty($out['MIDDLE_NAME']) ? $out['MIDDLE_NAME'] : null,
                     'owner_pass_issued_by' => !empty($out['PASSPORT_ISSUED_BY']) ? $out['PASSPORT_ISSUED_BY'] : null,
-                    'owner_pass_issue_date' => !empty($out['PASSPORT_ISSUE_DATE']) ? date('Y-m-d',strtotime($out['PASSPORT_ISSUE_DATE'])) : null,
+                    'owner_pass_issue_date' => (!empty($out['PASSPORT_ISSUE_DATE']) && strtotime($out['PASSPORT_ISSUE_DATE'])) ? date('Y-m-d', strtotime($out['PASSPORT_ISSUE_DATE'])) : null,
                     'owner_pinfl' => !empty($out['PINFL']) ? $out['PINFL'] : null,
                     'owner_inn' => !empty($out['INN']) ? $out['INN'] : null,
                     'owner_fy' => isset($out['FY']) ? $out['FY'] : null,
                     'owner_is_pensioner' => !empty($out['ISPENSIONER']) ? $out['ISPENSIONER'] : PolicyOsgo::DEFAULT_OWNER_IS_PENSIONER,
-                    'tech_pass_issue_date' => !empty($out['TECH_PASSPORT_ISSUE_DATE']) ? date('Y-m-d',strtotime($out['TECH_PASSPORT_ISSUE_DATE'])) : null,
+                    'tech_pass_issue_date' => (!empty($out['TECH_PASSPORT_ISSUE_DATE']) && strtotime($out['TECH_PASSPORT_ISSUE_DATE'])) ? date('Y-m-d', strtotime($out['TECH_PASSPORT_ISSUE_DATE'])) : null,
                     'vehicle_gov_number' => !empty($items['vehicle_gov_number']) ? $items['vehicle_gov_number'] : null,
                     'tech_pass_series' => !empty($items['tech_pass_series']) ? $items['tech_pass_series'] : null,
                     'tech_pass_number' => !empty($items['tech_pass_number']) ? $items['tech_pass_number'] : null,

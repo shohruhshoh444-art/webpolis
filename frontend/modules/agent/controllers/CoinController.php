@@ -95,4 +95,69 @@ class CoinController extends Controller
             'message' => 'No coins found for this order'
         ];
     }
+
+    /**
+     * Get leaderboard data (Top 10 users by total earned coins)
+     * @return array
+     */
+    public function actionGetLeaderboard()
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+
+        $topUsers = AgentCoinTransaction::getTopUsers(10);
+        $data = [];
+
+        foreach ($topUsers as $transaction) {
+            if ($transaction->user) {
+                $data[] = [
+                    'user_id' => $transaction->user_id,
+                    'name' => $transaction->user->getFullNameShort(), // Assuming this method exists in User model
+                    'avatar' => $transaction->user->image ? $transaction->user->image : '/themes/v1/images/default-avatar.png', // Fallback image
+                    'total_earned' => (int)$transaction->total_earned,
+                ];
+            }
+        }
+
+        // Get current user rank
+        $userId = Yii::$app->user->id;
+        $currentUserRank = AgentCoinTransaction::getUserRank($userId);
+        $currentUserData = null;
+
+        $userTotal = (float) AgentCoinTransaction::find()
+            ->where(['user_id' => $userId, 'transaction_type' => AgentCoinTransaction::TRANSACTION_TYPE_EARNING])
+            ->sum('amount');
+
+        $user = User::findOne($userId);
+        if ($user) {
+            $currentUserData = [
+                'user_id' => $userId,
+                'name' => $user->getFullNameShort(),
+                'avatar' => $user->image ? $user->image : '/themes/v1/images/default-avatar.png',
+                'total_earned' => (int)$userTotal,
+                'rank' => $currentUserRank,
+                'translations' => [
+                    'your_rank' => Yii::t('frontend', 'Your Rank'),
+                    'keep_earning' => Yii::t('frontend', 'Keep earning coins to climb up!'),
+                    'not_ranked' => Yii::t('frontend', 'You are not ranked yet. Start earning coins!'),
+                    'you' => Yii::t('frontend', 'You'),
+                ]
+            ];
+        }
+
+        return [
+            'success' => true,
+            'leaderboard' => $data,
+            'currentUser' => $currentUserData
+        ];
+    }
+
+    /**
+     * Render leaderboard page
+     * @return string
+     */
+    public function actionLeaderboard()
+    {
+        $this->layout = '@frontend/themes/v1/layouts/main'; // Ensure correct layout
+        return $this->render('leaderboard');
+    }
 }

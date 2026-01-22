@@ -67,7 +67,7 @@ class PolicyOrderSearch extends PolicyOrder
         if (empty($this->dateRange)) {
             $startDate = date('01.m.Y'); // Joriy oyning birinchi kuni
             $endDate = date('d.m.Y'); // Bugungi sana
-            $this->dateRange = "$startDate dan $endDate";
+            $this->dateRange = "$startDate" . Yii::t('app', ' dan ') . "$endDate";
         }
 
         if (!$this->validate()) {

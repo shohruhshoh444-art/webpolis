@@ -62,7 +62,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                     <?=Yii::t('policy','Дата рождения')?>
                                 </th>
                                 <td class="text-muted">
-                                    <?= $model->app_birthday; ?>
+                                    <?= (!empty($model->app_birthday) && strtotime($model->app_birthday)) ? date('d.m.Y', strtotime($model->app_birthday)) : ''; ?>
                                 </td>
                             </tr>
                             <tr>
@@ -87,7 +87,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 </th>
                                 <td class="text-muted">
                                     <?php
-                                    $region = HandbookFondRegion::findOne($model->app_region);
+                                    $region = HandbookFondRegion::_getByInsId($model->app_region);
                                     echo $region ? $region->shortName : $model->app_region;
                                     ?>
                                 </td>
@@ -98,7 +98,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 </th>
                                 <td class="text-muted">
                                     <?php
-                                    $district = HandbookFondRegion::findOne($model->app_district);
+                                    $district = HandbookFondRegion::_getByInsId($model->app_district);
                                     echo $district ? $district->shortName : $model->app_district;
                                     ?>
                                 </td>
@@ -201,7 +201,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                     <?=Yii::t('policy','Технический паспорт	')?>
                                 </th>
                                 <td class="text-muted">
-                                    <?= $model->fullTechPassNumber; ?> (<?= date('d.m.Y', strtotime($model->tech_pass_issue_date))?>)
+                                    <?= $model->fullTechPassNumber; ?> <?php if (!empty($model->tech_pass_issue_date) && strtotime($model->tech_pass_issue_date)): ?>(<?= date('d.m.Y', strtotime($model->tech_pass_issue_date))?>)<?php endif; ?>
                                 </td>
                             </tr>
                             <tr>

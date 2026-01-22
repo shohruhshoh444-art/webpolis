@@ -212,11 +212,21 @@ class Settings extends ActiveRecord
             $end   = new \DateTime($year . '-01-15');
         }
 
-        $key = ($now >= $start && $now <= $end)
+        $defaultKey = ($now >= $start && $now <= $end)
             ? 'new_year_logo'
             : 'logo';
 
-        return self::getValueByKey($key);
+        $key = $defaultKey;
+        if (_lang() === 'ru') {
+            $key .= '_ru';
+        }
+
+        $value = self::getValueByKey($key);
+        if (empty($value) && $key !== $defaultKey) {
+            $value = self::getValueByKey($defaultKey);
+        }
+
+        return $value;
     }
 
     /**

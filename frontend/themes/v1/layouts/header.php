@@ -179,15 +179,71 @@ $marqueeText = $latestPost ? $latestPost->title : '';
                         <?php
                         $coinBalance = \backend\modules\user\models\AgentCoinTransaction::getUserCurrentCoins(Yii::$app->user->id);
                         ?>
+
+                        <!-- Top 3 Widget -->
+                        <li class="nav-item mx-md-2 d-none d-lg-flex align-items-center" id="top-3-widget">
+                            <div class="dropdown">
+                                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" id="top3Dropdown" data-bs-toggle="dropdown" aria-expanded="false" style="padding: 0;">
+                                    <div class="d-flex align-items-center bg-light rounded-pill px-3 py-1 border">
+                                        <i class="fas fa-trophy text-warning me-2"></i>
+                                        <span class="fw-bold text-dark small"><?= Yii::t('frontend', 'Top 3') ?></span>
+                                    </div>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="top3Dropdown" style="min-width: 250px;">
+                                    <li>
+                                        <h6 class="dropdown-header text-center fw-bold"><?= Yii::t('frontend', 'Leaders') ?></h6>
+                                    </li>
+                                    <div id="top-3-list">
+                                        <li class="text-center py-2">
+                                            <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                                        </li>
+                                    </div>
+                                    <li>
+                                        <hr class="dropdown-divider">
+                                    </li>
+                                    <li><a class="dropdown-item text-center small text-primary fw-bold" href="<?= Url::to(['/agent/coin/leaderboard']) ?>"><?= Yii::t('frontend', 'View Full Leaderboard') ?></a></li>
+                                </ul>
+                            </div>
+                        </li>
+
+
                         <li class="nav-item mx-md-3 d-flex align-items-center" id="agent-coin-display">
-                            <a class="colors position-relative fw-medium ps-1 d-flex align-items-center gap-2" href="#">
+                            <a class="colors position-relative fw-medium ps-1 d-flex align-items-center gap-2" href="<?= Url::to(['/agent/coin/leaderboard']) ?>">
                                 <div class="coin-icon-wrapper" style="position: relative;">
                                     <!-- Coin Icon -->
-                                    <img style="width: 30px; height: 30px; object-fit: contain;" src="/img/coin-gold.png" alt="Coins" onerror="this.src='https://cdn-icons-png.flaticon.com/512/217/217853.png'">
+                                    <img style="width: 30px; height: 30px; object-fit: contain;" src="/themes/v1/img/coin-gold.png" alt="Coins" onerror="this.src='https://cdn-icons-png.flaticon.com/512/217/217853.png'">
                                 </div>
                                 <span class="coin-balance-text fw-bold text-warning" id="coin-balance-value"><?= number_format($coinBalance, 0, '', ' ') ?></span>
                             </a>
                         </li>
+
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                fetch('/agent/coin/get-leaderboard')
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        if (data.success) {
+                                            let html = '';
+                                            data.leaderboard.slice(0, 3).forEach((user, index) => {
+                                                let rankIcon = ['🥇', '🥈', '🥉'][index];
+                                                html += `
+                                                    <li>
+                                                        <a class="dropdown-item d-flex align-items-center py-2" href="#">
+                                                            <span class="me-2 fs-5">${rankIcon}</span>
+                                                            <div class="d-flex flex-column line-height-normal">
+                                                                <span class="fw-bold small text-truncate" style="max-width: 120px;">${user.name}</span>
+                                                                <span class="text-muted x-small" style="font-size: 0.75rem;">🪙${new Intl.NumberFormat('ru-RU').format(user.total_earned)}</span>
+                                                            </div>
+                                                        </a>
+                                                    </li>
+                                                `;
+                                            });
+                                            document.getElementById('top-3-list').innerHTML = html;
+                                        }
+                                    });
+                            });
+                        </script>
+
                     <?php endif; ?>
 
 

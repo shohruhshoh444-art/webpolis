@@ -43,6 +43,7 @@ class ReferencesController extends ActiveController
         $behaviors = parent::behaviors();
 
         $behaviors['contentNegotiator']['formats']['text/html'] = Response::FORMAT_JSON;
+        $behaviors['contentNegotiator']['languages'] = fullLangList();
 
         $behaviors['corsFilter'] = [
             'class' => Cors::className(),
@@ -56,7 +57,7 @@ class ReferencesController extends ActiveController
 
         $behaviors['authenticator'] = [
             'class' => HttpBearerAuth::className(),
-            'optional' => ['get-api-info','get-webview-links','get-latest-news','get-policy-series','get-offices','get-clients','get-partners','get-oferta','get-public-offers','get-page','check-policy','check-policy','online-support',],
+            'optional' => ['get-api-info','get-webview-links','get-latest-news','get-policy-series','get-offices','get-clients','get-partners','get-faq','get-oferta','get-public-offers','get-page','check-policy','check-policy','online-support',],
         ];
 
         return $behaviors;
