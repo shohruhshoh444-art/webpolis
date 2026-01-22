@@ -191,7 +191,9 @@ class AccidentController extends Controller
                     $model->app_middle_name = mb_strtoupper($model->app_middle_name);
                     $model->app_pass_sery = mb_strtoupper($model->app_pass_sery);
                     $model->app_birthday = date('Y-m-d', strtotime($model->app_birthday));
-
+                    if (!$model->insured_is_applicant && !empty($model->insured_birthday)) {
+                        $model->insured_birthday = date('Y-m-d', strtotime($model->insured_birthday));
+                    }
                     if ($flag = $model->save(false)) {
                         $transaction->commit();
                         unset($session['model_accident_calc'],$session['model_accident_calc_drivers'],$session['model_travel_ins_amount']);

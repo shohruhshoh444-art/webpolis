@@ -98,6 +98,16 @@ use yii\web\BadRequestHttpException;
  * @property User $updatedBy
  * @property User $refUser
  * @property PolicyAccidentInsurer[] $policyAccidentInsurers
+ *
+ * @property bool $insured_is_applicant
+ * @property string $insured_pinfl
+ * @property string $insured_pass_sery
+ * @property string $insured_pass_num
+ * @property string $insured_birthday
+ * @property string $insured_last_name
+ * @property string $insured_first_name
+ * @property string $insured_middle_name
+ * /
  */
 class PolicyAccident extends ActiveRecord
 {
@@ -203,7 +213,7 @@ class PolicyAccident extends ActiveRecord
         $end_Date = ($this->isNewRecord) ? date('d.m.Y',strtotime("+{$start_day_max} days", time())) : $this->end_date;
 
         return [
-            [['start_date', 'end_date', 'app_birthday', 'app_pass_issue_date', 'created_at', 'updated_at', 'deleted_at'], 'safe'],
+            [['start_date', 'end_date', 'app_birthday', 'app_pass_issue_date','insured_birthday', 'created_at', 'updated_at', 'deleted_at'], 'safe'],
             [['tariff_id', 'region_id', 'district_id', 'source', 'bot_user_id', 'ins_anketa_id', 'ins_agent_id', 'ins_policy_id', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
             [['tariff_id', 'region_id', 'district_id', 'source', 'bot_user_id', 'ins_anketa_id', 'ins_agent_id', 'ins_policy_id', 'status', 'created_by', 'updated_by'], 'integer'],
             [['start_date', 'app_birthday', 'app_pass_sery', 'app_pass_num', 'app_first_name', 'app_last_name', 'region_id', 'district_id', 'app_address', 'amount_uzs',], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'message' => Yii::t('validation','Необходимо заполнить') ],
@@ -221,8 +231,13 @@ class PolicyAccident extends ActiveRecord
             ],
             [['ins_log'], 'string'],
             [['doc_type', 'type', 'sport_type', 'sport_list', 'osgo_id', 'download_url'], 'safe'],
-            [['policy_series', 'policy_number', 'app_first_name', 'app_last_name', 'app_middle_name', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_pass_issued_by', 'app_phone', 'app_email', 'app_address', 'app_gender', 'uuid_ins'], 'string', 'max' => 255],
-            [['bot_user_id'], 'exist', 'skipOnError' => true, 'targetClass' => BotUser::className(), 'targetAttribute' => ['bot_user_id' => 'id']],
+            [['policy_series', 'policy_number', 'app_first_name', 'app_last_name', 'app_middle_name', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_pass_issued_by', 'app_phone', 'app_email', 'app_address', 'app_gender', 'uuid_ins', 'insured_pinfl', 'insured_pass_sery', 'insured_pass_num', 'insured_birthday', 'insured_last_name', 'insured_first_name', 'insured_middle_name'], 'string', 'max' => 255],
+            [['insured_is_applicant'], 'boolean'],
+            [['insured_pinfl', 'insured_pass_sery', 'insured_pass_num', 'insured_birthday', 'insured_last_name', 'insured_first_name'], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'when' => function($model) {
+                return !$model->insured_is_applicant;
+            }, 'whenClient' => "function (attribute, value) {
+                return !$('#policyaccident-insured_is_applicant').is(':checked');
+            }", 'message' => Yii::t('validation','Необходимо заполнить')],            [['bot_user_id'], 'exist', 'skipOnError' => true, 'targetClass' => BotUser::className(), 'targetAttribute' => ['bot_user_id' => 'id']],
             [['region_id'], 'exist', 'skipOnError' => true, 'targetClass' => HandbookFondRegion::className(), 'targetAttribute' => ['region_id' => 'ins_id']],
             [['district_id'], 'exist', 'skipOnError' => true, 'targetClass' => HandbookFondRegion::className(), 'targetAttribute' => ['district_id' => 'ins_id']],
             [['tariff_id'], 'exist', 'skipOnError' => true, 'targetClass' => PolicySportRate::className(), 'targetAttribute' => ['tariff_id' => 'id']],
@@ -1039,27 +1054,45 @@ class PolicyAccident extends ActiveRecord
     {
         if (empty($this->ins_anketa_id) && empty($this->policy_number)) {
             $data = [
-                'birth_date' => date('d.m.Y',strtotime($this->app_birthday)),
-                'passery' => $this->app_pass_sery,
-                'pasnumber' => $this->app_pass_num,
-                'pinfl' => $this->app_pinfl,
-                'last_name' => $this->app_last_name,
-                'first_name' => $this->app_first_name,
-                'middle_name' => $this->app_middle_name,
-                'region_id' => $this->region_id,
-                'district_id' => $this->district_id,
-                'address' => $this->app_address,
-                'phone' => clear_phone_full($this->app_phone),
-                'issue_date' => date('d.m.Y',strtotime($this->created_at)),
-                'start_date' => date('d.m.Y',strtotime($this->start_date)),
-                'end_date' => date('d.m.Y',strtotime($this->end_date)),
-                'oplata' => $this->amount_uzs,
-                'otv' => (($this->amount_otv_uzs)),
-                'opl_type' => (!empty($this->policyOrder->payment_type) && !empty(PaymentTransaction::getInsPaymentType($this->policyOrder->payment_type))) ? PaymentTransaction::getInsPaymentType($this->policyOrder->payment_type) : 1,
-                'pturi' => $this->type,
-                'doc_type' => !empty($this->doc_type) ? $this->doc_type : '',
-                'rate_id' => !empty($this->tariff->ins_id) ? $this->tariff->ins_id : '',
+                'program_id' => !empty($this->tariff->ins_id) ? $this->tariff->ins_id : 1,
+                'start_date' => date('Y-m-d',strtotime($this->start_date)),
+                'owner' => [
+                    'pinfl' => $this->app_pinfl,
+                    'pass_sery' => $this->app_pass_sery,
+                    'pass_num' => $this->app_pass_num,
+                    'date_birth' => date('Y-m-d',strtotime($this->app_birthday)),
+                    'last_name' => $this->app_last_name,
+                    'first_name' => $this->app_first_name,
+                    'patronym_name' => $this->app_middle_name,
+                    'oblast' => $this->region_id,
+                    'rayon' => $this->district_id,
+                    'phone' => clear_phone_full($this->app_phone),
+                    'address' => $this->app_address,
+                    'gender' => true,
+                ],
             ];
+            if ($this->insured_is_applicant) {
+                $data['insured'] = [
+                    "pinfl" => $this->app_pinfl,
+                    "pass_sery" => $this->app_pass_sery,
+                    "pass_num" => $this->app_pass_num,
+                    "date_birth" => !empty($this->app_birthday) ? date('Y-m-d', strtotime($this->app_birthday)) : null,
+                    "last_name" => $this->app_last_name,
+                    "first_name" => $this->app_first_name,
+                    "patronym_name" => $this->app_middle_name,
+                ];
+            } else {
+                $data['insured'] = [
+                    "pinfl" => $this->insured_pinfl,
+                    "pass_sery" => $this->insured_pass_sery,
+                    "pass_num" => $this->insured_pass_num,
+                    "date_birth" => !empty($this->insured_birthday) ? date('Y-m-d', strtotime($this->insured_birthday)) : null,
+                    "last_name" => $this->insured_last_name,
+                    "first_name" => $this->insured_first_name,
+                    "patronym_name" => $this->insured_middle_name,
+                ];
+            }
+
             if (!empty($this->policyAccidentInsurers)) {
                 $insurer = [];
                 foreach ($this->policyAccidentInsurers as $accidentInsurer) {
@@ -1071,13 +1104,15 @@ class PolicyAccident extends ActiveRecord
                         'middle_name' => $accidentInsurer->middle_name,
                     ];
                 }
-                $data['insured'] = $insurer;
+                $data['insured_list'] = $insurer;
             }
+            $companyModel = Company::findOne($this->company_id);
 
             $handBookService = new HandBookIns();
-            $handBookService->setBaseUrl(EBASE_URL_INS_V1);
-            $handBookService->setBearer(EBASE_URL_INS_V1_TOKEN);
-            $handBookService->setMethod(HandBookIns::METHOD_ACCIDENT_POST_CREATE_ANKETA);
+            $handBookService->setBaseUrl(EBASE_URL_INS_V2);
+            $handBookService->setLogin($companyModel->login);
+            $handBookService->setPassword($companyModel->password);
+            $handBookService->setMethod(HandBookIns::METHOD_ACCIDENT_POST_CREATE_ANKETA_KS);
             $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
 
             if (!empty($this->ins_agent_id) && (!empty(Settings::getValueByKey(Settings::KEY_REFERRAL_AGENT)))) {

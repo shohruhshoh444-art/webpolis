@@ -244,6 +244,118 @@ $startSumInsurance = PolicyAccident::START_SUM_INSURANCE;
                                         </div>
                                     </div>
                                 </div>
+                                <div class="insured-person-block mt-3">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <div class="bg-white rounded-4 p-3 border">
+                                                <div class="row">
+                                                    <div class="col-12">
+                                                        <?php
+                                                        $label = Yii::t('policy', 'Insured person is applicant');
+                                                        echo $form->field($model, 'insured_is_applicant')->checkbox([
+                                                            'id' => 'policyaccident-insured_is_applicant',
+                                                            'class' => 'on-change-insured-is-applicant accent-color',
+                                                        ])->label($label);
+                                                        ?>
+                                                    </div>
+                                                </div>
+
+                                                <div id="insured-info-section" class="<?= $model->insured_is_applicant ? 'd-none' : '' ?>">
+                                                    <h5 class="fw-bold mb-3"><?= Yii::t('policy', 'Insured person information'); ?></h5>
+                                                    <div class="row">
+                                                        <div class="col-md-6 col-12">
+                                                            <?php $label = $model->getAttributeLabel('insured_birthday'); ?>
+                                                            <?= $form->field($model, 'insured_birthday', ['options' => ['class' => 'form-group']])
+                                                                ->textInput(['type' => 'text',
+                                                                    'maxlength' => true,
+                                                                    'autocomplete' => 'off',
+                                                                    'class' => 'field__input form-control mask-birthday insured_birthday',
+                                                                    'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
+                                                                ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                                        </div>
+                                                        <div class="col-md-6 col-12">
+                                                            <div class="row">
+                                                                <div class="col-md-5 col-3 series-two-things">
+                                                                    <?php $label = Yii::t('policy', 'Insured passport/ID sery'); ?>
+                                                                    <?= $form->field($model, 'insured_pass_sery', ['options' => ['class' => 'form-group']])->textInput([
+                                                                        'type' => 'text',
+                                                                        'maxlength' => 2,
+                                                                        'autocomplete' => 'off',
+                                                                        'class' => 'field__input form-control',
+                                                                        'oninput' => 'this.value = this.value.toUpperCase()',
+                                                                        'placeholder' => Yii::t('policy', 'AA'),
+                                                                    ])->label($label, ['class' => 'control-label small label-color my-1 ms-2 overflow-visible visible ws-nowrap']) ?>
+                                                                </div>
+                                                                <div class="col-md-5 col-6 series-two-things-right-middle">
+                                                                    <?php $label = $model->getAttributeLabel('insured_pass_num'); ?>
+                                                                    <?= $form->field($model, 'insured_pass_num', ['options' => ['class' => 'form-group']])->textInput([
+                                                                        'maxlength' => 7,
+                                                                        'class' => 'field__input form-control only_number',
+                                                                        'placeholder' => Yii::t('policy', '0000001'),
+                                                                    ])->label($label, ['class' => 'control-label small label-color my-1 ms-2 invisible']) ?>
+                                                                </div>
+                                                                <div class="col-md-2 col-3 series-two-things-right-last-btn mt-3">
+                                                                    <label class="invisible main-form-label">hide</label>
+                                                                    <button type="button" id="check-insured"
+                                                                            class="ms-auto check-button btn btn-primary d-flex align-items-center justify-content-center anketa__check check">
+                                                                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
+                                                                             xmlns="http://www.w3.org/2000/svg" class="check-icon">
+                                                                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                                                                  d="M3.33366 9.16675C3.33366 5.94509 5.94533 3.33341 9.16699 3.33341C12.3887 3.33341 15.0003 5.94509 15.0003 9.16675C15.0003 10.7384 14.3788 12.1648 13.3682 13.2137C13.3396 13.2357 13.3122 13.2597 13.2861 13.2858C13.2599 13.312 13.2359 13.3394 13.214 13.3679C12.1651 14.3786 10.7386 15.0001 9.16699 15.0001C5.94533 15.0001 3.33366 12.3884 3.33366 9.16675ZM13.8484 15.0267C12.5653 16.053 10.9378 16.6667 9.16699 16.6667C5.02486 16.6667 1.66699 13.3089 1.66699 9.16675C1.66699 5.02461 5.02486 1.66675 9.16699 1.66675C13.3091 1.66675 16.667 5.02461 16.667 9.16675C16.667 10.9376 16.0533 12.5651 15.0269 13.8482L18.0896 16.9108C18.415 17.2363 18.415 17.7639 18.0896 18.0893C17.7641 18.4148 17.2365 18.4148 16.9111 18.0893L13.8484 15.0267Z"
+                                                                                  fill="white"/>
+                                                                        </svg>
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row custom-row--sm mt-3">
+                                                        <div class="col-md-4 col-12 field">
+                                                            <?php $label = $model->getAttributeLabel('insured_last_name'); ?>
+                                                            <?= $form->field($model, 'insured_last_name', ['options' => ['class' => 'form-group']])->textInput([
+                                                                'maxlength' => true,
+                                                                'class' => 'field__input form-control latin_letters_no_number',
+                                                                'oninput' => 'this.value = this.value.toUpperCase()',
+                                                                'placeholder' => Yii::t('policy', '{label}ни киритинг',
+                                                                    ['label' => $label]),
+                                                            ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                                        </div>
+                                                        <div class="col-md-4 col-12 field">
+                                                            <?php $label = $model->getAttributeLabel('insured_first_name'); ?>
+                                                            <?= $form->field($model, 'insured_first_name', ['options' => ['class' => 'form-group']])->textInput([
+                                                                'maxlength' => true,
+                                                                'class' => 'field__input form-control latin_letters_no_number',
+                                                                'oninput' => 'this.value = this.value.toUpperCase()',
+                                                                'placeholder' => Yii::t('policy', '{label}ни киритинг',
+                                                                    ['label' => $label]),
+                                                            ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                                        </div>
+                                                        <div class="col-md-4 col-12 field">
+                                                            <?php $label = $model->getAttributeLabel('insured_middle_name'); ?>
+                                                            <?= $form->field($model, 'insured_middle_name', ['options' => ['class' => 'form-group']])->textInput([
+                                                                'maxlength' => true,
+                                                                'class' => 'field__input form-control latin_letters_no_number',
+                                                                'oninput' => 'this.value = this.value.toUpperCase()',
+                                                                'placeholder' => Yii::t('policy', '{label}ни киритинг',
+                                                                    ['label' => $label]),
+                                                            ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                                        </div>
+                                                        <div class="col-md-4 col-12 field mt-3">
+                                                            <?php $label = $model->getAttributeLabel('insured_pinfl'); ?>
+                                                            <?= $form->field($model, 'insured_pinfl', ['options' => ['class' => 'form-group']])->textInput([
+                                                                'maxlength' => 14,
+                                                                'class' => 'field__input form-control only_number',
+                                                                'placeholder' => Yii::t('policy', '{label}ни киритинг',
+                                                                    ['label' => $label]),
+                                                            ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
                                 <div class="col-12 mt-3">
                                     <div class="price-range-block row custom-row--sm">
@@ -508,6 +620,40 @@ $(function() {
           } else {
               $('.submitForm').attr('disabled',true)
           }
+        });
+         jQuery(document).on('change', '#policyaccident-insured_is_applicant', function (event) {
+           if ($(this).prop('checked')) {
+              $('#insured-info-section').addClass('d-none');
+          } else {
+              $('#insured-info-section').removeClass('d-none');
+          }
+        });
+
+        jQuery(document).on('click', '#check-insured', function (event) {
+            var birthday = $('.insured_birthday').val();
+            var pass_series = $('#policyaccident-insured_pass_sery').val();
+            var pass_number = $('#policyaccident-insured_pass_num').val();
+            var url = $('#url_post_pass_birthday').val();
+
+            if (birthday && pass_series && pass_number) {
+                 $.ajax({
+                    url: url,
+                    type: 'POST',
+                    data: {birthday: birthday, pass_series: pass_series, pass_number: pass_number},
+                    success: function (data) {
+                        if (data && !data.ERROR) {
+                            $('#policyaccident-insured_first_name').val(data.FIRST_NAME);
+                            $('#policyaccident-insured_last_name').val(data.LAST_NAME);
+                            $('#policyaccident-insured_middle_name').val(data.MIDDLE_NAME);
+                            $('#policyaccident-insured_pinfl').val(data.PINFL);
+                        } else {
+                            alert(data.ERROR_MESSAGE || 'Data not found');
+                        }
+                    }
+                });
+            } else {
+                alert('Please fill birthday and passport data');
+            }
         });
 });
 JS;
