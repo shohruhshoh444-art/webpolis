@@ -326,6 +326,7 @@ class Company extends \yii\db\ActiveRecord
         $list = [
             self::COMPANY_MY,
             self::COMPANY_EUROASIA,
+            self::COMPANY_KAFOLAT,
         ];
         return $list;
     }

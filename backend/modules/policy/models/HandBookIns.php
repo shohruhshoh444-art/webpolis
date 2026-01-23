@@ -121,7 +121,7 @@ class HandBookIns extends Model
     const METHOD_OSGO_NEO_POST_CREATE_ANKETA = 'osago-neo/save-policy/v2';
     const METHOD_OSGO_MY_POST_CREATE_ANKETA = 'online/ins/osago/create';
     const METHOD_OSGO_MY_POST_CREATE_ANKETA_2 = 'online/ins/osago/duccreate2';
-    const METHOD_OSGO_KAFOLAT_POST_CREATE_ANKETA = 'online/ins/osago/create';
+    const METHOD_OSGO_KAFOLAT_POST_CREATE_ANKETA = 'online/ins/osago2026/duccreate2';
     const METHOD_OSGO_ALSKOM_POST_CREATE_ANKETA = 'v1/osago/contract';
     const METHOD_OSGO_SEMURG_POST_CREATE_ANKETA = 'ords/ins/osago/create';
     const METHOD_OSGO_GROSS_POST_CREATE_ANKETA = 'v1/osago/save-policy';
