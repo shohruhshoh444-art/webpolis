@@ -19,9 +19,15 @@ class CoinController extends Controller
      */
     public $limit = 0;
 
+    /**
+     * @var bool Whether to skip confirmation prompts (standard Yii property)
+     */
+    public $interactive = true;
+
     public function options($actionID)
     {
-        return ['dryRun', 'limit'];
+        // Adding 'interactive' to the available options
+        return ['dryRun', 'limit', 'interactive'];
     }
 
     public function optionAliases()
@@ -29,14 +35,13 @@ class CoinController extends Controller
         return [
             'd' => 'dryRun',
             'l' => 'limit',
+            'n' => 'interactive', // Mapping -n=0 to turn off interaction
         ];
     }
 
     /**
      * Retroactively award coins to orders created since a specific date
-     * Usage: ./yii coin/retroactive-award 2026-01-01
-     * 
-     * @param string $startDate Start date in YYYY-MM-DD format (default: 2026-01-01)
+     * Usage: ./yii coin/retroactive-award 2026-01-01 --interactive=0
      */
     public function actionRetroactiveAward($startDate = '2026-01-01')
     {
@@ -49,6 +54,8 @@ class CoinController extends Controller
         $this->stdout("Starting retroactive coin award process...\n", Console::FG_YELLOW);
         $this->stdout("Start Date: " . date('Y-m-d H:i:s', $startTime) . "\n");
         $this->stdout("Dry Run: " . ($this->dryRun ? 'YES' : 'NO') . "\n");
+        $this->stdout("Interactive: " . ($this->interactive ? 'YES' : 'NO') . "\n");
+
         if ($this->limit > 0) {
             $this->stdout("Limit: " . $this->limit . "\n");
         }
@@ -60,7 +67,7 @@ class CoinController extends Controller
             ->andWhere(['or', ['coins_awarded' => 0], ['coins_awarded' => null]])
             ->andWhere(['not', ['user_id' => null]]);
 
-        $count = $query->count();
+        $count = (int)$query->count();
         $this->stdout("Found $count eligible orders.\n", Console::FG_CYAN);
 
         if ($count == 0) {
@@ -68,8 +75,11 @@ class CoinController extends Controller
             return;
         }
 
-        if (!$this->dryRun && !$this->confirm("Are you sure you want to process these $count orders?")) {
-            return;
+        // Logic Change: Only ask if NOT in dryRun AND interactive is TRUE
+        if (!$this->dryRun && $this->interactive) {
+            if (!$this->confirm("Are you sure you want to process these $count orders?")) {
+                return;
+            }
         }
 
         if ($this->limit > 0) {
@@ -87,18 +97,15 @@ class CoinController extends Controller
             $this->stdout("Processing Order #{$order->id} (User: {$order->user_id})... ");
 
             if ($this->dryRun) {
-                // In dry run, we just simulate the check
-                // We can't easily simulate the exact return value of checkAndAwardCoins without modifying it to accept a dry-run flag
-                // So we'll just check if it WOULD have been processed based on the query conditions
                 $this->stdout("WOULD PROCESS\n", Console::FG_YELLOW);
-                $awarded++; // Assume it would be awarded for the summary
+                $awarded++;
             } else {
                 try {
                     if ($order->checkAndAwardCoins()) {
                         $this->stdout("AWARDED\n", Console::FG_GREEN);
                         $awarded++;
                     } else {
-                        $this->stdout("SKIPPED (No config/Zero amount)\n", Console::FG_GREY);
+                        $this->stdout("SKIPPED\n", Console::FG_GREY);
                         $skipped++;
                     }
                 } catch (\Exception $e) {
