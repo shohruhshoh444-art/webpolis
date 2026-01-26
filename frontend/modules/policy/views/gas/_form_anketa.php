@@ -207,19 +207,24 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                 <div class="col-12">
                                     <div class="row custom-row--sm">
                                         <div class="col-md-6 col-12 ">
-                                            <?= Html::label($label, null, ['class' => 'control-label main-form-label']) ?>
-                                            <?= Html::textInput('region_name', $use_territory_name, [
-                                                'maxlength' => true,
-                                                'readonly' => false,
+                                            <?php $label = $model->getAttributeLabel('region_name'); ?>
+
+                                            <?= $form->field($model, 'region_name', [
+                                                'options' => ['class' => 'form-group']
+                                            ])->textInput([
                                                 'id' => 'policyosgo-region_id_display',
                                                 'class' => 'field__input form-control latin_letters_no_number',
-                                                'placeholder' => Yii::t('policy', '{label}ни киритинг',
-                                                    ['label' => $label]),
-                                            ]) ?>
-                                            <?php
-                                            echo $form->field($model, 'region_id', ['template' => '{input}'])->hiddenInput(['id' => 'region_id'])->label(false);
-                                            ?>
+                                                'placeholder' => Yii::t('policy', '{label}ни киритинг', [
+                                                    'label' => $label
+                                                ]),
+                                                'readonly' => false,
+                                            ])->label($label, ['class' => 'control-label main-form-label']) ?>
+
+                                            <?= $form->field($model, 'region_id', ['template' => '{input}'])
+                                                ->hiddenInput(['id' => 'region_id'])
+                                                ->label(false) ?>
                                         </div>
+
                                         <div class="col-md-6 col-12 ">
                                             <?php $label = $model->getAttributeLabel('vehicle_issue_year'); ?>
                                             <?= $form->field($model, 'vehicle_issue_year', ['options' => ['class' => 'form-group']])->textInput([
