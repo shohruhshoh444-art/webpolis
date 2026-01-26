@@ -47,6 +47,7 @@ if ($modelPage->meta_description)
             <div class="flex-center-block contact-us-page__container my-3">
                 <?= $this->render('_form_anketa', [
                     'model' => $model,
+                    'tariffs' => $tariffs,
                 ]) ?>
 
             </div>

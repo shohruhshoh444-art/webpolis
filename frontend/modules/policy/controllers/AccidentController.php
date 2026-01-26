@@ -226,10 +226,13 @@ class AccidentController extends Controller
         if (!empty($model->start_date)) {
             $model->start_date = date('d.m.Y', strtotime($model->start_date));
         }
+        $tariffs = PolicyAccident::_getAccidentTariffs();
+
         return $this->render('fill_from', [
             'model' => $model,
             'modelPage' => $modelPage,
             'logo' => Yii::$app->request->hostInfo . Settings::getLogoValue(),
+            'tariffs' => $tariffs,
         ]);
     }
 

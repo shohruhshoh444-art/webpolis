@@ -16,9 +16,31 @@ use yii\widgets\Pjax;
 
 $model->_ins_amount = ((PolicyAccident::START_SUM_INSURANCE) * (PolicyAccident::INSURANCE_SUM_TIMES));
 
-$minSumInsurance = PolicyAccident::MIN_SUM_INSURANCE;
-$maxSumInsurance = PolicyAccident::MAX_SUM_INSURANCE;
-$startSumInsurance = PolicyAccident::START_SUM_INSURANCE;
+
+if (!empty($tariffs)) {
+    $minSumInsurance = min(array_column($tariffs, 'insurance_premium'));
+    $maxSumInsurance = max(array_column($tariffs, 'insurance_premium'));
+    // If current amount is not set, use startSumInsurance or the min from tariffs
+    if (empty($model->amount_uzs)) {
+        $model->amount_uzs = $minSumInsurance;
+    }
+    
+    // Find initial index for the slider
+    $initialIndex = 0;
+    foreach ($tariffs as $index => $t) {
+        if ($t['insurance_premium'] == $model->amount_uzs) {
+            $initialIndex = $index;
+            break;
+        }
+    }
+    $sliderMin = 0;
+    $sliderMax = count($tariffs) - 1;
+    $sliderValue = $initialIndex;
+} else {
+    $sliderMin = $minSumInsurance;
+    $sliderMax = $maxSumInsurance;
+    $sliderValue = $model->amount_uzs ?: 0;
+}
 
 ?>
 
@@ -391,9 +413,9 @@ $startSumInsurance = PolicyAccident::START_SUM_INSURANCE;
                                                                 <?= number_format($maxSumInsurance, 0, '.', ' ') ?>
                                                             </p>
                                                         </div>
-                                                        <input type="range" min="<?= $minSumInsurance ?>"
-                                                               max="<?= $maxSumInsurance ?>" id="price-range"
-                                                               class="get-calc-ajax" value="<?= $model->amount_uzs ?: 0 ?>">
+                                                        <input type="range" min="<?= $sliderMin ?>"
+                                                               max="<?= $sliderMax ?>" step="1" id="price-range"
+                                                               class="get-calc-ajax" value="<?= $sliderValue ?>">
                                                     </div>
                                                 </div>
                                                 <div class="col-md-6 col-12 mt-2">
@@ -409,6 +431,7 @@ $startSumInsurance = PolicyAccident::START_SUM_INSURANCE;
 
                                         <?php $label = $model->getAttributeLabel('amount_uzs'); ?>
                                         <?= Html::activeHiddenInput($model, 'amount_uzs', ['min' => 1, 'max' => 100, 'class' => 'form-control field__input get-calc-ajax', 'readonly' => true]) ?>
+                                        <?= Html::activeHiddenInput($model, 'tariff_id') ?>
 
                                     </div>
 
@@ -450,9 +473,9 @@ $startSumInsurance = PolicyAccident::START_SUM_INSURANCE;
         <div class="col-lg-4 col-12">
             <div class="calculator-card position-sticky d-flex flex-wrap justify-content-between bg-white rounded-4 px-3 py-3 flex-column mt-3 mt-lg-0">
 
-                <div class="overlay-right" style="display: none;">
-                    <div class="spinner"></div>
-                </div>
+<!--                <div class="overlay-right" style="display: none;">-->
+<!--                    <div class="spinner"></div>-->
+<!--                </div>-->
                 <div class="main-title-sm text-uppercase mb-2 fs-5 fw-bold"><?= Yii::t('policy', 'Ҳисоблаш натижалари'); ?></div>
 
                 <div class="contact-us-page__info">
@@ -550,9 +573,11 @@ $startSumInsurance = PolicyAccident::START_SUM_INSURANCE;
 
 <?php
 $labelDriver = '';
+$tariffsJson = json_encode($tariffs);
 $jsPjax = <<<JS
 
     var ceil_val = 5000; 
+    var tariffs = $tariffsJson;
         
     $(function() {
           
@@ -560,39 +585,97 @@ $jsPjax = <<<JS
         var output = document.getElementById("policyaccident-amount_uzs");
         var output_top = document.getElementById("policy_price");
         var output_range_input = document.getElementById("range-input-price");
-        slider.value = ceil_custom(slider.value,ceil_val);
-        output.value = slider.value;
-        let price = parseInt(slider.value);
-        output_range_input.value = price.toLocaleString('fr');
-        $('#policy_price').text(price.toLocaleString('fr'));
         
-        slider.oninput = function() {
-            this.value = ceil_custom(this.value,ceil_val);
-            output.value = this.value;
-            let price = parseInt(this.value);
+        let index = parseInt(slider.value);
+        if (tariffs && tariffs.length > 0 && tariffs[index]) {
+            let price = tariffs[index].insurance_premium;
+            output.value = price;
             output_range_input.value = price.toLocaleString('fr');
             $('#policy_price').text(price.toLocaleString('fr'));
+            updateLiability(price);
+        } else {
+            slider.value = ceil_custom(slider.value,ceil_val);
+            output.value = slider.value;
+            let price = parseInt(slider.value);
+            output_range_input.value = price.toLocaleString('fr');
+            $('#policy_price').text(price.toLocaleString('fr'));
+            updateLiability(price);
+        }
+        
+        function updateLiability(premium) {
+            if (tariffs && tariffs.length > 0) {
+                let tariff = tariffs.find(t => t.insurance_premium == premium);
+                if (tariff) {
+                    $('#policy_gift_price').text(parseInt(tariff.insurance_otv).toLocaleString('fr'));
+                    $('#policyaccident-tariff_id').val(tariff.id);
+                }
+            }
+        }
+        
+        slider.oninput = function() {
+            if (tariffs && tariffs.length > 0) {
+                let index = parseInt(this.value);
+                let tariff = tariffs[index];
+                if (tariff) {
+                    let price = tariff.insurance_premium;
+                    output.value = price;
+                    output_range_input.value = price.toLocaleString('fr');
+                    $('#policy_price').text(price.toLocaleString('fr'));
+                    updateLiability(price);
+                }
+            } else {
+                this.value = ceil_custom(this.value,ceil_val);
+                output.value = this.value;
+                let price = parseInt(this.value);
+                output_range_input.value = price.toLocaleString('fr');
+                $('#policy_price').text(price.toLocaleString('fr'));
+                updateLiability(price);
+            }
         }
       
         $(document).on('change', '#range-input-price', function (){
             let e = $(this).val();
-            e = e.replaceAll(" ","");
-            e = ceil_custom(e,ceil_val);
-              var a = $('#price-range');
-            let min = parseInt(a.attr('min'));
-            let max = parseInt(a.attr('max'));
+            e = e.replaceAll(" ","").replaceAll(" ","");
             let price = parseInt(e);
-            
-              if (price<min) {
-                  price = min;
-              }
-              if (price>max) {
-                  price = max;
-              }
-            slider.value = price;
-            output.value = price;
-            output_range_input.value = price.toLocaleString('fr');
-            $('#policy_price').text(price.toLocaleString('fr'));
+
+            if (tariffs && tariffs.length > 0) {
+                // Find the closest tariff
+                let closestIndex = 0;
+                let minDiff = Infinity;
+                tariffs.forEach((t, i) => {
+                    let diff = Math.abs(t.insurance_premium - price);
+                    if (diff < minDiff) {
+                        minDiff = diff;
+                        closestIndex = i;
+                    }
+                });
+
+                let finalTariff = tariffs[closestIndex];
+                let finalPrice = finalTariff.insurance_premium;
+
+                slider.value = closestIndex;
+                output.value = finalPrice;
+                output_range_input.value = finalPrice.toLocaleString('fr');
+                $('#policy_price').text(finalPrice.toLocaleString('fr'));
+                updateLiability(finalPrice);
+            } else {
+                price = ceil_custom(price,ceil_val);
+                var a = $('#price-range');
+                let min = parseInt(a.attr('min'));
+                let max = parseInt(a.attr('max'));
+                
+                if (price<min) {
+                    price = min;
+                }
+                if (price>max) {
+                    price = max;
+                }
+                slider.value = price;
+                output.value = price;
+                output_range_input.value = price.toLocaleString('fr');
+                $('#policy_price').text(price.toLocaleString('fr'));
+                updateLiability(price);
+            }
         })
             
     })

@@ -142,6 +142,8 @@ class PolicyAccident extends ActiveRecord
 
     public $sub_agent;
 
+    public static $_tariffs = null;
+
     /**
      * {@inheritdoc}
      */
@@ -632,7 +634,41 @@ class PolicyAccident extends ActiveRecord
         $range_list = [];
         $min = 0;
         $max = 0;
-        if(!empty($this->tariff_id) && ($this->type == self::TYPE_SPORT)) {
+        
+        $tariffs = self::_getAccidentTariffs();
+
+        if (!empty($tariffs)) {
+            // Find the tariff matching current amount_uzs (premium)
+            $selectedTariff = null;
+            $selectedIndex = 0;
+            foreach ($tariffs as $index => $tariff) {
+                if ($tariff['insurance_premium'] == $this->amount_uzs) {
+                    $selectedTariff = $tariff;
+                    $selectedIndex = $index;
+                    break;
+                }
+            }
+            
+            if ($selectedTariff) {
+                $prem = $selectedTariff['insurance_premium'];
+                $sum = $selectedTariff['insurance_otv'];
+                $this->tariff_id = $selectedTariff['id']; // Store the tariff ID
+            } else {
+                // Should not happen if UI is consistent, but fallback:
+                $prem = !empty($this->amount_uzs) ? $this->amount_uzs : 0;
+                $sum = ($prem * (self::INSURANCE_SUM_TIMES));
+            }
+            
+            // For the slider UI in JS/PHP
+            $response['range_list'] = array_column($tariffs, 'insurance_premium');
+            $response['min'] = 0;
+            $response['max'] = count($tariffs) - 1;
+            $response['rate_id'] = $selectedIndex;
+            $response['tariff_id'] = $this->tariff_id;
+
+            return $response;
+
+        } elseif(!empty($this->tariff_id) && ($this->type == self::TYPE_SPORT)) {
             $rateModel = PolicySportRate::findOne(['id' => $this->tariff_id]);
             $prem = !empty($rateModel->insurance_prem) ? $rateModel->insurance_prem : 0;
             $sum = !empty($rateModel->insurance_sum) ? $rateModel->insurance_sum : 0;
@@ -670,6 +706,7 @@ class PolicyAccident extends ActiveRecord
         $response['min'] = $min;
         $response['max'] = $max;
         $response['rate_id'] = $rate_id;
+        $response['tariff_id'] = $this->tariff_id;
 
         return $response;
     }
@@ -1054,7 +1091,7 @@ class PolicyAccident extends ActiveRecord
     {
         if (empty($this->ins_anketa_id) && empty($this->policy_number)) {
             $data = [
-                'program_id' => !empty($this->tariff->ins_id) ? $this->tariff->ins_id : 1,
+                'program_id' => !empty($this->tariff_id) ? $this->tariff_id : 1,
                 'start_date' => date('Y-m-d',strtotime($this->start_date)),
                 'owner' => [
                     'pinfl' => $this->app_pinfl,
@@ -1475,6 +1512,36 @@ class PolicyAccident extends ActiveRecord
     public function getDownloadPolicyPdfLocalUrl()
     {
         return $this->downloadPolicyFondUrl;
+    }
+
+    /**
+     * @return array|mixed
+     * @throws BadRequestHttpException
+     */
+    public static function _getAccidentTariffs()
+    {
+        if (self::$_tariffs !== null) {
+            return self::$_tariffs;
+        }
+
+        $handBookService = new HandBookIns();
+        $handBookService->setBaseUrl(EBASE_URL_INS_V2);
+        $company = Company::findOne(Company::COMPANY_KS);
+        if (!empty($company) && !empty($company->login)) {
+            $handBookService->setLogin($company->login);
+            $handBookService->setPassword($company->password);
+        }
+
+        $handBookService->setMethod('v1/accident');
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
+        $data = $handBookService->sendRequestIns();
+
+        if (!empty($data) && isset($data['programs']) && is_array($data['programs'])) {
+            self::$_tariffs = $data['programs'];
+            return self::$_tariffs;
+        }
+
+        return [];
     }
 
 }
