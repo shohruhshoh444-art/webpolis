@@ -68,7 +68,7 @@ class CoinController extends Controller
             return;
         }
 
-        if (!$this->dryRun && !$this->confirm("Are you sure you want to process these $count orders?")) {
+        if (!$this->dryRun) {
             return;
         }
 
