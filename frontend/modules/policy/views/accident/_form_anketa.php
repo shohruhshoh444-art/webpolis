@@ -308,7 +308,7 @@ if (!empty($tariffs)) {
                                                         <div class="col-md-6 col-12">
                                                             <div class="row">
                                                                 <div class="col-md-5 col-3 series-two-things">
-                                                                    <?php $label = Yii::t('policy', 'Insured passport/ID sery'); ?>
+                                                                    <?php $label = $model->getAttributeLabel('insured_pass_sery'); ?>
                                                                     <?= $form->field($model, 'insured_pass_sery', ['options' => ['class' => 'form-group']])->textInput([
                                                                         'type' => 'text',
                                                                         'maxlength' => 2,
