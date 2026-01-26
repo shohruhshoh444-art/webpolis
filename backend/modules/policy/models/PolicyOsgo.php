@@ -336,6 +336,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
     public $sub_agent;
     public $country;
+    public $region_name;
 
     public $driversArray;
     public $isManual = false;
@@ -765,6 +766,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'license_enddate' => Yii::t('policy', 'License end date'),
             'license_typecode' => Yii::t('policy', 'License type code'),
             'vehicle_seats_count' => Yii::t('policy', 'Vehicle Seats Count'),
+            'region_name' => Yii::t('policy', 'Region Name'),
         ];
     }
 
