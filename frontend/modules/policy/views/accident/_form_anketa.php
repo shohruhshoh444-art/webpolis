@@ -282,8 +282,10 @@ if (!empty($tariffs)) {
                                             <div class="bg-white rounded-4 p-3 border">
                                                 <div class="row">
                                                     <div class="col-12">
+                                                        <h5><?php $label = Yii::t('policy', 'Insured person is applicant'); ?></h5>
                                                         <?php
-                                                        $label = Yii::t('policy', 'Insured person is applicant');
+
+                                                        $label = $model->getAttributeLabel('insured_is_applicant');
                                                         echo $form->field($model, 'insured_is_applicant')->checkbox([
                                                             'id' => 'policyaccident-insured_is_applicant',
                                                             'class' => 'on-change-insured-is-applicant accent-color',
