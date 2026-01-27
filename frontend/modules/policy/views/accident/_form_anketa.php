@@ -281,15 +281,15 @@ if (!empty($tariffs)) {
                                         <div class="col-12">
                                             <div class="bg-white rounded-4 p-3 border">
                                                 <div class="row">
-                                                    <div class="col-12">
-                                                        <h5><?php $label = Yii::t('policy', 'Insured person is applicant'); ?></h5>
-                                                        <?php
+                                                    <div class="col-12 d-flex align-items-center">
+                                                        <h6 class="me-1"><?= Yii::t('policy', 'Insured person is applicant') ?></h6>
 
-                                                        $label = $model->getAttributeLabel('insured_is_applicant');
-                                                        echo $form->field($model, 'insured_is_applicant')->checkbox([
-                                                            'id' => 'policyaccident-insured_is_applicant',
-                                                            'class' => 'on-change-insured-is-applicant accent-color',
-                                                        ])->label($label);
+                                                        <?= $form->field($model, 'insured_is_applicant')
+                                                                ->checkbox([
+                                                                        'id' => 'policyaccident-insured_is_applicant',
+                                                                        'class' => 'on-change-insured-is-applicant accent-color',
+                                                                ])
+                                                                ->label(false)
                                                         ?>
                                                     </div>
                                                 </div>
@@ -326,7 +326,7 @@ if (!empty($tariffs)) {
                                                                         'maxlength' => 7,
                                                                         'class' => 'field__input form-control only_number',
                                                                         'placeholder' => Yii::t('policy', '0000001'),
-                                                                    ])->label($label, ['class' => 'control-label small label-color my-1 ms-2 invisible']) ?>
+                                                                    ])->label($label, ['class' => 'control-label small label-color my-1 ms-2 overflow-visible visible ws-nowrap']) ?>
                                                                 </div>
                                                                 <div class="col-md-2 col-3 series-two-things-right-last-btn mt-3">
                                                                     <label class="invisible main-form-label">hide</label>
