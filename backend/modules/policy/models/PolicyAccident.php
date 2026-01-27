@@ -306,7 +306,8 @@ class PolicyAccident extends ActiveRecord
             'insured_first_name' => Yii::t('policy', 'Insured First Name'),
             'insured_middle_name' => Yii::t('policy', 'Insured Middle Name'),
             'insured_pinfl' => Yii::t('policy', 'Insured Pinfl'),
-            'insured_pass_num' => Yii::t('policy', 'Застрахованный паспорт/удостоверение личности'),
+            'insured_pass_num' => Yii::t('policy', 'Insured Pass Sery'),
+            'insured_pass_sery' => Yii::t('policy', 'Insured Pass Sery'),
             'insured_is_applicant' => Yii::t('policy', 'Insured Is Applicant'),
 
         ];
