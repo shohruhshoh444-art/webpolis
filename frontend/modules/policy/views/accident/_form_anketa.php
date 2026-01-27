@@ -282,7 +282,7 @@ if (!empty($tariffs)) {
                                             <div class="bg-white rounded-4 p-3 border">
                                                 <div class="row">
                                                     <div class="col-12 d-flex align-items-center">
-                                                        <h6 class="me-1"><?= Yii::t('policy', 'Insured person is applicant') ?></h6>
+                                                        <h6 class="me-1 d-none"><?= Yii::t('policy', 'Insured person is applicant') ?></h6>
 
                                                         <?= $form->field($model, 'insured_is_applicant')
                                                                 ->checkbox([
