@@ -5,7 +5,6 @@ let url_post_pass_pinfl = jQuery('#url_post_pass_pinfl').val();
 let label_driver = jQuery('#label_driver').val();
 
 $(function () {
-
     var currentDate = new Date();
     var driver_limit_id_cur = $('input[name="PolicyOsgo[driver_limit_id]"]:checked').val();
     eighteenYearsAgo = currentDate.setFullYear(currentDate.getFullYear() - 18);
