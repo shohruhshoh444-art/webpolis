@@ -114,6 +114,22 @@ $this->params['breadcrumbs'][] = $this->title;
                                         <?= $model->owner_inn; ?>
                                     </td>
                                 </tr>
+                                <tr>
+                                    <th>
+                                        <?= $model->getAttributeLabel('owner_oked')?>
+                                    </th>
+                                    <td>
+                                        <?= $model->owner_oked; ?>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>
+                                        <?= $model->getAttributeLabel('owner_address')?>
+                                    </th>
+                                    <td>
+                                        <?= $model->owner_address; ?>
+                                    </td>
+                                </tr>
                             <?php endif;?>
 
 
