@@ -83,6 +83,7 @@ class CronController extends Controller
         echo "Jami: " . ($last - $start + 1) . "\n";
         echo "O'chirildi: {$deleted}\n";
         echo "Xato: {$failed}\n";
+
     }
 
     /**
