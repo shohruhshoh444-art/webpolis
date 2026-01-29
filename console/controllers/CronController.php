@@ -17,6 +17,21 @@ class CronController extends Controller
         Yii::info("BirthdaySmsJob has been added to the queue.", 'cron-controller');
     }
 
+    public function actionTmpDelete()
+    {
+        $last=85891;
+        $bot_token = !empty(Yii::$app->params['tg.botTokenRobotTMP']) ? Yii::$app->params['tg.botTokenRobotTMP'] : null;
+        if (!empty($bot_token)) {
+            for ($i=52023; $i <= $last; $i++) {
+                $params = [
+                    'chat_id' => '127566656',
+                    'message_id' => $i,
+                ];
+                $res = sendTelegramData('deleteMessage', $params, $bot_token);
+            }
+        }
+    }
+
     /**
      * Eski, Queue ga yozilmagan policy_osgo yozuvlarini SyncOsgoJob ga joylaydi.
      */
