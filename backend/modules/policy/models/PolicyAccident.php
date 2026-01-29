@@ -301,6 +301,15 @@ class PolicyAccident extends ActiveRecord
             'created_at' => Yii::t('policy', 'Created At'),
             'updated_at' => Yii::t('policy', 'Updated At'),
             'deleted_at' => Yii::t('policy', 'Deleted At'),
+            'insured_birthday' => Yii::t('policy', 'Insured Birthday'),
+            'insured_last_name' => Yii::t('policy', 'Insured Last Name'),
+            'insured_first_name' => Yii::t('policy', 'Insured First Name'),
+            'insured_middle_name' => Yii::t('policy', 'Insured Middle Name'),
+            'insured_pinfl' => Yii::t('policy', 'Insured Pinfl'),
+            'insured_pass_num' => Yii::t('policy', 'Insured Pass Num'),
+            'insured_pass_sery' => Yii::t('policy', 'Insured Pass Sery'),
+            'insured_is_applicant' => Yii::t('policy', 'Insured Is Applicant'),
+
         ];
     }
 
