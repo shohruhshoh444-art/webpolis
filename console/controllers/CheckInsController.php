@@ -662,34 +662,53 @@ class CheckInsController extends Controller
 
         // GET SPORT PROGRAMS
         $handBookService->setMethod(HandBookIns::METHOD_OSGOR_GET_OKED_LIST);
-        $handBookService->setLanguage('ru');
-        $data = $handBookService->sendRequestIns();
-        if (!empty($data) && is_array($data) && empty($data['ERROR'])) {
-            $name_field = 'name';
-            $name_field .= '_'.$this->lang;
-            $counter = 0;
-            foreach ($data as $key_r => $dataItem) {
-                if (isset($dataItem['ID']) && !is_null($dataItem['ID'])) {
-                    $ins_id = $dataItem['ID'];
-                    $ins_name = trim($dataItem['NAME']);
-                    $condition = ['ins_id' => $ins_id];
-                    $model = HandbookOked::findOne($condition) ?:
-                        new HandbookOked([
-                            'ins_id' => $ins_id,
-                            $name_field => $ins_name,
-                            'weight' => $key_r,
-                            'status' => HandbookOked::STATUS_ACTIVE,
-                        ]);
 
-                    $model->$name_field = $ins_name;
-                    if ($model->isNewRecord || $model->isAttributeChanged($name_field)) {
-                        if ($model->save()) {
-                            $counter++;
-                        } else {
-                            $title = "CheckInsController actionHandbookUpdaterOkedList HANDBOOK OKED model not saved";
-                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
-                            echo json_encode($model->errors);
+        $langs = ['ru', 'uz'];
+        $data_all = [];
+
+        foreach ($langs as $lang) {
+            $handBookService->setLanguage($lang);
+            $data = $handBookService->sendRequestIns();
+            if (!empty($data) && is_array($data) && empty($data['ERROR'])) {
+                foreach ($data as $dataItem) {
+                    if (isset($dataItem['ID']) && !is_null($dataItem['ID'])) {
+                        $ins_id = $dataItem['ID'];
+                        $data_all[$ins_id]['ID'] = $ins_id;
+                        $data_all[$ins_id]['name_' . $lang] = trim($dataItem['NAME']);
+                    }
+                }
+            }
+        }
+
+        if (!empty($data_all)) {
+            $counter = 0;
+            foreach ($data_all as $ins_id => $names) {
+                $condition = ['ins_id' => $ins_id];
+                $model = HandbookOked::findOne($condition) ?: new HandbookOked(['ins_id' => $ins_id]);
+
+                $changed = false;
+                if ($model->isNewRecord) {
+                    $model->status = HandbookOked::STATUS_ACTIVE;
+                    $changed = true;
+                }
+
+                foreach ($langs as $lang) {
+                    $field = 'name_' . $lang;
+                    if (!empty($names[$field])) {
+                        if ($model->$field != $names[$field]) {
+                            $model->$field = $names[$field];
+                            $changed = true;
                         }
+                    }
+                }
+
+                if ($changed) {
+                    if ($model->save()) {
+                        $counter++;
+                    } else {
+                        $title = "CheckInsController actionHandbookUpdaterOkedList HANDBOOK OKED model not saved";
+                        _send_error($title, json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                        echo json_encode($model->errors);
                     }
                 }
 

@@ -226,7 +226,14 @@ class OsgopController extends Controller
 
             if ($session->has('model_osgop_vehicle') && !empty($session['model_osgop_vehicle'])) {
                 $tmp_is_pensioner = $model->owner_is_pensioner;
-                $model->attributes = $session['model_osgop_vehicle'];
+                $session_vehicle = $session['model_osgop_vehicle'];
+                if (empty($session_vehicle['owner_oked'])) {
+                    unset($session_vehicle['owner_oked']);
+                }
+                if (empty($session_vehicle['owner_address'])) {
+                    unset($session_vehicle['owner_address']);
+                }
+                $model->setAttributes($session_vehicle, false);
             }
             // validate all models
             $valid = $model->validate();

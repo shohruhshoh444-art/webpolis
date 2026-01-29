@@ -243,12 +243,23 @@ $gridColumns = [
         'filter' => PaymentTransaction::getPaymentTypeArray(),
         'value' => function (PolicyOsgo $model) {
             if (!empty($model->policyOrder)) {
+                if ($model->policyOrder->payment_type === 'balance' || $model->policyOrder->paid_with_balance) {
+                    return PaymentTransaction::getPaymentTypeImgArray('balance');
+                }
+
+                $balanceTransaction = \backend\modules\user\models\AgentBalanceTransaction::find()
+                    ->where(['order_id' => $model->policyOrder->id, 'transaction_type' => 'spending'])
+                    ->exists();
+
+                if ($balanceTransaction) {
+                    return PaymentTransaction::getPaymentTypeImgArray('balance');
+                }
+
                 $payment_type = PaymentTransaction::getPaymentTypeImgArray($model->policyOrder->payment_type);
                 return (!is_array($payment_type)) ? $payment_type : null;
             }
             return null;
         },
-        'visible' => (Yii::$app->user->can('accessAdministrator')),
     ],
     [
         'attribute' => 'source_type',

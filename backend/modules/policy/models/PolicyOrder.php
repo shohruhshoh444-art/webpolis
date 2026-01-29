@@ -371,6 +371,10 @@ class PolicyOrder extends \yii\db\ActiveRecord
     public function checkAndAwardCoins()
     {
         Yii::info('[COIN DEBUG] Starting coin check for order #' . $this->id, 'coin-system');
+        
+        // Refresh model to ensure we have the latest data from DB (fixes issue where payment_status might be stale)
+        $this->refresh();
+        
         Yii::info('[COIN DEBUG] payment_status: ' . $this->payment_status . ', coins_awarded: ' . $this->coins_awarded . ', user_id: ' . $this->user_id, 'coin-system');
 
         if ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID && !$this->coins_awarded && $this->user_id) {
@@ -859,7 +863,24 @@ class PolicyOrder extends \yii\db\ActiveRecord
     public function isBalancePaymentAvailable()
     {
         $methods = $this->getAvailablePaymentMethods();
-        return in_array(CompanyPayment::PAYMENT_TYPE_BALANCE, $methods);
+        $isAvailable = in_array(CompanyPayment::PAYMENT_TYPE_BALANCE, $methods);
+
+        if (!$isAvailable) {
+            Yii::info(
+                "[BalancePayment] Not available for Order #{$this->id}. " .
+                "Company: {$this->company_id}, " .
+                "Product: " . ($this->getProductName() ?? 'Unknown') . ". " .
+                "Available methods: " . implode(', ', $methods),
+                'balance-payment'
+            );
+        } else {
+            Yii::info(
+                "[BalancePayment] Available for Order #{$this->id}. Methods: " . implode(', ', $methods),
+                'balance-payment'
+            );
+        }
+
+        return $isAvailable;
     }
 
     /**
@@ -870,9 +891,29 @@ class PolicyOrder extends \yii\db\ActiveRecord
     public function canPayWithBalance($userId = null)
     {
         if (!$this->isBalancePaymentAvailable()) {
+            Yii::info("[BalancePayment] canPayWithBalance: Payment method not available for Order #{$this->id}", 'balance-payment');
             return false;
         }
 
-        return User::hasSufficientBalance($this->total_amount, $userId);
+        $userId = $userId ?? Yii::$app->user->id;
+        $hasBalance = User::hasSufficientBalance($this->total_amount, $userId);
+
+        if (!$hasBalance) {
+            $available = User::getAvailableBalance($userId);
+            Yii::info(
+                "[BalancePayment] Insufficient balance for Order #{$this->id}. " .
+                "User: {$userId}, " .
+                "Required: {$this->total_amount}, " .
+                "Available: {$available}",
+                'balance-payment'
+            );
+        } else {
+            Yii::info(
+                "[BalancePayment] Sufficient balance for Order #{$this->id}. User: {$userId}",
+                'balance-payment'
+            );
+        }
+
+        return $hasBalance;
     }
 }

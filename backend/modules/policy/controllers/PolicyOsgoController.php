@@ -351,16 +351,19 @@ class PolicyOsgoController extends Controller
                 'po.agent_percent',
                 'po.total_amount',
                 'po.agent_percent_parent',
+                'po.paid_with_balance',
                 'po.payment_type',
                 'po.payment_status',
                 'c.name AS company_name',
                 'r.name_ru AS region_short_name',
+                'abt.id AS balance_transaction_id',
             ])
             ->from(['policy' => PolicyOsgo::tableName()])
             ->leftJoin(['u' => 'user'], 'u.id = policy.created_by')
             ->leftJoin(['po' => 'policy_order'], "po.revision_id = policy.id AND po.revision_model = 'PolicyOsgo'")
             ->leftJoin(['c' => 'company'], 'c.id = policy.company_id')
             ->leftJoin(['r' => 'handbook_fond_region'], 'r.territory_id = policy.region_id')
+            ->leftJoin(['abt' => 'agent_balance_transaction'], "abt.order_id = po.id AND abt.transaction_type = 'spending'")
             ->where($baseQuery->where)
             ->orderBy($baseQuery->orderBy);
 
@@ -501,13 +504,18 @@ class PolicyOsgoController extends Controller
                 'attribute' => 'payment_type',
                 'label' => Yii::t('policy', "To'lov turi"),
                 'value' => function ($row) {
+                    if ((!empty($row['payment_type']) && $row['payment_type'] === 'balance') || !empty($row['balance_transaction_id'])) {
+                        return 'balance';
+                    }
+
+                    if ($row['paid_with_balance']) {
+                        return 'balance';
+                    }
                     if (empty($row['payment_type'])) {
                         return null;
                     }
-                    $payment_type = PaymentTransaction::getPaymentTypeImgArray($row['payment_type']);
-                    return (!is_array($payment_type)) ? $payment_type : null;
+                    return PaymentTransaction::getPaymentTypeArray($row['payment_type']);
                 },
-                'visible' => Yii::$app->user->can('accessAdministrator'),
             ],
             [
                 'attribute' => 'payment_status',

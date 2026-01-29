@@ -137,7 +137,7 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                 </div>
                             </div>
                             <div id="vehicle-info"
-                                 class="row custom-row--sm mt-5 <?= (empty($model->vehicle_gov_number)) ? 'd-none' : '' ?>">
+                                 class="row custom-row--sm mt-5">
 
                                 <div class="col-12">
                                     <div class="row custom-row--sm">
@@ -261,7 +261,7 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                             </div>
                             <div class="row custom-row--sm mt-5">
                                 <div id="owner-info"
-                                     class="col-12 <?= (empty($model->vehicle_gov_number)) ? 'd-none' : '' ?>">
+                                     class="col-12">
                                     <div class="row custom-row--sm">
                                         <p class="col-12 contact-us-page__label mb-0 text-bold">
                                             <?= Yii::t('policy', 'Данные собственника транспортного средства') ?>
@@ -327,7 +327,7 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                                             echo Html::hiddenInput('owner_middle_name', $model->app_middle_name, ['id' => 'owner_middle_name']);
 
                                                             echo Html::hiddenInput('owner_inn', $model->owner_inn, ['id' => 'owner_inn']);
-                                                            echo Html::activeHiddenInput($model, 'owner_fy', ['id' => 'owner_fy', 'value' => $model->owner_fy ? $model->owner_fy : 0]);
+                                                            echo Html::hiddenInput('PolicyOsgo[owner_fy]', $model->owner_fy ? $model->owner_fy : 0, ['id' => 'owner_fy']);
                                                             ?>
                                                         </div>
                                                     </div>
@@ -346,6 +346,17 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                                             'oninput' => 'this.value = this.value.toUpperCase()',
                                                             'placeholder' => Yii::t('policy', '000000001')
                                                         ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                                </div>
+                                                <div class="col-md-6 col-12">
+                                                    <?php $label = $model->getAttributeLabel('owner_oked'); ?>
+                                                    <?= $form->field($model, 'owner_oked', [
+                                                        'options' => ['class' => 'form-group'],
+                                                        'enableClientValidation' => false
+                                                    ])->dropDownList(['' => ''] + \backend\modules\handbook\models\HandbookOked::_getItemsListByInsParam(), [
+                                                        'multiple' => false,
+                                                        'readonly' => false,
+                                                        'class' => 'field__input form-control select2',
+                                                    ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
                                                 </div>
                                             </div>
                                         </div>
@@ -476,7 +487,7 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                 </div>
 
                                 <div id="applicant-info"
-                                     class="<?= ($model->owner_is_applicant || empty($model->vehicle_gov_number)) ? 'd-none' : ''; ?>">
+                                     class="<?= ($model->owner_is_applicant) ? 'd-none' : ''; ?>">
 
                                     <p class="contact-us-page__label text-bold"><?= Yii::t('policy', 'Applicant information') ?></p>
 
@@ -575,13 +586,14 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                         </div>
                                     </div>
 
-                                    <div class="app-name-address-info <?= ($model->owner_is_applicant || $model->isNewRecord) ? 'd-none' : ''; ?>">
+                                    <div class="app-name-address-info ">
+<!--                                        --><?php //= ($model->owner_is_applicant) ? 'd-none' : ''; ?>
                                         <div class="row custom-row--sm">
                                             <div class="col-md-4 col-12 field">
                                                 <?php $label = $model->getAttributeLabel('app_last_name'); ?>
                                                 <?= $form->field($model, 'app_last_name', ['options' => ['class' => 'form-group']])->textInput([
                                                     'maxlength' => true,
-                                                    'readonly' => true,
+                                                    'readonly' => false,
                                                     'class' => 'field__input form-control latin_letters_no_number',
                                                     'oninput' => 'this.value = this.value.toUpperCase()',
                                                     'placeholder' => Yii::t('policy', '{label}ни киритинг',
@@ -592,7 +604,7 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                                 <?php $label = $model->getAttributeLabel('app_first_name'); ?>
                                                 <?= $form->field($model, 'app_first_name', ['options' => ['class' => 'form-group']])->textInput([
                                                     'maxlength' => true,
-                                                    'readonly' => true,
+                                                    'readonly' => false,
                                                     'class' => 'field__input form-control latin_letters_no_number',
                                                     'oninput' => 'this.value = this.value.toUpperCase()',
                                                     'placeholder' => Yii::t('policy', '{label}ни киритинг',
@@ -603,7 +615,7 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                                 <?php $label = $model->getAttributeLabel('app_middle_name'); ?>
                                                 <?= $form->field($model, 'app_middle_name', ['options' => ['class' => 'form-group']])->textInput([
                                                     'maxlength' => true,
-                                                    'readonly' => true,
+                                                    'readonly' => false,
                                                     'class' => 'field__input form-control latin_letters_no_number',
                                                     'oninput' => 'this.value = this.value.toUpperCase()',
                                                     'placeholder' => Yii::t('policy', '{label}ни киритинг',
@@ -611,7 +623,7 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                                 ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
                                             </div>
 
-                                            <div class="col-md-12 col-12">
+                                            <div class="col-md-4 col-12">
                                                 <?php $label = $model->getAttributeLabel('app_address'); ?>
                                                 <?= $form->field($model, 'app_address', ['options' => ['class' => 'form-group']])
                                                     ->textInput(['type' => 'text',
@@ -619,6 +631,18 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                                         'class' => 'field__input form-control',
                                                         'oninput' => 'this.value = this.value.toUpperCase()',
                                                         'placeholder' => Yii::t('policy', '')
+                                                    ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                            </div>
+                                            <div class="col-md-4 col-12">
+                                                <?php $label = $model->getAttributeLabel('app_pinfl'); ?>
+                                                <?= $form->field($model, 'app_pinfl', ['options' => ['class' => 'form-group']])
+                                                    ->textInput(['type' => 'text',
+                                                        'maxlength' => 14,
+                                                        'readonly' => false,
+                                                        'autocomplete' => 'off',
+                                                        'class' => 'field__input form-control only_number on-change-owner-fy-info',
+                                                        'oninput' => 'this.value = this.value.toUpperCase()',
+                                                        'placeholder' => Yii::t('policy', 'XXXXXXXXXXXXXX'),
                                                     ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
                                             </div>
                                         </div>

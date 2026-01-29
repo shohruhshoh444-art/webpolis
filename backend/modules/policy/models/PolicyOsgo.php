@@ -337,9 +337,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
     public $sub_agent;
     public $country;
+    public $region_name;
 
     public $driversArray;
     public $isManual = false;
+    public $app_oked;
 
     /**
      * {@inheritdoc}
@@ -412,9 +414,9 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'driver_limit_id',], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC_FRONT, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['vehicle_type_id', '_use_territory_id', 'region_id', 'period_id', 'driver_limit_id', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'tech_pass_issue_date', 'vehicle_model_name', 'vehicle_issue_year', 'driver_limit_id', 'vehicle_body_number', 'vehicle_engine_number', 'vehicle_type_id', 'region_id', 'owner_fy', 'owner_birthday', 'owner_first_name', 'owner_last_name', 'owner_middle_name', 'owner_region', 'owner_district', 'app_phone', 'company_id', 'amount_uzs', 'start_date'], 'required', 'on' => self::SCENARIO_SITE_API, 'message' => Yii::t('validation', 'Необходимо заполнить')],
-            [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'vehicle_model_name', 'vehicle_type_id', 'region_id', 'vehicle_issue_year', 'app_phone', 'owner_address', 'period', 'owner_orgname', 'vehicle_seats_count', 'start_date', 'end_date', 'license_seria', 'license_number', 'license_begindate', 'license_enddate', 'license_typecode',], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
+            [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'vehicle_model_name', 'vehicle_type_id', 'region_id', 'vehicle_issue_year', 'app_phone', 'period', 'owner_orgname', 'vehicle_seats_count', 'start_date', 'end_date', 'license_seria', 'license_number', 'license_begindate', 'license_enddate', 'license_typecode',], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'tech_pass_issue_date', 'vehicle_model_name', 'vehicle_type_id', 'region_id', 'vehicle_issue_year', 'tech_pass_issue_date', 'app_phone', 'owner_region', 'owner_district', 'owner_address', 'owner_orgname', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_POLICY_MANUAL, 'message' => Yii::t('validation', 'Необходимо заполнить')],
-            [['start_date', 'end_date', 'created_by'], 'safe', 'on' => self::SCENARIO_SITE_STEP_FORM],
+            [['start_date', 'end_date', 'created_by','owner_oked'], 'safe', 'on' => self::SCENARIO_SITE_STEP_FORM],
             [['owner_inn', 'owner_orgname', 'owner_address', 'owner_region', 'owner_district', 'owner_oked', 'org_okonx', 'org_annual_salary', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOR_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['app_phone',], 'required', 'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_STEP_GAS_FORM], 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['company_id', 'start_date', 'end_date', 'owner_birthday', 'owner_region', 'owner_district', 'owner_is_driver', 'owner_is_pensioner', 'owner_pass_issue_date', 'app_birthday', 'app_pass_issue_date', 'app_inn', 'app_orgname', 'tech_pass_issue_date', 'vehicle_type_id', 'owner_fy', 'app_region', 'app_district', 'bot_user_id', 'ins_agent_id', 'is_document', 'pay_link_payme', 'pay_link_click', 'pay_link_uzum', 'pay_link_paynet', 'vehicle_owner_type', 'ref_user_id',], 'safe'],
@@ -524,7 +526,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 'owner_address',
                 'required',
                 'message' => Yii::t('validation', 'Необходимо заполнить'),
-                'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_POLICY_MANUAL, self::SCENARIO_SITE_STEP_SHORT_FORM,],
+                'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_POLICY_MANUAL, self::SCENARIO_SITE_STEP_SHORT_FORM, self::SCENARIO_SITE_STEP_OSGOP_FORM,],
                 'when' => function ($model) {
                     return $model->owner_fy == self::LEGAL_TYPE_YUR;
                 },
@@ -597,6 +599,20 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     return !($('#policyosgo-owner_is_applicant').is(':checked'));
                 }"
             ],
+            // owner_oked validation for OSGOP (required for legal entities)
+            // owner_oked validation for OSGOP (required for legal entities)
+            [
+                ['owner_oked'],
+                'required',
+                'message' => Yii::t('validation', 'Необходимо заполнить'),
+                'on' => self::SCENARIO_SITE_STEP_OSGOP_FORM,
+                'when' => function ($model) {
+                    return $model->owner_fy == self::LEGAL_TYPE_YUR;
+                },
+                'whenClient' => "function (attribute, value) {
+                    return ($('#owner_fy').val() == 1);
+                }"
+            ],
 
             [['owner_is_pensioner',], 'default', 'value' => self::DEFAULT_OWNER_IS_PENSIONER],
             [['status',], 'default', 'value' => self::STATUS_NEW],
@@ -604,7 +620,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             [['period_id', 'driver_limit_id', 'discount_id', 'citizenship_id', 'legal_type', 'vehicle_model_id', 'vehicle_issue_year', 'ins_anketa_id', 'ins_policy_id', 'status', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
             [['owner_is_applicant',], 'integer', 'except' => self::SCENARIO_SITE_STEP_OSGOR_FORM],
             [['uuid_fond', 'ins_log'], 'string'],
-            [['policy_series', 'policy_number', 'owner_orgname', 'owner_first_name', 'owner_last_name', 'owner_middle_name', 'owner_pinfl', 'owner_inn', 'owner_pass_sery', 'owner_pass_num', 'owner_pass_issued_by', 'app_first_name', 'app_last_name', 'app_middle_name', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_pass_issued_by', 'app_phone', 'app_email', 'app_address', 'app_gender', 'vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'vehicle_model_name', 'vehicle_body_number', 'vehicle_engine_number', 'source'], 'string', 'max' => 255],
+            [['policy_series', 'policy_number', 'owner_orgname', 'owner_first_name', 'owner_last_name', 'owner_middle_name', 'owner_pinfl', 'owner_inn', 'owner_oked', 'owner_pass_sery', 'owner_pass_num', 'owner_pass_issued_by', 'app_first_name', 'app_last_name', 'app_middle_name', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_pass_issued_by', 'app_phone', 'app_email', 'app_address', 'app_oked', 'app_gender', 'vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'vehicle_model_name', 'vehicle_body_number', 'vehicle_engine_number', 'source'], 'string', 'max' => 255],
 
             [['region_id', 'created_by', 'accident_id', 'okonx_list', 'product_type', 'owner_address', 'vehicle_seats_count', 'period', 'vehicle_marka_id', 'country'], 'safe'],
 
@@ -750,7 +766,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'status' => Yii::t('policy', 'Status'),
             'offer' => Yii::t('policy', 'Я прочитал и принимаю'),
             'owner_address' => Yii::t('policy', 'Owner address'),
-            'owner_oked' => Yii::t('policy', 'Owner address'),
+            'owner_oked' => Yii::t('policy', 'OKED kodi'),
             'org_okonx' => Yii::t('policy', 'Owner address'),
             'org_okonx_coef' => Yii::t('policy', 'Org okonx coef'),
             'org_annual_salary' => Yii::t('policy', 'Org annual salary'),
@@ -766,6 +782,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'license_enddate' => Yii::t('policy', 'License end date'),
             'license_typecode' => Yii::t('policy', 'License type code'),
             'vehicle_seats_count' => Yii::t('policy', 'Vehicle Seats Count'),
+            'region_name' => Yii::t('policy', 'Region Name'),
         ];
     }
 
@@ -2371,7 +2388,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     'appl_address' => $this->app_address,
                     'appl_oked' => !empty($this->app_oked) ? $this->app_oked : '',
                     'appl_inn' => !empty($this->app_inn) ? $this->app_inn : '',
-                    'appl_orgname' => !empty($this->appl_orgname) ? $this->appl_orgname : '',
+                    'appl_orgname' => !empty($this->app_orgname) ? $this->app_orgname : '',
                 ];
                 $data = array_merge($data, $applicant_info);
             }
@@ -2612,7 +2629,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 'appl_oblast' => $this->app_region,
                 'appl_rayon' => $this->app_district,
                 'appl_inn' => !empty($this->app_inn) ? $this->app_inn : '',
-                'appl_orgname' => !empty($this->appl_orgname) ? $this->appl_orgname : '',
+                'appl_orgname' => !empty($this->app_orgname) ? $this->app_orgname : '',
             ];
             $data = array_merge($data, $applicant_info);
         }
@@ -4664,7 +4681,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     'appPassSery' => mb_strtoupper($this->app_pass_sery),
                     'appPassNum' => $this->app_pass_num,
                     'appInn' => !empty($this->app_inn) ? $this->app_inn : '',
-                    'appOrgname' => !empty($this->appl_orgname) ? $this->appl_orgname : '',
+                    'appOrgname' => !empty($this->app_orgname) ? $this->app_orgname : '',
                     'appAddress' => $this->app_address,
                     'appRegion' => $this->app_region,
                     'appDistrict' => $this->app_district,
