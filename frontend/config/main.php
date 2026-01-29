@@ -141,6 +141,16 @@ return [
                     'maxFileSize' => 1024 * 10, // 10MB
                     'maxLogFiles' => 5,
                 ],
+                // Balance payment logs
+                [
+                    'class' => 'yii\log\FileTarget',
+                    'levels' => ['info', 'warning', 'error'],
+                    'categories' => ['balance-payment'],
+                    'logFile' => '@runtime/logs/balance-payment.log',
+                    'maxFileSize' => 1024 * 10, // 10MB
+                    'maxLogFiles' => 5,
+                    'logVars' => [], // Disable logging of global vars like $_SERVER, $_POST etc to keep it clean
+                ],
             ],
         ],
         'languagepicker' => [
