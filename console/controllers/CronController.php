@@ -19,17 +19,70 @@ class CronController extends Controller
 
     public function actionTmpDelete()
     {
-        $last=85891;
-        $bot_token = !empty(Yii::$app->params['tg.botTokenRobotTMP']) ? Yii::$app->params['tg.botTokenRobotTMP'] : null;
-        if (!empty($bot_token)) {
-            for ($i=52023; $i <= $last; $i++) {
-                $params = [
-                    'chat_id' => '127566656',
-                    'message_id' => $i,
-                ];
-                $res = sendTelegramData('deleteMessage', $params, $bot_token);
+        $last = 85891;
+        $start = 52023;
+        $bot_token = Yii::$app->params['tg.botTokenRobotTMP'] ?? null;
+
+        if (empty($bot_token)) {
+            echo "Bot token topilmadi!\n";
+            return;
+        }
+
+        $batchSize = 30;      // Har bir partiyada nechta xabar
+        $batchDelay = 2;      // Partiyalar orasida kutish (soniya)
+        $requestDelay = 0.05; // Har bir so'rov orasida kutish (50ms)
+
+        $deleted = 0;
+        $failed = 0;
+        $rateLimited = false;
+
+        for ($i = $start; $i <= $last; $i++) {
+
+            // Rate limit bo'lsa to'xtash
+            if ($rateLimited) {
+                echo "Rate limit! 60 soniya kutilmoqda...\n";
+                sleep(60);
+                $rateLimited = false;
+            }
+
+            $params = [
+                'chat_id' => '127566656',
+                'message_id' => $i,
+            ];
+
+            $res = sendTelegramData('deleteMessage', $params, $bot_token);
+
+            // Natijani tekshirish
+            if (!empty($res['ok'])) {
+                $deleted++;
+            } elseif (!empty($res['error_code'])) {
+                if ($res['error_code'] == 429) {
+                    // Rate limit - kutish
+                    $retryAfter = $res['parameters']['retry_after'] ?? 60;
+                    echo "429 xatosi! {$retryAfter} soniya kutilmoqda...\n";
+                    sleep($retryAfter + 1);
+                    $i--; // Shu xabarni qayta urinish
+                    continue;
+                } elseif ($res['error_code'] == 400) {
+                    // Xabar topilmadi - o'tkazib yuborish
+                    $failed++;
+                }
+            }
+
+            // Har bir so'rovdan keyin kichik pauza
+            usleep($requestDelay * 1000000); // 50ms
+
+            // Har 30 ta so'rovdan keyin kattaroq pauza
+            if (($i - $start + 1) % $batchSize == 0) {
+                echo "Progress: " . ($i - $start + 1) . " / " . ($last - $start + 1) . " (Deleted: {$deleted}, Failed: {$failed})\n";
+                sleep($batchDelay);
             }
         }
+
+        echo "\n=== YAKUNLANDI ===\n";
+        echo "Jami: " . ($last - $start + 1) . "\n";
+        echo "O'chirildi: {$deleted}\n";
+        echo "Xato: {$failed}\n";
     }
 
     /**
