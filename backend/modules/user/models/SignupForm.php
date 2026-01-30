@@ -82,6 +82,7 @@ class SignupForm extends Model
     public $verify_code;
     public $offer;
     public $can_use_api;
+    public $balance_payment_available; // Add new property
 //    private array $cards;
     public $cards = []; // Kartalar uchun property qo'shing
 
@@ -117,7 +118,7 @@ class SignupForm extends Model
             ['birth_date', 'validateBirthDate'], // Custom validator
 
 
-            [['middle_name', 'status','user_id', 'latitude', 'longitude', 'region_id', 'district_id', 'birth_date', 'address', 'cards'], 'safe'],
+            [['middle_name', 'status','user_id', 'latitude', 'longitude', 'region_id', 'district_id', 'birth_date', 'address', 'cards', 'balance_payment_available'], 'safe'],
 
             //            ['birth_date', 'date', 'format' => 'php:d.m.Y', 'message' => 'Sana noto\'g\'ri formatda'],
             //            ['birth_date', 'date', 'format' => 'dd.MM.yyyy'], // aniqroq qoida
@@ -319,6 +320,7 @@ class SignupForm extends Model
             'pass_series' => Yii::t('model', 'Серия паспорта'),
             'pass_number' => Yii::t('model', 'Номер паспорта'),
             'can_use_api' => Yii::t('model', 'Polis orqali ma`lumot qidirish'),
+            'balance_payment_available' => Yii::t('model', 'Balans orqali to\'lov qilish imkoniyati'),
 
         ];
     }
@@ -485,6 +487,7 @@ class SignupForm extends Model
         $user->image = $this->image;
         $user->status = $this->status;
         $user->can_use_api = $this->can_use_api;
+        $user->balance_payment_available = $this->balance_payment_available;
 
         $user->user_id = $this->user_id;
 
@@ -578,6 +581,7 @@ class SignupForm extends Model
         $this->pass_series = $user->pass_series;
         $this->pass_number = $user->pass_number;
         $this->can_use_api = $user->can_use_api;
+        $this->balance_payment_available = $user->balance_payment_available;
 
         // Kartalarni yuklash - YANGI KOD
         $this->loadUserCards($user->id);
@@ -678,6 +682,7 @@ class SignupForm extends Model
         $user->pass_series = strtoupper($this->pass_series);
         $user->pass_number = $this->pass_number;
         $user->can_use_api = $this->can_use_api;
+        $user->balance_payment_available = $this->balance_payment_available;
 
         // ⭐ AUTH KEY LOGIC - FAQAT SECURITY O'ZGARISHLARIDA
         if (!empty($this->password)) {

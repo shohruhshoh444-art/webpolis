@@ -72,6 +72,8 @@ class InsuranceErrorParser
             '/GET_DRIVERSUMMARY/i',
             '/haydovchi topilmadi/i',
             '/driver not found/i',
+            '/person not found/i',
+            '/PersonInfo.*Not found/i',
         ],
         // Ariza beruvchi topilmadi
         self::ERROR_TYPE_APPLICANT_NOT_FOUND => [

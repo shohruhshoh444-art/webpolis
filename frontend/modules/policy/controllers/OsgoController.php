@@ -155,9 +155,9 @@ class OsgoController extends Controller
             }
 
 
-            $use_territory_id = $modelOsgo->_getUseTerritoryId($modelOsgo->useTerritoryIdByGovNum);
+            $use_territory_id = $modelOsgo->_getUseTerritoryIdForCompany($modelOsgo->useTerritoryIdByGovNum);
             if (!empty($out['USE_TERRITORY'])) {
-                $use_territory_id = $modelOsgo->_getUseTerritoryId($out['USE_TERRITORY']);
+                $use_territory_id = $modelOsgo->_getUseTerritoryIdForCompany($out['USE_TERRITORY']);
             }
 
 

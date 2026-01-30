@@ -122,6 +122,7 @@ class User extends ActiveRecord implements IdentityInterface
         return [
             ['status', 'default', 'value' => self::STATUS_INACTIVE],
             ['status', 'in', 'range' => [self::STATUS_ACTIVE, self::STATUS_INACTIVE, self::STATUS_DELETED]],
+            ['balance_payment_available', 'integer'],
         ];
     }
 
@@ -143,6 +144,7 @@ class User extends ActiveRecord implements IdentityInterface
             'created_at' => Yii::t('backend', 'Created At'),
             'updated_at' => Yii::t('backend', 'Updated At'),
             'can_use_api' => Yii::t('model', 'Polis orqali ma`lumot qidirish'),
+            'balance_payment_available' => Yii::t('model', 'Balans orqali to\'lov qilish imkoniyati'),
         ];
     }
     public function getUserFiles()

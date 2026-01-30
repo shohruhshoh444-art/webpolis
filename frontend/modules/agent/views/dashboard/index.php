@@ -666,9 +666,7 @@ $unreadCount = count($user->getNotifications(true));
         </div>
         <?php
         $user = Yii::$app->user->identity;
-        $allowedPhones = User::allowedPhones();
-        // Agar foydalanuvchining telefon raqami ruxsat berilgan ro'yxatda topilmasa
-        if (in_array($user->phone, $allowedPhones))  :
+        if ($user->balance_payment_available)  :
             ?>
             <div class="stat-card">
                 <div class="stat-icon" style="background: #10b981;">
