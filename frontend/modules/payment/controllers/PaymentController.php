@@ -74,9 +74,8 @@ class PaymentController extends Controller
                 switch ($type) {
                     case CompanyPayment::PAYMENT_TYPE_BALANCE:
                         $user = Yii::$app->user->identity;
-                        $allowedPhones = User::allowedPhones();
-                        // Agar foydalanuvchining telefon raqami ruxsat berilgan ro'yxatda topilmasa
-                        if (in_array($user->phone, $allowedPhones)) {
+                        // Agar foydalanuvchining telefon raqami ruxsat berilgan ro'yxatda bo'lsa
+                        if ($user->balance_payment_available) {
                             $payment_type_list[$type] = [
                                 'name' => $payment,
                                 'url' => Url::to(['/payment/payment/balance-confirm', 'h' => $h]),
@@ -247,10 +246,9 @@ class PaymentController extends Controller
         Yii::info("[BalancePayment] Controller: actionBalanceConfirm entered for Order #{$order->id}, User #{$userId}", 'balance-payment');
 
         $user = Yii::$app->user->identity;
-        $allowedPhones = User::allowedPhones();
 
         // Agar foydalanuvchining telefon raqami ruxsat berilgan ro'yxatda topilmasa
-        if (!in_array($user->phone, $allowedPhones)) {
+        if (!$user->balance_payment_available) {
             return $this->redirect(['/payment/payment', 'h' => $h]);
         }
         // Check if balance payment is available for this order
