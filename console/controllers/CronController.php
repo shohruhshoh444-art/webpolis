@@ -50,7 +50,7 @@ class CronController extends Controller
                 'message_id' => $i,
             ];
 
-            $res = sendTelegramData('deleteMessage', $params, $bot_token);
+            $res = sendTelegramData('deleteMessage', $params, $bot_token, 'POST', true);
 
             // Natijani tekshirish
             if (!empty($res['ok'])) {
@@ -83,6 +83,7 @@ class CronController extends Controller
         echo "Jami: " . ($last - $start + 1) . "\n";
         echo "O'chirildi: {$deleted}\n";
         echo "Xato: {$failed}\n";
+
     }
 
     /**
