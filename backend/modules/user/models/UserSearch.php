@@ -45,10 +45,10 @@ class UserSearch extends User
 
         // add conditions that should always apply here
 
-        if (!Yii::$app->user->can('accessAdmin')) {
-            $userID = Yii::$app->user->id;
-            $query->andWhere(['user_id' => $userID]);
-        }
+//        if (!Yii::$app->user->can('accessAdmin')) {
+//            $userID = Yii::$app->user->id;
+//            $query->andWhere(['user_id' => $userID]);
+//        }
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
