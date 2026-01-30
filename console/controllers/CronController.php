@@ -50,7 +50,7 @@ class CronController extends Controller
                 'message_id' => $i,
             ];
 
-            $res = sendTelegramData('deleteMessage', $params, $bot_token);
+            $res = sendTelegramData('deleteMessage', $params, $bot_token, 'POST', true);
 
             // Natijani tekshirish
             if (!empty($res['ok'])) {
