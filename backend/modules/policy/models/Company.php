@@ -51,6 +51,9 @@ class Company extends \yii\db\ActiveRecord
     const STATUS_INACTIVE = 0;
     const STATUS_DELETED = -1;
 
+    const STATUS_ACC_ACTIVE = 1;
+    const STATUS_ACC_INACTIVE = 0;
+
     const COMPANY_DEFAULT = 1;
     const COMPANY_KS = 1;
     const COMPANY_NEO = 2;
@@ -234,6 +237,30 @@ class Company extends \yii\db\ActiveRecord
     public function getCompanyPaymentPaynet()
     {
         return $this->hasOne(CompanyPayment::className(), ['company_id' => 'id'])->andOnCondition(['status' => CompanyPayment::STATUS_ACTIVE, 'type' => CompanyPayment::PAYMENT_TYPE_PAYNET]);
+    }
+
+    /**
+     * @return array|\yii\db\ActiveRecord[]
+     */
+    public static function getCompanyListAccident()
+    {
+        $query = Company::find()->where(['status_acc' => self::STATUS_ACC_ACTIVE]);
+
+        if (User::checkIsAgent()) {
+            $user_id = Yii::$app->user->getId();
+
+            $restricted_companies = (new Query())
+                ->select(['company_id'])
+                ->from(UserCompany::tableName())
+                ->where(['user_id' => $user_id])
+                ->column();
+
+            if (!empty($restricted_companies)) {
+                $query->andWhere(['not in', 'id', $restricted_companies]);
+            }
+        }
+
+        return $query->orderBy(['weight' => SORT_ASC])->all();
     }
 
     public static function getCompanyList($use_territory_id = PolicyOsgo::USE_TERRITORY_REGION_OTHER, $driver_limit = PolicyOsgo::DRIVER_UNLIMITED)

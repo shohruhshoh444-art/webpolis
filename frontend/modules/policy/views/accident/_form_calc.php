@@ -174,7 +174,7 @@ $this->registerJs($js);
                             <a href="<?= Url::to(['/policy/accident/form', 'cid' => $company->id]) ?>"
                                class="btn btn-danger w-100 py-3 fw-bold rounded-3 shadow-sm" 
                                data-pjax="0">
-                                <i class="bi bi-cart-check me-2"></i><?= Yii::t('policy', 'Сотиib оlish') ?>
+                                <i class="bi bi-cart-check me-2"></i><?= Yii::t('policy', 'Sоtib оlish') ?>
                             </a>
                         </div>
                     </div>

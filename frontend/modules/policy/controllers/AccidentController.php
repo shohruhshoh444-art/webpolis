@@ -103,10 +103,7 @@ class AccidentController extends Controller
         $model->_loadDefaultValues();
 
         // Fetch companies that support accident insurance
-        $companies = Company::find()
-            ->where(['status' => Company::STATUS_ACTIVE, 'status_acc' => 1])
-            ->orderBy(['weight' => SORT_ASC])
-            ->all();
+        $companies = Company::getCompanyListAccident();
 
         // Fetch tariffs for all companies to get a unified list of coverage sums
         $allTariffs = [];
@@ -337,10 +334,7 @@ class AccidentController extends Controller
 
 
         // Fetch available companies for accident insurance
-        $companies = Company::find()
-            ->where(['status' => Company::STATUS_ACTIVE, 'status_acc' => 1])
-            ->orderBy(['weight' => SORT_ASC])
-            ->all();
+        $companies = Company::getCompanyListAccident();
 
         return $this->render('fill_from', [
             'model' => $model,
