@@ -125,7 +125,7 @@ class CheckPolicy extends Model
                 $modelClassName = 'backend\modules\policy\models\\' . $id_model['formName'];
                 $model = $modelClassName::findOne($id_model['id']);
                 /* @var $model PolicyOsgo */
-                if (!empty($model->policyOrder) && ($model->policyOrder->payment_status != PaymentTransaction::STATUS_PAYMENT_PAID)) {
+                if ((!empty($model->policyOrder) && ($model->policyOrder->payment_status != PaymentTransaction::STATUS_PAYMENT_PAID)) || empty($model->policy_series)) {
                     if ($id_model['formName'] == "PolicyOsgo"  || $id_model['formName'] == "PolicyAccident" || $id_model['formName'] == "PolicyTravel") {
                         if ($model->company_id == Company::COMPANY_NEO) {
                             $response = self::_checkPaymentNeo($model);

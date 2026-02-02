@@ -307,7 +307,7 @@ class PaymentController extends Controller
                 // Log the API response for debugging
                 Yii::info("[BalancePayment] API Response for Order #{$order->id}: " . json_encode($data), 'balance-payment');
 
-                if (!empty($data) && is_array($data) && !empty($data['result']) && !empty($data['seria']) && !empty($data['polis_url'])) {
+                if (!empty($data) && is_array($data) && !empty($data['seria']) && !empty($data['polis_url'])) {
 
                     $model->status = PolicyOsgo::STATUS_GIVEN;
                     $model->ins_policy_id = !empty($data['POLICY_ID']) ? trim($data['POLICY_ID']) : $model->ins_policy_id;
