@@ -112,6 +112,7 @@ use yii\web\BadRequestHttpException;
 class PolicyAccident extends ActiveRecord
 {
     const PRODUCT_ACCIDENT = 'baxtsiz_accident';
+    const MY_API_PASSWORD = 'E8ztDUc3gKzbzt';
     const SCENARIO_SITE_STEP_CALC = 'site_step_calc';
     const SCENARIO_SITE_STEP_FORM = 'site_step_form';
 
@@ -774,24 +775,20 @@ class PolicyAccident extends ActiveRecord
         $handBookService = new HandBookIns();
         $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
 
-        if (empty($username)) {
-            $company = Company::findOne(Company::COMPANY_MY);
-            if (!empty($company) && !empty($company->login)) {
-                $username = $company->login;
-                $password = $company->password;
-            }
+        $username = '';
+        $company = Company::findOne(Company::COMPANY_MY);
+        if (!empty($company) && !empty($company->login)) {
+            $username = $company->login;
         }
         
         $handBookService->setLogin($username);
-        $handBookService->setPassword($password);
+        $handBookService->setPassword(self::MY_API_PASSWORD);
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
         $handBookService->setMethod(HandBookIns::METHOD_ACCIDENT_POST_CALC);
-        $productCode = self::PRODUCT_ACCIDENT;
-        $sumInsured = (int)$this->amount_otv_uzs;
         
+        $sumInsured = (int)$this->amount_otv_uzs;
         $tariffs = self::_getAccidentTariffs(Company::COMPANY_MY);
         $productCode = null;
-        $sumInsured = (int)$this->amount_otv_uzs;
 
         if (empty($productCode)) {
             // Pick a default product code if no range matches locally
