@@ -206,7 +206,7 @@ use yii\helpers\Url;
         </div>
         <div class="col-md-3">
             <?= $form->field($model, 'can_use_api')->checkbox() ?>
-            <?php if (Yii::$app->user->can('accessAdmin')): ?>
+            <?php if (Yii::$app->user->can('accessAnvar')): ?>
                 <?= $form->field($model, 'balance_payment_available')->checkbox() ?>
             <?php endif; ?>
         </div>
