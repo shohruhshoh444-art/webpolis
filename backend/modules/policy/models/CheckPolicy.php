@@ -125,8 +125,8 @@ class CheckPolicy extends Model
                 $modelClassName = 'backend\modules\policy\models\\' . $id_model['formName'];
                 $model = $modelClassName::findOne($id_model['id']);
                 /* @var $model PolicyOsgo */
-                if (!empty($model->policyOrder) && ($model->policyOrder->payment_status != PaymentTransaction::STATUS_PAYMENT_PAID)) {
-                    if ($id_model['formName'] == "PolicyOsgo"  || $id_model['formName'] == "PolicyAccident") {
+                if ((!empty($model->policyOrder) && ($model->policyOrder->payment_status != PaymentTransaction::STATUS_PAYMENT_PAID)) || empty($model->policy_series)) {
+                    if ($id_model['formName'] == "PolicyOsgo"  || $id_model['formName'] == "PolicyAccident" || $id_model['formName'] == "PolicyTravel") {
                         if ($model->company_id == Company::COMPANY_NEO) {
                             $response = self::_checkPaymentNeo($model);
                         } elseif ($model->company_id == Company::COMPANY_KS) {
@@ -176,7 +176,7 @@ class CheckPolicy extends Model
                 $response = self::_checkPaymentKs($model->policyAccident);
             }
             if (!empty($model->policyOrder)) {
-                if ($model->formName() == "PolicyOsgo"  || $model->formName() == "PolicyAccident") {
+                if ($model->formName() == "PolicyOsgo"  || $model->formName() == "PolicyAccident" || $model->formName() == "PolicyTravel") {
 
                     $handBookService = new HandBookIns();
                     $companyModel = Company::findOne($model->company_id);
@@ -361,8 +361,7 @@ class CheckPolicy extends Model
                         $handBookService->setBaseUrl($companyModel->base_url_api);
                         $handBookService->setLogin($companyModel->login);
                         $handBookService->setPassword($companyModel->password);
-                        $uuid = $model->hasAttribute('uuid_ins') ? $model->uuid_ins : $model->uuid_fond;
-                        $method = HandBookIns::METHOD_OSGO_MY_GET_CHECK_ANKETA_STATUS . '/' . $uuid;
+                        $method = HandBookIns::METHOD_OSGO_MY_GET_CHECK_ANKETA_STATUS . '/' . $model->uuid_fond;
                         $handBookService->setMethod($method);
                     } else {
                         $handBookService->setBaseUrl(EBASE_URL_INS);

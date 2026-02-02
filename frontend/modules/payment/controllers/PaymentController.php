@@ -303,7 +303,11 @@ class PaymentController extends Controller
                 ]);
 
                 $data = $handBookService->sendRequestIns();
-                if (!empty($data) && is_array($data) && !empty($data['result']) && !empty($data['seria']) && !empty($data['polis_url'])) {
+
+                // Log the API response for debugging
+                Yii::info("[BalancePayment] API Response for Order #{$order->id}: " . json_encode($data), 'balance-payment');
+
+                if (!empty($data) && is_array($data) && !empty($data['seria']) && !empty($data['polis_url'])) {
 
                     $model->status = PolicyOsgo::STATUS_GIVEN;
                     $model->ins_policy_id = !empty($data['POLICY_ID']) ? trim($data['POLICY_ID']) : $model->ins_policy_id;
@@ -317,8 +321,15 @@ class PaymentController extends Controller
                         Yii::warning($model->errors);
                         _send_error($title, json_encode($model->errors, JSON_UNESCAPED_UNICODE));
                     }
+                    Yii::$app->session->setFlash('success', Yii::t('policy', 'Payment successful'));
+                } else {
+                    // Log failure to save policy
+                    $errorMsg = "[BalancePayment] Failed to get policy data for Order #{$order->id}. Data: " . json_encode($data);
+                    Yii::error($errorMsg, 'balance-payment');
+                    _send_error("[BalancePayment] API Error", $errorMsg);
+                    
+                    Yii::$app->session->setFlash('warning', Yii::t('policy', 'Payment accepted, but policy generation delayed. Please contact support.'));
                 }
-                Yii::$app->session->setFlash('success', Yii::t('policy', 'Payment successful'));
                 return $this->redirect(['/policy/check/status', 'h' => $h]);
             } else {
                 Yii::$app->session->setFlash('error', Yii::t('policy', 'Payment failed'));
