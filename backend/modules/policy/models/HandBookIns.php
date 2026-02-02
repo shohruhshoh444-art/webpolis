@@ -142,6 +142,9 @@ class HandBookIns extends Model
     // ACCIDENT
     const METHOD_ACCIDENT_POST_CREATE_ANKETA = 'product/accident/create';
     const METHOD_ACCIDENT_POST_CREATE_ANKETA_KS = 'v1/accident/create';
+    const METHOD_ACCIDENT_POST_SALE = 'website/accident/sale'; // For second company
+    const METHOD_ACCIDENT_GET_PRODUCTS = 'website/accident/products'; // For second company (MY)
+    const METHOD_ACCIDENT_POST_CALC = 'website/accident/calc'; // For second company (MY)
 
     const METHOD_ACCIDENT_POST_CREATE_POLICY = '/product/accident/polis';
     const METHOD_CHECK_DISCOUNT_NEO = 'osago-neo/check-discount';

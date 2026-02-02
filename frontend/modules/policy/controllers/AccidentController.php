@@ -7,6 +7,7 @@ use backend\models\page\SourceCounter;
 use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\policy\models\PolicyAccident;
 use backend\modules\policy\models\Provider;
+use backend\modules\policy\models\Company;
 use backend\modules\telegram\models\BotUser;
 use common\base\Model;
 use common\models\Settings;
@@ -92,10 +93,86 @@ class AccidentController extends Controller
             $code = 'g-ad';
         }
         if (!empty($code)) {
-            $full_url = SourceCounter::counterSource($code);
+            SourceCounter::counterSource($code);
         }
-        return $this->redirect(['accident/form'], 301);
 
+        $model = new PolicyAccident([
+            'scenario' => PolicyAccident::SCENARIO_SITE_STEP_CALC,
+            'type' => PolicyAccident::TYPE_ACCIDENT
+        ]);
+        $model->_loadDefaultValues();
+
+        // Fetch companies that support accident insurance
+        $companies = Company::find()
+            ->where(['status' => Company::STATUS_ACTIVE, 'status_acc' => 1])
+            ->orderBy(['weight' => SORT_ASC])
+            ->all();
+
+        // Fetch tariffs for all companies to get a unified list of coverage sums
+        $allTariffs = [];
+        foreach ($companies as $company) {
+            $companyTariffs = PolicyAccident::_getAccidentTariffs($company->id);
+            if (!empty($companyTariffs)) {
+                foreach ($companyTariffs as $tariff) {
+                    // Use insurance_otv as key to keep unique coverage sums
+                    if (!empty($tariff['insurance_otv'])) {
+                        $allTariffs[$tariff['insurance_otv']] = $tariff;
+                    }
+                }
+            }
+        }
+
+        // Resulting list is already sorted by coverage sum via ksort
+        ksort($allTariffs);
+
+        $result = null;
+        $session = Yii::$app->session;
+        if (!$session->isActive) $session->open();
+
+        // Clear old session data
+        unset($session['model_accident_calc']);
+
+        if ($model->load(Yii::$app->request->post()) && Yii::$app->request->isAjax) {
+            if ($model->validate()) {
+                // Ensure both KS and MY are always considered for calculation
+                $supportedCompanies = $companies;
+
+                // Calculate premiums for companies
+                $result = [];
+                foreach ($supportedCompanies as $company) {
+                    $calcModel = clone $model;
+                    $calcModel->company_id = $company->id;
+                    $calc = $calcModel->calculatePremPrice();
+                    // Pass all calculation results to the view (including non-matches for suggestions)
+                    $result[$company->id] = $calc;
+                }
+
+                // Save calculator data and results to session
+                if (!empty($result)) {
+                    $attrs = $model->attributes;
+                    $attrs['_persons_count'] = $model->_persons_count;
+                    $attrs['sport_type'] = $model->sport_type;
+                    $attrs['sport_list'] = $model->sport_list;
+                    
+                    $session['model_accident_calc'] = json_encode($attrs);
+                    $session['model_accident_result'] = $result;
+                }
+            }
+
+            return $this->renderAjax('calculate', [
+                'model' => $model,
+                'companies' => $companies,
+                'result' => $result,
+                'tariffs' => array_values($allTariffs),
+            ]);
+        }
+
+        return $this->render('calculate', [
+            'model' => $model,
+            'companies' => $companies,
+            'result' => $result,
+            'tariffs' => array_values($allTariffs),
+        ]);
     }
 
     public function actionForm($h=null, $code=null)
@@ -130,25 +207,51 @@ class AccidentController extends Controller
             }
         }
 
+        // Allow company selection from request
+        $companyId = Yii::$app->request->get('company_id') ?: Yii::$app->request->get('cid');
+        if (!empty($companyId) && in_array($companyId, [Company::COMPANY_KS, Company::COMPANY_MY])) {
+            if (!empty($model)) {
+                $model->company_id = $companyId;
+            }
+        }
+
         if (empty($model)) {
             $model = new PolicyAccident(['scenario' => PolicyAccident::SCENARIO_SITE_STEP_FORM, 'type' => PolicyAccident::TYPE_ACCIDENT]);
+            
+            // Set company from request if provided
+            if (!empty($companyId) && in_array($companyId, [Company::COMPANY_KS, Company::COMPANY_MY])) {
+                $model->company_id = $companyId;
+            }
+            
             if ($session->has('model_accident_calc')) {
                 $session_model = $session->get('model_accident_calc');
                 if (!empty($session_model)) {
-                    $attrs = json_decode($session_model);
-                    $model->attributes = (array)$attrs;
+                    $attrs = json_decode($session_model, true);
+                    $model->attributes = $attrs;
+                    if (isset($attrs['_persons_count'])) $model->_persons_count = $attrs['_persons_count'];
+                    if (isset($attrs['sport_type'])) $model->sport_type = $attrs['sport_type'];
+                    if (isset($attrs['sport_list'])) $model->sport_list = $attrs['sport_list'];
 
                     $cur_date = date('d.m.Y');
                     if (strtotime($model->start_date) < strtotime($cur_date)) {
                         $session->remove('model_accident_calc');
 //                        return $this->redirect(['accident/calculate'], 301);
                     }
-                    $model->_ins_amount = PolicyAccident::START_SUM_INSURANCE;
                     $model->setAppPhone();
-
                 }
             } else {
                 $model->_loadDefaultValues();
+            }
+
+            // Sync with session result if available for selected company
+            if (!empty($model->company_id) && $session->has('model_accident_result')) {
+                $results = $session->get('model_accident_result');
+                if (isset($results[$model->company_id])) {
+                    $model->amount_uzs = $results[$model->company_id]['prem'];
+                    $model->amount_otv_uzs = $results[$model->company_id]['sum'];
+                    $model->tariff_id = $results[$model->company_id]['tariff_id'] ?? $model->tariff_id;
+                    $model->_calculated = true; // Mark as already calculated to prevent override
+                }
             }
         }
 
@@ -165,11 +268,15 @@ class AccidentController extends Controller
             $model->source = Yii::$app->session->get('source_id');
         }
 
-        $model->calculatePremPrice();
+        if (empty($model->_calculated)) {
+            $model->calculatePremPrice();
+        }
 
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
 
-            $model->calculatePremPrice();
+            if (empty($model->_calculated)) {
+                $model->calculatePremPrice();
+            }
 
             if ($session->has('model_accident_info') && !empty($session['model_accident_info'])) {
                 $model->attributes = $session['model_accident_info'];
@@ -226,13 +333,21 @@ class AccidentController extends Controller
         if (!empty($model->start_date)) {
             $model->start_date = date('d.m.Y', strtotime($model->start_date));
         }
-        $tariffs = PolicyAccident::_getAccidentTariffs();
+        $tariffs = PolicyAccident::_getAccidentTariffs($model->company_id);
+
+
+        // Fetch available companies for accident insurance
+        $companies = Company::find()
+            ->where(['status' => Company::STATUS_ACTIVE, 'status_acc' => 1])
+            ->orderBy(['weight' => SORT_ASC])
+            ->all();
 
         return $this->render('fill_from', [
             'model' => $model,
             'modelPage' => $modelPage,
             'logo' => Yii::$app->request->hostInfo . Settings::getLogoValue(),
             'tariffs' => $tariffs,
+            'companies' => $companies,
         ]);
     }
 

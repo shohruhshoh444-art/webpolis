@@ -33,6 +33,7 @@ use yii\helpers\ArrayHelper;
  * @property string|null $created_at
  * @property string|null $updated_at
  * @property string|null $osgo_config
+ * @property int|null $status_acc
  *
  * @property string|null $ruleUrlOsgo
  *
@@ -100,8 +101,8 @@ class Company extends \yii\db\ActiveRecord
     {
         return [
             [['rate'], 'number'],
-            [['weight', 'status'], 'default', 'value' => null],
-            [['weight', 'status'], 'integer'],
+            [['weight', 'status', 'status_acc'], 'default', 'value' => null],
+            [['weight', 'status', 'status_acc'], 'integer'],
             [['created_at', 'updated_at', 'osgo_limit', 'osgo_config'], 'safe'],
             [['name', 'logo', 'base_url_api', 'base_url', 'login', 'password', 'token', 'login_from', 'password_from', 'token_from'], 'string', 'max' => 255],
         ];
@@ -126,6 +127,7 @@ class Company extends \yii\db\ActiveRecord
             'status' => Yii::t('policy', 'Status'),
             'created_at' => Yii::t('policy', 'Created At'),
             'updated_at' => Yii::t('policy', 'Updated At'),
+            'status_acc' => Yii::t('policy', 'Status Accident'),
         ];
     }
 

@@ -111,6 +111,7 @@ use yii\web\BadRequestHttpException;
  */
 class PolicyAccident extends ActiveRecord
 {
+    const PRODUCT_ACCIDENT = 'baxtsiz_accident';
     const SCENARIO_SITE_STEP_CALC = 'site_step_calc';
     const SCENARIO_SITE_STEP_FORM = 'site_step_form';
 
@@ -125,7 +126,7 @@ class PolicyAccident extends ActiveRecord
     const ACCIDENT_POLICY_ENABLED = true;
     const INSURANCE_SUM_TIMES = 200;
 
-    const START_DAY_MIN = 1;
+    const START_DAY_MIN = 0;
     const START_DAY_MAX = 60;
 
     public $bot_group_chat_id = CHAT_ID_ME; // Online Sale NS group id
@@ -136,11 +137,13 @@ class PolicyAccident extends ActiveRecord
     public $_policy_price_usd;
     public $_ins_amount;
     public $_tmp_message;
+    public $_persons_count = 1;
     public $offer;
     public $sport_type;
     public $sport_list;
 
     public $sub_agent;
+    public $_calculated = false;
 
     public static $_tariffs = null;
 
@@ -211,14 +214,15 @@ class PolicyAccident extends ActiveRecord
     {
         $start_day_min = self::START_DAY_MIN;
         $start_day_max = self::START_DAY_MAX;
-        $begin_Date = ($this->isNewRecord) ? date('d.m.Y',strtotime("+{$start_day_min} day", time())) : $this->start_date;
-        $end_Date = ($this->isNewRecord) ? date('d.m.Y',strtotime("+{$start_day_max} days", time())) : $this->end_date;
+        $begin_Date = ($this->isNewRecord) ? date('d.m.Y',strtotime("+{$start_day_min} day", time())) : date('d.m.Y', strtotime($this->start_date));
+        $end_Date = ($this->isNewRecord) ? date('d.m.Y',strtotime("+{$start_day_max} days", time())) : date('d.m.Y', strtotime($this->end_date));
 
         return [
             [['start_date', 'end_date', 'app_birthday', 'app_pass_issue_date','insured_birthday','app_pinfl', 'created_at', 'updated_at', 'deleted_at'], 'safe'],
             [['tariff_id', 'region_id', 'district_id', 'source', 'bot_user_id', 'ins_anketa_id', 'ins_agent_id', 'ins_policy_id', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
             [['tariff_id', 'region_id', 'district_id', 'source', 'bot_user_id', 'ins_anketa_id', 'ins_agent_id', 'ins_policy_id', 'status', 'created_by', 'updated_by'], 'integer'],
-            [['start_date', 'app_birthday', 'app_pass_sery', 'app_pass_num', 'app_first_name', 'app_last_name', 'region_id', 'district_id', 'app_address', 'amount_uzs',], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'message' => Yii::t('validation','Необходимо заполнить') ],
+            [['start_date', 'app_birthday', 'app_pass_sery', 'app_pass_num', 'app_pinfl', 'app_first_name', 'app_last_name', 'region_id', 'district_id', 'app_address', 'amount_uzs',], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'message' => Yii::t('validation','Необходимо заполнить') ],
+            [['amount_otv_uzs', '_persons_count'], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC, 'message' => Yii::t('validation','Необходимо заполнить') ],
             [
                 ['start_date', ], 'date', 'format' => 'dd.MM.yyyy',
                 'min' => $begin_Date, 'tooSmall' => Yii::t('validation', 'Дата начала страхования не соответствует требованиям'),
@@ -341,9 +345,11 @@ class PolicyAccident extends ActiveRecord
                 $phone_def = '+'.clear_phone_full($botModel->phone);
             }
         }
-        $this->company_id = Company::COMPANY_KS;
+        if (empty($this->company_id)) {
+            $this->company_id = Company::COMPANY_KS;
+        }
         $this->amount_uzs = ($this->type == self::TYPE_ACCIDENT) ? self::START_SUM_INSURANCE : 0;
-        $this->start_date = date('d.m.Y', strtotime("+1 day", time()));
+        $this->start_date = date('d.m.Y', time());
         $this->setEndDate();
         $this->end_date = date('d.m.Y', strtotime($this->end_date));
 
@@ -634,9 +640,25 @@ class PolicyAccident extends ActiveRecord
 
     /**
      * @return array|mixed
-     * @throws BadRequestHttpException
      */
     public function calculatePremPrice($rate_id=0)
+    {
+        if ($this->company_id == Company::COMPANY_KS) {
+            return $this->calculatePremPriceKs($rate_id);
+        }
+
+        if ($this->company_id == Company::COMPANY_MY) {
+            return $this->calculatePremPriceMy();
+        }
+
+        return $this->calculatePremPriceOther($rate_id);
+    }
+
+    /**
+     * @return array|int[]
+     * @throws BadRequestHttpException
+     */
+    public function calculatePremPriceKs($rate_id=0)
     {
         $prem = 0;
         $sum = 0;
@@ -644,14 +666,14 @@ class PolicyAccident extends ActiveRecord
         $min = 0;
         $max = 0;
         
-        $tariffs = self::_getAccidentTariffs();
+        $tariffs = self::_getAccidentTariffs(Company::COMPANY_KS);
 
-        if (!empty($tariffs)) {
-            // Find the tariff matching current amount_uzs (premium)
+        if (!empty($tariffs) && empty($this->sport_type) && empty($this->doc_type)) {
+            // Find the tariff matching current amount_otv_uzs (Coverage Sum) STRICTLY
             $selectedTariff = null;
             $selectedIndex = 0;
             foreach ($tariffs as $index => $tariff) {
-                if ($tariff['insurance_premium'] == $this->amount_uzs) {
+                if ((int)$tariff['insurance_otv'] == (int)$this->amount_otv_uzs) {
                     $selectedTariff = $tariff;
                     $selectedIndex = $index;
                     break;
@@ -659,25 +681,46 @@ class PolicyAccident extends ActiveRecord
             }
             
             if ($selectedTariff) {
-                $prem = $selectedTariff['insurance_premium'];
-                $sum = $selectedTariff['insurance_otv'];
-                $this->tariff_id = $selectedTariff['id']; // Store the tariff ID
+                $prem = (int)$selectedTariff['insurance_premium'] * (int)$this->_persons_count;
+                $sum = (int)$selectedTariff['insurance_otv'];
+                $this->tariff_id = $selectedTariff['id'];
+                $supported = true;
             } else {
-                // Should not happen if UI is consistent, but fallback:
-                $prem = !empty($this->amount_uzs) ? $this->amount_uzs : 0;
-                $sum = ($prem * (self::INSURANCE_SUM_TIMES));
+                return [
+                    'supported' => false,
+                ];
             }
             
-            // For the slider UI in JS/PHP
-            $response['range_list'] = array_column($tariffs, 'insurance_premium');
-            $response['min'] = 0;
-            $response['max'] = count($tariffs) - 1;
-            $response['rate_id'] = $selectedIndex;
-            $response['tariff_id'] = $this->tariff_id;
+            $this->amount_uzs = $prem;
+            $this->amount_otv_uzs = $sum;
 
-            return $response;
+            return [
+                'prem' => $prem,
+                'sum' => $sum,
+                'supported' => true,
+                'tariff_id' => $this->tariff_id
+            ];
+        }
 
-        } elseif(!empty($this->tariff_id) && ($this->type == self::TYPE_SPORT)) {
+        // Handle Sport and Doc types if they fall under KS (legacy logic moved here)
+        return $this->calculatePremPriceOther($rate_id);
+    }
+
+    /**
+     * Legacy/Default calculation logic
+     * @param int $rate_id
+     * @return array
+     * @throws BadRequestHttpException
+     */
+    public function calculatePremPriceOther($rate_id=0)
+    {
+        $prem = 0;
+        $sum = 0;
+        $range_list = [];
+        $min = 0;
+        $max = 0;
+
+        if(!empty($this->tariff_id) && ($this->type == self::TYPE_SPORT)) {
             $rateModel = PolicySportRate::findOne(['id' => $this->tariff_id]);
             $prem = !empty($rateModel->insurance_prem) ? $rateModel->insurance_prem : 0;
             $sum = !empty($rateModel->insurance_sum) ? $rateModel->insurance_sum : 0;
@@ -705,17 +748,106 @@ class PolicyAccident extends ActiveRecord
             $prem = !empty($this->amount_uzs) ? $this->amount_uzs : 0;
             $sum = ($prem * (self::INSURANCE_SUM_TIMES));
         }
-        $response = [];
 
         $this->amount_uzs = $prem ?: 0;
         $this->amount_otv_uzs = $sum ?: 0;
-        $response['prem'] = $prem;
-        $response['sum'] = ($sum);
-        $response['range_list'] = $range_list;
-        $response['min'] = $min;
-        $response['max'] = $max;
-        $response['rate_id'] = $rate_id;
-        $response['tariff_id'] = $this->tariff_id;
+        
+        return [
+            'prem' => $prem,
+            'sum' => $sum,
+            'range_list' => $range_list,
+            'min' => $min,
+            'max' => max(0, $max),
+            'rate_id' => $rate_id,
+            'tariff_id' => $this->tariff_id
+        ];
+    }
+
+
+
+    /**
+     * @return array|int[]
+     * @throws BadRequestHttpException
+     */
+    public function calculatePremPriceMy()
+    {
+        $handBookService = new HandBookIns();
+        $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
+
+        if (empty($username)) {
+            $company = Company::findOne(Company::COMPANY_MY);
+            if (!empty($company) && !empty($company->login)) {
+                $username = $company->login;
+                $password = $company->password;
+            }
+        }
+        
+        $handBookService->setLogin($username);
+        $handBookService->setPassword($password);
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+        $handBookService->setMethod(HandBookIns::METHOD_ACCIDENT_POST_CALC);
+        $productCode = self::PRODUCT_ACCIDENT;
+        $sumInsured = (int)$this->amount_otv_uzs;
+        
+        $tariffs = self::_getAccidentTariffs(Company::COMPANY_MY);
+        $productCode = null;
+        $sumInsured = (int)$this->amount_otv_uzs;
+
+        if (empty($productCode)) {
+            // Pick a default product code if no range matches locally
+            $productCode = !empty($tariffs) ? $tariffs[0]['product_code'] : self::PRODUCT_ACCIDENT;
+            foreach ($tariffs as $tariff) {
+                if ($tariff['product_code'] == self::PRODUCT_ACCIDENT) {
+                    $productCode = $tariff['product_code'];
+                    break;
+                }
+            }
+        }
+
+        $personsCount = (int)$this->_persons_count ?: 1;
+        $persons = [];
+        for ($i = 0; $i < $personsCount; $i++) {
+            $persons[] = [
+                'sumInsured' => (string)$sumInsured
+            ];
+        }
+
+        $data = [
+            'details' => [
+                'productCode' => $productCode
+            ],
+            'persons' => $persons
+        ];
+
+        $handBookService->setParams($data);
+        $responseData = $handBookService->sendRequestIns();
+//        dd($responseData);
+        $response = [
+            'prem' => 0,
+            'sum' => $sumInsured * $personsCount,
+            'range_list' => [],
+            'min' => 0,
+            'max' => 0,
+            'rate_id' => 0,
+            'tariff_id' => $this->tariff_id,
+            'supported' => false // Default to false, set to true if premium found
+        ];
+
+        if (!empty($responseData['premiumAmount'])) {
+            $response['prem'] = (int)$responseData['premiumAmount'];
+            $response['supported'] = true;
+        } elseif (!empty($responseData['cost']['insurancePremium'])) {
+            $response['prem'] = (int)$responseData['cost']['insurancePremium'];
+            $response['supported'] = true;
+        }
+        if ($response['supported'] === false) {
+             return [
+                 'supported' => false,
+             ];
+        }
+
+        $this->amount_uzs = $response['prem'];
+        $this->amount_otv_uzs = $sumInsured;
 
         return $response;
     }
@@ -1098,6 +1230,25 @@ class PolicyAccident extends ActiveRecord
      */
     public function saveInsAnketa()
     {
+        // Dispatch to correct method based on company
+        if ($this->company_id == Company::COMPANY_MY) {
+            return $this->saveInsAnketaMy();
+        }
+
+        if ($this->company_id == Company::COMPANY_KS) {
+            return $this->saveInsAnketaKs();
+        }
+        
+        return false;
+    }
+
+    /**
+     * Save insurance anketa for Company KS
+     * @return bool
+     * @throws BadRequestHttpException
+     */
+    public function saveInsAnketaKs()
+    {
         if (empty($this->ins_anketa_id) && empty($this->policy_number)) {
             $data = [
                 'program_id' => !empty($this->tariff_id) ? $this->tariff_id : 1,
@@ -1195,28 +1346,9 @@ class PolicyAccident extends ActiveRecord
                         }
                     }
                     return true;
-                } elseif (!empty($data['anketa_id'])) {
-                    $this->ins_log = json_encode($data);
-                    if (!$this->save(false)) {
-                        _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
-                        if (LOG_DEBUG_SITE) {
-                            $session = Yii::$app->session;
-                            if (!$session->isActive) $session->open();
-                            $session->addFlash('error', _generate_error($this->errors));
-                        }
-                    }
-                    $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
-                    $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik uuid bosh qaytdi');
-                    $this->_tmp_message = $title;
-                    _send_error($titleLog, json_encode($data,JSON_UNESCAPED_UNICODE));
-                    $session = Yii::$app->session;
-                    if (!$session->isActive) $session->open();
-                    $session->addFlash('error', $title);
-//                    throw new BadRequestHttpException($title);
-
                 } else {
                     $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
-                    $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
+                    $titleLog = Yii::t('policy', 'KS Company API - Anketa saqlashda xatolik');
                     $this->_tmp_message = $title;
                     _send_error($titleLog, json_encode($data,JSON_UNESCAPED_UNICODE));
 
@@ -1229,8 +1361,218 @@ class PolicyAccident extends ActiveRecord
                         $session->addFlash('error', $title);
                     }
                     $this->ins_log = json_encode($data);
+                    $this->save(false);
+                }
+            }
+        }
+
+        return false;
+    }
+
+
+    /**
+     * Save insurance anketa for Company MY (formerly NEO) using different API structure
+     * @return bool
+     * @throws BadRequestHttpException
+     */
+    public function saveInsAnketaMy()
+    {
+        if (empty($this->ins_anketa_id) && empty($this->policy_number)) {
+            $productCode = null;
+            $sumInsured = (int)$this->amount_otv_uzs;
+            
+            $tariffs = self::_getAccidentTariffs(Company::COMPANY_MY);
+
+            // Find matching product by range (same as calculatePremPriceMy)
+            $matchingProducts = [];
+            foreach ($tariffs as $tariff) {
+                if ($sumInsured >= (int)$tariff['liability_min'] && $sumInsured <= (int)$tariff['liability_max']) {
+                    $matchingProducts[] = $tariff;
+                }
+            }
+
+            if (!empty($matchingProducts)) {
+                // Prioritize 'baxtsiz_accident'
+                $selectedProduct = $matchingProducts[0];
+                foreach ($matchingProducts as $product) {
+                    if ($product['product_code'] == self::PRODUCT_ACCIDENT) {
+                        $selectedProduct = $product;
+                        break;
+                    }
+                }
+                $productCode = $selectedProduct['product_code'];
+            }
+
+            if (empty($productCode)) {
+                $productCode = self::PRODUCT_ACCIDENT; // Fallback
+            }
+
+            $data = [
+                'applicant' => [
+                    'person' => [
+                        'passportData' => [
+                            'pinfl' => $this->app_pinfl,
+                            'seria' => $this->app_pass_sery,
+                            'number' => $this->app_pass_num,
+                            'issuedBy' => !empty($this->app_pass_issued_by) ? $this->app_pass_issued_by : ('УВД ' . mb_strtoupper(!empty($this->region) ? $this->region->name_uz : 'TOSHKENT')),
+                            'issueDate' => !empty($this->app_pass_issue_date) ? date('Y-m-d', strtotime($this->app_pass_issue_date)) : date('Y-m-d', strtotime($this->app_birthday))
+                        ],
+                        'fullName' => [
+                            'firstname' => $this->app_first_name,
+                            'lastname' => $this->app_last_name,
+                            'middlename' => $this->app_middle_name
+                        ],
+                        'residentType' => 1,
+                        'residentOfUzb' => true,
+                        'phone' => clear_phone_full($this->app_phone),
+                        'birthDate' => date('Y-m-d', strtotime($this->app_birthday)),
+                        'address' => $this->app_address,
+                        'countryId' => 210, // Uzbekistan
+                        'regionId' => (string)$this->region_id,
+                        'districtId' => (string)$this->district_id
+                    ]
+                ],
+                'details' => [
+                    'startDate' => date('Y-m-d', strtotime($this->start_date)),
+                    'endDate' => date('Y-m-d', strtotime($this->end_date)),
+                    'productCode' => $productCode
+                ],
+                'cost' => [
+                    'insurancePremium' => (int)$this->amount_uzs,
+                    'sumInsured' => (int)$this->amount_otv_uzs * ($this->_persons_count ?: 1)
+                ],
+                'persons' => []
+            ];
+
+            // Add insured persons
+            if ($this->insured_is_applicant) {
+                $data['persons'][] = [
+                    'residentType' => 1,
+                    'residentOfUzb' => true,
+                    'isIndividual' => true,
+                    'passportData' => [
+                        'pinfl' => $this->app_pinfl,
+                        'seria' => $this->app_pass_sery,
+                        'number' => $this->app_pass_num,
+                        'issuedBy' => !empty($this->app_pass_issued_by) ? $this->app_pass_issued_by : ('УВД ' . mb_strtoupper(!empty($this->region) ? $this->region->name_uz : 'TOSHKENT')),
+                        'issueDate' => !empty($this->app_pass_issue_date) ? date('Y-m-d', strtotime($this->app_pass_issue_date)) : date('Y-m-d', strtotime($this->app_birthday))
+                    ],
+                    'fullName' => [
+                        'firstname' => $this->app_first_name,
+                        'lastname' => $this->app_last_name,
+                        'middlename' => $this->app_middle_name
+                    ],
+                    'phone' => clear_phone_full($this->app_phone),
+                    'birthDate' => date('Y-m-d', strtotime($this->app_birthday)),
+                    'address' => $this->app_address,
+                    'countryId' => 210,
+                    'regionId' => (string)$this->region_id,
+                    'districtId' => (string)$this->district_id,
+                    'insurancePremium' => (int)($this->amount_uzs / ($this->_persons_count ?: 1)),
+                    'sumInsured' => (int)$this->amount_otv_uzs
+                ];
+            } else {
+                // Add separate insured person
+                $data['persons'][] = [
+                    'residentType' => 1,
+                    'residentOfUzb' => true,
+                    'isIndividual' => true,
+                    'passportData' => [
+                        'pinfl' => $this->insured_pinfl,
+                        'seria' => $this->insured_pass_sery,
+                        'number' => $this->insured_pass_num,
+                        'issuedBy' => 'УВД ' . mb_strtoupper(!empty($this->region) ? $this->region->name_uz : 'TOSHKENT'),
+                        'issueDate' => !empty($this->insured_pass_issue_date) ? date('Y-m-d', strtotime($this->insured_pass_issue_date)) : date('Y-m-d', strtotime($this->insured_birthday))
+                    ],
+                    'fullName' => [
+                        'firstname' => $this->insured_first_name,
+                        'lastname' => $this->insured_last_name,
+                        'middlename' => $this->insured_middle_name
+                    ],
+                    'phone' => clear_phone_full($this->app_phone),
+                    'birthDate' => date('Y-m-d', strtotime($this->insured_birthday)),
+                    'address' => $this->app_address,
+                    'countryId' => 210,
+                    'regionId' => (string)$this->region_id,
+                    'districtId' => (string)$this->district_id,
+                    'insurancePremium' => (int)($this->amount_uzs / ($this->_persons_count ?: 1)),
+                    'sumInsured' => (int)$this->amount_otv_uzs
+                ];
+            }
+
+            // Add additional insured persons if any
+            if (!empty($this->policyAccidentInsurers)) {
+                foreach ($this->policyAccidentInsurers as $insurer) {
+                    $data['persons'][] = [
+                        'residentType' => 1,
+                        'residentOfUzb' => true,
+                        'isIndividual' => true,
+                        'passportData' => [
+                            'pinfl' => $insurer->pinfl ?? '',
+                            'seria' => $insurer->pass_sery,
+                            'number' => $insurer->pass_num,
+                            'issuedBy' => !empty($insurer->pass_issued_by) ? $insurer->pass_issued_by : 'УВД TOSHKENT',
+                            'issueDate' => !empty($insurer->pass_issue_date) ? date('Y-m-d', strtotime($insurer->pass_issue_date)) : date('Y-m-d')
+                        ],
+                        'fullName' => [
+                            'firstname' => $insurer->first_name,
+                            'lastname' => $insurer->last_name,
+                            'middlename' => $insurer->middle_name
+                        ],
+                        'phone' => clear_phone_full($insurer->phone ?: $this->app_phone),
+                        'birthDate' => !empty($insurer->birthday) ? date('Y-m-d', strtotime($insurer->birthday)) : date('Y-m-d'),
+                        'address' => !empty($insurer->address) ? $insurer->address : $this->app_address,
+                        'countryId' => 210,
+                        'regionId' => (string)$this->region_id,
+                        'districtId' => (string)$this->district_id,
+                        'insurancePremium' => (int)($this->amount_uzs / ($this->_persons_count ?: 1)),
+                        'sumInsured' => (int)$this->amount_otv_uzs
+                    ];
+                }
+            }
+
+            $companyModel = Company::findOne($this->company_id);
+
+            $handBookService = new HandBookIns();
+            $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
+            $handBookService->setLogin($companyModel->login);
+            $handBookService->setPassword($companyModel->password);
+            $handBookService->setMethod(HandBookIns::METHOD_ACCIDENT_POST_SALE);
+            $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+
+            if (!empty($this->ins_agent_id) && (!empty(Settings::getValueByKey(Settings::KEY_REFERRAL_AGENT)))) {
+                $insAgentModel = InsAgent::findOne(['id' => $this->ins_agent_id]);
+                if (!empty($insAgentModel->token)) {
+                    $handBookService->setBearer(trim($insAgentModel->token));
+                }
+            }
+
+            if (!empty($data)) {
+                $handBookService->setParams($data);
+                $responseData = $handBookService->sendRequestIns();
+                
+                if (!empty($responseData['result']) && !empty($responseData['result_message']) && ($responseData['result_message'] == 'Authorization incorrect')) {
+                    $this->ins_agent_id = 63;
+                    $insAgentModel = InsAgent::findOne(['id' => $this->ins_agent_id]);
+                    if (!empty($insAgentModel->token)) {
+                        $handBookService->setBearer(trim($insAgentModel->token));
+                    } else {
+                        $handBookService->setBearer(null);
+                    }
+                    $responseData = $handBookService->sendRequestIns();
+                }
+
+                // Handle response - looking for contract_id, policyId, id, or anketa_id
+                if (!empty($responseData['contract_id']) || (isset($responseData['result']) && (string)$responseData['result'] === '0') || !empty($responseData['policyId']) || !empty($responseData['id']) || !empty($responseData['anketa_id'])) {
+                    $response = $responseData;
+                    $this->ins_log = json_encode($responseData);
+                    $this->ins_anketa_id = $response['contract_id'] ?? $response['policyId'] ?? $response['id'] ?? $response['anketa_id'] ?? null;
+                    $this->amount_uzs = !empty($response['amount']) ? (float)$response['amount'] : $this->amount_uzs;
+                    $this->uuid_ins = isset($response['uuid']) ? $response['uuid'] : null;
+                    $this->download_url = isset($response['url']) ? $response['url'] : null;
+                    
                     if (!$this->save(false)) {
-                        _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
+                        _send_error('Policy Accident model save error (Second Company)', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                         if (LOG_DEBUG_SITE) {
                             $session = Yii::$app->session;
                             if (!$session->isActive) $session->open();
@@ -1238,6 +1580,38 @@ class PolicyAccident extends ActiveRecord
                         }
                     }
 
+                    if (!empty($this->policyOrder)) {
+                        $this->policyOrder->total_amount = $this->amount_uzs;
+                        $this->policyOrder->save(false);
+                    }
+
+                    return true;
+                } else {
+                    $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+                    $titleLog = Yii::t('policy', 'Second Company API - Anketa saqlashda xatolik');
+                    $this->_tmp_message = $title;
+                    _send_error($titleLog, json_encode($responseData, JSON_UNESCAPED_UNICODE));
+
+                    $session = Yii::$app->session;
+                    if (!$session->isActive) $session->open();
+
+                    if (!empty($responseData['error_text']) && !empty($responseData['error_code'])) {
+                        $session->addFlash('error', $responseData['error_text']);
+                    } elseif (!empty($responseData['message'])) {
+                        $session->addFlash('error', $responseData['message']);
+                    } else {
+                        $session->addFlash('error', $title);
+                    }
+                    
+                    $this->ins_log = json_encode($responseData);
+                    if (!$this->save(false)) {
+                        _send_error('Policy Accident model save error (Second Company)', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
+                        if (LOG_DEBUG_SITE) {
+                            $session = Yii::$app->session;
+                            if (!$session->isActive) $session->open();
+                            $session->addFlash('error', _generate_error($this->errors));
+                        }
+                    }
                 }
             }
         }
@@ -1524,33 +1898,166 @@ class PolicyAccident extends ActiveRecord
     }
 
     /**
+     * @param int $company_id
      * @return array|mixed
      * @throws BadRequestHttpException
      */
-    public static function _getAccidentTariffs()
+    public static function _getAccidentTariffs($company_id = Company::COMPANY_KS)
     {
-        if (self::$_tariffs !== null) {
-            return self::$_tariffs;
+        if ($company_id == Company::COMPANY_MY) {
+            return self::_getAccidentTariffsMy();
+        }
+
+        return self::_getAccidentTariffsKs();
+    }
+
+    /**
+     * @return array|mixed
+     * @throws BadRequestHttpException
+     */
+    public static function _getAccidentTariffsKs()
+    {
+        $company_id = Company::COMPANY_KS;
+        if (self::$_tariffs === null) {
+            self::$_tariffs = [];
+        }
+
+        if (isset(self::$_tariffs[$company_id]) && self::$_tariffs[$company_id] !== null) {
+            return self::$_tariffs[$company_id];
         }
 
         $handBookService = new HandBookIns();
         $handBookService->setBaseUrl(EBASE_URL_INS_V2);
-        $company = Company::findOne(Company::COMPANY_KS);
+        $company = Company::findOne($company_id);
         if (!empty($company) && !empty($company->login)) {
             $handBookService->setLogin($company->login);
             $handBookService->setPassword($company->password);
         }
-
         $handBookService->setMethod('v1/accident');
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
         $data = $handBookService->sendRequestIns();
 
-        if (!empty($data) && isset($data['programs']) && is_array($data['programs'])) {
-            self::$_tariffs = $data['programs'];
-            return self::$_tariffs;
+        $programs = [];
+        if (!empty($data)) {
+            if (isset($data['programs']) && is_array($data['programs'])) {
+                $programs = $data['programs'];
+            } elseif (isset($data['data']) && is_array($data['data'])) {
+                $programs = $data['data'];
+            } elseif (is_array($data) && isset($data[0]['insurance_otv'])) {
+                $programs = $data;
+            }
         }
 
-        return [];
+
+
+        // Sync to DB if we have new programs
+        if (!empty($programs)) {
+            // Force schema refresh to recognize the new 'premium' column
+            try {
+                \Yii::$app->db->getSchema()->refresh();
+                \Yii::$app->db->getSchema()->refreshTableSchema('policy_accident_tariff');
+            } catch (\Exception $e) {}
+
+            $currentApiIds = [];
+            $weight = 0;
+            foreach ($programs as $item) {
+                $api_id = (int)($item['id'] ?? 0);
+                if ($api_id <= 0) continue;
+                $currentApiIds[] = $api_id;
+
+                $model = PolicyAccidentTariff::findOne(['ins_id' => $api_id]);
+                if (!$model) {
+                    $model = new PolicyAccidentTariff();
+                    $model->ins_id = $api_id;
+                }
+                $model->name = 'accident';
+                $model->value = (float)($item['insurance_otv'] ?? 0);
+                $model->premium = (float)($item['insurance_premium'] ?? 0);
+                $model->status = 1;
+                $model->weight = ++$weight;
+                $model->save();
+            }
+            // Deactivate others
+            if (!empty($currentApiIds)) {
+                PolicyAccidentTariff::updateAll(['status' => 0], ['not in', 'ins_id', $currentApiIds]);
+            }
+        }
+
+        // Always return from DB to be the source of truth, specifically for name 'accident'
+        $dbTariffs = PolicyAccidentTariff::find()
+            ->where(['status' => 1, 'name' => 'accident'])
+            ->orderBy(['weight' => SORT_ASC])
+            ->asArray()
+            ->all();
+        $finalPrograms = [];
+        foreach ($dbTariffs as $p) {
+            $finalPrograms[] = [
+                'id' => $p['ins_id'], // Using API ID as the identifier for calculation
+                'insurance_premium' => (int)$p['premium'],
+                'insurance_otv' => (int)$p['value'],
+                'name' => number_format((int)$p['value'], 0, '.', ' ') . ' UZS',
+            ];
+        }
+
+        self::$_tariffs[$company_id] = $finalPrograms;
+        return $finalPrograms;
+    }
+
+    /**
+     * @return array|mixed
+     * @throws BadRequestHttpException
+     */
+    public static function _getAccidentTariffsMy()
+    {
+        $company_id = Company::COMPANY_MY;
+        if (self::$_tariffs === null) {
+            self::$_tariffs = [];
+        }
+
+        if (isset(self::$_tariffs[$company_id]) && self::$_tariffs[$company_id] !== null) {
+            return self::$_tariffs[$company_id];
+        }
+
+        $handBookService = new HandBookIns();
+        $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
+        $handBookService->setLogin(Yii::$app->params["myinsurance_api_username"]);
+        $handBookService->setPassword(Yii::$app->params["myinsurance_api_password"]);
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
+        $handBookService->setMethod(HandBookIns::METHOD_ACCIDENT_GET_PRODUCTS);
+
+        $data = $handBookService->sendRequestIns();
+
+        $programs = [];
+        $items = $data['items'] ?? $data; // Handle both direct array and 'items' wrapper
+        
+        if (!empty($items) && is_array($items)) {
+            foreach ($items as $item) {
+                $productCode = $item['product_code'] ?? ($item['productCode'] ?? '');
+                
+                // Only take tariffs for 'baxtsiz_accident'
+                if ($productCode !== self::PRODUCT_ACCIDENT) {
+                    continue;
+                }
+
+                $otv_max = $item['liability_max'] ?? ($item['insurance_otv'] ?? ($item['sumInsured'] ?? 0));
+                $otv_min = $item['liability_min'] ?? 0;
+                
+                if ($otv_max > 0) {
+                    $programs[] = [
+                        'id' => $item['product_id'] ?? ($item['id'] ?? ($item['product_code'] ?? 0)),
+                        'name' => $item['product_name_uzb'] ?? ($item['name'] ?? ($item['productName'] ?? '')),
+                        'insurance_premium' => $item['insurance_premium'] ?? ($item['premiumAmount'] ?? 0),
+                        'insurance_otv' => $otv_max,
+                        'liability_min' => $otv_min,
+                        'liability_max' => $otv_max,
+                        'product_code' => $productCode,
+                    ];
+                }
+            }
+        }
+
+        self::$_tariffs[$company_id] = $programs;
+        return self::$_tariffs[$company_id];
     }
 
 }
