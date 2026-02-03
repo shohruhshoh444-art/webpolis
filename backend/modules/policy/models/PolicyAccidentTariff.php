@@ -14,6 +14,7 @@ use yii\behaviors\TimestampBehavior;
  * @property float|null $value
  * @property int|null $weight
  * @property int|null $status
+ * @property float|null $premium
  * @property int|null $created_at
  * @property int|null $updated_at
  *
@@ -49,7 +50,7 @@ class PolicyAccidentTariff extends \yii\db\ActiveRecord
         return [
             [['ins_id', 'weight', 'status', 'created_at', 'updated_at'], 'default', 'value' => null],
             [['ins_id', 'weight', 'status', 'created_at', 'updated_at'], 'integer'],
-            [['value'], 'number'],
+            [['value', 'premium'], 'number'],
             [['name'], 'string', 'max' => 255],
         ];
     }
@@ -66,6 +67,7 @@ class PolicyAccidentTariff extends \yii\db\ActiveRecord
             'value' => Yii::t('policy', 'Value'),
             'weight' => Yii::t('policy', 'Weight'),
             'status' => Yii::t('policy', 'Status'),
+            'premium' => Yii::t('policy', 'Premium'),
             'created_at' => Yii::t('policy', 'Created At'),
             'updated_at' => Yii::t('policy', 'Updated At'),
         ];

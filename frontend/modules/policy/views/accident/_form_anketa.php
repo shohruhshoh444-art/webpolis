@@ -14,21 +14,21 @@ use yii\widgets\Pjax;
 /* @var $model backend\modules\policy\models\PolicyAccident */
 /* @var $form yii\widgets\ActiveForm */
 
-$model->_ins_amount = ((PolicyAccident::START_SUM_INSURANCE) * (PolicyAccident::INSURANCE_SUM_TIMES));
+// $model->_ins_amount = ((PolicyAccident::START_SUM_INSURANCE) * (PolicyAccident::INSURANCE_SUM_TIMES));
 
 
 if (!empty($tariffs)) {
     $minSumInsurance = min(array_column($tariffs, 'insurance_premium'));
     $maxSumInsurance = max(array_column($tariffs, 'insurance_premium'));
-    // If current amount is not set, use startSumInsurance or the min from tariffs
-    if (empty($model->amount_uzs)) {
-        $model->amount_uzs = $minSumInsurance;
+    // If current coverage is not set, use start coverage or the min from tariffs
+    if (empty($model->amount_otv_uzs)) {
+        $model->amount_otv_uzs = min(array_column($tariffs, 'insurance_otv'));
     }
     
-    // Find initial index for the slider
+    // Find initial index for the slider based on coverage sum (insurance_otv)
     $initialIndex = 0;
     foreach ($tariffs as $index => $t) {
-        if ($t['insurance_premium'] == $model->amount_uzs) {
+        if ($t['insurance_otv'] == $model->amount_otv_uzs) {
             $initialIndex = $index;
             break;
         }
@@ -37,9 +37,9 @@ if (!empty($tariffs)) {
     $sliderMax = count($tariffs) - 1;
     $sliderValue = $initialIndex;
 } else {
-    $sliderMin = $minSumInsurance;
-    $sliderMax = $maxSumInsurance;
-    $sliderValue = $model->amount_uzs ?: 0;
+    $sliderMin = PolicyAccident::MIN_SUM_INSURANCE;
+    $sliderMax = PolicyAccident::MAX_SUM_INSURANCE;
+    $sliderValue = $model->amount_uzs ?: PolicyAccident::START_SUM_INSURANCE;
 }
 
 ?>
@@ -392,44 +392,8 @@ if (!empty($tariffs)) {
                                 </div>
 
                                 <div class="col-12 mt-3">
-                                    <div class="price-range-block row custom-row--sm">
-                                        <?php $price_cur = $model->amount_uzs ?: 0 ?>
-                                        <div class="col-12 ">
-                                            <div class="field  modal__field mt-0 mb-0">
-                                                <?php $label = $model->getAttributeLabel('amount_uzs'); ?>
-                                                <div class="form-group ">
-                                                    <?php $label = $model->getAttributeLabel('amount_uzs'); ?>
-                                                    <label class="control-label small label-color my-1 ms-2"><?= $label ?></label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-12 ">
-                                            <div class="row">
-                                                <div class="field col-md-6 col-12">
-                                                    <div class="form-group">
-                                                        <div class="d-flex justify-content-between">
-                                                            <p id="min-range" align="left" class="control-label mb-0">
-                                                                <?= number_format($minSumInsurance, 0, '.', ' ') ?>
-                                                            </p>
-                                                            <p id="max-range" align="right" class="control-label mb-0">
-                                                                <?= number_format($maxSumInsurance, 0, '.', ' ') ?>
-                                                            </p>
-                                                        </div>
-                                                        <input type="range" min="<?= $sliderMin ?>"
-                                                               max="<?= $sliderMax ?>" step="1" id="price-range"
-                                                               class="get-calc-ajax" value="<?= $sliderValue ?>">
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-6 col-12 mt-2">
-                                                    <?php $label = $model->getAttributeLabel('amount_uzs'); ?>
-                                                    <div class="form-group ">
-                                                        <input type="text" id="range-input-price"
-                                                               class="form-control field__input get-calc-ajax"
-                                                               value="<?= number_format($price_cur, 0, '.', ' ') ?>">
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
+
+
 
                                         <?php $label = $model->getAttributeLabel('amount_uzs'); ?>
                                         <?= Html::activeHiddenInput($model, 'amount_uzs', ['min' => 1, 'max' => 100, 'class' => 'form-control field__input get-calc-ajax', 'readonly' => true]) ?>
@@ -471,13 +435,12 @@ if (!empty($tariffs)) {
                     </div>
                 </div>
             </div>
-        </div>
         <div class="col-lg-4 col-12">
             <div class="calculator-card position-sticky d-flex flex-wrap justify-content-between bg-white rounded-4 px-3 py-3 flex-column mt-3 mt-lg-0">
 
-<!--                <div class="overlay-right" style="display: none;">-->
-<!--                    <div class="spinner"></div>-->
-<!--                </div>-->
+                <!--                <div class="overlay-right" style="display: none;">-->
+                <!--                    <div class="spinner"></div>-->
+                <!--                </div>-->
                 <div class="main-title-sm text-uppercase mb-2 fs-5 fw-bold"><?= Yii::t('policy', 'Ҳисоблаш натижалари'); ?></div>
 
                 <div class="contact-us-page__info">
@@ -506,7 +469,7 @@ if (!empty($tariffs)) {
                         </div>
                         <div class="calculator-card__value fs-8 fw-bold text-danger">
                             <span id="policy_gift_price">
-                                <?php echo number_format($model->_ins_amount, 2, '.', ' ') ?></span>
+                                <?php echo number_format($model->amount_otv_uzs, 2, '.', ' ') ?></span>
                             <span class="currency">
                                 <?php echo Yii::t('policy', 'сўм'); ?>
                             </span>
@@ -517,6 +480,8 @@ if (!empty($tariffs)) {
                 </div>
             </div>
         </div>
+
+    </div>
         <div class="col-12">
 
             <?php $submit_enbled = true; ?>
@@ -560,7 +525,9 @@ if (!empty($tariffs)) {
             <?php endif; ?>
 
             <?php
-            echo Html::activeHiddenInput($model, "app_pinfl");
+            echo Html::activeHiddenInput($model, "company_id");
+            echo Html::activeHiddenInput($model, "amount_uzs");
+            echo Html::activeHiddenInput($model, "amount_otv_uzs");
             ?>
 
             <input type="hidden" id="url_post_price_calc" value="<?= Url::to(['accident/calculate-price']) ?>">
@@ -576,114 +543,7 @@ if (!empty($tariffs)) {
 <?php
 $labelDriver = '';
 $tariffsJson = json_encode($tariffs);
-$jsPjax = <<<JS
 
-    var ceil_val = 5000; 
-    var tariffs = $tariffsJson;
-        
-    $(function() {
-          
-        var slider = document.getElementById("price-range");
-        var output = document.getElementById("policyaccident-amount_uzs");
-        var output_top = document.getElementById("policy_price");
-        var output_range_input = document.getElementById("range-input-price");
-        
-        let index = parseInt(slider.value);
-        if (tariffs && tariffs.length > 0 && tariffs[index]) {
-            let price = tariffs[index].insurance_premium;
-            output.value = price;
-            output_range_input.value = price.toLocaleString('fr');
-            $('#policy_price').text(price.toLocaleString('fr'));
-            updateLiability(price);
-        } else {
-            slider.value = ceil_custom(slider.value,ceil_val);
-            output.value = slider.value;
-            let price = parseInt(slider.value);
-            output_range_input.value = price.toLocaleString('fr');
-            $('#policy_price').text(price.toLocaleString('fr'));
-            updateLiability(price);
-        }
-        
-        function updateLiability(premium) {
-            if (tariffs && tariffs.length > 0) {
-                let tariff = tariffs.find(t => t.insurance_premium == premium);
-                if (tariff) {
-                    $('#policy_gift_price').text(parseInt(tariff.insurance_otv).toLocaleString('fr'));
-                    $('#policyaccident-tariff_id').val(tariff.id);
-                }
-            }
-        }
-        
-        slider.oninput = function() {
-            if (tariffs && tariffs.length > 0) {
-                let index = parseInt(this.value);
-                let tariff = tariffs[index];
-                if (tariff) {
-                    let price = tariff.insurance_premium;
-                    output.value = price;
-                    output_range_input.value = price.toLocaleString('fr');
-                    $('#policy_price').text(price.toLocaleString('fr'));
-                    updateLiability(price);
-                }
-            } else {
-                this.value = ceil_custom(this.value,ceil_val);
-                output.value = this.value;
-                let price = parseInt(this.value);
-                output_range_input.value = price.toLocaleString('fr');
-                $('#policy_price').text(price.toLocaleString('fr'));
-                updateLiability(price);
-            }
-        }
-      
-        $(document).on('change', '#range-input-price', function (){
-            let e = $(this).val();
-            e = e.replaceAll(" ","").replaceAll(" ","");
-            let price = parseInt(e);
-
-            if (tariffs && tariffs.length > 0) {
-                // Find the closest tariff
-                let closestIndex = 0;
-                let minDiff = Infinity;
-                tariffs.forEach((t, i) => {
-                    let diff = Math.abs(t.insurance_premium - price);
-                    if (diff < minDiff) {
-                        minDiff = diff;
-                        closestIndex = i;
-                    }
-                });
-
-                let finalTariff = tariffs[closestIndex];
-                let finalPrice = finalTariff.insurance_premium;
-
-                slider.value = closestIndex;
-                output.value = finalPrice;
-                output_range_input.value = finalPrice.toLocaleString('fr');
-                $('#policy_price').text(finalPrice.toLocaleString('fr'));
-                updateLiability(finalPrice);
-            } else {
-                price = ceil_custom(price,ceil_val);
-                var a = $('#price-range');
-                let min = parseInt(a.attr('min'));
-                let max = parseInt(a.attr('max'));
-                
-                if (price<min) {
-                    price = min;
-                }
-                if (price>max) {
-                    price = max;
-                }
-                slider.value = price;
-                output.value = price;
-                output_range_input.value = price.toLocaleString('fr');
-                $('#policy_price').text(price.toLocaleString('fr'));
-                updateLiability(price);
-            }
-        })
-            
-    })
-JS;
-
-$this->registerJs($jsPjax);
 ?>
 <?php //Pjax::end(); ?>
 
