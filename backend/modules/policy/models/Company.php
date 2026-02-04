@@ -33,6 +33,7 @@ use yii\helpers\ArrayHelper;
  * @property string|null $created_at
  * @property string|null $updated_at
  * @property string|null $osgo_config
+ * @property int|null $status_acc
  *
  * @property string|null $ruleUrlOsgo
  *
@@ -49,6 +50,9 @@ class Company extends \yii\db\ActiveRecord
     const STATUS_ACTIVE = 1;
     const STATUS_INACTIVE = 0;
     const STATUS_DELETED = -1;
+
+    const STATUS_ACC_ACTIVE = 1;
+    const STATUS_ACC_INACTIVE = 0;
 
     const COMPANY_DEFAULT = 1;
     const COMPANY_KS = 1;
@@ -100,8 +104,8 @@ class Company extends \yii\db\ActiveRecord
     {
         return [
             [['rate'], 'number'],
-            [['weight', 'status'], 'default', 'value' => null],
-            [['weight', 'status'], 'integer'],
+            [['weight', 'status', 'status_acc'], 'default', 'value' => null],
+            [['weight', 'status', 'status_acc'], 'integer'],
             [['created_at', 'updated_at', 'osgo_limit', 'osgo_config'], 'safe'],
             [['name', 'logo', 'base_url_api', 'base_url', 'login', 'password', 'token', 'login_from', 'password_from', 'token_from'], 'string', 'max' => 255],
         ];
@@ -126,6 +130,7 @@ class Company extends \yii\db\ActiveRecord
             'status' => Yii::t('policy', 'Status'),
             'created_at' => Yii::t('policy', 'Created At'),
             'updated_at' => Yii::t('policy', 'Updated At'),
+            'status_acc' => Yii::t('policy', 'Status Accident'),
         ];
     }
 
@@ -232,6 +237,30 @@ class Company extends \yii\db\ActiveRecord
     public function getCompanyPaymentPaynet()
     {
         return $this->hasOne(CompanyPayment::className(), ['company_id' => 'id'])->andOnCondition(['status' => CompanyPayment::STATUS_ACTIVE, 'type' => CompanyPayment::PAYMENT_TYPE_PAYNET]);
+    }
+
+    /**
+     * @return array|\yii\db\ActiveRecord[]
+     */
+    public static function getCompanyListAccident()
+    {
+        $query = Company::find()->where(['status_acc' => self::STATUS_ACC_ACTIVE]);
+
+        if (User::checkIsAgent()) {
+            $user_id = Yii::$app->user->getId();
+
+            $restricted_companies = (new Query())
+                ->select(['company_id'])
+                ->from(UserCompany::tableName())
+                ->where(['user_id' => $user_id])
+                ->column();
+
+            if (!empty($restricted_companies)) {
+                $query->andWhere(['not in', 'id', $restricted_companies]);
+            }
+        }
+
+        return $query->orderBy(['weight' => SORT_ASC])->all();
     }
 
     public static function getCompanyList($use_territory_id = PolicyOsgo::USE_TERRITORY_REGION_OTHER, $driver_limit = PolicyOsgo::DRIVER_UNLIMITED)

@@ -17,8 +17,8 @@ $(function () {
 
         startDate.datepicker({
             autoHide: true,
-            startDate: new Date((new Date()).valueOf() + 1000 * 3600 * 24 * 1),
-            minDate: new Date((new Date()).valueOf() + 1000 * 3600 * 24 * 1),
+            startDate: new Date((new Date()).valueOf() + 1000 * 3600 * 24 * 0),
+            minDate: new Date((new Date()).valueOf() + 1000 * 3600 * 24 * 0),
             endDate: new Date(new Date().setDate(new Date().getDate() + 30)),
             maxDate: new Date(new Date().setDate(new Date().getDate() + 30)),
             format: 'dd.mm.yyyy'

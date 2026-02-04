@@ -5,6 +5,7 @@ namespace frontend\modules\policy\controllers;
 use backend\models\page\Pages;
 use backend\models\page\SourceCounter;
 use backend\modules\handbook\models\HandbookFondRegion;
+use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyAccident;
 use backend\modules\policy\models\PolicyAccidentInsurer;
 use backend\modules\policy\models\PolicyOsgo;
@@ -94,142 +95,163 @@ class SportController extends Controller
             $code = 'g-ad';
         }
         if (!empty($code)) {
-            $full_url = SourceCounter::counterSource($code);
+            SourceCounter::counterSource($code);
         }
-        return $this->redirect(['sport/form'], 301);
 
+        $model = new PolicyAccident([
+            'scenario' => PolicyAccident::SCENARIO_SITE_STEP_CALC,
+            'type' => PolicyAccident::TYPE_SPORT
+        ]);
+        $model->_loadDefaultValues();
+
+        // Fetch companies that support accident insurance (shared with sport)
+        $companies = Company::getCompanyListAccident();
+
+        // Fetch tariffs for all companies to get a unified list of coverage sums for sport
+        $allTariffs = [];
+        foreach ($companies as $company) {
+            if ($company->id == Company::COMPANY_KS) continue;
+            $companyTariffs = PolicyAccident::_getAccidentTariffsSport($company->id);
+            if (!empty($companyTariffs)) {
+                foreach ($companyTariffs as $tariff) {
+                    if (!empty($tariff['insurance_otv'])) {
+                        $allTariffs[$tariff['insurance_otv']] = $tariff;
+                    }
+                }
+            }
+        }
+
+        ksort($allTariffs);
+
+        $result = null;
+        $session = Yii::$app->session;
+        if (!$session->isActive) $session->open();
+
+        // Clear old session data
+        unset($session['model_sport_calc']);
+
+        if ($model->load(Yii::$app->request->post()) && Yii::$app->request->isAjax) {
+            if ($model->validate()) {
+                $result = [];
+                foreach ($companies as $company) {
+                    if ($company->id == Company::COMPANY_KS) continue;
+                    $calcModel = clone $model;
+                    $calcModel->company_id = $company->id;
+                    $calc = $calcModel->calculatePremPrice();
+                    $result[$company->id] = $calc;
+                }
+
+                if (!empty($result)) {
+                    $attrs = $model->attributes;
+                    $attrs['_persons_count'] = $model->_persons_count;
+                    $attrs['sport_type'] = $model->sport_type;
+                    $attrs['sport_list'] = $model->sport_list;
+                    
+                    $session['model_sport_calc'] = json_encode($attrs);
+                    $session['model_sport_result'] = $result;
+                }
+            }
+
+            return $this->renderAjax('calculate', [
+                'model' => $model,
+                'companies' => $companies,
+                'result' => $result,
+                'tariffs' => array_values($allTariffs),
+            ]);
+        }
+
+        return $this->render('calculate', [
+            'model' => $model,
+            'companies' => $companies,
+            'result' => $result,
+            'tariffs' => array_values($allTariffs),
+        ]);
     }
 
-    public function actionForm($h=null, $code=null)
+    public function actionForm($h = null, $cid = null)
     {
         $session = Yii::$app->session;
         if (!$session->isActive) $session->open();
 
-        if (empty($code) && !empty(Yii::$app->request->get('gclid'))) {
-            $code = 'g-ad';
-        }
-        if (!empty($code)) {
-            $full_url = SourceCounter::counterSource($code);
-        }
-
         $model = null;
         $modelInsurer = new PolicyAccidentInsurer();
-
         $modelPage = $this->findPage('sport_anketa');
 
         if (!empty($h)) {
             $id_model = _model_decrypt($h);
-            $modelClassName = 'backend\modules\policy\models\\'.$id_model['formName'];
-            /* @var $modelClassName PolicyAccident */
+            $modelClassName = 'backend\modules\policy\models\\' . $id_model['formName'];
             $model = $modelClassName::findOne($id_model['id']);
-            /* @var $model PolicyAccident */
             if (!empty($model) && empty($model->ins_anketa_id)) {
                 $model->scenario = PolicyAccident::SCENARIO_SITE_STEP_FORM;
                 $model->type = PolicyAccident::TYPE_SPORT;
                 $model->start_date = date('d.m.Y', strtotime($model->start_date));
                 $model->end_date = date('d.m.Y', strtotime($model->end_date));
-                $model->doc_type = explode(":", $model->doc_type);
-
             }
         }
 
         if (empty($model)) {
             $model = new PolicyAccident(['scenario' => PolicyAccident::SCENARIO_SITE_STEP_FORM, 'type' => PolicyAccident::TYPE_SPORT]);
+            
             if ($session->has('model_sport_calc')) {
                 $session_model = $session->get('model_sport_calc');
                 if (!empty($session_model)) {
-                    $attrs = json_decode($session_model);
-                    $model->attributes = (array)$attrs;
+                    $attrs = json_decode($session_model, true);
+                    $model->attributes = $attrs;
+                    $model->_persons_count = $attrs['_persons_count'] ?? 1;
 
-                    $cur_date = date('d.m.Y');
-                    if (strtotime($model->start_date) < strtotime($cur_date)) {
-                        $session->remove('model_sport_calc');
-//                        return $this->redirect(['sport/calculate'], 301);
+                    if ($cid && is_numeric($cid)) {
+                        $model->company_id = (int)$cid;
                     }
-                    $model->_ins_amount = PolicyAccident::START_SUM_INSURANCE;
-                    $model->setAppPhone();
 
+                    // Re-calculate to ensure valid price/tariff
+                    $model->calculatePremPrice();
                 }
             } else {
                 $model->_loadDefaultValues();
             }
         }
 
-        if (!empty(Yii::$app->session->get('b_u_id'))) {
-            $bot_user_id = Yii::$app->session->get('b_u_id');
+        if (!empty($session->get('b_u_id'))) {
+            $bot_user_id = $session->get('b_u_id');
             $botModel = BotUser::findOne($bot_user_id);
             if (!empty($botModel->ins_agent_id)) {
                 $model->ins_agent_id = $botModel->ins_agent_id;
             }
-            $model->bot_user_id = Yii::$app->session->get('b_u_id');
+            $model->bot_user_id = $session->get('b_u_id');
         }
 
-        if (!empty(Yii::$app->session->get('source_id'))) {
-            $model->source = Yii::$app->session->get('source_id');
+        if (!empty($session->get('source_id'))) {
+            $model->source = $session->get('source_id');
         }
 
-        $model->calculatePremPrice();
-
-        if ($model->load(Yii::$app->request->post()) && $model->validate() && ($modelInsurer->load(Yii::$app->request->post()) && $modelInsurer->validate())) {
-
-            if (!empty(Yii::$app->request->post()['range_price'])) {
-                $model->tariff_id = Yii::$app->request->post()['range_price'];
-            }
-
-            $model->calculatePremPrice();
-
-            if ($session->has('model_sport_info') && !empty($session['model_sport_info'])) {
-                $model->attributes = $session['model_sport_info'];
-            }
-            // validate all models
-            $valid = $model->validate();
-
-            $error_message = Yii::t('policy','Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
-            if ($valid) {
-                $model->setRegion();
-                $transaction = \Yii::$app->db->beginTransaction();
-                try {
-                    $model->setEndDate();
-                    $model->app_birthday = !empty($model->app_birthday) ? date('Y-m-d', strtotime($model->app_birthday)) : null;
-                    $model->start_date = date('Y-m-d', strtotime($model->start_date));
-                    $model->app_phone = clear_phone_full($model->app_phone);
-                    $model->app_first_name = mb_strtoupper($model->app_first_name);
-                    $model->app_last_name = mb_strtoupper($model->app_last_name);
-                    $model->app_middle_name = mb_strtoupper($model->app_middle_name);
-                    $model->app_pass_sery = mb_strtoupper($model->app_pass_sery);
-                    $model->app_birthday = date('Y-m-d', strtotime($model->app_birthday));
-                    $model->doc_type = implode(":", $model->doc_type);
-
-                    if ($flag = $model->save(false)) {
-                        $modelInsurer->policy_accident_id = $model->id;
-                        if ($modelInsurer->save()) {
-                            $transaction->commit();
-                            unset($session['model_sport_calc'],$session['model_sport_calc_drivers'],$session['model_travel_ins_amount']);
-                            return $this->redirect(['sport/approve', 'h' => _model_encrypt($model)], 301);
-                        } else {
-                            $session->addFlash('error', $model->errors);
-//                            dd($model->errors);
-                        }
-                    } else {
-                        $session->addFlash('error', $model->errors);
-//                        dd($model->errors);
-//                        return $this->redirect(['/payment/payment/index', 'h' => _model_encrypt($model)], 301);
-                    }
-                } catch (Exception $e) {
-                    $title = 'Osgo model exception';
-                    _send_error($title,$e->getMessage());
-                    $session->addFlash('error', $error_message);
-                    $transaction->rollBack();
+        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+            
+            $transaction = \Yii::$app->db->beginTransaction();
+            try {
+                $model->setEndDate();
+                $model->app_birthday = !empty($model->app_birthday) ? date('Y-m-d', strtotime($model->app_birthday)) : null;
+                if (!$model->insured_is_applicant && !empty($model->insured_birthday)) {
+                    $model->insured_birthday = date('Y-m-d', strtotime($model->insured_birthday));
                 }
-            } else {
-                $session->addFlash('error', _generate_error($model->errors));
-//                _send_error('OSGO FORM SAVE VALIDATION TRY',json_encode($model->errors));
+                $model->start_date = date('Y-m-d', strtotime($model->start_date));
+                $model->app_phone = clear_phone_full($model->app_phone);
+                $model->app_first_name = mb_strtoupper($model->app_first_name);
+                $model->app_last_name = mb_strtoupper($model->app_last_name);
+                $model->app_middle_name = mb_strtoupper($model->app_middle_name);
+                $model->app_pass_sery = mb_strtoupper($model->app_pass_sery);
+                $model->doc_type = is_array($model->doc_type) ? implode(":", $model->doc_type) : $model->doc_type;
 
+                if ($model->save(false)) {
+                    $transaction->commit();
+                    unset($session['model_sport_calc'], $session['model_sport_result']);
+                    return $this->redirect(['sport/approve', 'h' => _model_encrypt($model)], 301);
+                }
+                $transaction->rollBack();
+            } catch (Exception $e) {
+                _send_error('Sport model exception', $e->getMessage());
+                $session->addFlash('error', Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг'));
+                $transaction->rollBack();
             }
-        } elseif ($model->load(Yii::$app->request->post())) {
-            $session->addFlash('error', _generate_error($model->errors));
-//            _send_error('OSGO FORM SAVE VALIDATION',json_encode($model->errors));
-
         }
 
         if (!empty($model->app_birthday)) {
@@ -238,10 +260,7 @@ class SportController extends Controller
         if (!empty($model->start_date)) {
             $model->start_date = date('d.m.Y', strtotime($model->start_date));
         }
-        if (empty($model->sport_type)) {
-            $model->sport_type = (PolicySportProgram::find()->orderBy(['weight' => SORT_ASC])->one() != null) ? PolicySportProgram::find()->orderBy(['weight' => SORT_ASC])->one()->id : null;
-            $model->calculatePremPrice();
-        }
+        
         return $this->render('fill_from', [
             'model' => $model,
             'modelInsurer' => $modelInsurer,
@@ -373,6 +392,27 @@ class SportController extends Controller
             $out = Provider::_getDriverSummaryDataKSV2($items);
         }
         return $out;
+
+    }
+
+    /**
+     * @return array|string[]
+     */
+    public function actionGetHandbookDistrict()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+        $out = [];
+
+        if ($post = Yii::$app->request->post()) {
+            if (($_id = (int)$post['depdrop_all_params']['policyaccident-region_id']) > 0) {
+                if (!empty($out = HandbookFondRegion::_getItemsListByInsParam($_id, false))) {
+                    return ['output'=>$out, 'selected'=>''];
+                }
+            }
+        }
+
+        return ['output'=>'', 'selected'=>''];
 
     }
 

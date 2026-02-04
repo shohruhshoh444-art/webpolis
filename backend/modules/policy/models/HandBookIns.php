@@ -122,7 +122,7 @@ class HandBookIns extends Model
     const METHOD_OSGO_MY_POST_CREATE_ANKETA = 'online/ins/osago/create';
     const METHOD_OSGO_MY_POST_CREATE_ANKETA_2 = 'online/ins/osago/duccreate2';
     const METHOD_OSGO_KAFOLAT_POST_CREATE_ANKETA = 'online/ins/osago2026/duccreate2';
-    const METHOD_OSGO_ALSKOM_POST_CREATE_ANKETA = 'v1/osago/contract';
+    const METHOD_OSGO_ALSKOM_POST_CREATE_ANKETA = 'v2/rd/osago/save-policy';
     const METHOD_OSGO_SEMURG_POST_CREATE_ANKETA = 'ords/ins/osago/create';
     const METHOD_OSGO_GROSS_POST_CREATE_ANKETA = 'v1/osago/save-policy';
     const METHOD_OSGO_GROSS_POST_CHECK_ANKETA_STATUS = 'osago-gross/get-policy-status';
@@ -142,6 +142,9 @@ class HandBookIns extends Model
     // ACCIDENT
     const METHOD_ACCIDENT_POST_CREATE_ANKETA = 'product/accident/create';
     const METHOD_ACCIDENT_POST_CREATE_ANKETA_KS = 'v1/accident/create';
+    const METHOD_ACCIDENT_POST_SALE = 'website/accident/sale'; // For second company
+    const METHOD_ACCIDENT_GET_PRODUCTS = 'website/accident/products'; // For second company (MY)
+    const METHOD_ACCIDENT_POST_CALC = 'website/accident/calc'; // For second company (MY)
 
     const METHOD_ACCIDENT_POST_CREATE_POLICY = '/product/accident/polis';
     const METHOD_CHECK_DISCOUNT_NEO = 'osago-neo/check-discount';

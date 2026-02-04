@@ -3,6 +3,8 @@
 namespace backend\modules\policy\controllers;
 
 use backend\modules\policy\models\Company;
+use backend\modules\policy\models\CompanyPayment;
+use backend\modules\policy\models\HandBookIns;
 use backend\modules\user\models\UserProduct;
 use common\components\Utils;
 use common\models\User;

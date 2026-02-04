@@ -1,228 +1,221 @@
 <?php
 
-use backend\modules\policy\models\PolicyOsgo;
+use backend\modules\policy\models\PolicyAccident;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\widgets\ActiveForm;
-use yii\widgets\Pjax;
 
 /* @var $this yii\web\View */
-/* @var $model backend\modules\policy\models\PolicyOsgo */
-/* @var $form yii\widgets\ActiveForm */
-
-$insurance_sum_coverage_health = PolicyOsgo::INSURANCE_SUM_COVERAGE_HEALTH;
-$insurance_sum_coverage_property = PolicyOsgo::INSURANCE_SUM_COVERAGE_PROPERTY;
-
-$model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
+/* @var $model PolicyAccident */
+/* @var $companies backend\modules\policy\models\Company[] */
+/* @var $result array */
+/* @var $tariffs array */
 ?>
 
+<?php $form = ActiveForm::begin([
+    'id' => 'accident-calc-form',
+    'options' => [
+        'data-pjax' => true,
+        'class' => 'row g-4',
+    ]
+]); ?>
 
-    <?php $form = ActiveForm::begin([
-            'id' => 'policy-osgo-form',
-            'options' => [
-                    'data-pjax' => false
-                ]
-    ]); ?>
-
-    <div class="flex-row">
-        <div class="contact-us-page__left">
-
-            <div class="branch__title"><?= Yii::t('policy', 'Нархни ҳисоблаш'); ?></div>
-
-            <div class="contact-us-page__info mr-2">
-
-                <div class="field modal__field">
-                    <?php $label = $model->getAttributeLabel('vehicle_type_id');?>
-                    <?= $form->field($model, 'vehicle_type_id')->radioList($model->getVehicleTypesList(), [
-                        'class' => 'field__input form-control  get-calc-ajax',
-                        'item' => function ($index, $label, $name, $checked, $value) {
-                            $checked = $checked ? 'checked' : '';
-                            return "<label class='checkbox ms-1'><input type='radio' style='accent-color: #dc3545;' {$checked} name='{$name}' value='{$value}'><span class='ms-1'>{$label}</span></label>";
-                        }
-                    ]) ?>
-                </div>
-
-                <div class="field modal__field">
-                    <?php $label = $model->getAttributeLabel('region_id');?>
-                    <?= $form->field($model, 'region_id')->radioList($model->_getUseTerritoryList(), [
-                        'class' => 'field__input form-control  get-calc-ajax',
-                        'item' => function ($index, $label, $name, $checked, $value) {
-                            $checked = $checked ? 'checked' : '';
-                            return "<label class='checkbox ms-1'><input type='radio' style='accent-color: #dc3545;' {$checked} name='{$name}' value='{$value}'><span class='ms-1'>{$label}</span></label>";
-                        }
-                    ]) ?>
-                </div>
-
-                <?php if (count($model->_getPeriodList())>1):?>
-                    <div class="field modal__field">
-                        <?php $label = $model->getAttributeLabel('period_id');?>
-                        <?= $form->field($model, 'period_id')->radioList($model->_getPeriodList(), [
-                            'class' => 'field__input form-control  get-calc-ajax',
-                            'item' => function ($index, $label, $name, $checked, $value) {
-                                $checked = $checked ? 'checked' : '';
-                                return "<label class='checkbox ms-1'><input type='radio' style='accent-color: #dc3545;' {$checked} name='{$name}' value='{$value}'><span class='ms-1'>{$label}</span></label>";
-                            }
-                        ]) ?>
-                    </div>
-                <?php endif;?>
-
-                <div class="field modal__field">
-                    <?php $label = $model->getAttributeLabel('driver_limit_id');?>
-                    <?= $form->field($model, 'driver_limit_id')->radioList($model->_getDriverLimitList(), [
-                        'class' => 'field__input form-control  get-calc-ajax',
-                        'item' => function ($index, $label, $name, $checked, $value) {
-                            $checked = $checked ? 'checked' : '';
-                            return "<label class='checkbox ms-1'><input type='radio' style='accent-color: #dc3545;' {$checked} name='{$name}' value='{$value}'><span class='ms-1'>{$label}</span></label>";
-                        }
-                    ]) ?>
-                </div>
-
-                <div class="row">
-                    <div class="col-sm-2">
-                        <?php $label = $model->getAttributeLabel('start_date');?>
-                        <?= $form->field($model, 'start_date',['options' => ['class' => 'form-group']])
-                            ->textInput(['type' => 'text',
-                                'maxlength' => 10,
-                                'autocomplete' => 'off',
-                                'class' => 'field__input form-control mask-date',
-                                'min' => date('Y-m-d'),
-                                'placeholder' => Yii::t('policy','{label}ни киритинг',
-                                    ['label' => $label])
-                            ])->label() ?>
-                    </div>
-                    <div class="col-sm-2">
-                        <?php $label = $model->getAttributeLabel('end_date');?>
-                        <?= $form->field($model, 'end_date',['options' => ['class' => 'form-group']])
-                            ->textInput(['type' => 'text',
-                                'maxlength' => 10,
-                                'autocomplete' => 'off',
-                                'readonly' => true,
-                                'disabled' => true,
-                                'class' => 'field__input  form-control mask-date disabled readonly',
-                                'placeholder' => Yii::t('policy','{label}ни киритинг',
-                                    ['label' => $label])
-                            ])->label() ?>
-                    </div>
-                </div>
-
+<div class="col-12">
+    <div class="bg-white rounded-4 shadow-sm p-4">
+        <div class="row g-3">
+            <!-- Number of Persons -->
+            <div class="col-md-4">
+                <?= $form->field($model, '_persons_count')->dropDownList(
+                    array_combine(range(1, 1), range(1, 1)),
+                    [
+                        'class' => 'form-control py-3 fs-6 rounded-3 border-2',
+                    ]
+                )->label(Yii::t('policy', 'Sug\'urtalanganlar soni'), [
+                    'class' => 'form-label fw-bold text-dark mb-2'
+                ]) ?>
             </div>
 
+            <!-- Coverage Sum (Sum Insured) -->
+            <div class="col-md-4">
+                <?= $form->field($model, 'amount_otv_uzs')->textInput([
+                    'type' => 'number',
+                    'class' => 'form-control py-3 fs-6 rounded-3 border-2',
+                    'placeholder' => Yii::t('policy', 'Summani kiriting (masalan: 5000000)')
+                ])->label(Yii::t('policy', 'Sug\'urta summasi (Qoplama)'), [
+                    'class' => 'form-label fw-bold text-dark mb-2'
+                ]) ?>
+            </div>
 
+            <!-- Calculate Button -->
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" 
+                        class="btn btn-danger w-100 py-3 fs-6 fw-bold rounded-3 shadow-sm calculate-btn-accident <?= !empty($result) ? 'disabled' : '' ?>">
+                    <i class="bi bi-calculator me-2"></i><?= Yii::t('policy', 'Ҳисоблаш') ?>
+                </button>
+            </div>
         </div>
-        <div class="contact-us-page__right right-calc-block ml-2">
-            <div class="overlay-right" style="display: none;">
-                <div class="spinner"></div>
-            </div>
-            <div class="branch__title"><?= Yii::t('policy', 'Ҳисоблаш натижалари'); ?></div>
 
-            <div class="contact-us-page__info">
-
-                <?php Pjax::begin(['id' => 'pjax_policy_osgo_calc_result', 'enablePushState' => false, ]); ?>
-
-                <?php if (!empty($model->_tmp_message)) :?>
-                    <div class="alert-alert-warning">
-                        <?=$model->_tmp_message?>
-                    </div>
-                <?php endif;?>
-
-                <div class="field modal__field">
-                    <div class="contact-us-page__label">
-                        <?= Yii::t('policy', 'Полис нархи');?>
-                    </div>
-                    <div class="contact-us-page__text">
-                        <span id="policy_price"><?= number_format($model->_policy_price_uzs, 2, '.', ' ')?></span>
-                        <span class="currency"><?= Yii::t('policy', 'сўм');?></span>
-
-                    </div>
+        <!-- Available Sums Display (Aggregated from all companies) -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <h6 class="fw-bold text-muted mb-3 small text-uppercase letter-spacing-1">
+                    <i class="bi bi-shield-check me-2"></i><?= Yii::t('policy', 'Tavsiya etilgan sug\'urta summalari') ?>
+                </h6>
+                <div class="d-flex flex-wrap gap-2">
+                    <?php if (!empty($tariffs)): ?>
+                        <?php 
+                        // Limit to maximum 5 as requested
+                        $displayTariffs = array_slice($tariffs, 0, 5);
+                        foreach ($displayTariffs as $t): 
+                        ?>
+                            <a href="#" class="badge bg-light text-dark border p-2 text-decoration-none apply-suggestion" 
+                               data-sum="<?= $t['insurance_otv'] ?>"
+                               style="transition: all 0.2s ease;">
+                                <?= number_format($t['insurance_otv'], 0, '.', ' ') ?>
+                            </a>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <span class="text-muted small"><?= Yii::t('policy', 'Tariflar yuklanmadi') ?></span>
+                    <?php endif; ?>
                 </div>
-                <div class="field modal__field">
-                    <div class="contact-us-page__label">
-                        <?= Yii::t('policy', 'Суғурта суммаси');?>
-                    </div>
-                    <div class="contact-us-page__text">
-                        <span id="policy_gift_price"><?= number_format($model->_ins_amount, 2, '.', ' ')?></span>
-                        <span class="currency"><?= Yii::t('policy', 'сўм');?></span>
-                    </div>
-                </div>
-                <div class="field modal__field">
-                    <div class="contact-us-page__label">
-                        <?= Yii::t('policy', 'Покрытие ущерба, причиненного жизни и здоровью потерпевшего');?>
-                    </div>
-                    <div class="contact-us-page__text">
-                        <span id="policy_gift_price"><?= number_format($insurance_sum_coverage_health, 0, '.', ' ')?></span>
-                        <span class="currency"><?= Yii::t('policy', '%');?></span>
-                    </div>
-                </div>
-                <div class="field modal__field">
-                    <div class="contact-us-page__label">
-                        <?= Yii::t('policy', 'Покрытие ущерба, причиненного имуществу потерпевшего');?>
-                    </div>
-                    <div class="contact-us-page__text">
-                        <span id="policy_gift_price"><?= number_format($insurance_sum_coverage_property, 0, '.', ' ')?></span>
-                        <span class="currency"><?= Yii::t('policy', '%');?></span>
-                    </div>
-                </div>
-
-                <?php Pjax::end(); ?>
             </div>
         </div>
     </div>
+</div>
 
-
-    <div class="flex-row">
-        <div class="contact-us-page__left">
-
-            <div class="field modal__field">
-                <div class="page-footer-button mt-2">
-                    <?php
-                    $label = $model->getAttributeLabel('offer');
-                    $lang = _lang();
-                    $offer_link = Url::to(['/rule/osgo']);
-                    $offer_label = Yii::t('policy', '«Пользовательского соглашения»');
-                    $offer_label = '<a href="'.$offer_link.'" data-pjax="0" class="offer text-danger fw-bold" type="button" data-toggle="" data-target="#offerModal" target="_blank"><i>'.$offer_label.'</i></a>';
-                    $label_complate = Yii::t('policy', '{label} {link}',['label' => $label, 'link' => $offer_label]);
-                    $template = '{input} {error}{hint}';
-                    echo $form->field($model, 'offer', [
-                        'template' => $template
-                    ])->checkbox([
-                        'label' => $label_complate,
-                    ])->label($label_complate);
-                    ?>
-
-                </div>
-            </div>
-
-            <div class="field modal__field">
-                <div class="page-footer-button">
-                    <div class="form-group">
-                        <?= Html::submitButton(Yii::t('policy', 'Apply'), ['class' => 'btn btn-danger btn--sm s-custom-btn--icon text-capitalize submitFormOsgo', 'disabled' => false]) ?>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="contact-us-page__right right-calc-block ml-2 fixed-sidebar">
-        </div>
-    </div>
-
-    <input type="hidden" id="url_post_price_calc" value="<?= Url::to(['osgo/calculate-price'])?>">
-
-    <?php ActiveForm::end(); ?>
-<?php
-
-$get_price_calc = Url::to(['osgo/calculate-price']);
-$jsPjax =<<<JS
-
-JS;
-
-$this->registerJs($jsPjax);
-?>
+<?php ActiveForm::end(); ?>
 
 <?php
-$JS =<<<JS
-    $(function() {
-        
-
+$js = <<<JS
+// Re-enable calculate button when inputs change
+document.querySelectorAll('#accident-calc-form input, #accident-calc-form select').forEach(function(input){
+    input.addEventListener('input', function(){
+        let calculateBtn = document.querySelector('.calculate-btn-accident');
+        if(calculateBtn){
+            calculateBtn.classList.remove('disabled');
+        }
     });
+});
+
+// Handle suggestion click
+document.querySelectorAll('.apply-suggestion').forEach(function(link){
+    link.addEventListener('click', function(e){
+        e.preventDefault();
+        let sum = this.getAttribute('data-sum');
+        let input = document.querySelector('#policyaccident-amount_otv_uzs');
+        if(input && sum){
+            input.value = sum;
+            // Trigger calculation
+            jQuery('#accident-calc-form').submit();
+        }
+    });
+});
 JS;
-$this->registerJs($JS);
+$this->registerJs($js);
 ?>
+
+<!-- Company Cards -->
+<div class="row g-4 mt-2">
+    <?php 
+    $anySupported = false;
+    if (!empty($companies) && !empty($result)) {
+        foreach ($companies as $company) {
+            if (isset($result[$company->id]['supported']) && $result[$company->id]['supported'] === true) {
+                $anySupported = true;
+                break;
+            }
+        }
+    }
+    ?>
+
+    <?php if ($anySupported): ?>
+        <?php foreach ($companies as $company): ?>
+            <?php if (isset($result[$company->id]['supported']) && $result[$company->id]['supported'] === true): ?>
+                <div class="col-12 col-lg-6">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden" 
+                         style="transition: transform 0.3s ease, box-shadow 0.3s ease;" 
+                         onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 24px rgba(220,53,69,0.15)';" 
+                         onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='';">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <!-- Company Logo -->
+                            <div class="text-center mb-4 p-3 bg-light rounded-3">
+                                <img src="<?= $company->logo ?>" 
+                                     alt="<?= $company->name ?>" 
+                                     class="img-fluid" 
+                                     style="max-height: 60px; object-fit: contain;">
+                            </div>
+                            
+                            <!-- Company Name -->
+                            <h5 class="text-center fw-bold mb-3"><?= $company->name ?></h5>
+                            
+                            <!-- Premium Amount -->
+                            <div class="text-center mb-3">
+                                <div class="text-muted small mb-1">
+                                    <?= Yii::t('policy', 'Sug\'urta mukofoti') ?>
+                                </div>
+                                <div class="fs-4 fw-bold text-danger">
+                                    <?= number_format($result[$company->id]['prem'], 0, '.', ' ') ?> 
+                                    <span class="fs-6"><?= Yii::t('policy', 'сўм') ?></span>
+                                </div>
+                            </div>
+                            
+                            <!-- Insurance Sum -->
+                            <div class="text-center mb-4 flex-grow-1">
+                                <div class="text-muted small mb-1">
+                                    <?= Yii::t('policy', 'Sug\'urta summasi') ?>
+                                </div>
+                                <div class="fs-5 fw-bold text-dark">
+                                    <?= number_format($result[$company->id]['sum'], 0, '.', ' ') ?> 
+                                    <span class="fs-6"><?= Yii::t('policy', 'сўм') ?></span>
+                                </div>
+                            </div>
+                            
+                            <!-- Buy Button -->
+                            <a href="<?= Url::to(['/policy/accident/form', 'cid' => $company->id]) ?>"
+                               class="btn btn-danger w-100 py-3 fw-bold rounded-3 shadow-sm" 
+                               data-pjax="0">
+                                <i class="bi bi-cart-check me-2"></i><?= Yii::t('policy', 'Sоtib оlish') ?>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            <?php endif; ?>
+        <?php endforeach; ?>
+    <?php elseif (isset($result)): ?>
+        <div class="col-12">
+            <div class="alert alert-warning border-0 rounded-4 shadow-sm text-center py-5">
+                <i class="bi bi-info-circle fs-1 text-warning mb-3 d-block"></i>
+                <h4 class="fw-bold mb-2">
+                    <?= Yii::t('policy', 'Bu summa bilan sug\'urta sotib olib bo\'lmaydi') ?>
+                </h4>
+                <div class="text-muted mb-3">
+                    <?php 
+                    $globalMin = null;
+                    $globalMax = 0;
+                    if (!empty($tariffs)) {
+                        foreach ($tariffs as $t) {
+                            $tMin = (int)($t['liability_min'] ?? $t['insurance_otv']);
+                            $tMax = (int)($t['liability_max'] ?? $t['insurance_otv']);
+                            if ($globalMin === null || $tMin < $globalMin) $globalMin = $tMin;
+                            if ($tMax > $globalMax) $globalMax = $tMax;
+                        }
+                    }
+                    $entered = (int)$model->amount_otv_uzs;
+
+                    if ($globalMin !== null && $entered < $globalMin): 
+                    ?>
+                        <?= Yii::t('policy', 'Barcha kompaniyalar uchun minimal sug\'urta summasi {min_sum} so\'m. Iltimos, kattaroq summa kiriting.', [
+                            'min_sum' => '<span class="fw-bold text-dark">' . number_format($globalMin, 0, '.', ' ') . '</span>'
+                        ]) ?>
+                    <?php elseif ($globalMax > 0 && $entered > $globalMax): ?>
+                        <?= Yii::t('policy', 'Barcha kompaniyalar uchun maksimal sug\'urta summasi {max_sum} so\'m. Iltimos, kichikroq summa kiriting.', [
+                            'max_sum' => '<span class="fw-bold text-dark">' . number_format($globalMax, 0, '.', ' ') . '</span>'
+                        ]) ?>
+                    <?php else: ?>
+                        <?= Yii::t('policy', 'Afsuski, barcha kompaniyalar uchun ham bu summa mavjud emas. Iltimos, tavsiya etilgan summalardan birini tanlang.') ?>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+</div>
