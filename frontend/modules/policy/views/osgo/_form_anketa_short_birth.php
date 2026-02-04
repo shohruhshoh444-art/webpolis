@@ -391,6 +391,46 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                                     'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
                                                             ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
                                                 </div>
+                                                <div class="row driver-license-info license-block">
+                                                    <div class="col-lg-7 col-12 field">
+                                                        <?php $label = $modelItem->getAttributeLabel('license_issue_date'); ?>
+                                                        <?= $form->field($modelItem, "[{$i}]license_issue_date", ['options' => ['class' => 'form-group']])
+                                                            ->textInput(['type' => 'text',
+                                                                'maxlength' => true,
+                                                                'readonly' => !empty($modelItem->license_issue_date),
+                                                                'autocomplete' => 'off',
+                                                                'class' => 'field__input form-control mask-birthday license_issue_date',
+                                                                'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
+                                                            ])->label($label, ['class' => 'control-label small label-color my-1 ms-2 ']) ?>
+                                                    </div>
+                                                    <div class="col-lg-5 col-12 field">
+                                                        <div class="row series-number-row-without-btn justify-space-between align-start">
+                                                            <div class="col-4 series-two-things">
+                                                                <?php $label = $modelItem->getAttributeLabel('license_series'); ?>
+                                                                <?= $form->field($modelItem, "[{$i}]license_series", ['options' => ['class' => 'form-group']])->textInput([
+                                                                    'type' => 'text',
+                                                                    'maxlength' => 3,
+                                                                    'readonly' => !empty($modelItem->license_series),
+                                                                    'autocomplete' => 'off',
+                                                                    'class' => 'field__input form-control latin_letters_no_number ',
+                                                                    'oninput' => 'this.value = this.value.toUpperCase()',
+                                                                    'placeholder' => Yii::t('policy', 'AF'),
+                                                                ])->label($label, ['class' => 'control-label d-block w-100 overflow-visible visible ws-nowrap mb-1-custom small label-color my-1 ms-2 ']) ?>
+                                                            </div>
+                                                            <div class="col-8 series-two-things-right-auto field">
+                                                                <?php $label = $modelItem->getAttributeLabel('license_number'); ?>
+                                                                <?= $form->field($modelItem, "[{$i}]license_number", ['options' => ['class' => 'form-group']])->textInput([
+                                                                    'maxlength' => 7,
+                                                                    'readonly' => !empty($modelItem->license_number),
+                                                                    'autocomplete' => 'off',
+                                                                    'type' => 'number',
+                                                                    'class' => 'field__input form-control only_number',
+                                                                    'placeholder' => Yii::t('policy', '0000001'),
+                                                                ])->label('label', ['class' => 'control-label invisible small label-color my-1 ms-2 ']) ?>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
 
                                             <div class="row driver-license-info relationship-block  <?= ($i == 0 && $model->owner_is_driver) ? '' : ''; ?>">
