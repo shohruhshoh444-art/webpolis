@@ -60,9 +60,9 @@ class PolicyAccidentSearch extends PolicyAccident
 
         // add conditions that should always apply here
         $query->joinWith(['policyOrder']);
-        if (!$useAliases) {
-            $query->andWhere(['policy_order.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
-        }
+//        if (!$useAliases) {
+//            $query->andWhere(['policy_order.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
+//        }
 
 
         $dataProvider = new ActiveDataProvider([
@@ -149,17 +149,13 @@ class PolicyAccidentSearch extends PolicyAccident
             $tableAlias . '.status' => $this->status,
         ]);
 
-        if ($useAliases) {
-            $query->andFilterWhere([
-                $orderAlias . '.payment_type' => $this->payment_type,
-                $orderAlias . '.payment_status' => $this->payment_status,
-            ]);
-        } else {
-            $query->andFilterWhere(["DATE(" . $tableAlias . ".created_at)" => $this->created_at])
-                ->andFilterWhere([
-                    'policy_order.payment_type' => $this->payment_type,
-                    'policy_order.payment_status' => $this->payment_status,
-                ]);
+        $query->andFilterWhere([
+            $orderAlias . '.payment_type' => $this->payment_type,
+            $orderAlias . '.payment_status' => $this->payment_status,
+        ]);
+
+        if (!$useAliases) {
+            $query->andFilterWhere(["DATE(" . $tableAlias . ".created_at)" => $this->created_at]);
         }
 
         $query->andFilterWhere(['ilike', 'policy_series', $this->policy_series])

@@ -436,16 +436,6 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                 ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
                                             </div>
                                             <div class="col-md-4 col-12 field">
-                                                <?php $label = $model->getAttributeLabel('owner_address');?>
-                                                <?= $form->field($model, 'owner_address', ['options' => ['class' => 'form-group']])
-                                                    ->textInput(['type' => 'text',
-                                                        'maxlength' => true,
-                                                        'autocomplete' => 'off',
-                                                        'class' => 'field__input form-control',
-                                                        'oninput' => 'this.value = this.value.toUpperCase()',
-                                                    ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
-                                            </div>
-                                            <div class="col-md-4 col-12 field">
                                                 <?php $label = $model->getAttributeLabel('owner_birthday'); ?>
                                                 <?= $form->field($model, 'owner_birthday', ['options' => ['class' => 'form-group']])
                                                     ->textInput(['type' => 'text',
@@ -1044,6 +1034,8 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                 <input type="hidden" id="url_post_tech_pass_data" value="<?= Url::to(['osgo/get-tech-pass-data']) ?>">
                 <input type="hidden" id="url_post_pass_birthday" value="<?= Url::to(['osgo/get-pass-birthday-data']) ?>">
                 <input type="hidden" id="url_post_pass_pinfl" value="<?= Url::to(['osgo/get-pass-pinfl-data']) ?>">
+                <?= Html::hiddenInput('url_post_check_vehicle', Url::to(['/policy/osgo/check-vehicle']), ['id' => 'url_post_check_vehicle']) ?>
+
                 <input type="hidden" id="label_driver" value="<?= ($model->driver_limit_id == PolicyOsgo::DRIVER_LIMITED) ? Yii::t('policy', 'Водитель') : Yii::t('policy', 'Родственник'); ?>">
                 <input type="hidden" id="label_add_driver_0" value="<?= Yii::t('policy', 'Добавить родственник'); ?>">
                 <input type="hidden" id="label_add_driver_1" value="<?= Yii::t('policy', 'Добавить водитель'); ?>">

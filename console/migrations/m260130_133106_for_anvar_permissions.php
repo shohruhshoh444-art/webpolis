@@ -9,7 +9,7 @@ class m260130_133106_for_anvar_permissions extends Migration
     /**
      * {@inheritdoc}
      */
-    public function up()
+    public function safeUp()
     {
         $tableOptions = null;
         if ($this->db->driverName === 'mysql') {
@@ -54,7 +54,7 @@ class m260130_133106_for_anvar_permissions extends Migration
             ['anvar', 'accessAnvar'],
             ['accessAnvar', 'accessDashboard'],
             ['accessAnvar', 'accessAgent'],
-            ['accessAnvar', '/user/agent-coin-transaction/index'],
+//            ['accessAnvar', '/user/agent-coin-transaction/index'],
         ];
         $this->batchInsert('{{%auth_item_child}}', ['parent', 'child'], $anvarPermissions);
 
