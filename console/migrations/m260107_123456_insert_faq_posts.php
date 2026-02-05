@@ -55,7 +55,7 @@ Sug‘urta kompaniyasi polisni belgilangan tartibda taqdim etishi shart.',
         foreach ($faqs as $faq) {
             $this->insert('{{%posts}}', [
                 'category_id' => 23,
-                'slug' => 'faq-' . $i,
+                'slug' => 'faqq-' . $i,
                 'title' => $faq['title'],
                 'summary' => $faq['summary'],
                 'status' => 1,

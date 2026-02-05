@@ -25,6 +25,7 @@ class InsuranceErrorParser
     const ERROR_TYPE_DOCUMENT_NOT_FOUND = 'document_not_found';
     const ERROR_TYPE_ORGANIZATION_NOT_FOUND = 'organization_not_found';
     const ERROR_TYPE_SYSTEM_ERROR = 'system_error';
+    const ERROR_TYPE_PASSPORT_NOT_FOUND = 'passport_not_found';
     const ERROR_TYPE_UNKNOWN = 'unknown';
 
     /**
@@ -49,6 +50,7 @@ class InsuranceErrorParser
         self::ERROR_TYPE_DOCUMENT_NOT_FOUND => "Hujjat ma`lumotlari topilmadi. Iltimos, hujjat ma`lumotlarini tekshiring.",
         self::ERROR_TYPE_ORGANIZATION_NOT_FOUND => "Tashkilot ma`lumotlari topilmadi. Iltimos, INN ma`lumotlarini tekshiring.",
         self::ERROR_TYPE_SYSTEM_ERROR => "Tizimda xatolik yuz berdi. Iltimos, bir ozdan so`ng qayta urinib ko`ring.",
+        self::ERROR_TYPE_PASSPORT_NOT_FOUND => "Kiritilgan ma`lumotlar bo`yicha natija topilmadi. Iltimos, passport ma`lumotlarini tekshiring.",
         self::ERROR_TYPE_UNKNOWN => "Noma`lum xatolik yuz berdi. Iltimos, operatorga murojaat qiling.",
     ];
 
@@ -114,6 +116,15 @@ class InsuranceErrorParser
             '/organization is nil/i',
             '/organization not found/i',
             '/tashkilot topilmadi/i',
+        ],
+        // Passport bo'yicha ma'lumot topilmadi
+        self::ERROR_TYPE_PASSPORT_NOT_FOUND => [
+            '/Данных по предоставленным параметрам не найдено/i',
+            '/passport.*not found/i',
+            '/person.*not found/i',
+            '/fondcode.*404/i',
+            '/natija topilmadi/i',
+            '/mijoz topilmadi/i',
         ],
         // Tizim xatoligi
         self::ERROR_TYPE_SYSTEM_ERROR => [
