@@ -122,7 +122,9 @@ class User extends ActiveRecord implements IdentityInterface
         return [
             ['status', 'default', 'value' => self::STATUS_INACTIVE],
             ['status', 'in', 'range' => [self::STATUS_ACTIVE, self::STATUS_INACTIVE, self::STATUS_DELETED]],
-            ['balance_payment_available', 'integer'],
+            ['balance_payment_available', 'integer', 'when' => function($model) {
+                return Yii::$app->has('user') && (Yii::$app->user->can('accessAdmin') || Yii::$app->user->can('accessAnvar'));
+            }],
         ];
     }
 

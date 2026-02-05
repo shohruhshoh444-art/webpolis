@@ -638,6 +638,7 @@ class PolicyOsgoController extends Controller
                 $handBookService->setBearer(EBASE_URL_INS_TOKEN);
             }
 
+            $handBookService->setTimeout(HandBookIns::HTTP_CLIENT_TIMEOUT_MAX);
             $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
 
             $handBookService->setParams([
@@ -655,6 +656,10 @@ class PolicyOsgoController extends Controller
             // Log the API response for debugging
             Yii::info("[BalancePayment] API Response for Order #{$order->id}: " . json_encode($data), 'balance-payment');
 
+            if (empty($data['seria']) || empty($data['polis_url'])) {
+                sleep(5);
+                $data = $handBookService->sendRequestIns();
+            }
             if (!empty($data) && is_array($data) && !empty($data['seria']) && !empty($data['polis_url'])) {
 
                 $model->status = PolicyOsgo::STATUS_GIVEN;
