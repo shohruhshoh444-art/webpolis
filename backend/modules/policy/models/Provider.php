@@ -2296,6 +2296,7 @@ class Provider
         // owner_fy ni aniqlash - API dan kelgan bo'lsa ishlatamiz, aks holda detectOwnerTypeSmart
         $owner_fy = $apiData['FY'] ?? detectOwnerTypeSmart(null, null, $model->vehicle_gov_number);
 
+
         $newData = [
             'vehicle_gov_number' => $model->vehicle_gov_number ?? null,
             'vehicle_type_id' => !empty($model->vehicle_type_id) ? $model->vehicle_type_id : null,
@@ -2303,6 +2304,8 @@ class Provider
             'tech_pass_number' => $model->tech_pass_number ?? null,
             'driver_limit_id' => $model->driver_limit_id ?? PolicyOsgo::DEFAULT_DRIVER_LIMIT,
             'vehicle_owner_type' => $model->vehicle_owner_type ?? null,
+            'owner_pinfl' => $model->owner_pinfl ?? null,
+            'owner_inn' => $model->owner_inn ?? null,
             'region_id' => $apiData['USE_TERRITORY'] ?? $model->useTerritoryIdByGovNum ?? $model->region_id,
             'owner_fy' => $owner_fy,
         ];
@@ -2568,17 +2571,26 @@ class Provider
      * Transport vositasini API orqali tekshirish
      *
      * @param array $items ['tech_pass_series', 'tech_pass_number', 'vehicle_gov_number']
-     * @return array ['status', 'found', 'vehicle_type_id', 'fizur', 'ERROR', 'ERROR_MESSAGE']
+     * @param int $retryCount Retry urinishlar soni (ichki ishlatish uchun)
+     * @return array ['status', 'found', 'vehicle_type_id', 'fizur', 'owner_pinfl', 'owner_inn', 'ERROR', 'ERROR_MESSAGE', 'fondcode', 'fondmessage']
      */
-    public static function _checkVehicle($items = []): array
+    public static function _checkVehicle($items = [], int $retryCount = 0): array
     {
+        $maxRetries = 3;
+
         $response = [
             'status' => 'ERROR',
             'found' => false,
             'vehicle_type_id' => -1,
             'fizur' => 0,
+            'owner_pinfl' => null,
+            'owner_inn' => null,
+            'owner_fy' => 0, // 0 - fiz, 1 - yur
             'ERROR' => 0,
             'ERROR_MESSAGE' => null,
+            'fondcode' => null,
+            'fondmessage' => null,
+            'retry_count' => $retryCount,
         ];
 
         if (empty($items['tech_pass_series']) || empty($items['tech_pass_number']) || empty($items['vehicle_gov_number'])) {
@@ -2593,11 +2605,7 @@ class Provider
             $handBookService->setLogin(Yii::$app->params["myinsurance_api_username"]);
             $handBookService->setPassword(Yii::$app->params["myinsurance_api_password"]);
             $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
-            $handBookService->setMethod('online/ins/osago/check_avto');
-            $handBookService->setHeaders([
-                ['key' => 'mtd', 'value' => HandBookIns::METHOD_REQUEST_POST],
-                ['key' => 'param', 'value' => '/api/provider/osago/vehicle'],
-            ]);
+            $handBookService->setMethod('osago/check_avto');
 
             $handBookService->setParams([
                 'techSeria' => mb_strtoupper($items['tech_pass_series']),
@@ -2608,17 +2616,95 @@ class Provider
             $data = $handBookService->sendRequestIns();
 
             if (!empty($data) && is_array($data)) {
+                // fondcode va fondmessage ni response ga qo'shish
+                $response['fondcode'] = $data['fondcode'] ?? null;
+                $response['fondmessage'] = $data['fondmessage'] ?? null;
+
+                // fondcode 503 - tizimda uzilish
+                if (isset($data['fondcode']) && $data['fondcode'] == 503) {
+                    // Retry logic - 3 marta urinish
+                    if ($retryCount < $maxRetries - 1) {
+                        // 0.5 soniya kutib, qayta urinish
+                        usleep(500000);
+                        return self::_checkVehicle($items, $retryCount + 1);
+                    }
+
+                    // 3 ta urinishdan keyin ham xatolik
+                    $response['status'] = 'SUCCESS';
+                    $response['found'] = false;
+                    $response['ERROR'] = 503;
+                    $response['ERROR_MESSAGE'] = \common\components\InsuranceErrorParser::getSimpleMessage([
+                        'error_type' => \common\components\InsuranceErrorParser::ERROR_TYPE_SERVICE_UNAVAILABLE,
+                        'fondcode' => 503,
+                    ]);
+                    $response['retry_exhausted'] = true;
+
+                    // Log qilish
+                    Yii::warning("_checkVehicle: 503 error after {$maxRetries} retries. Items: " . json_encode($items), __METHOD__);
+
+                    return $response;
+                }
+
+                // fondcode 404 - transport vositasi topilmadi
+                if (isset($data['fondcode']) && $data['fondcode'] == 404) {
+                    $response['status'] = 'SUCCESS';
+                    $response['found'] = false;
+                    $response['ERROR'] = 404;
+                    $response['ERROR_MESSAGE'] = \common\components\InsuranceErrorParser::getSimpleMessage([
+                        'error_type' => \common\components\InsuranceErrorParser::ERROR_TYPE_VEHICLE_NOT_FOUND,
+                        'fondcode' => 404,
+                        'fondmessage' => $data['fondmessage'] ?? null,
+                    ]);
+                    return $response;
+                }
+
+                // Muvaffaqiyatli natija
                 if (isset($data['status']) && $data['status'] === 'SUCCESS' && isset($data['found']) && $data['found'] === true) {
                     $response['status'] = 'SUCCESS';
                     $response['found'] = true;
                     $response['vehicle_type_id'] = $data['vehicle_type_id'] ?? 1;
                     $response['fizur'] = $data['fizur'] ?? 0;
+                    $response['owner_fy'] = $data['fizur'] ?? 0; // 0 - fiz, 1 - yur
+
+                    // Owner ma'lumotlarini olish
+                    if (isset($data['fizur']) && $data['fizur'] == 1) {
+                        // Yuridik shaxs - INN
+                        $response['owner_inn'] = $data['ownerinn'] ?? null;
+                        $response['owner_pinfl'] = null;
+                    } else {
+                        // Jismoniy shaxs - PINFL
+                        $response['owner_pinfl'] = $data['ownerpinfl'] ?? null;
+                        $response['owner_inn'] = null;
+                    }
+
                     $response['ERROR'] = 0;
+
+                    // Sessiyaga saqlash
+                    $session = Yii::$app->session;
+                    if (!$session->isActive) {
+                        $session->open();
+                    }
+                    $session['vehicle_check_result'] = [
+                        'vehicle_type_id' => $response['vehicle_type_id'],
+                        'fizur' => $response['fizur'],
+                        'owner_fy' => $response['owner_fy'],
+                        'owner_pinfl' => $response['owner_pinfl'],
+                        'owner_inn' => $response['owner_inn'],
+                        'tech_pass_series' => mb_strtoupper($items['tech_pass_series']),
+                        'tech_pass_number' => mb_strtoupper($items['tech_pass_number']),
+                        'vehicle_gov_number' => mb_strtoupper($items['vehicle_gov_number']),
+                        'timestamp' => date('Y-m-d H:i:s'),
+                    ];
+
                 } else {
+                    // Boshqa xatoliklar
                     $response['status'] = 'SUCCESS';
                     $response['found'] = false;
-                    $response['ERROR'] = 404;
-                    $response['ERROR_MESSAGE'] = Yii::t('policy', 'Transport vositasi topilmadi');
+                    $response['ERROR'] = $data['fondcode'] ?? 404;
+                    $response['ERROR_MESSAGE'] = \common\components\InsuranceErrorParser::getSimpleMessage([
+                        'error_type' => \common\components\InsuranceErrorParser::ERROR_TYPE_VEHICLE_NOT_FOUND,
+                        'fondcode' => $data['fondcode'] ?? 404,
+                    ]);
                 }
             } else {
                 $response['ERROR'] = 503;
@@ -2633,19 +2719,26 @@ class Provider
         return $response;
     }
 
+
     /**
      * Passport va tug'ilgan sana bo'yicha shaxsni API orqali tekshirish
      *
      * @param array $items ['pass_series', 'pass_number', 'birthday', 'driver_id']
-     * @return array ['status', 'found', 'ERROR', 'ERROR_MESSAGE']
+     * @param int $retryCount Retry urinishlar soni (ichki ishlatish uchun)
+     * @return array ['status', 'found', 'ERROR', 'ERROR_MESSAGE', 'fondcode', 'fondmessage']
      */
-    public static function _checkPassportBirthday($items = []): array
+    public static function _checkPassportBirthday($items = [], int $retryCount = 0): array
     {
+        $maxRetries = 3;
+
         $response = [
             'status' => 'ERROR',
             'found' => false,
             'ERROR' => 0,
             'ERROR_MESSAGE' => null,
+            'fondcode' => null,
+            'fondmessage' => null,
+            'retry_count' => $retryCount,
         ];
 
         if (empty($items['pass_series']) || empty($items['pass_number']) || empty($items['birthday'])) {
@@ -2667,11 +2760,7 @@ class Provider
             $handBookService->setLogin(Yii::$app->params["myinsurance_api_username"]);
             $handBookService->setPassword(Yii::$app->params["myinsurance_api_password"]);
             $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
-            $handBookService->setMethod('online/ins/osago/check_pasp');
-            $handBookService->setHeaders([
-                ['key' => 'mtd', 'value' => HandBookIns::METHOD_REQUEST_POST],
-                ['key' => 'param', 'value' => '/api/provider/osago/vehicle'],
-            ]);
+            $handBookService->setMethod('osago/check_pasp');
 
             $handBookService->setParams([
                 'passportSeria' => mb_strtoupper($items['pass_series']),
@@ -2682,15 +2771,62 @@ class Provider
             $data = $handBookService->sendRequestIns();
 
             if (!empty($data) && is_array($data)) {
+                // fondcode va fondmessage ni response ga qo'shish
+                $response['fondcode'] = $data['fondcode'] ?? null;
+                $response['fondmessage'] = $data['fondmessage'] ?? null;
+
+                // fondcode 503 - tizimda uzilish
+                if (isset($data['fondcode']) && $data['fondcode'] == 503) {
+                    // Retry logic - 3 marta urinish
+                    if ($retryCount < $maxRetries - 1) {
+                        // 0.5 soniya kutib, qayta urinish
+                        usleep(500000);
+                        return self::_checkPassportBirthday($items, $retryCount + 1);
+                    }
+
+                    // 3 ta urinishdan keyin ham xatolik
+                    $response['status'] = 'SUCCESS';
+                    $response['found'] = false;
+                    $response['ERROR'] = 503;
+                    $response['ERROR_MESSAGE'] = \common\components\InsuranceErrorParser::getSimpleMessage([
+                        'error_type' => \common\components\InsuranceErrorParser::ERROR_TYPE_SERVICE_UNAVAILABLE,
+                        'fondcode' => 503,
+                    ]);
+                    $response['retry_exhausted'] = true;
+
+                    // Log qilish
+                    Yii::warning("_checkPassportBirthday: 503 error after {$maxRetries} retries. Items: " . json_encode($items), __METHOD__);
+
+                    return $response;
+                }
+
+                // fondcode 404 - ma'lumot topilmadi
+                if (isset($data['fondcode']) && $data['fondcode'] == 404) {
+                    $response['status'] = 'SUCCESS';
+                    $response['found'] = false;
+                    $response['ERROR'] = 404;
+                    $response['ERROR_MESSAGE'] = \common\components\InsuranceErrorParser::getSimpleMessage([
+                        'error_type' => \common\components\InsuranceErrorParser::ERROR_TYPE_PASSPORT_NOT_FOUND,
+                        'fondcode' => 404,
+                        'fondmessage' => $data['fondmessage'] ?? null,
+                    ]);
+                    return $response;
+                }
+
+                // Muvaffaqiyatli natija
                 if (isset($data['status']) && $data['status'] === 'SUCCESS' && isset($data['found']) && $data['found'] === true) {
                     $response['status'] = 'SUCCESS';
                     $response['found'] = true;
                     $response['ERROR'] = 0;
                 } else {
+                    // Boshqa xatoliklar
                     $response['status'] = 'SUCCESS';
                     $response['found'] = false;
-                    $response['ERROR'] = 404;
-                    $response['ERROR_MESSAGE'] = Yii::t('policy', 'Mijoz topilmadi');
+                    $response['ERROR'] = $data['fondcode'] ?? 404;
+                    $response['ERROR_MESSAGE'] = \common\components\InsuranceErrorParser::getSimpleMessage([
+                        'error_type' => \common\components\InsuranceErrorParser::ERROR_TYPE_PASSPORT_NOT_FOUND,
+                        'fondcode' => $data['fondcode'] ?? 404,
+                    ]);
                 }
             } else {
                 $response['ERROR'] = 503;
