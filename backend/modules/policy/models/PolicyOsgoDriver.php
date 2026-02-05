@@ -131,7 +131,7 @@ class PolicyOsgoDriver extends \yii\db\ActiveRecord
             [['birthday', 'pass_sery', 'pass_num'], 'required', 'on' => self::SCENARIO_SITE_STEP_SHORT_FORM_BIRTH, 'message' => Yii::t('policy','Необходимо заполнить')],
 
             [
-                ['birthday', 'pass_sery', 'pass_num', ],
+                ['pass_sery', ],
                 PassportBirthdayValidator::class,
                 'on' => [self::SCENARIO_SITE_STEP_SHORT_FORM_BIRTH],
             ],
