@@ -41,7 +41,12 @@ class StreamDataExport
                     continue;
                 }
 
-                $exportRow[] = strip_tags(self::getColumnValue($row, $column)); // pass raw array
+                $value = self::getColumnValue($row, $column);
+                if (is_numeric($value) && (is_int($value) || is_float($value))) {
+                     $exportRow[] = $value;
+                } else {
+                    $exportRow[] = strip_tags($value); // pass raw array
+                }
 
             }
             $writer->addRow(WriterEntityFactory::createRowFromArray($exportRow));
