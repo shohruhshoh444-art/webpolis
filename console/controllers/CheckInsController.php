@@ -512,39 +512,59 @@ class CheckInsController extends Controller
         $handBookService->setBaseUrl(EBASE_URL_INS_V1);
         $handBookService->setBearer(EBASE_URL_INS_V1_TOKEN);
 
+        $langs = ['ru', 'uz'];
+
         // GET SPORT PROGRAMS
         $handBookService->setMethod(HandBookIns::METHOD_GET_ACCIDENT_SPORT_PROGRAM);
-        $handBookService->setLanguage($this->lang);
-        $data = $handBookService->sendRequestIns();
-        if (!empty($data) && is_array($data) && empty($data['ERROR'])) {
-            $name_field = 'name';
-            $name_field .= '_'.$this->lang;
-            $counter = 0;
-            foreach ($data as $key_r => $dataItem) {
-                if (isset($dataItem['ID']) && !is_null($dataItem['ID'])) {
-                    $ins_id = $dataItem['ID'];
-                    $ins_name = trim($dataItem['NAME']);
-                    $condition = ['ins_id' => $ins_id];
-                    $model = PolicySportProgram::findOne($condition) ?:
-                        new PolicySportProgram([
-                            'ins_id' => $ins_id,
-                            $name_field => $ins_name,
-                            'weight' => $key_r,
-                            'status' => PolicySportProgram::STATUS_ACTIVE,
-                        ]);
+        $data_all_programs = [];
+        
+        foreach ($langs as $lang) {
+            $handBookService->setLanguage($lang);
+            $data = $handBookService->sendRequestIns();
+            if (!empty($data) && is_array($data) && empty($data['ERROR'])) {
+                foreach ($data as $key_r => $dataItem) {
+                    if (isset($dataItem['ID']) && !is_null($dataItem['ID'])) {
+                        $ins_id = $dataItem['ID'];
+                        $data_all_programs[$ins_id]['ID'] = $ins_id;
+                        $data_all_programs[$ins_id]['name_' . $lang] = trim($dataItem['NAME']);
+                        $data_all_programs[$ins_id]['weight'] = $key_r;
+                    }
+                }
+            }
+        }
 
-                    $model->$name_field = $ins_name;
-                    if ($model->isNewRecord || $model->isAttributeChanged($name_field)) {
-                        if ($model->save()) {
-                            $counter++;
-                        } else {
-                            $title = "CheckInsController actionHandbookUpdaterSport SPORT PROGRAMS model not saved";
-                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
-                            echo json_encode($model->errors);
+        if (!empty($data_all_programs)) {
+            $counter = 0;
+            foreach ($data_all_programs as $ins_id => $names) {
+                $condition = ['ins_id' => $ins_id];
+                $model = PolicySportProgram::findOne($condition) ?: new PolicySportProgram(['ins_id' => $ins_id]);
+
+                $changed = false;
+                if ($model->isNewRecord) {
+                    $model->status = PolicySportProgram::STATUS_ACTIVE;
+                    $model->weight = $names['weight'];
+                    $changed = true;
+                }
+
+                foreach ($langs as $lang) {
+                    $field = 'name_' . $lang;
+                    if (!empty($names[$field])) {
+                        if ($model->$field != $names[$field]) {
+                            $model->$field = $names[$field];
+                            $changed = true;
                         }
                     }
                 }
 
+                if ($changed) {
+                    if ($model->save()) {
+                        $counter++;
+                    } else {
+                        $title = "CheckInsController actionHandbookUpdaterSport SPORT PROGRAMS model not saved";
+                        _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                        echo json_encode($model->errors);
+                    }
+                }
             }
             if ($counter) {
                 $message .="<b>{$counter}</b> Accident SPORT PROGRAMS items updated\n";
@@ -553,37 +573,61 @@ class CheckInsController extends Controller
 
         // GET SPORT LIST
         $handBookService->setMethod(HandBookIns::METHOD_GET_ACCIDENT_SPORT_LIST);
-        $handBookService->setLanguage($this->lang);
-        $data = $handBookService->sendRequestIns();
-        if (!empty($data) && is_array($data) && empty($data['ERROR'])) {
-            $name_field = 'name';
-            $name_field .= '_'.$this->lang;
-            $counter = 0;
-            foreach ($data as $key_r => $dataItem) {
-                if (isset($dataItem['ID']) && !is_null($dataItem['ID'])) {
-                    $ins_id = $dataItem['ID'];
-                    $ins_name = trim($dataItem['NAME']);
-                    $modelProgram = PolicySportProgram::findOne(['ins_id' => $dataItem['PROGRAM_ID']]);
-                    $condition = ['ins_id' => $ins_id];
-                    $model = PolicySportList::findOne($condition) ?:
-                        new PolicySportList([
-                            'ins_id' => $ins_id,
-                            $name_field => $ins_name,
-                            'program_id' => $modelProgram->id ?? null,
-                            'weight' => $key_r,
-                            'status' => PolicySportList::STATUS_ACTIVE,
-                        ]);
+        $data_all_list = [];
+        
+        foreach ($langs as $lang) {
+            $handBookService->setLanguage($lang);
+            $data = $handBookService->sendRequestIns();
+            if (!empty($data) && is_array($data) && empty($data['ERROR'])) {
+                foreach ($data as $key_r => $dataItem) {
+                    if (isset($dataItem['ID']) && !is_null($dataItem['ID'])) {
+                        $ins_id = $dataItem['ID'];
+                        $data_all_list[$ins_id]['ID'] = $ins_id;
+                        $data_all_list[$ins_id]['name_' . $lang] = trim($dataItem['NAME']);
+                        $data_all_list[$ins_id]['PROGRAM_ID'] = $dataItem['PROGRAM_ID'];
+                        $data_all_list[$ins_id]['weight'] = $key_r;
+                    }
+                }
+            }
+        }
 
-                    $model->$name_field = $ins_name;
+        if (!empty($data_all_list)) {
+            $counter = 0;
+            foreach ($data_all_list as $ins_id => $names) {
+                $modelProgram = PolicySportProgram::findOne(['ins_id' => $names['PROGRAM_ID']]);
+                $condition = ['ins_id' => $ins_id];
+                $model = PolicySportList::findOne($condition) ?: new PolicySportList(['ins_id' => $ins_id]);
+
+                $changed = false;
+                if ($model->isNewRecord) {
+                    $model->status = PolicySportList::STATUS_ACTIVE;
+                    $model->weight = $names['weight'];
+                    $model->program_id = $modelProgram->id ?? null;
+                    $changed = true;
+                }
+
+                if ($model->program_id != ($modelProgram->id ?? $model->program_id)) {
                     $model->program_id = $modelProgram->id ?? $model->program_id;
-                    if ($model->isNewRecord || $model->isAttributeChanged($name_field) || $model->isAttributeChanged('program_id')) {
-                        if ($model->save()) {
-                            $counter++;
-                        } else {
-                            $title = "CheckInsController actionHandbookUpdaterSport SPORT LIST model not saved";
-                            _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
-                            echo json_encode($model->errors);
+                    $changed = true;
+                }
+
+                foreach ($langs as $lang) {
+                    $field = 'name_' . $lang;
+                    if (!empty($names[$field])) {
+                        if ($model->$field != $names[$field]) {
+                            $model->$field = $names[$field];
+                            $changed = true;
                         }
+                    }
+                }
+
+                if ($changed) {
+                    if ($model->save()) {
+                        $counter++;
+                    } else {
+                        $title = "CheckInsController actionHandbookUpdaterSport SPORT LIST model not saved";
+                        _send_error($title,json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                        echo json_encode($model->errors);
                     }
                 }
 

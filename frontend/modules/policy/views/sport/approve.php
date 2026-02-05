@@ -104,11 +104,11 @@ $this->params['breadcrumbs'][] = $this->title;
 
                     <div class="row align-items-center mx-0 modal__container mt-3 w-100"><!--modal__mid-->
                         <div class="col-sm-6 col-12 field  modal__field d-flex justify-content-center me-auto order-2 order-md-1 px-0Mb ps-sm-0"><!--modal__field-col-->
-                            <?= Html::a(Yii::t('policy', 'Изменить данные'), ['/policy/accident/form', 'h' => _model_encrypt($model)], ['class' => 'cursor-pointer btn btn-secondary mt-md-2 w-100 mt-2 run-loader']) ?>
+                            <?= Html::a(Yii::t('policy', 'Изменить данные'), ['/policy/sport/form', 'h' => _model_encrypt($model)], ['class' => 'cursor-pointer btn btn-secondary mt-md-2 w-100 mt-2 run-loader']) ?>
                         </div>
 
                         <div class="col-sm-6 field col-12  modal__field ms-auto order-1 order-md-2 px-0Mb pe-sm-0"><!--modal__field-col-->
-                            <?= Html::a(Yii::t('policy', 'Перейти к оплате'), ['/policy/accident/confirm', 'h' => _model_encrypt($model)], ['class' => 'cursor-pointer  btn btn-success mt-md-2 w-100 mt-2 submitForm pay_link run-loader']) ?>
+                            <?= Html::a(Yii::t('policy', 'Перейти к оплате'), ['/policy/sport/confirm', 'h' => _model_encrypt($model)], ['class' => 'cursor-pointer  btn btn-success mt-md-2 w-100 mt-2 submitForm pay_link run-loader']) ?>
                         </div>
                     </div>
                 </div>

@@ -2,9 +2,7 @@
 
 use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\policy\models\PolicyAccident;
-use backend\modules\policy\models\PolicyOsgo;
 use backend\modules\policy\models\PolicySportList;
-use backend\modules\policy\models\PolicySportRate;
 use kartik\depdrop\DepDrop;
 use yii\helpers\Html;
 use yii\helpers\Url;
@@ -12,20 +10,12 @@ use yii\widgets\ActiveForm;
 use yii\widgets\Pjax;
 
 /* @var $this yii\web\View */
-/* @var $program array */
 /* @var $model backend\modules\policy\models\PolicyAccident */
 /* @var $modelInsurer backend\modules\policy\models\PolicyAccidentInsurer */
 /* @var $form yii\widgets\ActiveForm */
 
-$sport_rates = PolicySportRate::_getItemsListByInsParam($model->sport_type);
-$sport_rates_all = PolicySportRate::_getItemsListByInsParam('all');
-$minSumInsurance = $sport_rates[array_key_first($sport_rates)];
-$maxSumInsurance = PolicyAccident::MAX_SUM_INSURANCE_SPORT;
-$startSumInsurance = $sport_rates[array_key_last($sport_rates)];
-
 ?>
 
-<?php //Pjax::begin(['id' => 'pjax_policy_travel_calc']); ?>
 <?php $form = ActiveForm::begin([
     'id' => 'policy-accident-form',
     'options' => [
@@ -33,580 +23,389 @@ $startSumInsurance = $sport_rates[array_key_last($sport_rates)];
         'class' => 'v-form',
     ]
 ]); ?>
-<?php if (is_mobile_app()):?>
-    <div class="help-block-hint fs-1-self fw-900 text-center my-3 primary-title-color"><?= $this->title ?></div>
-<?php endif;?>
-    <div class="row custom-row--lg <?= is_mobile_app() ? 'mb-0' : 'mb-3' ?>">
-        <div class="col-lg-8 col-12">
-            <div class="calculator-group">
-                <h3 class="fw-bold text-uppercase mb-5 d-none"><?= Yii::t('policy', 'Fill in personal information'); ?></h3>
-                <div class="row">
-                    <div class="px-3 px-sm-0">
-                        <div class="bg-white rounded-4 p-3">
-                            <div class="col-12">
-                                <h4 class="form-section-title mb-0 fw-normal"><?= Yii::t('policy', 'Applicant information') ?></h4>
+
+<div class="row custom-row--lg <?= is_mobile_app() ? 'mb-0' : 'mb-3' ?>">
+    <div class="col-lg-8 col-12">
+        <div class="calculator-group">
+            <div class="row">
+                <div class="col-12">
+                    <div class="bg-white rounded-4 p-4 shadow-sm mb-4">
+                        <h4 class="form-section-title mb-4 fw-bold"><?= Yii::t('policy', 'Applicant information') ?></h4>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6 col-12">
+                                <?php $label = $model->getAttributeLabel('app_birthday'); ?>
+                                <?= $form->field($model, 'app_birthday', ['options' => ['class' => 'form-group']])
+                                    ->textInput(['type' => 'text',
+                                        'maxlength' => true,
+                                        'readonly' => !empty($model->app_birthday),
+                                        'autocomplete' => 'off',
+                                        'class' => 'field__input form-control mask-birthday app_birthday on-change-app-info',
+                                        'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
+                                    ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
                             </div>
-                            <div class="col-12">
-                                <div class="row mb-3">
-                                    <div class="col-xl-6 col-lg-5 col-md-6 col-12">
-                                        <?php $label = $model->getAttributeLabel('app_birthday'); ?>
-                                        <?= $form->field($model, 'app_birthday', ['options' => ['class' => 'form-group']])
-                                            ->textInput(['type' => 'text',
-                                                'maxlength' => true,
-                                                'readonly' => !empty($model->app_birthday),
-                                                'autocomplete' => 'off',
-                                                'class' => 'field__input form-control mask-birthday app_birthday on-change-app-info',
-                                                'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
-                                            ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
+                            <div class="col-md-6 col-12">
+                                <div class="row">
+                                    <div class="col-md-5 col-4 series-two-things">
+                                        <?php $label = Yii::t('policy', 'Sery'); ?>
+                                        <?= $form->field($model, 'app_pass_sery', ['options' => ['class' => 'form-group']])->textInput([
+                                            'type' => 'text',
+                                            'maxlength' => 2,
+                                            'autocomplete' => 'off',
+                                            'readonly' => !empty($model->app_pass_sery),
+                                            'class' => 'field__input form-control on-change-app-info',
+                                            'oninput' => 'this.value = this.value.toUpperCase()',
+                                            'placeholder' => Yii::t('policy', 'AA'),
+                                        ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
                                     </div>
-                                    <div class="col-xl-6 col-lg-7 col-md-6 col-12">
-                                        <div class="row">
-                                            <div class="col-md-5 col-3 series-two-things">
-                                                <?php $label = Yii::t('policy', 'Applicant passport/ID sery number'); ?>
-                                                <?= $form->field($model, 'app_pass_sery', ['options' => ['class' => 'form-group']])->textInput([
-                                                    'type' => 'text',
-                                                    'maxlength' => 2,
-                                                    'autocomplete' => 'off',
-                                                    'readonly' => !empty($model->app_pass_sery),
-                                                    'class' => 'field__input form-control on-change-app-info',
-                                                    'oninput' => 'this.value = this.value.toUpperCase()',
-                                                    'placeholder' => Yii::t('policy', 'AA'),
-                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 overflow-visible visible ws-nowrap']) ?>
-                                            </div>
-                                            <div class="col-md-5 col-6 series-two-things-right-middle">
-                                                <!--series-two-things-right-auto"-->
-                                                <?php $label = $model->getAttributeLabel('app_pass_num'); ?>
-                                                <?= $form->field($model, 'app_pass_num', ['options' => ['class' => 'form-group']])->textInput([
-                                                    'maxlength' => 7,
-                                                    'readonly' => !empty($model->app_pass_num),
-                                                    'class' => 'field__input form-control only_number on-change-app-info',
-                                                    'placeholder' => Yii::t('policy', '0000001'),
-                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 invisible']) ?>
-                                            </div>
-                                            <div class="col-md-2 col-3 series-two-things-right-last-btn">
-                                                <label class="invisible main-form-label">hide</label>
-                                                <button type="button" id="check-applicant"
-                                                        class="ms-auto check-button btn btn-primary d-flex align-items-center justify-content-center anketa__check <?= ($model->isNewRecord) ? 'check' : 'clear' ?>">
-                                                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
-                                                         xmlns="http://www.w3.org/2000/svg" class="check-icon">
-                                                        <path fill-rule="evenodd" clip-rule="evenodd"
-                                                              d="M3.33366 9.16675C3.33366 5.94509 5.94533 3.33341 9.16699 3.33341C12.3887 3.33341 15.0003 5.94509 15.0003 9.16675C15.0003 10.7384 14.3788 12.1648 13.3682 13.2137C13.3396 13.2357 13.3122 13.2597 13.2861 13.2858C13.2599 13.312 13.2359 13.3394 13.214 13.3679C12.1651 14.3786 10.7386 15.0001 9.16699 15.0001C5.94533 15.0001 3.33366 12.3884 3.33366 9.16675ZM13.8484 15.0267C12.5653 16.053 10.9378 16.6667 9.16699 16.6667C5.02486 16.6667 1.66699 13.3089 1.66699 9.16675C1.66699 5.02461 5.02486 1.66675 9.16699 1.66675C13.3091 1.66675 16.667 5.02461 16.667 9.16675C16.667 10.9376 16.0533 12.5651 15.0269 13.8482L18.0896 16.9108C18.415 17.2363 18.415 17.7639 18.0896 18.0893C17.7641 18.4148 17.2365 18.4148 16.9111 18.0893L13.8484 15.0267Z"
-                                                              fill="white"/>
-                                                    </svg>
-                                                    <svg width="20" height="20" version="1.1" class="clear-icon"
-                                                         xmlns="http://www.w3.org/2000/svg"
-                                                         xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
-                                                         viewBox="0 0 460.775 460.775"
-                                                         style="enable-background:new 0 0 460.775 460.775;"
-                                                         xml:space="preserve">
-    <path fill="white" d="M285.08,230.397L456.218,59.27c6.076-6.077,6.076-15.911,0-21.986L423.511,4.565c-2.913-2.911-6.866-4.55-10.992-4.55
-        c-4.127,0-8.08,1.639-10.993,4.55l-171.138,171.14L59.25,4.565c-2.913-2.911-6.866-4.55-10.993-4.55
-        c-4.126,0-8.08,1.639-10.992,4.55L4.558,37.284c-6.077,6.075-6.077,15.909,0,21.986l171.138,171.128L4.575,401.505
-        c-6.074,6.077-6.074,15.911,0,21.986l32.709,32.719c2.911,2.911,6.865,4.55,10.992,4.55c4.127,0,8.08-1.639,10.994-4.55
-        l171.117-171.12l171.118,171.12c2.913,2.911,6.866,4.55,10.993,4.55c4.128,0,8.081-1.639,10.992-4.55l32.709-32.719
-        c6.074-6.075,6.074-15.909,0-21.986L285.08,230.397z"/>
-                                                        <g>
-                                                        </g>
-                                                        <g>
-                                                        </g>
-                                                        <g>
-                                                        </g>
-                                                        <g>
-                                                        </g>
-                                                        <g>
-                                                        </g>
-                                                        <g>
-                                                        </g>
-                                                        <g>
-                                                        </g>
-                                                        <g>
-                                                        </g>
-                                                        <g>
-                                                        </g>
-                                                        <g>
-                                                        </g>
-                                                        <g>
-                                                        </g>
-                                                        <g>
-                                                        </g>
-                                                        <g>
-                                                        </g>
-                                                        <g>
-                                                        </g>
-                                                        <g>
-                                                        </g>
-    </svg>
-                                                </button>
-                                            </div>
+                                    <div class="col-md-5 col-5 series-two-things-right-middle">
+                                        <?php $label = $model->getAttributeLabel('app_pass_num'); ?>
+                                        <?= $form->field($model, 'app_pass_num', ['options' => ['class' => 'form-group']])->textInput([
+                                            'maxlength' => 7,
+                                            'readonly' => !empty($model->app_pass_num),
+                                            'class' => 'field__input form-control only_number on-change-app-info',
+                                            'placeholder' => Yii::t('policy', '0000001'),
+                                        ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                    </div>
+                                    <div class="col-md-2 col-3 series-two-things-right-last-btn pt-4">
+                                        <button type="button" id="check-applicant"
+                                                class="ms-auto check-button btn btn-danger d-flex align-items-center justify-content-center anketa__check <?= ($model->isNewRecord) ? 'check' : 'clear' ?>">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="applicant-details" class="row">
+                            <div class="col-md-4 col-12 field">
+                                <?php $label = $model->getAttributeLabel('app_last_name'); ?>
+                                <?= $form->field($model, 'app_last_name')->textInput([
+                                    'maxlength' => true, 'readonly' => true,
+                                    'class' => 'field__input form-control latin_letters_no_number',
+                                    'oninput' => 'this.value = this.value.toUpperCase()',
+                                ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                            </div>
+                            <div class="col-md-4 col-12 field">
+                                <?php $label = $model->getAttributeLabel('app_first_name'); ?>
+                                <?= $form->field($model, 'app_first_name')->textInput([
+                                    'maxlength' => true, 'readonly' => true,
+                                    'class' => 'field__input form-control latin_letters_no_number',
+                                    'oninput' => 'this.value = this.value.toUpperCase()',
+                                ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                            </div>
+                            <div class="col-md-4 col-12 field">
+                                <?php $label = $model->getAttributeLabel('app_middle_name'); ?>
+                                <?= $form->field($model, 'app_middle_name')->textInput([
+                                    'maxlength' => true, 'readonly' => true,
+                                    'class' => 'field__input form-control latin_letters_no_number',
+                                    'oninput' => 'this.value = this.value.toUpperCase()',
+                                ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                            </div>
+                            <div class="col-md-4 col-12 field">
+                                <?php $label = $model->getAttributeLabel('app_pinfl'); ?>
+                                <?= $form->field($model, 'app_pinfl')->textInput([
+                                    'maxlength' => 14,
+                                    'readonly' => false,
+                                    'class' => 'field__input form-control only_number',
+                                ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-6 col-12">
+                                <?php $label = $model->getAttributeLabel('region_id'); ?>
+                                <?= $form->field($model, "region_id")->dropDownList(HandbookFondRegion::_getItemsListByInsParam(), [
+                                    'class' => 'field__input form-control',
+                                    'prompt' => Yii::t('policy', 'Выберите'),
+                                ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                            </div>
+                            <div class="col-md-6 col-12 field">
+                                <?php $label = $model->getAttributeLabel('district_id'); ?>
+                                <?= $form->field($model, 'district_id')->widget(DepDrop::className(), [
+                                    'data' => HandbookFondRegion::_getItemsListByInsParam('all'),
+                                    'type' => DepDrop::TYPE_DEFAULT,
+                                    'options' => [
+                                        'id' => 'district_id',
+                                        'class' => 'field__input form-control',
+                                    ],
+                                    'pluginOptions' => [
+                                        'depends' => ['policyaccident-region_id'],
+                                        'url' => Url::to(['sport/get-handbook-district']),
+                                        'placeholder' => Yii::t('policy', 'Выберите'),
+                                    ]
+                                ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-6 col-12">
+                                <?php $label = $model->getAttributeLabel('app_phone'); ?>
+                                <?= $form->field($model, 'app_phone')->textInput([
+                                    'class' => 'field__input field--mask form-control mask-phone',
+                                    'placeholder' => Yii::t('policy', '+998XX-XXX-XX-XX'),
+                                ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                            </div>
+                            <div class="col-md-6 col-12">
+                                <?php $label = $model->getAttributeLabel('app_address'); ?>
+                                <?= $form->field($model, 'app_address')->textInput([
+                                    'oninput' => 'this.value = this.value.toUpperCase()',
+                                ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sport Specific Information -->
+                    <div class="bg-white rounded-4 p-4 shadow-sm mb-4 border-start border-danger border-4">
+                        <h4 class="form-section-title mb-4 fw-bold text-danger"><?= Yii::t('policy', 'Sport details') ?></h4>
+                        <div class="row">
+                            <div class="col-md-6 col-12">
+                                <?php $label = $model->getAttributeLabel('sport_type'); ?>
+                                <?= $form->field($model, "sport_type")->dropDownList($model->getSportProgramList(), [
+                                    'class' => 'field__input form-control',
+                                    'prompt' => Yii::t('policy', 'Выберите'),
+                                ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                            </div>
+                            <div class="col-md-6 col-12">
+                                <?php $label = $model->getAttributeLabel('sport_list'); ?>
+                                <?= $form->field($model, 'doc_type')->widget(DepDrop::className(), [
+                                    'data' => PolicySportList::_getItemsListByInsParam($model->sport_type),
+                                    'type' => DepDrop::TYPE_DEFAULT,
+                                    'options' => [
+                                        'id' => 'sport_list',
+                                        'class' => 'field__input form-control',
+                                    ],
+                                    'pluginOptions' => [
+                                        'depends' => ['policyaccident-sport_type'],
+                                        'url' => Url::to(['sport/get-handbook-sport']),
+                                        'placeholder' => '',
+                                    ],
+                                ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Insured Person -->
+                    <div class="bg-white rounded-4 p-4 shadow-sm mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="form-section-title mb-0 fw-bold"><?= Yii::t('policy', 'Insured person information') ?></h4>
+                            <?= $form->field($model, 'insured_is_applicant')->checkbox([
+                                'id' => 'policyaccident-insured_is_applicant',
+                                'class' => 'accent-color on-change-insured-is-applicant',
+                            ])->label(Yii::t('policy', 'Insured is applicant'), ['class' => 'ms-2 fw-bold text-muted small text-uppercase']) ?>
+                        </div>
+
+                        <div id="insured-info-section" class="<?= $model->insured_is_applicant ? 'd-none' : '' ?>">
+                            <div class="row mb-3">
+                                <div class="col-md-6 col-12">
+                                    <?php $label = $model->getAttributeLabel('insured_birthday'); ?>
+                                    <?= $form->field($model, 'insured_birthday')->textInput([
+                                        'class' => 'field__input form-control mask-birthday insured_birthday',
+                                        'placeholder' => 'dd.mm.yyyy'
+                                    ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                </div>
+                                <div class="col-md-6 col-12">
+                                    <div class="row">
+                                        <div class="col-md-5 col-5">
+                                            <?= $form->field($model, 'insured_pass_sery')->textInput([
+                                                'oninput' => 'this.value = this.value.toUpperCase()',
+                                                'placeholder' => 'AA',
+                                            ])->label(Yii::t('policy', 'Sery'), ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                        </div>
+                                        <div class="col-md-5 col-5">
+                                            <?= $form->field($model, 'insured_pass_num')->textInput([
+                                                'class' => 'field__input form-control only_number',
+                                                'placeholder' => '0000001',
+                                            ])->label(Yii::t('policy', 'Number'), ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                        </div>
+                                        <div class="col-md-2 col-2 pt-4">
+                                            <button type="button" id="check-insured" class="check-button btn btn-danger d-flex align-items-center justify-content-center">
+                                                <i class="bi bi-search text-white"></i>
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
-                                <div id="applicant-info" class="">
-                                    <div class="app-name-address-info">
-                                        <div class="row custom-row--sm">
-                                            <div class="col-md-4 col-12 field">
-                                                <?php $label = $model->getAttributeLabel('app_last_name'); ?>
-                                                <?= $form->field($model, 'app_last_name', ['options' => ['class' => 'form-group']])->textInput([
-                                                    'maxlength' => true,
-                                                    'readonly' => true,
-                                                    'class' => 'field__input form-control latin_letters_no_number',
-                                                    'oninput' => 'this.value = this.value.toUpperCase()',
-                                                    'placeholder' => Yii::t('policy', '{label}ни киритинг',
-                                                        ['label' => $label]),
-                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
-                                            </div>
-                                            <div class="col-md-4 col-12 field">
-                                                <?php $label = $model->getAttributeLabel('app_first_name'); ?>
-                                                <?= $form->field($model, 'app_first_name', ['options' => ['class' => 'form-group']])->textInput([
-                                                    'maxlength' => true,
-                                                    'readonly' => true,
-                                                    'class' => 'field__input form-control latin_letters_no_number',
-                                                    'oninput' => 'this.value = this.value.toUpperCase()',
-                                                    'placeholder' => Yii::t('policy', '{label}ни киритинг',
-                                                        ['label' => $label]),
-                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
-                                            </div>
-                                            <div class="col-md-4 col-12 field">
-                                                <?php $label = $model->getAttributeLabel('app_middle_name'); ?>
-                                                <?= $form->field($model, 'app_middle_name', ['options' => ['class' => 'form-group']])->textInput([
-                                                    'maxlength' => true,
-                                                    'readonly' => true,
-                                                    'class' => 'field__input form-control latin_letters_no_number',
-                                                    'oninput' => 'this.value = this.value.toUpperCase()',
-                                                    'placeholder' => Yii::t('policy', '{label}ни киритинг',
-                                                        ['label' => $label]),
-                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
-                                            </div>
-                                        </div>
-                                    </div>
-
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 col-12 field">
+                                    <?= $form->field($model, 'insured_last_name')->textInput([
+                                        'oninput' => 'this.value = this.value.toUpperCase()',
+                                    ])->label($model->getAttributeLabel('insured_last_name'), ['class' => 'control-label small label-color my-1 ms-2']) ?>
                                 </div>
-                                <div id="owner-info" class="row mt-3">
-
-                                    <div class="col-12  owner-region-info">
-                                        <div class="row custom-row--sm">
-                                            <div class="col-md-6 col-12 ">
-                                                <?php $label = $model->getAttributeLabel('region_id'); ?>
-                                                <?= $form->field($model, "region_id", ['options' => ['class' => 'form-group']])->dropDownList(HandbookFondRegion::_getItemsListByInsParam(), [
-                                                    'multiple' => false,
-                                                    'readonly' => !($model->isNewRecord),
-                                                    'maximumSelectionLength' => 1,
-                                                    'class' => 'field__input form-control',
-                                                    'prompt' => Yii::t('policy', 'Выберите'),
-                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
-                                            </div>
-                                            <div class="col-md-6 col-12 field">
-                                                <?php $label = $model->getAttributeLabel('district_id'); ?>
-                                                <?= $form->field($model, 'district_id')->widget(DepDrop::className(), [
-                                                    'data' => HandbookFondRegion::_getItemsListByInsParam('all'),
-                                                    'type' => DepDrop::TYPE_DEFAULT,
-                                                    'options' => [
-                                                        'multiple' => false,
-                                                        'readonly' => !($model->isNewRecord),
-                                                        'id' => 'district_id',
-                                                        'class' => 'field__input form-control',
-                                                        'prompt' => Yii::t('policy', 'Выберите'),
-                                                    ],
-                                                    'select2Options' => ['hideSearch' => true],
-                                                    'pluginOptions' => [
-                                                        'depends' => ['policyaccident-region_id'],
-                                                        'url' => Url::to(['accident/get-handbook-district']),
-                                                        'placeholder' => Yii::t('policy', 'Выберите'),
-                                                    ]
-                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
-                                            </div>
-                                        </div>
-                                    </div>
-
+                                <div class="col-md-4 col-12 field">
+                                    <?= $form->field($model, 'insured_first_name')->textInput([
+                                        'oninput' => 'this.value = this.value.toUpperCase()',
+                                    ])->label($model->getAttributeLabel('insured_first_name'), ['class' => 'control-label small label-color my-1 ms-2']) ?>
                                 </div>
-                                <div class="row mt-3">
-                                    <div id="owner-info" class="col-12">
-                                        <div class="row custom-row--sm">
-                                            <div class="col-md-12 col-12">
-                                                <div class="row custom-row--sm">
-                                                    <div class="col-md-4 col-12">
-                                                        <?php $label = $model->getAttributeLabel('app_phone'); ?>
-                                                        <?= $form->field($model, 'app_phone', ['options' => ['class' => 'form-group']])->textInput([
-                                                            'type' => 'tel',
-                                                            'maxlength' => true,
-                                                            'autocomplete' => 'off',
-                                                            'class' => 'field__input field--mask form-control mask-phone',
-                                                            'placeholder' => Yii::t('policy', '+998XX-XXX-XX-XX'),
-                                                        ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
-                                                        <div class="help-block-hint small d-none">
-                                                            <small><i><?= Yii::t('policy', 'Iltimos mavjud telefon raqamni kiriting, chunki polis sotib olinganligi haqida sms shu raqamga jo`natiladi.') ?></i></small>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-8 col-12 field">
-                                                        <?php $label = $model->getAttributeLabel('app_address'); ?>
-                                                        <?= $form->field($model, 'app_address', ['options' => ['class' => 'form-group']])->textInput([
-                                                            'maxlength' => true,
-                                                            'class' => 'field__input form-control',
-                                                            'oninput' => 'this.value = this.value.toUpperCase()',
-                                                            'placeholder' => Yii::t('policy', '{label}ни киритинг',
-                                                                ['label' => $label]),
-                                                        ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="doc-type-block mt-3">
-                                        <div class="row custom-row--xs">
-                                            <div class="col-12">
-                                                <?php $label = $model->getAttributeLabel('sport_type'); ?>
-                                                <?= $form->field($model, "sport_type", ['options' => ['class' => 'form-group']])->dropDownList($model->getSportProgramList(), [
-                                                    'multiple' => false,
-                                                    'maximumSelectionLength' => 1,
-                                                    'class' => 'field__input form-control get-calc-ajax',
-                                                    'prompt' => Yii::t('policy', 'Выберите'),
-                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
-                                            </div>
-                                            <div class="col-12">
-                                                <?php $label = $model->getAttributeLabel('sport_list'); ?>
-                                                <?= $form->field($model, 'doc_type')->widget(DepDrop::className(), [
-                                                    'data' => PolicySportList::_getItemsListByInsParam($model->sport_type),
-                                                    'type' => DepDrop::TYPE_DEFAULT,
-                                                    'options' => [
-                                                        'multiple' => 2,
-                                                        'id' => 'sport_list',
-                                                        'class' => 'field__input form-control',
-                                                    ],
-                                                    'select2Options' => ['pluginOptions' => ['allowClear' => true]],
-                                                    'pluginOptions' => [
-                                                        'depends' => ['policyaccident-sport_type'],
-                                                        'url' => Url::to(['sport/get-handbook-sport']),
-                                                        'placeholder' => '',
-                                                    ],
-                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
-                                            </div>
-                                        </div>
-
-                                        <div class="row custom-row--sm">
-                                            <div class="col-12">
-                                                <h4 class="form-section-title mb-0 mt-2 fw-normal"><?= Yii::t('policy', 'Sug\'urtalanuvchi shahs') ?></h4>
-                                            </div>
-                                            <div class="col-md-4 col-12 field">
-                                                <?php $label = $modelInsurer->getAttributeLabel('last_name'); ?>
-                                                <?= $form->field($modelInsurer, 'last_name', ['options' => ['class' => 'form-group']])->textInput([
-                                                    'maxlength' => true,
-                                                    'class' => 'field__input form-control latin_letters_no_number',
-                                                    'oninput' => 'this.value = this.value.toUpperCase()',
-                                                    'placeholder' => Yii::t('policy', '{label}ни киритинг',
-                                                        ['label' => $label]),
-                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
-                                            </div>
-                                            <div class="col-md-4 col-12 field">
-                                                <?php $label = $modelInsurer->getAttributeLabel('first_name'); ?>
-                                                <?= $form->field($modelInsurer, 'first_name', ['options' => ['class' => 'form-group']])->textInput([
-                                                    'maxlength' => true,
-                                                    'class' => 'field__input form-control latin_letters_no_number',
-                                                    'oninput' => 'this.value = this.value.toUpperCase()',
-                                                    'placeholder' => Yii::t('policy', '{label}ни киритинг',
-                                                        ['label' => $label]),
-                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
-                                            </div>
-                                            <div class="col-md-4 col-12 field">
-                                                <?php $label = $modelInsurer->getAttributeLabel('middle_name'); ?>
-                                                <?= $form->field($modelInsurer, 'middle_name', ['options' => ['class' => 'form-group']])->textInput([
-                                                    'maxlength' => true,
-                                                    'class' => 'field__input form-control latin_letters_no_number',
-                                                    'oninput' => 'this.value = this.value.toUpperCase()',
-                                                    'placeholder' => Yii::t('policy', '{label}ни киритинг',
-                                                        ['label' => $label]),
-                                                ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
-                                            </div>
-                                        </div>
-
-
-                                        <div class="row custom-row--sm align-start">
-                                            <div class="col-12">
-                                                <div class="row mt-2">
-                                                    <div class="col-sm-2 col-12 series-two-things">
-                                                        <?php $label = Yii::t('policy', 'Pasport/ID karta yoki tu’gilganlik haqidagi guvohnoma seriya va raqami'); ?>
-                                                        <?= $form->field($modelInsurer, 'pass_sery', ['options' => ['class' => 'form-group text-mb-wrap']])->textInput([
-                                                            'type' => 'text',
-                                                            'maxlength' => 5,
-                                                            'autocomplete' => 'off',
-                                                            'class' => 'field__input form-control',
-                                                            'oninput' => 'this.value = this.value.toUpperCase()',
-                                                            'placeholder' => Yii::t('policy', 'AA'),
-                                                        ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 overflow-visible visible text-mb-wrap ws-nowrap']) ?>
-                                                    </div>
-                                                    <div class="col-sm-10 col-12 series-two-things-right-middle">
-                                                        <!--series-two-things-right-auto"-->
-                                                        <?php $label = $modelInsurer->getAttributeLabel('pass_num'); ?>
-                                                        <?= $form->field($modelInsurer, 'pass_num', ['options' => ['class' => 'form-group mt-2 mt-sm-0']])->textInput([
-                                                            'maxlength' => 16,
-                                                            'class' => 'field__input form-control',
-                                                            'placeholder' => Yii::t('policy', '0000001'),
-                                                        ])->label($label, ['class' => 'control-label d-none d-sm-block main-form-label small label-color my-1 ms-2 invisible']) ?>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row mt-4">
-                                            <?php $price_cur = $model->amount_uzs ?: 0 ?>
-                                            <div class="col-12 ">
-                                                <div class="field modal__field mt-0 mb-0">
-                                                    <?php $label = $model->getAttributeLabel('amount_uzs'); ?>
-                                                    <div class="form-group">
-                                                        <?php $label = $model->getAttributeLabel('amount_uzs'); ?>
-                                                        <label class="control-label small label-color my-1 ms-2"><?= $label ?></label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-12 ">
-                                                <div class="row">
-                                                    <div class="field col-md-6 col-12">
-                                                        <div class="form-group">
-                                                            <div class="d-flex justify-content-between">
-                                                                <p id="min-range" align="left" class="control-label mb-0">
-                                                                    <?= number_format($minSumInsurance, 0, '.', ' ') ?>
-                                                                </p>
-                                                                <p id="max-range" align="right" class="control-label mb-0">
-                                                                    <?= number_format($maxSumInsurance, 0, '.', ' ') ?>
-                                                                </p>
-                                                            </div>
-                                                            <input type="range" name="range_price"
-                                                                   min="<?= array_key_first($sport_rates) ?>"
-                                                                   max="<?= array_key_last($sport_rates) ?>"
-                                                                   id="price-range" class="get-calc-ajax"
-                                                                   value="<?= array_key_last($sport_rates) ?>">
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-6 col-12 mt-2">
-                                                        <?php $label = $model->getAttributeLabel('amount_uzs'); ?>
-                                                        <div class="form-group ">
-                                                            <input type="text" id="range-input-price"
-                                                                   class="form-control field__input get-calc-ajax"
-                                                                   value="<?= number_format($price_cur, 0, '.', ' ') ?>">
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <?php $label = $model->getAttributeLabel('amount_uzs'); ?>
-                                            <?= Html::activeHiddenInput($model, 'amount_uzs', ['class' => 'form-control field__input get-calc-ajax', 'readonly' => true]) ?>
-
-                                        </div>
-                                    </div>
-
-                                    <div id="driver-info" class="">
-                                        <div class="row custom-row--xs mt-5">
-                                            <div class="col-md-6 col-6">
-                                                <?php $label = $model->getAttributeLabel('start_date'); ?>
-                                                <?= $form->field($model, 'start_date', ['options' => ['class' => 'form-group']])
-                                                    ->textInput(['type' => 'text',
-                                                        'maxlength' => 10,
-                                                        'autocomplete' => 'off',
-                                                        'class' => 'field__input form-control mask-date',
-                                                        'min' => date('Y-m-d'),
-                                                        'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
-                                                    ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
-                                            </div>
-                                            <div class="col-md-6 col-6">
-                                                <?php $label = $model->getAttributeLabel('end_date'); ?>
-                                                <?= $form->field($model, 'end_date', ['options' => ['class' => 'form-group']])
-                                                    ->textInput(['type' => 'text',
-                                                        'maxlength' => 10,
-                                                        'autocomplete' => 'off',
-                                                        'readonly' => true,
-                                                        'disabled' => true,
-                                                        'class' => 'field__input  form-control mask-date disabled readonly',
-                                                        'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
-                                                    ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2']) ?>
-                                            </div>
-                                        </div>
-
-                                    </div>
+                                <div class="col-md-4 col-12 field">
+                                    <?= $form->field($model, 'insured_middle_name')->textInput([
+                                        'oninput' => 'this.value = this.value.toUpperCase()',
+                                    ])->label($model->getAttributeLabel('insured_middle_name'), ['class' => 'control-label small label-color my-1 ms-2']) ?>
                                 </div>
+                                <div class="col-md-4 col-12 field mt-3">
+                                    <?= $form->field($model, 'insured_pinfl')->textInput([
+                                        'maxlength' => 14,
+                                        'class' => 'field__input form-control only_number',
+                                    ])->label($model->getAttributeLabel('insured_pinfl'), ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Policy Dates -->
+                    <div class="bg-white rounded-4 p-4 shadow-sm mb-4">
+                        <h4 class="form-section-title mb-4 fw-bold"><?= Yii::t('policy', 'Policy dates') ?></h4>
+                        <div class="row">
+                            <div class="col-md-6 col-12">
+                                <?= $form->field($model, 'start_date')->textInput([
+                                    'class' => 'field__input form-control mask-date',
+                                    'placeholder' => 'dd.mm.yyyy'
+                                ])->label($model->getAttributeLabel('start_date'), ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                            </div>
+                            <div class="col-md-6 col-12">
+                                <?= $form->field($model, 'end_date')->textInput([
+                                    'readonly' => true, 'disabled' => true,
+                                    'class' => 'field__input form-control mask-date disabled readonly',
+                                ])->label($model->getAttributeLabel('end_date'), ['class' => 'control-label small label-color my-1 ms-2']) ?>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="col-lg-4 col-12 mt-lg-0 mt-3 px-sm-0 px-lg-3 px-3">
-            <div class="calculator-card position-sticky d-flex flex-wrap justify-content-between bg-white rounded-4 px-3 py-3 flex-column">
-
-                <div class="overlay-right" style="display: none;">
-                    <div class="spinner"></div>
-                </div>
-                <div class="text-uppercase mb-2 fs-5 fw-bold"><?= Yii::t('policy', 'Ҳисоблаш натижалари'); ?></div>
-
-                <div class="contact-us-page__info">
-
-                    <?php Pjax::begin(['id' => 'pjax_policy_osgo_calc_result', 'enablePushState' => false, 'scrollTo' => false]); ?>
-
-                    <?php if (!empty($model->_tmp_message)) : ?>
-                        <div class="alert-alert-warning">
-                            <?= $model->_tmp_message ?>
-                        </div>
-                    <?php endif; ?>
-
-                    <div class="calculator-card__item policy_price-block">
-                        <div class="calculator-card__label fs-6 text-muted">
-                            <?= Yii::t('policy', 'Sug\'urta mukofoti'); ?>
-                        </div>
-                        <div class="calculator-card__value fs-7 fw-bold text-primary">
-                            <span id="policy_price"><?= number_format($model->amount_uzs, 2, '.', ' ') ?> </span>
-                            <span class="currency"><?= Yii::t('policy', 'сўм'); ?></span>
-
-                        </div>
-                    </div>
-
-                    <div class="calculator-card__item">
-                        <div class="calculator-card__label fs-6 text-muted">
-                            <?php echo Yii::t('policy', 'Суғурта суммаси'); ?>
-                        </div>
-                        <div class="calculator-card__value fs-7 fw-bold text-primary">
-                            <span id="policy_gift_price">
-                                <?php echo number_format($model->_ins_amount, 2, '.', ' ') ?></span>
-                            <span class="currency">
-                                <?php echo Yii::t('policy', 'сўм'); ?>
-                            </span>
-                        </div>
-                    </div>
-
-                    <?php Pjax::end(); ?>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 px-sm-0 px-3">
-
-            <?php $submit_enbled = true; ?>
-            <?php if ($submit_enbled): ?>
-                <div id="submit-button" class="flex-column mt-3">
-
-                    <div class="page-footer-button mt-2">
-                        <?php
-                        $label = $model->getAttributeLabel('offer');
-                        $lang = _lang();
-                        $offer_link = Url::to(['/rules/view', 'slug' => 'sport']);
-                        $offer_label = Yii::t('policy', '«Пользовательского соглашения»');
-                        $offer_label = '<a href="' . $offer_link . '" data-pjax="0" class="offer text-primary" type="button" data-toggle="" data-target="#offerModal" target="_blank"><i>' . $offer_label . '</i></a>';
-                        $label_complate = Yii::t('policy', '{label} {link}', ['label' => $label, 'link' => $offer_label]);
-                        $template = '{input} {error}{hint}';
-                        echo $form->field($model, 'offer', [
-                            'template' => $template
-                        ])->checkbox([
-                            'label' => $label_complate,
-                            'class' => 'accent-color fs-3',
-                        ])->label($label_complate);
-                        ?>
-
-                    </div>
-
-                    <div class="contact-us-page__left">
-
-                        <div class="">
-                            <div class="page-footer-button">
-                                <div class="form-group">
-                                    <?php $btn_class = is_mobile_app() ? 'mb-0' : 'mb-5' ?>
-                                    <?= Html::submitButton(Yii::t('policy', 'Перейти к просмотру'), ['class' => 'btn btn-success btn-xs s-custom-btn s-custom-primary s-custom-btn--icon mt-5 btn btn-success submitForm ' . $btn_class, 'data-pjax' => false, 'disabled' => true]) ?>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="contact-us-page__right right-calc-block ml-2">
-                    </div>
-                </div>
-            <?php endif; ?>
-
-            <?php
-            echo Html::activeHiddenInput($model, "app_pinfl");
-            ?>
-
-            <input type="hidden" id="url_post_price_calc" value="<?= Url::to(['sport/calculate-price']) ?>">
-            <input type="hidden" id="url_post_tech_pass_data" value="<?= Url::to(['sport/get-tech-pass-data']) ?>">
-            <input type="hidden" id="url_post_pass_birthday" value="<?= Url::to(['sport/get-pass-birthday-data']) ?>">
-            <input type="hidden" id="price_range_list" value='<?= json_encode($sport_rates_all) ?>'>
-            <?php ActiveForm::end(); ?>
-
         </div>
     </div>
 
-<?php //Pjax::end(); ?>
+    <!-- Summary Card -->
+    <div class="col-lg-4 col-12">
+        <div class="calculator-card position-sticky top-0 bg-white rounded-4 shadow-sm p-4 overflow-hidden">
+            <h5 class="fw-bold mb-4 text-center text-uppercase"><?= Yii::t('policy', 'Summary') ?></h5>
+            
+            <?php Pjax::begin(['id' => 'pjax_policy_osgo_calc_result', 'enablePushState' => false]); ?>
+                <div class="mb-4 text-center">
+                    <div class="text-muted small mb-1"><?= Yii::t('policy', 'Sug\'urta mukofoti') ?></div>
+                    <div class="fs-4 fw-bold text-danger">
+                        <?= number_format($model->amount_uzs, 0, '.', ' ') ?> 
+                        <span class="fs-6"><?= Yii::t('policy', 'сўм') ?></span>
+                    </div>
+                </div>
+                <div class="mb-4 text-center">
+                    <div class="text-muted small mb-1"><?= Yii::t('policy', 'Sug\'urta summasi (Qoplama)') ?></div>
+                    <div class="fs-5 fw-bold text-dark">
+                        <?= number_format($model->amount_otv_uzs, 0, '.', ' ') ?> 
+                        <span class="fs-6"><?= Yii::t('policy', 'сўм') ?></span>
+                    </div>
+                </div>
+            <?php Pjax::end(); ?>
+
+            <hr class="my-4">
+
+            <div class="mb-4">
+                <?= $form->field($model, 'offer')->checkbox([
+                    'id' => 'policy-offer',
+                    'class' => 'accent-color',
+                ])->label(Yii::t('policy', 'I agree with {link}', [
+                    'link' => Html::a(Yii::t('policy', 'the offer'), ['/rules/view', 'slug' => 'sport'], ['target' => '_blank', 'class' => 'text-danger fw-bold'])
+                ]), ['class' => 'small ms-2']) ?>
+            </div>
+
+            <?= Html::submitButton(Yii::t('policy', 'Polisni rasmiylashtirish'), [
+                'class' => 'btn btn-danger w-100 py-3 fw-bold rounded-3 shadow-sm submit-form-btn',
+                'disabled' => true
+            ]) ?>
+        </div>
+    </div>
+</div>
 
 <?php
+echo Html::activeHiddenInput($model, "company_id");
+echo Html::activeHiddenInput($model, "amount_uzs");
+echo Html::activeHiddenInput($model, "amount_otv_uzs");
+echo Html::activeHiddenInput($model, "tariff_id");
 
-$get_tech_pass_data = Url::to(['sport/get-tech-pass-data']);
-$get_driver_summary = Url::to(['sport/get-driver-summary']);
-$get_pass_birthday = Url::to(['sport/get-pass-birthday-data']);
-$get_pass_pinfl = Url::to(['sport/get-pass-pinf-data']);
-$JS = <<<JS
+ActiveForm::end();
 
-    var ceil_val = 1; 
+$js = <<<JS
 $(function() {
-        $("#sport_list").select2({
-            maximumSelectionLength: 2
-        });
-        var price_range_array = JSON.parse(document.getElementById("price_range_list").value);
-        console.log("price_range_array");
-        console.log(price_range_array);
-        var slider = document.getElementById("price-range");
-        var output = document.getElementById("policyaccident-amount_uzs");
-        var output_top = document.getElementById("policy_price");
-        var output_range_input = document.getElementById("range-input-price");
-        output.value = price_range_array[parseInt(slider.value)];
-        let price = price_range_array[parseInt(slider.value)];
-        console.log("price");
-        console.log(price);
-        output_range_input.value = price.toLocaleString('fr');
-        $('#policy_price').text(price.toLocaleString('fr'));
-        
-        slider.oninput = function() {
-            
-            output.value = parseInt(price_range_array[parseInt(this.value)]);
-            let price = parseInt(price_range_array[parseInt(this.value)]);
-            output_range_input.value = price.toLocaleString('fr');
-            $('#policy_price').text(price.toLocaleString('fr'));
+    // Control submit button based on offer
+    $(document).on('change', '#policy-offer', function() {
+        $('.submit-form-btn').prop('disabled', !$(this).prop('checked'));
+    });
+
+    // Toggle insured sections
+    $(document).on('change', '#policyaccident-insured_is_applicant', function() {
+        if ($(this).prop('checked')) {
+            $('#insured-info-section').addClass('d-none');
+        } else {
+            $('#insured-info-section').removeClass('d-none');
         }
-      
-        $(document).on('change', '#range-input-price', function (){
-            let e = $(this).val();
-            e = e.replaceAll(" ","");
-            e = ceil_custom(e,ceil_val);
-              var a = $('#price-range');
-            let min = parseInt(a.attr('min'));
-            let max = parseInt(a.attr('max'));
-            let price = parseInt(e);
-            
-              if (price<price_range_array[min]) {
-                  price = price_range_array[min];
-              }
-              if (price>price_range_array[max]) {
-                  price = price_range_array[max];
-              }
-            slider.value = price;
-            output.value = price;
-            output_range_input.value = price.toLocaleString('fr');
-            $('#policy_price').text(price.toLocaleString('fr'));
-        })
-            
-        // $.pjax.defaults.scrollTo = false;
-        function checkAgree() {
-          if ($('#policyaccident-offer').prop('checked')) {
-              $('.submitForm').removeAttr('disabled')
-              return true;
-          } else {
-              $('.submitForm').attr('disabled',true)
-              return false;
-          }
+    });
+
+    // Handle check applicant
+    $(document).on('click', '#check-applicant', function() {
+        let birthday = $('.app_birthday').val();
+        let passSery = $('input[name="PolicyAccident[app_pass_sery]"]').val();
+        let passNum = $('input[name="PolicyAccident[app_pass_num]"]').val();
+        
+        if(birthday && passSery && passNum) {
+            $.ajax({
+                url: '/policy/sport/get-pass-birthday-data',
+                type: 'POST',
+                data: {birthday: birthday, pass_series: passSery, pass_number: passNum},
+                success: function(data) {
+                    if (data && !data.ERROR) {
+                        $('input[name="PolicyAccident[app_first_name]"]').val(data.FIRST_NAME);
+                        $('input[name="PolicyAccident[app_last_name]"]').val(data.LAST_NAME);
+                        $('input[name="PolicyAccident[app_middle_name]"]').val(data.MIDDLE_NAME);
+                        $('input[name="PolicyAccident[app_pinfl]"]').val(data.PINFL);
+                        $('input[name="PolicyAccident[app_address]"]').val(data.ADDRESS);
+                        
+                        // Select region and trigger district load
+                        if (data.REGION_ID) {
+                            $('#policyaccident-region_id').val(data.REGION_ID).trigger('change');
+                            // Small delay to ensure DepDrop starts loading districts before we try to set it
+                            setTimeout(function() {
+                                if (data.DISTRICT_ID) {
+                                    $('#district_id').val(data.DISTRICT_ID);
+                                }
+                            }, 500);
+                        }
+                    } else {
+                        alert(data.ERROR_MESSAGE || 'Data not found');
+                    }
+                }
+            });
+        } else {
+            alert('Please fill birthday and passport data');
         }
+    });
+
+    // Handle check insured
+    $(document).on('click', '#check-insured', function() {
+        let birthday = $('.insured_birthday').val();
+        let passSery = $('input[name="PolicyAccident[insured_pass_sery]"]').val();
+        let passNum = $('input[name="PolicyAccident[insured_pass_num]"]').val();
         
-        checkAgree();
-        
-        jQuery(document).on('change', '#policyaccident-offer', function (event) {
-           if ($(this).prop('checked')) {
-              $('.submitForm').removeAttr('disabled')
-          } else {
-              $('.submitForm').attr('disabled',true)
-          }
-        });
+        if(birthday && passSery && passNum) {
+            $.ajax({
+                url: '/policy/sport/get-pass-birthday-data',
+                type: 'POST',
+                data: {birthday: birthday, pass_series: passSery, pass_number: passNum},
+                success: function(data) {
+                    if (data && !data.ERROR) {
+                        $('input[name="PolicyAccident[insured_first_name]"]').val(data.FIRST_NAME);
+                        $('input[name="PolicyAccident[insured_last_name]"]').val(data.LAST_NAME);
+                        $('input[name="PolicyAccident[insured_middle_name]"]').val(data.MIDDLE_NAME);
+                        $('input[name="PolicyAccident[insured_pinfl]"]').val(data.PINFL);
+                    } else {
+                        alert(data.ERROR_MESSAGE || 'Data not found');
+                    }
+                }
+            });
+        } else {
+            alert('Please fill birthday and passport data');
+        }
+    });
 });
 JS;
-$this->registerJs($JS);
+$this->registerJs($js);
 ?>

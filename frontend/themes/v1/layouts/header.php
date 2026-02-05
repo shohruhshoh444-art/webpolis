@@ -213,7 +213,7 @@ $marqueeText = $latestPost ? $latestPost->title : '';
                                     <!-- Coin Icon -->
                                     <img style="width: 30px; height: 30px; object-fit: contain;" src="/themes/v1/img/coin-gold.png" alt="Coins" onerror="this.src='https://cdn-icons-png.flaticon.com/512/217/217853.png'">
                                 </div>
-                                <span class="coin-balance-text fw-bold text-warning" id="coin-balance-value"><?= number_format($coinBalance, 0, '', ' ') ?></span>
+                                <span class="coin-balance-text fw-bold text-warning text-nowrap" id="coin-balance-value"><?= number_format($coinBalance, 0, '', ' ') ?></span>
                             </a>
                         </li>
 
@@ -232,7 +232,7 @@ $marqueeText = $latestPost ? $latestPost->title : '';
                                                             <span class="me-2 fs-5">${rankIcon}</span>
                                                             <div class="d-flex flex-column line-height-normal">
                                                                 <span class="fw-bold small text-truncate" style="max-width: 120px;">${user.name}</span>
-                                                                <span class="text-muted x-small" style="font-size: 0.75rem;">🪙${new Intl.NumberFormat('ru-RU').format(user.total_earned)}</span>
+                                                                <span class="text-muted x-small text-nowrap" style="font-size: 0.75rem;">🪙${new Intl.NumberFormat('ru-RU').format(user.total_earned)}</span>
                                                             </div>
                                                         </a>
                                                     </li>

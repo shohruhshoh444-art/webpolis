@@ -112,7 +112,7 @@ use yii\web\BadRequestHttpException;
 class PolicyAccident extends ActiveRecord
 {
     const PRODUCT_ACCIDENT = 'baxtsiz_accident';
-    const MY_API_PASSWORD = 'E8ztDUc3gKzbzt';
+    const PRODUCT_SPORT = 'sport_insurance';
     const SCENARIO_SITE_STEP_CALC = 'site_step_calc';
     const SCENARIO_SITE_STEP_FORM = 'site_step_form';
 
@@ -597,6 +597,22 @@ class PolicyAccident extends ActiveRecord
     }
 
     /**
+     * @return string|null
+     */
+    public function getUuid_fond()
+    {
+        return $this->uuid_ins;
+    }
+
+    /**
+     * @param $value
+     */
+    public function setUuid_fond($value)
+    {
+        $this->uuid_ins = $value;
+    }
+
+    /**
      * @return void
      */
     public function setRegion()
@@ -644,6 +660,10 @@ class PolicyAccident extends ActiveRecord
      */
     public function calculatePremPrice($rate_id=0)
     {
+        if ($this->type == self::TYPE_SPORT) {
+            return $this->calculatePremPriceSport($rate_id);
+        }
+
         if ($this->company_id == Company::COMPANY_KS) {
             return $this->calculatePremPriceKs($rate_id);
         }
@@ -705,6 +725,119 @@ class PolicyAccident extends ActiveRecord
 
         // Handle Sport and Doc types if they fall under KS (legacy logic moved here)
         return $this->calculatePremPriceOther($rate_id);
+    }
+
+    /**
+     * @param int $rate_id
+     * @return array
+     */
+    public function calculatePremPriceSport($rate_id = 0)
+    {
+        /*if ($this->company_id == Company::COMPANY_KS) {
+            return $this->calculatePremPriceKsSport($rate_id);
+        }*/
+
+        if ($this->company_id == Company::COMPANY_MY) {
+            return $this->calculatePremPriceMySport();
+        }
+
+        return [
+            'supported' => false,
+        ];
+    }
+
+    /**
+     * @param int $rate_id
+     * @return array
+     */
+    public function calculatePremPriceKsSport($rate_id = 0)
+    {
+        $tariffs = self::_getAccidentTariffsSport(Company::COMPANY_KS);
+        $sumInsured = (int)$this->amount_otv_uzs;
+        
+        $selectedTariff = null;
+        if (!empty($tariffs)) {
+            foreach ($tariffs as $tariff) {
+                if ((int)$tariff['insurance_otv'] == $sumInsured) {
+                    $selectedTariff = $tariff;
+                    break;
+                }
+            }
+        }
+
+        if ($selectedTariff) {
+            $prem = (int)$selectedTariff['insurance_premium'] * (int)$this->_persons_count;
+            $this->amount_uzs = $prem;
+            $this->amount_otv_uzs = (int)$selectedTariff['insurance_otv'];
+            $this->tariff_id = $selectedTariff['id'];
+            
+            return [
+                'prem' => $prem,
+                'sum' => $this->amount_otv_uzs,
+                'supported' => true,
+                'tariff_id' => $this->tariff_id
+            ];
+        }
+
+        return [
+            'supported' => false,
+        ];
+    }
+
+    /**
+     * @return array
+     */
+    public function calculatePremPriceMySport()
+    {
+        $handBookService = new HandBookIns();
+        $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
+
+        $handBookService->setLogin(Yii::$app->params['myInsuranceLogin']);
+        $handBookService->setPassword(Yii::$app->params['myInsurancePassword']);
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+        $handBookService->setMethod(HandBookIns::METHOD_ACCIDENT_POST_CALC);
+        
+        $sumInsured = (int)$this->amount_otv_uzs;
+        $productCode = self::PRODUCT_SPORT;
+
+        $personsCount = (int)$this->_persons_count ?: 1;
+        $persons = [];
+        for ($i = 0; $i < $personsCount; $i++) {
+            $persons[] = [
+                'sumInsured' => (string)$sumInsured
+            ];
+        }
+
+        $data = [
+            'details' => [
+                'productCode' => $productCode
+            ],
+            'persons' => $persons
+        ];
+
+        $handBookService->setParams($data);
+        $responseData = $handBookService->sendRequestIns();
+
+        $response = [
+            'prem' => 0,
+            'sum' => $sumInsured * $personsCount,
+            'supported' => false
+        ];
+
+        if (!empty($responseData['premiumAmount'])) {
+            $response['prem'] = (int)$responseData['premiumAmount'];
+            $response['supported'] = true;
+        } elseif (!empty($responseData['cost']['insurancePremium'])) {
+            $response['prem'] = (int)$responseData['cost']['insurancePremium'];
+            $response['supported'] = true;
+        }
+
+        if ($response['supported']) {
+            $this->amount_uzs = $response['prem'];
+            $this->amount_otv_uzs = $sumInsured;
+        }
+
+        return $response;
     }
 
     /**
@@ -775,14 +908,8 @@ class PolicyAccident extends ActiveRecord
         $handBookService = new HandBookIns();
         $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
 
-        $username = '';
-        $company = Company::findOne(Company::COMPANY_MY);
-        if (!empty($company) && !empty($company->login)) {
-            $username = $company->login;
-        }
-        
-        $handBookService->setLogin($username);
-        $handBookService->setPassword(self::MY_API_PASSWORD);
+        $handBookService->setLogin(Yii::$app->params['myInsuranceLogin']);
+        $handBookService->setPassword(Yii::$app->params['myInsurancePassword']);
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
         $handBookService->setMethod(HandBookIns::METHOD_ACCIDENT_POST_CALC);
         
@@ -1378,30 +1505,34 @@ class PolicyAccident extends ActiveRecord
             $productCode = null;
             $sumInsured = (int)$this->amount_otv_uzs;
             
-            $tariffs = self::_getAccidentTariffs(Company::COMPANY_MY);
+            if ($this->type == self::TYPE_SPORT) {
+                $productCode = self::PRODUCT_SPORT;
+            } else {
+                $tariffs = self::_getAccidentTariffs(Company::COMPANY_MY);
 
-            // Find matching product by range (same as calculatePremPriceMy)
-            $matchingProducts = [];
-            foreach ($tariffs as $tariff) {
-                if ($sumInsured >= (int)$tariff['liability_min'] && $sumInsured <= (int)$tariff['liability_max']) {
-                    $matchingProducts[] = $tariff;
-                }
-            }
-
-            if (!empty($matchingProducts)) {
-                // Prioritize 'baxtsiz_accident'
-                $selectedProduct = $matchingProducts[0];
-                foreach ($matchingProducts as $product) {
-                    if ($product['product_code'] == self::PRODUCT_ACCIDENT) {
-                        $selectedProduct = $product;
-                        break;
+                // Find matching product by range (same as calculatePremPriceMy)
+                $matchingProducts = [];
+                foreach ($tariffs as $tariff) {
+                    if ($sumInsured >= (int)$tariff['liability_min'] && $sumInsured <= (int)$tariff['liability_max']) {
+                        $matchingProducts[] = $tariff;
                     }
                 }
-                $productCode = $selectedProduct['product_code'];
-            }
 
-            if (empty($productCode)) {
-                $productCode = self::PRODUCT_ACCIDENT; // Fallback
+                if (!empty($matchingProducts)) {
+                    // Prioritize 'baxtsiz_accident'
+                    $selectedProduct = $matchingProducts[0];
+                    foreach ($matchingProducts as $product) {
+                        if ($product['product_code'] == self::PRODUCT_ACCIDENT) {
+                            $selectedProduct = $product;
+                            break;
+                        }
+                    }
+                    $productCode = $selectedProduct['product_code'];
+                }
+
+                if (empty($productCode)) {
+                    $productCode = self::PRODUCT_ACCIDENT; // Fallback
+                }
             }
 
             $data = [
@@ -1420,13 +1551,12 @@ class PolicyAccident extends ActiveRecord
                             'middlename' => $this->app_middle_name
                         ],
                         'residentType' => 1,
-                        'residentOfUzb' => true,
                         'phone' => clear_phone_full($this->app_phone),
                         'birthDate' => date('Y-m-d', strtotime($this->app_birthday)),
                         'address' => $this->app_address,
                         'countryId' => 210, // Uzbekistan
-                        'regionId' => (string)$this->region_id,
-                        'districtId' => (string)$this->district_id
+                        'regionId' => (int)$this->region_id,
+                        'districtId' => (int)$this->district_id
                     ]
                 ],
                 'details' => [
@@ -1445,8 +1575,6 @@ class PolicyAccident extends ActiveRecord
             if ($this->insured_is_applicant) {
                 $data['persons'][] = [
                     'residentType' => 1,
-                    'residentOfUzb' => true,
-                    'isIndividual' => true,
                     'passportData' => [
                         'pinfl' => $this->app_pinfl,
                         'seria' => $this->app_pass_sery,
@@ -1463,8 +1591,8 @@ class PolicyAccident extends ActiveRecord
                     'birthDate' => date('Y-m-d', strtotime($this->app_birthday)),
                     'address' => $this->app_address,
                     'countryId' => 210,
-                    'regionId' => (string)$this->region_id,
-                    'districtId' => (string)$this->district_id,
+                    'regionId' => (int)$this->region_id,
+                    'districtId' => (int)$this->district_id,
                     'insurancePremium' => (int)($this->amount_uzs / ($this->_persons_count ?: 1)),
                     'sumInsured' => (int)$this->amount_otv_uzs
                 ];
@@ -1472,8 +1600,6 @@ class PolicyAccident extends ActiveRecord
                 // Add separate insured person
                 $data['persons'][] = [
                     'residentType' => 1,
-                    'residentOfUzb' => true,
-                    'isIndividual' => true,
                     'passportData' => [
                         'pinfl' => $this->insured_pinfl,
                         'seria' => $this->insured_pass_sery,
@@ -1490,8 +1616,8 @@ class PolicyAccident extends ActiveRecord
                     'birthDate' => date('Y-m-d', strtotime($this->insured_birthday)),
                     'address' => $this->app_address,
                     'countryId' => 210,
-                    'regionId' => (string)$this->region_id,
-                    'districtId' => (string)$this->district_id,
+                    'regionId' => (int)$this->region_id,
+                    'districtId' => (int)$this->district_id,
                     'insurancePremium' => (int)($this->amount_uzs / ($this->_persons_count ?: 1)),
                     'sumInsured' => (int)$this->amount_otv_uzs
                 ];
@@ -1502,8 +1628,6 @@ class PolicyAccident extends ActiveRecord
                 foreach ($this->policyAccidentInsurers as $insurer) {
                     $data['persons'][] = [
                         'residentType' => 1,
-                        'residentOfUzb' => true,
-                        'isIndividual' => true,
                         'passportData' => [
                             'pinfl' => $insurer->pinfl ?? '',
                             'seria' => $insurer->pass_sery,
@@ -1520,8 +1644,8 @@ class PolicyAccident extends ActiveRecord
                         'birthDate' => !empty($insurer->birthday) ? date('Y-m-d', strtotime($insurer->birthday)) : date('Y-m-d'),
                         'address' => !empty($insurer->address) ? $insurer->address : $this->app_address,
                         'countryId' => 210,
-                        'regionId' => (string)$this->region_id,
-                        'districtId' => (string)$this->district_id,
+                        'regionId' => (int)$this->region_id,
+                        'districtId' => (int)$this->district_id,
                         'insurancePremium' => (int)($this->amount_uzs / ($this->_persons_count ?: 1)),
                         'sumInsured' => (int)$this->amount_otv_uzs
                     ];
@@ -1532,8 +1656,8 @@ class PolicyAccident extends ActiveRecord
 
             $handBookService = new HandBookIns();
             $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
-            $handBookService->setLogin($companyModel->login);
-            $handBookService->setPassword($companyModel->password);
+            $handBookService->setLogin(Yii::$app->params['myInsuranceLogin']);
+            $handBookService->setPassword(Yii::$app->params['myInsurancePassword']);
             $handBookService->setMethod(HandBookIns::METHOD_ACCIDENT_POST_SALE);
             $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
 
@@ -2017,8 +2141,8 @@ class PolicyAccident extends ActiveRecord
 
         $handBookService = new HandBookIns();
         $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
-        $handBookService->setLogin(Yii::$app->params["myinsurance_api_username"]);
-        $handBookService->setPassword(Yii::$app->params["myinsurance_api_password"]);
+        $handBookService->setLogin(Yii::$app->params['myInsuranceLogin']);
+        $handBookService->setPassword(Yii::$app->params['myInsurancePassword']);
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
         $handBookService->setMethod(HandBookIns::METHOD_ACCIDENT_GET_PRODUCTS);
 
@@ -2057,4 +2181,169 @@ class PolicyAccident extends ActiveRecord
         return self::$_tariffs[$company_id];
     }
 
+    /**
+     * @param int $company_id
+     * @return array|mixed
+     * @throws BadRequestHttpException
+     */
+    public static function _getAccidentTariffsSport($company_id = Company::COMPANY_KS)
+    {
+        /*if ($company_id == Company::COMPANY_MY) {
+        return self::_getAccidentTariffsMySport();
+    }
+
+    return self::_getAccidentTariffsKsSport();*/
+
+    if ($company_id == Company::COMPANY_MY) {
+        return self::_getAccidentTariffsMySport();
+    }
+
+    return [];
+    }
+
+    /**
+     * @return array|mixed
+     * @throws BadRequestHttpException
+     */
+    public static function _getAccidentTariffsKsSport()
+    {
+        $company_id = Company::COMPANY_KS;
+        if (self::$_tariffs === null) {
+            self::$_tariffs = [];
+        }
+
+        $cache_key = $company_id . '_sport';
+        if (isset(self::$_tariffs[$cache_key]) && self::$_tariffs[$cache_key] !== null) {
+            return self::$_tariffs[$cache_key];
+        }
+
+        $handBookService = new HandBookIns();
+        $handBookService->setBaseUrl(EBASE_URL_INS_V2);
+        $company = Company::findOne($company_id);
+        if (!empty($company) && !empty($company->login)) {
+            $handBookService->setLogin($company->login);
+            $handBookService->setPassword($company->password);
+        }
+        $handBookService->setMethod('v1/accident');
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
+        $data = $handBookService->sendRequestIns();
+
+        $programs = [];
+        if (!empty($data)) {
+            if (isset($data['programs']) && is_array($data['programs'])) {
+                $programs = $data['programs'];
+            } elseif (isset($data['data']) && is_array($data['data'])) {
+                $programs = $data['data'];
+            } elseif (is_array($data) && isset($data[0]['insurance_otv'])) {
+                $programs = $data;
+            }
+        }
+
+        // Sync to DB if we have new programs
+        if (!empty($programs)) {
+            $currentApiIds = [];
+            $weight = 0;
+            foreach ($programs as $item) {
+                $api_id = (int)($item['id'] ?? 0);
+                if ($api_id <= 0) continue;
+                
+                // For KS, Sport often has specific titles or IDs. 
+                // We'll save them with name 'sport' to differentiate.
+                // NOTE: If KS has a distinct endpoint for sport, it should be used here.
+                
+                $currentApiIds[] = $api_id;
+
+                $model = PolicyAccidentTariff::findOne(['ins_id' => $api_id]);
+                if (!$model) {
+                    $model = new PolicyAccidentTariff();
+                    $model->ins_id = $api_id;
+                }
+                $model->name = 'sport'; // Differentiate from 'accident'
+                $model->value = (float)($item['insurance_otv'] ?? 0);
+                $model->premium = (float)($item['insurance_premium'] ?? 0);
+                $model->status = 1;
+                $model->weight = ++$weight;
+                $model->save();
+            }
+        }
+
+        // Return from DB
+        $dbTariffs = PolicyAccidentTariff::find()
+            ->where(['status' => 1, 'name' => 'sport'])
+            ->orderBy(['weight' => SORT_ASC])
+            ->asArray()
+            ->all();
+        
+        $finalPrograms = [];
+        foreach ($dbTariffs as $p) {
+            $finalPrograms[] = [
+                'id' => $p['ins_id'],
+                'insurance_premium' => (int)$p['premium'],
+                'insurance_otv' => (int)$p['value'],
+                'name' => number_format((int)$p['value'], 0, '.', ' ') . ' UZS',
+            ];
+        }
+
+        self::$_tariffs[$cache_key] = $finalPrograms;
+        return $finalPrograms;
+    }
+
+    /**
+     * @return array|mixed
+     * @throws BadRequestHttpException
+     */
+    public static function _getAccidentTariffsMySport()
+    {
+        $company_id = Company::COMPANY_MY;
+        $cache_key = $company_id . '_sport';
+        
+        if (self::$_tariffs === null) {
+            self::$_tariffs = [];
+        }
+
+        if (isset(self::$_tariffs[$cache_key]) && self::$_tariffs[$cache_key] !== null) {
+            return self::$_tariffs[$cache_key];
+        }
+
+        $handBookService = new HandBookIns();
+        $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
+        $handBookService->setLogin(Yii::$app->params['myInsuranceLogin']);
+        $handBookService->setPassword(Yii::$app->params['myInsurancePassword']);
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
+        $handBookService->setMethod(HandBookIns::METHOD_ACCIDENT_GET_PRODUCTS);
+
+        $data = $handBookService->sendRequestIns();
+
+        $programs = [];
+        $items = $data['items'] ?? $data;
+        
+        if (!empty($items) && is_array($items)) {
+            foreach ($items as $item) {
+                $productCode = $item['product_code'] ?? ($item['productCode'] ?? '');
+                
+                // Only take tariffs for 'sport_insurance'
+                if ($productCode !== self::PRODUCT_SPORT) {
+                    continue;
+                }
+
+                $otv_max = $item['liability_max'] ?? ($item['insurance_otv'] ?? ($item['sumInsured'] ?? 0));
+                $otv_min = $item['liability_min'] ?? 0;
+                
+                if ($otv_max > 0) {
+                    $programs[] = [
+                        'id' => $item['product_id'] ?? ($item['id'] ?? ($item['product_code'] ?? 0)),
+                        'name' => $item['product_name_uzb'] ?? ($item['name'] ?? ($item['productName'] ?? '')),
+                        'insurance_premium' => $item['insurance_premium'] ?? ($item['premiumAmount'] ?? 0),
+                        'insurance_otv' => $otv_max,
+                        'liability_min' => $otv_min,
+                        'liability_max' => $otv_max,
+                        'product_code' => $productCode,
+                    ];
+                }
+            }
+        }
+
+        self::$_tariffs[$cache_key] = $programs;
+        return self::$_tariffs[$cache_key];
+    }
 }
