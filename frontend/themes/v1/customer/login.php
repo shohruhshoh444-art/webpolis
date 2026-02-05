@@ -31,15 +31,35 @@ $this->params['container_class'] = 'page-si';
                             'maxlength' => 12,
                         ])->label(false) ?>
                     </div>
-                    <div class="my-3">
-                        <?php $label = $model->getAttributeLabel('password'); ?>
-                        <?= $form->field($model, 'password', [
-                            'options' => ['class' => 'form-group myInput'],
-                        ])->passwordInput([
-                            'placeholder' => $label,
-                            'class' => 'form-control form-control-lg rounded-3'
+                    <div class="my-3 position-relative">
+                        <?= $form->field($model, 'password')->passwordInput([
+                            'placeholder' => $model->getAttributeLabel('password'),
+                            'class' => 'form-control form-control-lg rounded-3 pe-5',
+                            'id' => 'password-input'
                         ])->label(false) ?>
+
+                        <span class="password-toggle" id="toggle-password">
+        <!-- EYE ICON -->
+        <svg id="eye-open" width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M1 12C1 12 5 5 12 5C19 5 23 12 23 12C23 12 19 19 12 19C5 19 1 12 1 12Z"
+                  stroke="#9CA3AF" stroke-width="2"/>
+            <circle cx="12" cy="12" r="3"
+                    stroke="#9CA3AF" stroke-width="2"/>
+        </svg>
+
+                            <!-- EYE OFF ICON -->
+        <svg id="eye-closed" width="22" height="22" viewBox="0 0 24 24" fill="none" style="display:none">
+            <path d="M3 3L21 21" stroke="#9CA3AF" stroke-width="2"/>
+            <path d="M1 12C1 12 5 5 12 5C15 5 17.5 6.3 19.4 8"
+                  stroke="#9CA3AF" stroke-width="2"/>
+            <path d="M23 12C23 12 19 19 12 19C9 19 6.5 17.7 4.6 16"
+                  stroke="#9CA3AF" stroke-width="2"/>
+        </svg>
+    </span>
                     </div>
+
+
+
                     <div class="d-flex justify-content-between align-items-center mt-3 mb-4">
                         <?= $form->field($model, 'rememberMe')->checkbox([
                             'template' => '<label class="checkbox primary-check-input d-flex align-items-center gap-2 m-0">{input}<i></i>{labelTitle}</label>',
@@ -66,13 +86,51 @@ $this->params['container_class'] = 'page-si';
         </div>
     </div>
 </div>
+<style>
+    .password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 16px;
+        transform: translateY(-50%);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+    }
+    .password-toggle svg:hover path,
+    .password-toggle svg:hover circle {
+        stroke: #6B7280;
+    }
+</style>
+
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        let input = document.querySelector('.only-numbers');
-        input.addEventListener('input', function () {
-            this.value = this.value.replace(/[^0-9]/g, '').slice(0, 12);
-        });
-    });
 
+        /* ONLY NUMBERS */
+        const numberInput = document.querySelector('.only-numbers');
+        if (numberInput) {
+            numberInput.addEventListener('input', function () {
+                this.value = this.value.replace(/[^0-9]/g, '').slice(0, 12);
+            });
+        }
+
+        /* PASSWORD TOGGLE */
+        const toggle = document.getElementById('toggle-password');
+        const passwordInput = document.getElementById('password-input');
+        const eyeOpen = document.getElementById('eye-open');
+        const eyeClosed = document.getElementById('eye-closed');
+
+        if (toggle && passwordInput) {
+            toggle.addEventListener('click', function () {
+                const isHidden = passwordInput.type === 'password';
+                passwordInput.type = isHidden ? 'text' : 'password';
+                eyeOpen.style.display = isHidden ? 'none' : 'block';
+                eyeClosed.style.display = isHidden ? 'block' : 'none';
+            });
+        }
+
+    });
 </script>
+
+
+

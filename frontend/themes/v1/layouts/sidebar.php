@@ -35,10 +35,10 @@ $menusItems = !empty($menus) ? $menus->getMenuItemsByCondition(['parent_id' => n
                 <?php if (!empty($items = $menu->menuItemsActive)): ?>
                     <div class="nav-section mb-3">
                         <div class="nav-group">
-                            <button class="nav-group-toggle collapsed"
+                            <button class="nav-group-toggle"
                                     data-bs-toggle="collapse"
                                     data-bs-target="#menu-<?= mb_strtolower($menu->id) ?>"
-                                    aria-expanded="false">
+                                    aria-expanded="true">
                                 <div class="nav-icon">
                                     <i class="bx bx-folder"></i>
                                 </div>
@@ -46,7 +46,7 @@ $menusItems = !empty($menus) ? $menus->getMenuItemsByCondition(['parent_id' => n
                                 <i class="nav-arrow bx bx-chevron-right"></i>
                             </button>
 
-                            <div class="collapse nav-submenu" id="menu-<?= mb_strtolower($menu->id) ?>">
+                            <div class="collapse nav-submenu show" id="menu-<?= mb_strtolower($menu->id) ?>">
                                 <?php foreach ($items as $index => $item): ?>
                                     <div class="submenu-item">
                                         <button class="submenu-toggle collapsed"
