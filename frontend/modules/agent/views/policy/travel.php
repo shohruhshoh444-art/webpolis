@@ -141,7 +141,7 @@ $gridColumns = [
         'label' => Yii::t('policy', 'Download Policy'),
         'format' => 'raw',
         'value' => function (PolicyTravel $model) {
-            $policy_pdf_link = (!empty($model->ins_anketa_id) || $model->status == PolicyTravel::STATUS_GIVEN) ? 'https://openapi.ksc.uz/p/'.$model->ins_policy_id.'/'.$model->ins_anketa_id : null;
+            $policy_pdf_link = (!empty($model->ins_anketa_id) && $model->status == PolicyTravel::STATUS_GIVEN) ? 'https://openapi.ksc.uz/p/'.$model->ins_policy_id.'/'.$model->ins_anketa_id : null;
             return $policy_pdf_link ? Html::a(
                 Yii::t('policy', 'Download'),
                 $policy_pdf_link,

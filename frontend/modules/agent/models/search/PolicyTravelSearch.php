@@ -60,9 +60,9 @@ class PolicyTravelSearch extends PolicyTravel
             'asc' => ['policy_order.payment_type' => SORT_ASC],
             'desc' => ['policy_order.payment_type' => SORT_DESC],
         ];
-        $query->joinWith(['policyOrder' => function ($q) {
-            return $q->andWhere(['payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
-        }]);
+//        $query->joinWith(['policyOrder' => function ($q) {
+//            return $q->andWhere(['payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
+//        }]);
         // Lets do the same with country now
         $dataProvider->sort->attributes['payment_status'] = [
             'asc' => ['policy_order.payment_status' => SORT_ASC],
