@@ -47,15 +47,19 @@ $js = <<<JS
                     response.leaderboard.forEach((user, index) => {
                         let rankClass = '';
                         let rankIcon = '';
+                        let rankImage = '';
                         if (index === 0) {
                             rankClass = 'rank-1';
                             rankIcon = '🥇';
+                            rankImage = '/themes/v1/images/contest_1st_position_reward.jpg'
                         } else if (index === 1) {
                             rankClass = 'rank-2';
                             rankIcon = '🥈';
+                            rankImage = '/themes/v1/images/contest_2nd_position_reward.jpg'
                         } else if (index === 2) {
                             rankClass = 'rank-3';
                             rankIcon = '🥉';
+                            rankImage = '/themes/v1/images/contest_3rd_position_reward.jpg'
                         } else {
                             rankIcon = '#' + (index + 1);
                         }
@@ -77,6 +81,7 @@ $js = <<<JS
                                 <img src="/themes/v1/img/coin-gold.png" alt="Coins" style="width: 20px; height: 20px; vertical-align: text-bottom;" onerror="this.src='https://cdn-icons-png.flaticon.com/512/217/217853.png'">
                                   \${new Intl.NumberFormat('ru-RU').format(user.total_earned)} 
                                 </td>
+                                <td><img src="\${rankImage}" style="max-width: 100px;" /> </td>
                             </tr>
                         `;
                     });
