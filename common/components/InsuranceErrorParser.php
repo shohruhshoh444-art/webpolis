@@ -50,7 +50,7 @@ class InsuranceErrorParser
         self::ERROR_TYPE_DOCUMENT_NOT_FOUND => "Hujjat ma`lumotlari topilmadi. Iltimos, hujjat ma`lumotlarini tekshiring.",
         self::ERROR_TYPE_ORGANIZATION_NOT_FOUND => "Tashkilot ma`lumotlari topilmadi. Iltimos, INN ma`lumotlarini tekshiring.",
         self::ERROR_TYPE_SYSTEM_ERROR => "Tizimda xatolik yuz berdi. Iltimos, bir ozdan so`ng qayta urinib ko`ring.",
-        self::ERROR_TYPE_PASSPORT_NOT_FOUND => "Kiritilgan ma`lumotlar bo`yicha natija topilmadi. Iltimos, passport ma`lumotlarini tekshiring.",
+        self::ERROR_TYPE_PASSPORT_NOT_FOUND => "Ma`lumot topilmadi. Iltimos, ma`lumotlarini tekshiring.",
         self::ERROR_TYPE_UNKNOWN => "Noma`lum xatolik yuz berdi. Iltimos, operatorga murojaat qiling.",
     ];
 

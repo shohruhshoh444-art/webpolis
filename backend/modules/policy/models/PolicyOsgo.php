@@ -7,6 +7,8 @@ use backend\models\page\SourceCounter;
 use backend\modules\handbook\models\HandbookDocType;
 use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\handbook\models\InsAgent;
+use backend\modules\policy\validators\PassportBirthdayValidator;
+use backend\modules\policy\validators\VehicleValidator;
 use backend\modules\telegram\models\BotUser;
 use backend\modules\telegram\models\BotUserMessage;
 use common\components\behaviors\AuthorBehavior;
@@ -420,7 +422,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             [['owner_inn', 'owner_orgname', 'owner_address', 'owner_region', 'owner_district', 'owner_oked', 'org_okonx', 'org_annual_salary', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOR_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['app_phone',], 'required', 'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_STEP_GAS_FORM], 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['company_id', 'start_date', 'end_date', 'owner_birthday', 'owner_region', 'owner_district', 'owner_is_driver', 'owner_is_pensioner', 'owner_pass_issue_date', 'app_birthday', 'app_pass_issue_date', 'app_inn', 'app_orgname', 'tech_pass_issue_date', 'vehicle_type_id', 'owner_fy', 'app_region', 'app_district', 'bot_user_id', 'ins_agent_id', 'is_document', 'pay_link_payme', 'pay_link_click', 'pay_link_uzum', 'pay_link_paynet', 'vehicle_owner_type', 'ref_user_id',], 'safe'],
-//            [['vehicle_gov_number', ], 'validateVehicleNumber', 'on' => self::SCENARIO_SITE_STEP_CALC_FRONT],
+            [['vehicle_gov_number', ], VehicleValidator::class, 'on' => self::SCENARIO_SITE_STEP_CALC_FRONT],
 //            [['owner_address',], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить'),],
             [
                 ['start_date',],
@@ -511,17 +513,17 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                         return !($('#policyosgo-owner_is_applicant').is(':checked'));
                     }"
             ],
-//            [
-//                ['app_birthday', 'app_pass_sery', 'app_pass_num', ],
-//                PassportBirthdayValidator::class,
-//                'on' => [self::SCENARIO_SITE_STEP_SHORT_FORM_BIRTH, ],
-//                'when' => function ($model) {
-//                    return !$model->owner_is_applicant;
-//                },
-//                'whenClient' => "function (attribute, value) {
-//                        return !($('#policyosgo-owner_is_applicant').is(':checked'));
-//                    }"
-//            ],
+            [
+                ['app_birthday', 'app_pass_sery', 'app_pass_num', ],
+                PassportBirthdayValidator::class,
+                'on' => [self::SCENARIO_SITE_STEP_SHORT_FORM_BIRTH, ],
+                'when' => function ($model) {
+                    return !$model->owner_is_applicant;
+                },
+                'whenClient' => "function (attribute, value) {
+                        return !($('#policyosgo-owner_is_applicant').is(':checked'));
+                    }"
+            ],
 //            [
 //                'owner_address',
 //                'required',
@@ -3478,7 +3480,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 if (!$session->isActive)
                     $session->open();
                 // Xatolikni parse qilish
-                $parsed = InsuranceErrorParser::parse($dataResponse, $this->company_id);
+                $parsed = InsuranceErrorParser::parse($data, $this->company_id);
                 // O'zbekcha xabarni olish
                 $session->addFlash('error', Html::decode($parsed['message']));
             } else {

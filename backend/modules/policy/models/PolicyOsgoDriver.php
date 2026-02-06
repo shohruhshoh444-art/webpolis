@@ -2,6 +2,7 @@
 
 namespace backend\modules\policy\models;
 
+use backend\modules\policy\validators\PassportBirthdayValidator;
 use common\models\User;
 use common\validators\PinflValidator;
 use Yii;
@@ -129,11 +130,11 @@ class PolicyOsgoDriver extends \yii\db\ActiveRecord
             // Short form scenario - faqat birthday va passport
             [['birthday', 'pass_sery', 'pass_num'], 'required', 'on' => self::SCENARIO_SITE_STEP_SHORT_FORM_BIRTH, 'message' => Yii::t('policy','Необходимо заполнить')],
 
-//            [
-//                ['birthday', 'pass_sery', 'pass_num', ],
-//                PassportBirthdayValidator::class,
-//                'on' => [self::SCENARIO_SITE_STEP_SHORT_FORM_BIRTH],
-//            ],
+            [
+                ['pass_sery', ],
+                PassportBirthdayValidator::class,
+                'on' => [self::SCENARIO_SITE_STEP_SHORT_FORM_BIRTH],
+            ],
 
             [['resident_id', ], 'default', 'value' => self::RESIDENT_UZB],
             [['first_name', 'last_name', 'middle_name', 'pass_sery', 'pass_num', 'pass_issued_by', 'pinfl', 'license_series', 'license_number', 'phone', 'email', 'address', 'gender'], 'string', 'max' => 255],

@@ -2,6 +2,7 @@ let url_post_price_calc = jQuery('#url_post_price_calc').val();
 let url_post_tech_pass_data = jQuery('#url_post_tech_pass_data').val();
 let url_post_pass_birthday = jQuery('#url_post_pass_birthday').val();
 let url_post_pass_pinfl = jQuery('#url_post_pass_pinfl').val();
+let url_post_check_vehicle = jQuery('#url_post_check_vehicle').val();
 let label_driver = jQuery('#label_driver').val();
 
 $(function () {
@@ -714,6 +715,143 @@ $(function () {
             return false;
         }
     }
+
+
+    /**
+     * Transport vositasini API orqali tekshirish
+     * fondcode 404 - topilmadi, 503 - tizim xatoligi (3 marta retry)
+     */
+    function _checkVehicleData(tech_pass_series, tech_pass_number, vehicle_gov_number, retryCount = 0) {
+        var maxRetries = 3;
+
+        if (tech_pass_series && tech_pass_number && vehicle_gov_number) {
+            overlay.show();
+
+            $.ajax({
+                url: url_post_check_vehicle,
+                type: 'post',
+                data: {
+                    csrfParam: csrfToken,
+                    tech_pass_series: tech_pass_series,
+                    tech_pass_number: tech_pass_number,
+                    vehicle_gov_number: vehicle_gov_number
+                },
+                success: function (response) {
+                    console.log('Vehicle check response:', response);
+
+                    // fondcode 503 - tizimda uzilish, retry qilish
+                    if (response.fondcode == 503 || response.ERROR == 503) {
+                        if (retryCount < maxRetries - 1) {
+                            console.log('503 xatolik, qayta urinish: ' + (retryCount + 1) + '/' + maxRetries);
+                            toastr["info"]("Tizimga ulanilmoqda... (" + (retryCount + 1) + "/" + maxRetries + ")");
+                            setTimeout(function() {
+                                _checkVehicleData(tech_pass_series, tech_pass_number, vehicle_gov_number, retryCount + 1);
+                            }, 1000);
+                            return;
+                        } else {
+                            overlay.hide();
+                            toastr["error"]("Tizim vaqtincha ishlamayapti. Iltimos, bir ozdan so'ng qayta urinib ko'ring.");
+                            return;
+                        }
+                    }
+
+                    overlay.hide();
+
+                    // fondcode 404 - transport vositasi topilmadi
+                    if (response.fondcode == 404 || response.ERROR == 404) {
+                        var errorMsg = response.ERROR_MESSAGE || "Transport vositasi ma'lumotlari topilmadi. Iltimos, texnik passport ma'lumotlarini tekshiring.";
+                        toastr["error"](errorMsg);
+                        return;
+                    }
+
+                    if (response.ERROR > 0) {
+                        toastr["error"](response.ERROR_MESSAGE);
+                        return;
+                    }
+
+                    if (response.status === 'SUCCESS' && response.found === true) {
+                        toastr["success"]("Transport vositasi topildi!");
+
+                        // Owner ma'lumotlarini formaga yozish
+                        _updateOwnerDataFromVehicle(response);
+
+                        // Keyingi formani ochish
+                        _showOwnerFormByFizur(response.owner_fy !== undefined ? response.owner_fy : response.fizur);
+
+                        // Narxni hisoblash
+                        _getCalc();
+                    }
+                },
+                error: function () {
+                    overlay.hide();
+                    console.log('internal server error');
+                    toastr["error"]("Serverda xatolik yuz berdi");
+                }
+            });
+        } else {
+            return false;
+        }
+    }
+
+    /**
+     * Vehicle tekshiruvidan keyin owner ma'lumotlarini formaga yozish
+     */
+    function _updateOwnerDataFromVehicle(response) {
+        // owner_fy ni o'rnatish
+        var ownerFy = response.owner_fy !== undefined ? response.owner_fy : (response.fizur !== undefined ? response.fizur : 0);
+        $('#policyosgo-owner_fy').val(ownerFy);
+        $('#owner_fy').val(ownerFy);
+
+        // vehicle_type_id ni o'rnatish
+        if (response.vehicle_type_id !== undefined) {
+            $('#policyosgo-vehicle_type_id').val(response.vehicle_type_id);
+            $('#vehicle_type_id').val(response.vehicle_type_id);
+        }
+
+        if (ownerFy == 1) {
+            // Yuridik shaxs - INN ni o'rnatish
+            if (response.owner_inn) {
+                $('#policyosgo-owner_inn').val(response.owner_inn);
+                $('#owner_inn').val(response.owner_inn);
+            }
+            // PINFL ni tozalash
+            $('#policyosgo-owner_pinfl').val('');
+            $('#owner_pinfl').val('');
+        } else {
+            // Jismoniy shaxs - PINFL ni o'rnatish
+            if (response.owner_pinfl) {
+                $('#policyosgo-owner_pinfl').val(response.owner_pinfl);
+                $('#owner_pinfl').val(response.owner_pinfl);
+            }
+            // INN ni tozalash
+            $('#policyosgo-owner_inn').val('');
+            $('#owner_inn').val('');
+        }
+    }
+
+    /**
+     * Fizur ga qarab tegishli formani ko'rsatish
+     * @param {int} fizur 0 - jismoniy, 1 - yuridik
+     */
+    function _showOwnerFormByFizur(fizur) {
+        if (fizur == 1) {
+            // Yuridik shaxs
+            $('.pinfl-block').addClass('d-none');
+            $('.inn-block').removeClass('d-none');
+            $('.fiz-owner-fields').addClass('d-none');
+            $('.yur-owner-fields').removeClass('d-none');
+        } else {
+            // Jismoniy shaxs
+            $('.pinfl-block').removeClass('d-none');
+            $('.inn-block').addClass('d-none');
+            $('.fiz-owner-fields').removeClass('d-none');
+            $('.yur-owner-fields').addClass('d-none');
+        }
+
+        // Owner info ni ko'rsatish
+        $('#owner-info').removeClass('d-none');
+    }
+
 
     function _getPassBirthdayData(birthday, pass_series, pass_number, driver_id = null) {
 

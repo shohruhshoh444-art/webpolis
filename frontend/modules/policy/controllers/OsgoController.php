@@ -900,6 +900,47 @@ class OsgoController extends Controller
         return $out;
     }
 
+    public function actionCheckVehicle()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+        $techPassSeries = Yii::$app->request->post('tech_pass_series');
+        $techPassNumber = Yii::$app->request->post('tech_pass_number');
+        $vehicleGovNumber = Yii::$app->request->post('vehicle_gov_number');
+
+        return Provider::_checkVehicle([
+            'tech_pass_series' => $techPassSeries,
+            'tech_pass_number' => $techPassNumber,
+            'vehicle_gov_number' => $vehicleGovNumber,
+        ]);
+    }
+
+    public function actionCheckPassportBirthday()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+        $post = Yii::$app->request->post();
+
+        $pass_sery = Yii::$app->request->post('pass_sery');
+        $pass_num = Yii::$app->request->post('pass_num');
+        $birthday = Yii::$app->request->post('birthday');
+        $driver_id =  (!is_null($post['driver_id']) && $post['driver_id'] != '') ? $post['driver_id'] : null;
+        $is_applicant =  (!is_null($post['is_applicant']) && $post['is_applicant'] != '') ? $post['is_applicant'] : null;
+
+
+        // API orqali tekshirish
+        $items = [
+            'pass_series' => mb_strtoupper($pass_sery),
+            'pass_number' => mb_strtoupper($pass_num),
+            'birthday' => $birthday,
+            'driver_id' => $driver_id,
+            'is_applicant' => $is_applicant,
+        ];
+
+        $result = Provider::_checkPassportBirthday($items);
+
+        return $result;
+    }
+
     public function actionGetPassBirthdayData()
     {
         Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
