@@ -62,6 +62,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
     const PRODUCT_TYPE_ACCIDENT = 'accident';
     const PRODUCT_TYPE_SPORT = 'sport';
     const PRODUCT_TYPE_DOCUMENT = 'document';
+    const PRODUCT_TYPE_ECO = 'eco';
     const PRODUCT_TYPE_TRAVEL = 'travel';
 
     const PRODUCT_TYPE_RENT = 'rent';
@@ -694,6 +695,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
             self::PRODUCT_TYPE_ACCIDENT => Yii::t('menu_items', 'Accident'),
             self::PRODUCT_TYPE_DOCUMENT => Yii::t('menu_items', 'Document'),
             self::PRODUCT_TYPE_SPORT => Yii::t('menu_items', 'SPORT'),
+            self::PRODUCT_TYPE_ECO => Yii::t('menu_items', 'ECO'),
             self::PRODUCT_TYPE_TRAVEL => Yii::t('menu_items', 'Sayohat'),
         ];
         return $type === null ? $array : $array[$type];
@@ -730,6 +732,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
             self::PRODUCT_TYPE_ACCIDENT => self::PRODUCT_TYPE_ACCIDENT,
             self::PRODUCT_TYPE_DOCUMENT => self::PRODUCT_TYPE_OSGO,
             self::PRODUCT_TYPE_SPORT => self::PRODUCT_TYPE_SPORT,
+            self::PRODUCT_TYPE_ECO => self::PRODUCT_TYPE_SPORT, // Group Eco with Sport for now if needed, or its own group.
             self::PRODUCT_TYPE_TRAVEL => self::PRODUCT_TYPE_TRAVEL,
         ];
         return $type === null ? $array : $array[$type];
@@ -748,6 +751,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
             self::PRODUCT_TYPE_ACCIDENT => Yii::t('menu_items', 'Accident'),
             self::PRODUCT_TYPE_DOCUMENT => Yii::t('menu_items', 'Document'),
             self::PRODUCT_TYPE_SPORT => Yii::t('menu_items', 'SPORT'),
+            self::PRODUCT_TYPE_ECO => Yii::t('menu_items', 'ECO'),
             self::PRODUCT_TYPE_TRAVEL => Yii::t('menu_items', 'Sayohat'),
         ];
         return $type === null ? $array : $array[$type];
