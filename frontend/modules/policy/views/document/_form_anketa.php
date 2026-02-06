@@ -47,8 +47,8 @@ use yii\widgets\Pjax;
                                 </div>
                                 <div class="col-lg-7 col-sm-8 col-12">
                                     <div class="row">
-                                        <div class="col-xl-5 col-md-5 col-3 series-two-things">
-                                            <?php $label = Yii::t('policy', 'Applicant passport/ID sery number'); ?>
+                                        <div class="col-xl-2 col-md-2 col-3 series-two-things">
+                                            <?php $label = Yii::t('policy', 'Seria'); ?>
                                             <?= $form->field($model, 'app_pass_sery', ['options' => ['class' => 'form-group']])->textInput([
                                                 'type' => 'text',
                                                 'maxlength' => 2,
@@ -59,14 +59,22 @@ use yii\widgets\Pjax;
                                                 'placeholder' => Yii::t('policy', 'AA'),
                                             ])->label($label, ['class' => 'control-label small label-color my-1 ms-2 overflow-visible visible ws-nowrap']) ?>
                                         </div>
-                                        <div class="col-xl-5 col-md-5 col-6 series-two-things-right-middle">
-                                            <?php $label = $model->getAttributeLabel('app_pass_num'); ?>
+                                        <div class="col-xl-3 col-md-3 col-6 series-two-things-right-middle">
+                                            <?php $label = Yii::t('policy', 'Raqam'); ?>
                                             <?= $form->field($model, 'app_pass_num', ['options' => ['class' => 'form-group']])->textInput([
                                                 'maxlength' => 7,
                                                 'readonly' => !empty($model->app_pass_num),
                                                 'class' => 'field__input form-control only_number on-change-app-info',
                                                 'placeholder' => Yii::t('policy', '0000001'),
-                                            ])->label($label, ['class' => 'control-label small label-color my-1 ms-2 invisible']) ?>
+                                            ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                        </div>
+                                        <div class="col-xl-5 col-md-5 col-12 series-two-things-right-middle">
+                                            <?php $label = Yii::t('policy', 'JSHSHIR'); ?>
+                                            <?= $form->field($model, 'app_pinfl', ['options' => ['class' => 'form-group']])->textInput([
+                                                'maxlength' => 14,
+                                                'class' => 'field__input form-control only_number on-change-app-info',
+                                                'placeholder' => '50000000000000',
+                                            ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
                                         </div>
                                         <div class="col-xl-2 col-md-2 col-3 series-btn me-0">
                                             <div class="form-group field-policyaccident-app_pass_num required">
@@ -168,7 +176,7 @@ use yii\widgets\Pjax;
                                                 'select2Options' => ['hideSearch' => true],
                                                 'pluginOptions' => [
                                                     'depends' => ['policyaccident-region_id'],
-                                                    'url' => Url::to(['accident/get-handbook-district']),
+                                                    'url' => Url::to(['document/get-handbook-district']),
                                                     'placeholder' => Yii::t('policy', 'Выберите'),
                                                 ]
                                             ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
@@ -213,7 +221,7 @@ use yii\widgets\Pjax;
                                         <div class="col-12">
                                             <?php $label = $model->getAttributeLabel('doc_type');?>
                                             <?= $form->field($model, 'doc_type')->checkboxList($model->getDocTypeList(), [
-                                                'class' => 'field__input form-control  get-calc-ajax',
+                                                'class' => 'field__input form-control',
                                                 'item' => function ($index, $label, $name, $checked, $value) {
                                                     $checked = $checked ? 'checked' : '';
                                                     return "<label class='checkbox py-1 d-block'><input type='checkbox' style='accent-color: #dc3545;' {$checked} name='{$name}' value='{$value}'><span class='ms-2'>{$label}</span></label>";
@@ -293,7 +301,7 @@ use yii\widgets\Pjax;
                         </div>
                         <div class="calculator-card__value fs-8 text-muted">
                             <span id="policy_gift_price">
-                                <?php echo number_format($model->_ins_amount, 2, '.', ' ') ?></span>
+                                 <?php echo number_format($model->amount_otv_uzs, 2, '.', ' ') ?></span>
                             <span class="currency">
                                 <?php echo Yii::t('policy', 'сўм'); ?>
                             </span>
@@ -347,12 +355,11 @@ use yii\widgets\Pjax;
             <?php endif; ?>
 
             <?php
-            echo Html::activeHiddenInput($model, "app_pinfl");
             ?>
 
-            <input type="hidden" id="url_post_price_calc" value="<?= Url::to(['accident/calculate-price']) ?>">
-            <input type="hidden" id="url_post_tech_pass_data" value="<?= Url::to(['accident/get-tech-pass-data']) ?>">
-            <input type="hidden" id="url_post_pass_birthday" value="<?= Url::to(['accident/get-pass-birthday-data']) ?>">
+            <input type="hidden" id="url_post_price_calc" value="<?= Url::to(['document/calculate-price']) ?>">
+            <input type="hidden" id="url_post_tech_pass_data" value="<?= Url::to(['document/get-tech-pass-data']) ?>">
+            <input type="hidden" id="url_post_pass_birthday" value="<?= Url::to(['document/get-pass-birthday-data']) ?>">
             <?php ActiveForm::end(); ?>
 
         </div>

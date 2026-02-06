@@ -5,6 +5,7 @@ namespace frontend\modules\policy\controllers;
 use backend\models\page\Pages;
 use backend\models\page\SourceCounter;
 use backend\modules\handbook\models\HandbookFondRegion;
+use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyAccident;
 use backend\modules\policy\models\PolicyOsgo;
 use backend\modules\policy\models\PolicyOsgoDriver;
@@ -95,10 +96,88 @@ class DocumentController extends Controller
             $code = 'g-ad';
         }
         if (!empty($code)) {
-            $full_url = SourceCounter::counterSource($code);
+            SourceCounter::counterSource($code);
         }
-        return $this->redirect(['document/form'], 301);
 
+        $model = new PolicyAccident([
+            'scenario' => PolicyAccident::SCENARIO_SITE_STEP_CALC,
+            'type' => PolicyAccident::TYPE_DOCUMENT
+        ]);
+        $model->_loadDefaultValues();
+
+        // Fetch companies that support accident insurance (shared with document)
+        $companies = Company::getCompanyListAccident();
+
+        // Fetch tariffs for all companies to get a unified list of coverage sums for document
+        $allTariffs = [];
+        foreach ($companies as $company) {
+            if ($company->id != Company::COMPANY_MY) continue;
+            $companyTariffs = PolicyAccident::_getAccidentTariffsDocument($company->id);
+            if (!empty($companyTariffs)) {
+                foreach ($companyTariffs as $tariff) {
+                    if (!empty($tariff['insurance_otv'])) {
+                        $allTariffs[$tariff['insurance_otv']] = $tariff;
+                    }
+                }
+            }
+        }
+
+        ksort($allTariffs);
+
+        $result = null;
+        $session = Yii::$app->session;
+        if (!$session->isActive) $session->open();
+
+        // Clear old session data
+        unset($session['model_document_calc']);
+
+        $post = Yii::$app->request->post();
+        if (Yii::$app->request->isPost && ($model->load($post) || !empty($post['PolicyAccident']))) {
+            if (empty($model->amount_otv_uzs) && !empty($post['PolicyAccident']['amount_otv_uzs'])) {
+                $model->amount_otv_uzs = $post['PolicyAccident']['amount_otv_uzs'];
+            }
+            if (empty($model->_persons_count) && !empty($post['PolicyAccident']['_persons_count'])) {
+                $model->_persons_count = $post['PolicyAccident']['_persons_count'];
+            }
+
+            if ($model->validate()) {
+                $result = [];
+                foreach ($companies as $company) {
+                    if ($company->id != Company::COMPANY_MY) continue;
+                    $calcModel = clone $model;
+                    $calcModel->company_id = $company->id;
+                    $calc = $calcModel->calculatePremPrice();
+                    $result[$company->id] = $calc;
+                }
+                if (!empty($result)) {
+                    $attrs = $model->attributes;
+                    $attrs['_persons_count'] = $model->_persons_count;
+                    
+                    $session['model_document_calc'] = json_encode($attrs);
+                    $session['model_document_result'] = $result;
+                }
+            } else {
+                Yii::error('Document calculate validation failed: ' . json_encode($model->getErrors()), 'document');
+            }
+
+            if (Yii::$app->request->isAjax) {
+                return $this->renderAjax('calculate', [
+                    'model' => $model,
+                    'companies' => $companies,
+                    'result' => $result,
+                    'tariffs' => array_values($allTariffs),
+                ]);
+            }
+        } elseif (Yii::$app->request->isPost) {
+            Yii::error('Document calculate load failed. Post data: ' . json_encode(Yii::$app->request->post()), 'document');
+        }
+
+        return $this->render('calculate', [
+            'model' => $model,
+            'companies' => $companies,
+            'result' => $result,
+            'tariffs' => array_values($allTariffs),
+        ]);
     }
 
     public function actionForm($h=null, $code=null)
@@ -126,6 +205,7 @@ class DocumentController extends Controller
             if (!empty($model) && empty($model->ins_anketa_id)) {
                 $model->scenario = PolicyAccident::SCENARIO_SITE_STEP_FORM;
                 $model->type = PolicyAccident::TYPE_DOCUMENT;
+                $model->insured_is_applicant = true;
                 $model->start_date = date('d.m.Y', strtotime($model->start_date));
                 $model->end_date = date('d.m.Y', strtotime($model->end_date));
                 $model->doc_type = explode(":", $model->doc_type);
@@ -134,24 +214,39 @@ class DocumentController extends Controller
         }
 
         if (empty($model)) {
-            $model = new PolicyAccident(['scenario' => PolicyAccident::SCENARIO_SITE_STEP_FORM, 'type' => PolicyAccident::TYPE_DOCUMENT]);
+            $model = new PolicyAccident(['scenario' => PolicyAccident::SCENARIO_SITE_STEP_FORM, 'type' => PolicyAccident::TYPE_DOCUMENT, 'insured_is_applicant' => true]);
+            
+            // Allow company selection from request
+            $companyId = Yii::$app->request->get('company_id') ?: Yii::$app->request->get('cid');
+            if (!empty($companyId)) {
+                $model->company_id = (int)$companyId;
+            }
+
             if ($session->has('model_document_calc')) {
                 $session_model = $session->get('model_document_calc');
                 if (!empty($session_model)) {
-                    $attrs = json_decode($session_model);
-                    $model->attributes = (array)$attrs;
+                    $attrs = json_decode($session_model, true);
+                    $model->attributes = $attrs;
+                    if (isset($attrs['_persons_count'])) $model->_persons_count = $attrs['_persons_count'];
 
                     $cur_date = date('d.m.Y');
                     if (strtotime($model->start_date) < strtotime($cur_date)) {
                         $session->remove('model_document_calc');
-//                        return $this->redirect(['document/calculate'], 301);
                     }
-                    $model->_ins_amount = PolicyAccident::START_SUM_INSURANCE;
                     $model->setAppPhone();
-
                 }
             } else {
                 $model->_loadDefaultValues();
+            }
+
+            // Sync with session result if available for selected company
+            if (!empty($model->company_id) && $session->has('model_document_result')) {
+                $results = $session->get('model_document_result');
+                if (isset($results[$model->company_id])) {
+                    $model->amount_uzs = $results[$model->company_id]['prem'];
+                    $model->amount_otv_uzs = $results[$model->company_id]['sum'];
+                    $model->_calculated = true;
+                }
             }
         }
 
@@ -168,11 +263,9 @@ class DocumentController extends Controller
             $model->source = Yii::$app->session->get('source_id');
         }
 
-        $model->calculatePremPrice();
-
+//        $model->calculatePremPrice();
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
-
-            $model->calculatePremPrice();
+//            $model->calculatePremPrice();
 
             if ($session->has('model_document_info') && !empty($session['model_document_info'])) {
                 $model->attributes = $session['model_document_info'];
@@ -202,7 +295,6 @@ class DocumentController extends Controller
                         return $this->redirect(['document/approve', 'h' => _model_encrypt($model)], 301);
                     } else {
                         $session->addFlash('error', $model->errors);
-                        dd($model->errors);
 //                        return $this->redirect(['/payment/payment/index', 'h' => _model_encrypt($model)], 301);
                     }
                 } catch (Exception $e) {
@@ -228,10 +320,14 @@ class DocumentController extends Controller
         if (!empty($model->start_date)) {
             $model->start_date = date('d.m.Y', strtotime($model->start_date));
         }
+        
+        // Fetch available companies for accident insurance
+        $companies = Company::getCompanyListAccident();
         return $this->render('fill_from', [
             'model' => $model,
             'modelPage' => $modelPage,
             'logo' => Yii::$app->request->hostInfo . Settings::getLogoValue(),
+            'companies' => $companies,
         ]);
     }
 

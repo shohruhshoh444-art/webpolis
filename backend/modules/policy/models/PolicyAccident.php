@@ -113,6 +113,7 @@ class PolicyAccident extends ActiveRecord
 {
     const PRODUCT_ACCIDENT = 'baxtsiz_accident';
     const PRODUCT_SPORT = 'sport_insurance';
+    const PRODUCT_DOCUMENT = 'hujjat_accident';
     const SCENARIO_SITE_STEP_CALC = 'site_step_calc';
     const SCENARIO_SITE_STEP_FORM = 'site_step_form';
 
@@ -229,7 +230,7 @@ class PolicyAccident extends ActiveRecord
                 'min' => $begin_Date, 'tooSmall' => Yii::t('validation', 'Дата начала страхования не соответствует требованиям'),
                 'max' => $end_Date, 'tooBig' => Yii::t('validation', 'Дата начала страхования не соответствует требованиям'),
             ],
-            [['doc_type', ], 'required', 'when' => function($model) {
+            [['doc_type', ], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'when' => function($model) {
                 return $model->type == self::TYPE_DOCUMENT;
             }, 'message' => Yii::t('validation','Необходимо заполнить')],
             [['amount_uzs', 'amount_usd', 'amount_otv_uzs', 'amount_otv_usd'], 'number'],
@@ -241,7 +242,7 @@ class PolicyAccident extends ActiveRecord
             [['policy_series', 'policy_number', 'app_first_name', 'app_last_name', 'app_middle_name', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_pass_issued_by', 'app_phone', 'app_email', 'app_address', 'app_gender', 'uuid_ins', 'insured_pinfl', 'insured_pass_sery', 'insured_pass_num', 'insured_birthday', 'insured_last_name', 'insured_first_name', 'insured_middle_name'], 'string', 'max' => 255],
             [['insured_is_applicant'], 'boolean'],
             [['insured_pinfl', 'insured_pass_sery', 'insured_pass_num', 'insured_birthday', 'insured_last_name', 'insured_first_name'], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'when' => function($model) {
-                return !$model->insured_is_applicant;
+                return $model->type != self::TYPE_DOCUMENT && !$model->insured_is_applicant;
             }, 'whenClient' => "function (attribute, value) {
                 return !$('#policyaccident-insured_is_applicant').is(':checked');
             }", 'message' => Yii::t('validation','Необходимо заполнить')],            [['bot_user_id'], 'exist', 'skipOnError' => true, 'targetClass' => BotUser::className(), 'targetAttribute' => ['bot_user_id' => 'id']],
@@ -662,6 +663,10 @@ class PolicyAccident extends ActiveRecord
     {
         if ($this->type == self::TYPE_SPORT) {
             return $this->calculatePremPriceSport($rate_id);
+        }
+
+        if ($this->type == self::TYPE_DOCUMENT) {
+            return $this->calculatePremPriceDocument($rate_id);
         }
 
         if ($this->company_id == Company::COMPANY_KS) {
@@ -1507,6 +1512,8 @@ class PolicyAccident extends ActiveRecord
             
             if ($this->type == self::TYPE_SPORT) {
                 $productCode = self::PRODUCT_SPORT;
+            } elseif ($this->type == self::TYPE_DOCUMENT) {
+                $productCode = self::PRODUCT_DOCUMENT;
             } else {
                 $tariffs = self::_getAccidentTariffs(Company::COMPANY_MY);
 
@@ -1566,13 +1573,13 @@ class PolicyAccident extends ActiveRecord
                 ],
                 'cost' => [
                     'insurancePremium' => (int)$this->amount_uzs,
-                    'sumInsured' => (int)$this->amount_otv_uzs * ($this->_persons_count ?: 1)
+                    'sumInsured' => (int)$this->amount_otv_uzs
                 ],
                 'persons' => []
             ];
 
             // Add insured persons
-            if ($this->insured_is_applicant) {
+            if ($this->insured_is_applicant || $this->type == self::TYPE_DOCUMENT) {
                 $data['persons'][] = [
                     'residentType' => 1,
                     'passportData' => [
@@ -2345,5 +2352,146 @@ class PolicyAccident extends ActiveRecord
 
         self::$_tariffs[$cache_key] = $programs;
         return self::$_tariffs[$cache_key];
+    }
+    /**
+     * @param int $rate_id
+     * @return array
+     */
+    public function calculatePremPriceDocument($rate_id = 0)
+    {
+        if ($this->company_id == Company::COMPANY_MY) {
+            return $this->calculatePremPriceMyDocument();
+        }
+
+        return [
+            'supported' => false,
+        ];
+    }
+
+    /**
+     * @return array
+     */
+    public function calculatePremPriceMyDocument()
+    {
+        $handBookService = new HandBookIns();
+        $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
+
+        $handBookService->setLogin(Yii::$app->params['myInsuranceLogin']);
+        $handBookService->setPassword(Yii::$app->params['myInsurancePassword']);
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+        $handBookService->setMethod(HandBookIns::METHOD_ACCIDENT_POST_CALC);
+        
+        $sumInsured = (int)$this->amount_otv_uzs;
+        $productCode = self::PRODUCT_DOCUMENT;
+
+        $personsCount = (int)$this->_persons_count ?: 1;
+        $persons = [];
+        for ($i = 0; $i < $personsCount; $i++) {
+            $persons[] = [
+                'sumInsured' => (string)$sumInsured
+            ];
+        }
+
+        $data = [
+            'details' => [
+                'productCode' => $productCode
+            ],
+            'persons' => $persons
+        ];
+
+        $handBookService->setParams($data);
+        $responseData = $handBookService->sendRequestIns();
+
+        $response = [
+            'prem' => 0,
+            'sum' => $sumInsured * $personsCount,
+            'supported' => false
+        ];
+
+        if (!empty($responseData['premiumAmount'])) {
+            $response['prem'] = (int)$responseData['premiumAmount'];
+            $response['supported'] = true;
+        } elseif (!empty($responseData['cost']['insurancePremium'])) {
+            $response['prem'] = (int)$responseData['cost']['insurancePremium'];
+            $response['supported'] = true;
+        }
+
+        if ($response['supported']) {
+            $this->amount_uzs = $response['prem'];
+            $this->amount_otv_uzs = $sumInsured;
+        }
+
+        return $response;
+    }
+
+    /**
+     * @param int $company_id
+     * @return array|mixed
+     * @throws BadRequestHttpException
+     */
+    public static function _getAccidentTariffsDocument($company_id = Company::COMPANY_KS)
+    {
+        if ($company_id == Company::COMPANY_MY) {
+            return self::_getAccidentTariffsMyDocument();
+        }
+
+        return [];
+    }
+
+    /**
+     * @return array|mixed
+     * @throws BadRequestHttpException
+     */
+    public static function _getAccidentTariffsMyDocument()
+    {
+        $company_id = Company::COMPANY_MY;
+        if (self::$_tariffs === null) {
+            self::$_tariffs = [];
+        }
+
+        if (isset(self::$_tariffs[$company_id . '_document']) && self::$_tariffs[$company_id . '_document'] !== null) {
+            return self::$_tariffs[$company_id . '_document'];
+        }
+
+        $handBookService = new HandBookIns();
+        $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
+        $handBookService->setLogin(Yii::$app->params['myInsuranceLogin']);
+        $handBookService->setPassword(Yii::$app->params['myInsurancePassword']);
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
+        $handBookService->setMethod(HandBookIns::METHOD_ACCIDENT_GET_PRODUCTS);
+
+        $data = $handBookService->sendRequestIns();
+
+        $programs = [];
+        $items = $data['items'] ?? $data; // Handle both direct array and 'items' wrapper
+        
+        if (!empty($items) && is_array($items)) {
+            foreach ($items as $item) {
+                $productCode = $item['product_code'] ?? ($item['productCode'] ?? '');
+                
+                // Only take tariffs for 'hujjat_accident'
+                if ($productCode !== self::PRODUCT_DOCUMENT) {
+                    continue;
+                }
+
+                $otv_max = $item['liability_max'] ?? ($item['insurance_otv'] ?? ($item['sumInsured'] ?? 0));
+                $otv_min = $item['liability_min'] ?? 0;
+                
+                if ($otv_max > 0) {
+                    $programs[] = [
+                        'id' => $item['product_id'] ?? ($item['id'] ?? ($item['product_code'] ?? 0)),
+                        'name' => $item['product_name_uzb'] ?? ($item['name'] ?? ($item['productName'] ?? '')),
+                        'insurance_premium' => $item['insurance_premium'] ?? ($item['premiumAmount'] ?? 0),
+                        'insurance_otv' => $otv_max,
+                        'liability_min' => $otv_min,
+                        'liability_max' => $otv_max,
+                        'product_code' => $productCode,
+                    ];
+                }
+            }
+        }
+
+        self::$_tariffs[$company_id . '_document'] = $programs;
+        return $programs;
     }
 }
