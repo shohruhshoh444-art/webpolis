@@ -253,7 +253,12 @@ class PolicyAccident extends ActiveRecord
             }", 'message' => Yii::t('validation','Необходимо заполнить')],            [['bot_user_id'], 'exist', 'skipOnError' => true, 'targetClass' => BotUser::className(), 'targetAttribute' => ['bot_user_id' => 'id']],
             [['region_id'], 'exist', 'skipOnError' => true, 'targetClass' => HandbookFondRegion::className(), 'targetAttribute' => ['region_id' => 'ins_id']],
             [['district_id'], 'exist', 'skipOnError' => true, 'targetClass' => HandbookFondRegion::className(), 'targetAttribute' => ['district_id' => 'ins_id']],
-            [['tariff_id'], 'exist', 'skipOnError' => true, 'targetClass' => PolicySportRate::className(), 'targetAttribute' => ['tariff_id' => 'id']],
+            [['tariff_id'], 'exist', 'skipOnError' => true, 'targetClass' => PolicySportRate::className(), 'targetAttribute' => ['tariff_id' => 'id'], 'when' => function($model) {
+                return $model->type == self::TYPE_SPORT;
+            }],
+            [['tariff_id'], 'exist', 'skipOnError' => true, 'targetClass' => PolicyAccidentTariff::className(), 'targetAttribute' => ['tariff_id' => 'id'], 'when' => function($model) {
+                return $model->type != self::TYPE_SPORT;
+            }],
             [['source'], 'exist', 'skipOnError' => true, 'targetClass' => SourceCounter::className(), 'targetAttribute' => ['source' => 'id']],
             [['osgo_id'], 'exist', 'skipOnError' => true, 'targetClass' => PolicyOsgo::className(), 'targetAttribute' => ['osgo_id' => 'id']],
             [['created_by'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['created_by' => 'id']],
@@ -553,7 +558,20 @@ class PolicyAccident extends ActiveRecord
      */
     public function getTariff()
     {
-        return $this->hasOne(PolicySportRate::className(), ['id' => 'tariff_id']);
+        if ($this->type == self::TYPE_SPORT) {
+            return $this->hasOne(PolicySportRate::className(), ['id' => 'tariff_id']);
+        }
+        return $this->hasOne(PolicyAccidentTariff::className(), ['id' => 'tariff_id']);
+    }
+
+    /**
+     * Gets query for [[AccidentTariff]].
+     *
+     * @return ActiveQuery
+     */
+    public function getAccidentTariff()
+    {
+        return $this->hasOne(PolicyAccidentTariff::className(), ['id' => 'tariff_id']);
     }
 
     /**
@@ -857,6 +875,17 @@ class PolicyAccident extends ActiveRecord
         if ($response['supported']) {
             $this->amount_uzs = $response['prem'];
             $this->amount_otv_uzs = $sumInsured;
+
+            // Set tariff_id from the matching PolicyAccidentTariff record
+            $tariffModel = PolicyAccidentTariff::find()
+                ->where(['status' => 1, 'name' => $productCode])
+                ->andWhere(['>=', 'premium', $sumInsured])
+                ->andWhere(['<=', 'value', $sumInsured])
+                ->one();
+            if ($tariffModel) {
+                $this->tariff_id = $tariffModel->id;
+                $response['tariff_id'] = $tariffModel->id;
+            }
         }
 
         return $response;
@@ -994,6 +1023,17 @@ class PolicyAccident extends ActiveRecord
 
         $this->amount_uzs = $response['prem'];
         $this->amount_otv_uzs = $sumInsured;
+
+        // Set tariff_id from the matching PolicyAccidentTariff record
+        $tariffModel = PolicyAccidentTariff::find()
+            ->where(['status' => 1, 'name' => $productCode])
+            ->andWhere(['>=', 'premium', $sumInsured]) // premium = liability_max
+            ->andWhere(['<=', 'value', $sumInsured])    // value = liability_min
+            ->one();
+        if ($tariffModel) {
+            $this->tariff_id = $tariffModel->id;
+            $response['tariff_id'] = $tariffModel->id;
+        }
 
         return $response;
     }
@@ -2188,37 +2228,63 @@ class PolicyAccident extends ActiveRecord
 
         $data = $handBookService->sendRequestIns();
 
-        $programs = [];
         $items = $data['items'] ?? $data; // Handle both direct array and 'items' wrapper
-        
+
+        // Sync ALL items to DB
         if (!empty($items) && is_array($items)) {
+            try {
+                \Yii::$app->db->getSchema()->refresh();
+                \Yii::$app->db->getSchema()->refreshTableSchema('policy_accident_tariff');
+            } catch (\Exception $e) {}
+
+            $currentApiIds = [];
+            $weight = 0;
             foreach ($items as $item) {
                 $productCode = $item['product_code'] ?? ($item['productCode'] ?? '');
-                
-                // Only take tariffs for 'baxtsiz_accident'
-                if ($productCode !== self::PRODUCT_ACCIDENT) {
-                    continue;
-                }
+                $api_id = (int)($item['product_id'] ?? ($item['id'] ?? 0));
+                if ($api_id <= 0) continue;
 
-                $otv_max = $item['liability_max'] ?? ($item['insurance_otv'] ?? ($item['sumInsured'] ?? 0));
-                $otv_min = $item['liability_min'] ?? 0;
-                
-                if ($otv_max > 0) {
-                    $programs[] = [
-                        'id' => $item['product_id'] ?? ($item['id'] ?? ($item['product_code'] ?? 0)),
-                        'name' => $item['product_name_uzb'] ?? ($item['name'] ?? ($item['productName'] ?? '')),
-                        'insurance_premium' => $item['insurance_premium'] ?? ($item['premiumAmount'] ?? 0),
-                        'insurance_otv' => $otv_max,
-                        'liability_min' => $otv_min,
-                        'liability_max' => $otv_max,
-                        'product_code' => $productCode,
-                    ];
+                $currentApiIds[] = $api_id;
+
+                $model = PolicyAccidentTariff::findOne(['ins_id' => $api_id]);
+                if (!$model) {
+                    $model = new PolicyAccidentTariff();
+                    $model->ins_id = $api_id;
                 }
+                $model->name = $productCode; // product_code → name
+                $model->value = (float)($item['liability_min'] ?? 0); // liability_min → value
+                $model->premium = (float)($item['liability_max'] ?? 0); // liability_max → premium
+                $model->status = 1;
+                $model->weight = ++$weight;
+                $model->save();
+            }
+            // Deactivate others
+            if (!empty($currentApiIds)) {
+                PolicyAccidentTariff::updateAll(['status' => 0], ['and', ['not in', 'ins_id', $currentApiIds], ['not', ['name' => null]]]);
             }
         }
 
-        self::$_tariffs[$company_id] = $programs;
-        return self::$_tariffs[$company_id];
+        // Return from DB filtered by PRODUCT_ACCIDENT for backward compatibility
+        $dbTariffs = PolicyAccidentTariff::find()
+            ->where(['status' => 1, 'name' => self::PRODUCT_ACCIDENT])
+            ->orderBy(['weight' => SORT_ASC])
+            ->asArray()
+            ->all();
+        $finalPrograms = [];
+        foreach ($dbTariffs as $p) {
+            $finalPrograms[] = [
+                'id' => $p['ins_id'],
+                'insurance_premium' => 0,
+                'insurance_otv' => (int)$p['premium'], // liability_max
+                'liability_min' => (int)$p['value'], // liability_min
+                'liability_max' => (int)$p['premium'], // liability_max
+                'name' => number_format((int)$p['premium'], 0, '.', ' ') . ' UZS',
+                'product_code' => $p['name'],
+            ];
+        }
+
+        self::$_tariffs[$company_id] = $finalPrograms;
+        return $finalPrograms;
     }
 
     /**
@@ -2461,6 +2527,17 @@ class PolicyAccident extends ActiveRecord
         if ($response['supported']) {
             $this->amount_uzs = $response['prem'];
             $this->amount_otv_uzs = $sumInsured;
+
+            // Set tariff_id from the matching PolicyAccidentTariff record
+            $tariffModel = PolicyAccidentTariff::find()
+                ->where(['status' => 1, 'name' => $productCode])
+                ->andWhere(['>=', 'premium', $sumInsured])
+                ->andWhere(['<=', 'value', $sumInsured])
+                ->one();
+            if ($tariffModel) {
+                $this->tariff_id = $tariffModel->id;
+                $response['tariff_id'] = $tariffModel->id;
+            }
         }
 
         return $response;

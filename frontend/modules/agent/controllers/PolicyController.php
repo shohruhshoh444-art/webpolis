@@ -22,7 +22,7 @@ class PolicyController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['osgo','travel','sport','accident','status',],
+                'only' => ['osgo','travel','sport','accident','document','eco','tezkor','uztravel','personal','status','gas',],
                 'rules' => [
                     [
 //                        'actions' => ['osgo'],
@@ -219,7 +219,142 @@ class PolicyController extends Controller
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
             'title' => $title,
-            'productType' => 'accident',
+            'productType' => 'document',
+        ]);
+    }
+
+    public function actionEco()
+    {
+        $title = Yii::t('menu_items', 'Eco');
+        $searchModel = new PolicyAccidentSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, PolicyAccident::TYPE_ECO);
+
+        if (Yii::$app->request->get('download_pdf')) {
+            $models = $dataProvider->getModels();
+            $content = $this->renderPartial('policy_accident_pdf', [
+                'models' => $models,
+                'title' => $title,
+                'productType' => 'eco',
+            ]);
+
+            $pdf = new \Mpdf\Mpdf();
+            $pdf->WriteHTML($content);
+            return $pdf->Output('Eco_Policies_' . date('Y-m-d_H-i-s') . '.pdf', \Mpdf\Output\Destination::INLINE);
+        }
+
+        return $this->render('accident', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+            'title' => $title,
+            'productType' => 'eco',
+        ]);
+    }
+
+    public function actionTezkor()
+    {
+        $title = Yii::t('menu_items', 'Tezkor');
+        $searchModel = new PolicyAccidentSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, PolicyAccident::TYPE_TEZKOR);
+
+        if (Yii::$app->request->get('download_pdf')) {
+            $models = $dataProvider->getModels();
+            $content = $this->renderPartial('policy_accident_pdf', [
+                'models' => $models,
+                'title' => $title,
+                'productType' => 'tezkor',
+            ]);
+
+            $pdf = new \Mpdf\Mpdf();
+            $pdf->WriteHTML($content);
+            return $pdf->Output('Tezkor_Policies_' . date('Y-m-d_H-i-s') . '.pdf', \Mpdf\Output\Destination::INLINE);
+        }
+
+        return $this->render('accident', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+            'title' => $title,
+            'productType' => 'tezkor',
+        ]);
+    }
+
+    public function actionUztravel()
+    {
+        $title = Yii::t('menu_items', 'Uztravel');
+        $searchModel = new PolicyAccidentSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, PolicyAccident::TYPE_UZTRAVEL);
+
+        if (Yii::$app->request->get('download_pdf')) {
+            $models = $dataProvider->getModels();
+            $content = $this->renderPartial('policy_accident_pdf', [
+                'models' => $models,
+                'title' => $title,
+                'productType' => 'uztravel',
+            ]);
+
+            $pdf = new \Mpdf\Mpdf();
+            $pdf->WriteHTML($content);
+            return $pdf->Output('Uztravel_Policies_' . date('Y-m-d_H-i-s') . '.pdf', \Mpdf\Output\Destination::INLINE);
+        }
+
+        return $this->render('accident', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+            'title' => $title,
+            'productType' => 'uztravel',
+        ]);
+    }
+
+    public function actionPersonal()
+    {
+        $title = Yii::t('menu_items', 'Personal');
+        $searchModel = new PolicyAccidentSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, PolicyAccident::TYPE_PERSONAL);
+
+        if (Yii::$app->request->get('download_pdf')) {
+            $models = $dataProvider->getModels();
+            $content = $this->renderPartial('policy_accident_pdf', [
+                'models' => $models,
+                'title' => $title,
+                'productType' => 'personal',
+            ]);
+
+            $pdf = new \Mpdf\Mpdf();
+            $pdf->WriteHTML($content);
+            return $pdf->Output('Personal_Policies_' . date('Y-m-d_H-i-s') . '.pdf', \Mpdf\Output\Destination::INLINE);
+        }
+
+        return $this->render('accident', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+            'title' => $title,
+            'productType' => 'personal',
+        ]);
+    }
+
+    public function actionGas()
+    {
+        $title = Yii::t('menu_items', 'GAS');
+        $searchModel = new \frontend\modules\agent\models\search\PolicyOsgoSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, \backend\modules\policy\models\PolicyOsgo::PRODUCT_TYPE_GAZ);
+
+        if (Yii::$app->request->get('download_pdf')) {
+            $models = $dataProvider->getModels();
+            $content = $this->renderPartial('policy_pdf', [
+                'models' => $models,
+                'title' => $title,
+                'productType' => 'gas',
+            ]);
+
+            $pdf = new \Mpdf\Mpdf();
+            $pdf->WriteHTML($content);
+            return $pdf->Output('Gas_Policies_' . date('Y-m-d_H-i-s') . '.pdf', \Mpdf\Output\Destination::INLINE);
+        }
+
+        return $this->render('osgo', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+            'title' => $title,
+            'productType' => 'gas',
         ]);
     }
 

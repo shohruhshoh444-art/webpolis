@@ -42,11 +42,11 @@ class PolicyAccidentSearch extends PolicyAccident
      *
      * @return ActiveDataProvider
      */
-    public function search($params,$type = PolicyAccident::TYPE_ACCIDENT)
+    public function search($params)
     {
 
         $userID = Yii::$app->user->id;
-        $query = PolicyAccident::find()->andWhere(['created_by' => $userID, 'policy_accident.type' => $type]);
+        $query = PolicyAccident::find()->andWhere(['created_by' => $userID]);
 
         // add conditions that should always apply here
 
@@ -55,9 +55,9 @@ class PolicyAccidentSearch extends PolicyAccident
             'sort'=> ['defaultOrder' => ['id' => SORT_DESC]],
         ]);
 
-        $query->joinWith(['policyOrder' => function ($q) {
-            return $q->andWhere(['payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
-        }]);
+//        $query->joinWith(['policyOrder' => function ($q) {
+//            return $q->andWhere(['payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
+//        }]);
 
         $this->load($params);
         if (!$this->validate()) {
@@ -69,6 +69,7 @@ class PolicyAccidentSearch extends PolicyAccident
         // grid filtering conditions
         $query->andFilterWhere([
             'policy_accident.id' => $this->id,
+            'policy_accident.type' => $this->type,
             'policy_accident.start_date' => $this->start_date,
             'policy_accident.end_date' => $this->end_date,
             'policy_accident.amount_uzs' => $this->amount_uzs,

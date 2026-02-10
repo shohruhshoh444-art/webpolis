@@ -42,6 +42,14 @@ $this->title = $title;
                 'policy_series',
                 'policy_number',
                 [
+                    'attribute' => 'type',
+                    'label' => Yii::t('policy', 'Product'),
+                    'value' => function ($model) {
+                        return PolicyAccident::getTypeArray($model->type);
+                    },
+                    'filter' => PolicyAccident::getTypeArray(),
+                ],
+                [
                     'attribute' => 'start_date',
                     'format' => 'raw',
                     'filter' => \yii\jui\DatePicker::widget([
@@ -138,7 +146,7 @@ $this->title = $title;
                     'label' => Yii::t('policy', 'Download Policy'),
                     'format' => 'raw',
                     'value' => function (PolicyAccident $model) {
-                        $policy_pdf_link = (!empty($model->ins_anketa_id) || $model->status == PolicyAccident::STATUS_GIVEN) ? 'https://openapi.ksc.uz/p/'.$model->ins_policy_id.'/'.$model->ins_anketa_id : null;
+                        $policy_pdf_link = (!empty($model->ins_anketa_id) && $model->status == PolicyAccident::STATUS_GIVEN) ? 'https://openapi.ksc.uz/p/'.$model->ins_policy_id.'/'.$model->ins_anketa_id : null;
                         return $policy_pdf_link ? Html::a(
                             Yii::t('policy', 'Download'),
                             $policy_pdf_link,
