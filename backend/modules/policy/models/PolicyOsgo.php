@@ -3409,6 +3409,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
         $handBookService->setMethod(HandBookIns::METHOD_OSGO_KAFOLAT_POST_CREATE_ANKETA);
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+        $handBookService->setTimeout(HandBookIns::HTTP_CLIENT_TIMEOUT_MAX);
+
         if (!empty($data)) {
             $handBookService->setParams($data);
             $data = $handBookService->sendRequestIns();
