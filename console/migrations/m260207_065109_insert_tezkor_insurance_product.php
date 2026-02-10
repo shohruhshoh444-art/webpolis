@@ -40,6 +40,23 @@ class m260207_065109_insert_tezkor_insurance_product extends Migration
             'created_at' => time(),
             'updated_at' => time(),
         ]);
+
+        $this->insert('{{%insurance_product%}}', [
+            'id' => 302,
+            'code' => 'personal_accident',
+            'title' => 'Baxtsiz xodisalardan sugʻurtalash (jismioniy)',
+            'subtitle' => 'Baxtsiz hodisalardan kompleks sug‘urta',
+            'slug' => 'personal',
+            'summary' => 'Baxtsiz xodisalardan sugʻurtalash (jismioniy) - baxtsiz hodisalardan kompleks sug‘urta',
+            'image' => '/themes/v1/assets/image/personal.png',
+            'status' => 1,
+            'is_online' => 1,
+            'weight' => 20,
+            'calc_link' => '/policy/personal/calculate',
+            'created_at' => time(),
+            'updated_at' => time(),
+            'group_by' => 'health',
+        ]);
     }
 
     /**
@@ -49,7 +66,7 @@ class m260207_065109_insert_tezkor_insurance_product extends Migration
     {
         $this->delete('{{%insurance_product}}', ['id' => 398]);
         $this->delete('{{%insurance_product%}}', ['id' => 394]);
-
+        $this->delete('{{%insurance_product%}}', ['id' => 302]);
     }
     /*
     // Use up()/down() to run migration code without a transaction.

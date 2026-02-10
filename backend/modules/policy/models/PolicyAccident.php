@@ -117,6 +117,7 @@ class PolicyAccident extends ActiveRecord
     const PRODUCT_DOCUMENT = 'hujjat_accident';
     const PRODUCT_TEZKOR = 'tezkor_accident';
     const PRODUCT_UZTRAVEL = 'sayohat_accident';
+    const PRODUCT_PERSONAL = 'personal_accident';
     const SCENARIO_SITE_STEP_CALC = 'site_step_calc';
     const SCENARIO_SITE_STEP_FORM = 'site_step_form';
 
@@ -245,7 +246,7 @@ class PolicyAccident extends ActiveRecord
             [['policy_series', 'policy_number', 'app_first_name', 'app_last_name', 'app_middle_name', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_pass_issued_by', 'app_phone', 'app_email', 'app_address', 'app_gender', 'uuid_ins', 'insured_pinfl', 'insured_pass_sery', 'insured_pass_num', 'insured_birthday', 'insured_last_name', 'insured_first_name', 'insured_middle_name'], 'string', 'max' => 255],
             [['insured_is_applicant'], 'boolean'],
             [['insured_pinfl', 'insured_pass_sery', 'insured_pass_num', 'insured_birthday', 'insured_last_name', 'insured_first_name'], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'when' => function($model) {
-                return $model->type != self::TYPE_DOCUMENT && $model->type != self::TYPE_ECO && $model->type != self::TYPE_TEZKOR && $model->type != self::TYPE_UZTRAVEL && !$model->insured_is_applicant;
+                return $model->type != self::TYPE_DOCUMENT && $model->type != self::TYPE_ECO && $model->type != self::TYPE_TEZKOR && $model->type != self::TYPE_UZTRAVEL && $model->type != self::TYPE_PERSONAL && !$model->insured_is_applicant;
             },
  'whenClient' => "function (attribute, value) {
                 return !$('#policyaccident-insured_is_applicant').is(':checked');
@@ -420,6 +421,7 @@ class PolicyAccident extends ActiveRecord
     const TYPE_ECO = 263;
     const TYPE_TEZKOR = 264;
     const TYPE_UZTRAVEL = 265;
+    const TYPE_PERSONAL = 266;
 
     /**
      * Status Array
@@ -435,6 +437,7 @@ class PolicyAccident extends ActiveRecord
             self::TYPE_ECO => Yii::t('policy', 'ECO'),
             self::TYPE_TEZKOR => Yii::t('policy', 'TEZKOR'),
             self::TYPE_UZTRAVEL => Yii::t('policy', 'UZTRAVEL'),
+            self::TYPE_PERSONAL => Yii::t('policy', 'PERSONAL'),
         ];
 
         return $status === null ? $array : $array[$status];
@@ -453,6 +456,7 @@ class PolicyAccident extends ActiveRecord
             self::TYPE_ECO => '<span class="text-bold text-info">' . self::getTypeArray(self::TYPE_ECO) . '</span>',
             self::TYPE_TEZKOR => '<span class="text-bold text-primary">' . self::getTypeArray(self::TYPE_TEZKOR) . '</span>',
             self::TYPE_UZTRAVEL => '<span class="text-bold text-success">' . self::getTypeArray(self::TYPE_UZTRAVEL) . '</span>',
+            self::TYPE_PERSONAL => '<span class="text-bold text-warning">' . self::getTypeArray(self::TYPE_PERSONAL) . '</span>',
         ];
 
         return isset($array[$this->type]) ? $array[$this->type] : $this->type;
@@ -678,7 +682,7 @@ class PolicyAccident extends ActiveRecord
             return $this->calculatePremPriceSport($rate_id);
         }
 
-        if ($this->type == self::TYPE_DOCUMENT || $this->type == self::TYPE_ECO || $this->type == self::TYPE_TEZKOR || $this->type == self::TYPE_UZTRAVEL) {
+        if ($this->type == self::TYPE_DOCUMENT || $this->type == self::TYPE_ECO || $this->type == self::TYPE_TEZKOR || $this->type == self::TYPE_UZTRAVEL || $this->type == self::TYPE_PERSONAL) {
             return $this->calculatePremPriceDocument($rate_id);
         }
 
@@ -1533,6 +1537,8 @@ class PolicyAccident extends ActiveRecord
                 $productCode = self::PRODUCT_TEZKOR;
             } elseif ($this->type == self::TYPE_UZTRAVEL) {
                 $productCode = self::PRODUCT_UZTRAVEL;
+            } elseif ($this->type == self::TYPE_PERSONAL) {
+                $productCode = self::PRODUCT_PERSONAL;
             } else {
                 $tariffs = self::_getAccidentTariffs(Company::COMPANY_MY);
 
@@ -1598,7 +1604,7 @@ class PolicyAccident extends ActiveRecord
             ];
 
             // Add insured persons
-            if ($this->insured_is_applicant || $this->type == self::TYPE_DOCUMENT || $this->type == self::TYPE_ECO || $this->type == self::TYPE_TEZKOR || $this->type == self::TYPE_UZTRAVEL) {
+            if ($this->insured_is_applicant || $this->type == self::TYPE_DOCUMENT || $this->type == self::TYPE_ECO || $this->type == self::TYPE_TEZKOR || $this->type == self::TYPE_UZTRAVEL || $this->type == self::TYPE_PERSONAL) {
                 $data['persons'][] = [
                     'residentType' => 1,
                     'passportData' => [
@@ -1846,6 +1852,8 @@ class PolicyAccident extends ActiveRecord
                 $model->type = PolicyOrder::PRODUCT_TYPE_TEZKOR;
             } else if ($this->type == self::TYPE_UZTRAVEL) {
                 $model->type = PolicyOrder::PRODUCT_TYPE_UZTRAVEL;
+            } else if ($this->type == self::TYPE_PERSONAL) {
+                $model->type = PolicyOrder::PRODUCT_TYPE_PERSONAL;
             }
             if (!$model->save()) {
                 $title = 'Policy osgo order save error';
@@ -2414,6 +2422,8 @@ class PolicyAccident extends ActiveRecord
             $productCode = self::PRODUCT_TEZKOR;
         } elseif ($this->type == self::TYPE_UZTRAVEL) {
             $productCode = self::PRODUCT_UZTRAVEL;
+        } elseif ($this->type == self::TYPE_PERSONAL) {
+            $productCode = self::PRODUCT_PERSONAL;
         }
 
         $personsCount = (int)$this->_persons_count ?: 1;

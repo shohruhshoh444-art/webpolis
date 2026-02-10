@@ -65,6 +65,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
     const PRODUCT_TYPE_ECO = 'eco';
     const PRODUCT_TYPE_TEZKOR = 'tezkor';
     const PRODUCT_TYPE_UZTRAVEL = 'uztravel';
+    const PRODUCT_TYPE_PERSONAL = 'personal';
     const PRODUCT_TYPE_TRAVEL = 'travel';
 
     const PRODUCT_TYPE_RENT = 'rent';
@@ -700,6 +701,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
             self::PRODUCT_TYPE_ECO => Yii::t('menu_items', 'ECO'),
             self::PRODUCT_TYPE_TEZKOR => Yii::t('menu_items', 'TEZKOR'),
             self::PRODUCT_TYPE_UZTRAVEL => Yii::t('menu_items', 'UZTRAVEL'),
+            self::PRODUCT_TYPE_PERSONAL => Yii::t('menu_items', 'PERSONAL'),
             self::PRODUCT_TYPE_TRAVEL => Yii::t('menu_items', 'Sayohat'),
         ];
         return $type === null ? $array : $array[$type];
@@ -739,6 +741,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
             self::PRODUCT_TYPE_ECO => self::PRODUCT_TYPE_SPORT,
             self::PRODUCT_TYPE_TEZKOR => self::PRODUCT_TYPE_SPORT,
             self::PRODUCT_TYPE_UZTRAVEL => self::PRODUCT_TYPE_SPORT,
+            self::PRODUCT_TYPE_PERSONAL => self::PRODUCT_TYPE_SPORT,
             self::PRODUCT_TYPE_TRAVEL => self::PRODUCT_TYPE_TRAVEL,
         ];
         return $type === null ? $array : $array[$type];
@@ -760,6 +763,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
             self::PRODUCT_TYPE_ECO => Yii::t('menu_items', 'ECO'),
             self::PRODUCT_TYPE_TEZKOR => Yii::t('menu_items', 'TEZKOR'),
             self::PRODUCT_TYPE_UZTRAVEL => Yii::t('menu_items', 'UZTRAVEL'),
+            self::PRODUCT_TYPE_PERSONAL => Yii::t('menu_items', 'PERSONAL'),
             self::PRODUCT_TYPE_TRAVEL => Yii::t('menu_items', 'Sayohat'),
         ];
         return $type === null ? $array : $array[$type];
