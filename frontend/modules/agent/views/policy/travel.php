@@ -141,16 +141,42 @@ $gridColumns = [
         'label' => Yii::t('policy', 'Download Policy'),
         'format' => 'raw',
         'value' => function (PolicyTravel $model) {
-            $policy_pdf_link = (!empty($model->ins_anketa_id) && $model->status == PolicyTravel::STATUS_GIVEN) ? 'https://openapi.ksc.uz/p/'.$model->ins_policy_id.'/'.$model->ins_anketa_id : null;
-            return $policy_pdf_link ? Html::a(
-                Yii::t('policy', 'Download'),
-                $policy_pdf_link,
-                [
-                    'class' => 'btn btn-primary btn-sm',
-                    'target' => '_blank',
-                    'data-pjax' => '0',
-                ]
-            ) : '';
+            $order = $model->policyOrder ?? null;
+
+            if ($order && $order->payment_status != PaymentTransaction::STATUS_PAYMENT_PAID) {
+                $dataToEncrypt = $model->id . '|PolicyTravel';
+                $encryptedId = encrypt_decrypt($dataToEncrypt, 'encrypt');
+                $statusUrl = Url::to(['status', 'h' => $encryptedId]);
+
+                return Html::a(
+                    '<i class="fa fa-refresh" aria-hidden="true" style="margin-right: 4px"></i> ' . Yii::t('policy', 'Not paid'),
+                    $statusUrl,
+                    [
+                        'class' => 'btn btn-sm text-white d-flex align-items-center justify-content-center',
+                        'data-pjax' => '0',
+                        'style' => 'background-color: rgba(182, 55, 52, 1); color: white; padding: 6px 8px; font-size: 12px; line-height: 1.2;',
+                        'title' => Yii::t('policy', 'To‘lovni tekshirish')
+                    ]
+                );
+            }
+
+            if ($order && $order->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID) {
+
+                $policy_pdf_link = Url::to(['/policy/check/downloadp', 'h' => _model_encrypt($model)]);
+
+                return Html::a(
+                    '<i class="bx bx-download"></i>&nbsp' . Yii::t('policy', 'Download'),
+                    $policy_pdf_link,
+                    [
+                        'class' => 'btn btn-sm text-white d-flex align-items-center justify-content-center',
+                        'target' => '_blank',
+                        'data-pjax' => '0',
+                        'style' => 'background-color: #165ab7; color: white; padding: 6px 8px; font-size: 12px; line-height: 1.2;',
+                    ]
+                );
+            }
+
+            return '';
         },
     ],
 ];
