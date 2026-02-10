@@ -43,7 +43,6 @@ class m260207_065109_insert_tezkor_insurance_product extends Migration
 
         $this->insert('{{%insurance_product%}}', [
             'id' => 302,
-            'code' => 'personal_accident',
             'title' => 'Baxtsiz xodisalardan sugʻurtalash (jismioniy)',
             'subtitle' => 'Baxtsiz hodisalardan kompleks sug‘urta',
             'slug' => 'personal',
