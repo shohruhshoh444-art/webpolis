@@ -343,7 +343,7 @@ $menusItems = !empty($menus) ? $menus->getMenuItemsByCondition(['parent_id' => n
         top: 0;
         height: 100vh;
         overflow: hidden;
-        padding-bottom: 24px;
+        padding-bottom: 40px;
     }
 
     /* Sidebar Header */
