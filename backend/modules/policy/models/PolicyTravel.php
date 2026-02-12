@@ -670,19 +670,28 @@ class PolicyTravel extends ActiveRecord
      */
     public function calculateFullPrice()
     {
+        return $this->_calculatePrice(HandBookIns::METHOD_POST_TRAVEL_CALCULATE_FULL_PRICE, true);
+    }
+
+    public function calculateInitialPrice()
+    {
+        return $this->_calculatePrice(HandBookIns::METHOD_POST_TRAVEL_CALCULATE_INITIAL_PRICE, false);
+    }
+
+    private function _calculatePrice($method, $isFull = true)
+    {
         $response = [];
         $company = Company::findOne(Company::COMPANY_KS);
-        if (!empty($this->days) && !empty($this->program_id) && !is_null($this->purpose_id) && !empty($this->_traveller_birthday) && !empty($company)) {
-            $this->abroad_group = $this->is_family ? 1 : 0;
-            $begin_date = $this->start_date;
-            $end_date = $this->end_date;
-            $purpose_id = $this->purpose_id;
-            $program_id = $this->program_id;
-            $isFamily = $this->is_family;
-            $days = abs(round((strtotime($begin_date) - strtotime($end_date)) / 86400)) + 1;
+        if (!empty($this->days) && !empty($this->program_id) && !is_null($this->purpose_id) && !empty($company)) {
+            if ($isFull && empty($this->_traveller_birthday)) {
+                $this->_policy_price_usd = 0;
+                $this->_policy_price_uzs = 0;
+                return $response;
+            }
 
-            $purpose = PolicyTravelPurpose::findOne($purpose_id);
-            $program = PolicyTravelProgram::findOne($program_id);
+            $this->abroad_group = $this->is_family ? 1 : 0;
+            $purpose = PolicyTravelPurpose::findOne($this->purpose_id);
+            $program = PolicyTravelProgram::findOne($this->program_id);
             $abroad_type = PolicyTravelAbroadType::findOne($this->abroad_type_id);
             $multi = null;
             if ($this->isMulti() && !empty($this->multi_days_id)) {
@@ -694,8 +703,9 @@ class PolicyTravel extends ActiveRecord
             $handBookService->setLogin($company->login);
             $handBookService->setPassword($company->password);
             $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
-            $handBookService->setMethod(HandBookIns::METHOD_POST_TRAVEL_CALCULATE_FULL_PRICE);
-            $handBookService->setParams([
+            $handBookService->setMethod($method);
+
+            $params = [
                 'day' => $this->days,
                 'program_id' => !empty($program->id) ? $program->ins_id : null,
                 'activity_id' => !empty($purpose->id) ? $purpose->ins_id : null,
@@ -703,8 +713,13 @@ class PolicyTravel extends ActiveRecord
                 'type_id' => !empty($abroad_type->id) ? $abroad_type->ins_id : null,
                 'multi_id' => !empty($multi->id) ? $multi->ins_id : 0,
                 'date_reg' => date('d.m.Y'),
-                'date_births' => $this->_traveller_birthday,
-            ]);
+            ];
+
+            if ($isFull) {
+                $params['date_births'] = $this->_traveller_birthday;
+            }
+
+            $handBookService->setParams($params);
 
             $data = $handBookService->sendRequestIns();
             if (!empty($data['cost_usd'])) {
@@ -715,7 +730,6 @@ class PolicyTravel extends ActiveRecord
                 $this->_policy_price_usd = 0;
                 $this->_policy_price_uzs = 0;
             }
-
 
         } else {
             $this->_policy_price_usd = 0;
