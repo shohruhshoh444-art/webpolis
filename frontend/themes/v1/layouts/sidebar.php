@@ -49,26 +49,18 @@ $menusItems = !empty($menus) ? $menus->getMenuItemsByCondition(['parent_id' => n
                             <div class="collapse nav-submenu show" id="menu-<?= mb_strtolower($menu->id) ?>">
                                 <?php foreach ($items as $index => $item): ?>
                                     <div class="submenu-item">
-                                        <button class="submenu-toggle collapsed"
-                                                data-bs-toggle="collapse"
-                                                data-bs-target="#submenu-<?= mb_strtolower($item->id) ?>"
-                                                aria-expanded="false">
+                                        <a href="<?= $item->url ?>" class="submenu-toggle">
                                             <div class="submenu-icon">
                                                 <i class="bx bx-circle"></i>
                                             </div>
                                             <span class="submenu-text"><?= $item->label ?></span>
-                                            <i class="submenu-arrow bx bx-chevron-right"></i>
-                                        </button>
+                                            <?php if (!empty($item->children)): ?>
+                                                <i class="submenu-arrow bx bx-chevron-right"></i>
+                                            <?php endif; ?>
+                                        </a>
 
                                         <div class="collapse submenu-content"
                                              id="submenu-<?= mb_strtolower($item->id) ?>">
-                                            <!-- Portfel Link -->
-                                            <a href="<?= $item->url ?>" class="submenu-link">
-                                                <div class="submenu-link-icon">
-                                                    <i class="bx bxs-shopping-bag text-danger"></i>
-                                                </div>
-                                                <span class="submenu-link-text"><?= Yii::t('frontend', 'Portfel') ?></span>
-                                            </a>
 
                                             <!-- Sub Items -->
                                             <?php if (!empty($subItems = $item->children)): ?>
