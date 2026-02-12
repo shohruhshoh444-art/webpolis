@@ -211,7 +211,11 @@ class TravelController extends Controller
                     }
                 }
             }
-//            d($tmp_array);
+
+            if ($model->also_traveller && !empty($model->app_birthday) && !in_array($model->app_birthday, $tmp_array)) {
+                array_unshift($tmp_array, $model->app_birthday);
+            }
+
             $model->_traveller_birthday = $tmp_array;
             if (!empty($model->_traveller_birthday)) {
                 $model->calculateFullPrice();
