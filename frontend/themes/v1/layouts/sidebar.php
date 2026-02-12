@@ -343,6 +343,7 @@ $menusItems = !empty($menus) ? $menus->getMenuItemsByCondition(['parent_id' => n
         top: 0;
         height: 100vh;
         overflow: hidden;
+        padding-bottom: 24px;
     }
 
     /* Sidebar Header */
@@ -374,6 +375,7 @@ $menusItems = !empty($menus) ? $menus->getMenuItemsByCondition(['parent_id' => n
 
     .sidebar-footer {
         flex-shrink: 0;
+        margin-top: auto;
     }
 
     .sidebar-logo i {
