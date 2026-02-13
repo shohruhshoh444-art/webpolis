@@ -42,6 +42,9 @@ use yii\db\Expression;
  * @property int|null $ref_user_id
  *
  * @property int|null $base_url
+ * @property string|null $fullName
+ * @property string|null $userLink
+ * @property string|null $suffixMessage
  *
  * @property BotUserToUser[] $botUserToContractors
  * @property BotUserLog[] $botUserLogs
@@ -55,6 +58,10 @@ class BotUser extends \yii\db\ActiveRecord
     const STATUS_ACTIVE = 1;
     const STATUS_INACTIVE = 0;
     const STATUS_DELETED = -1;
+
+    const BOT_COMMAND_START = '/start';
+    const BOT_COMMAND_HELP = '/auth';
+    const BOT_COMMAND_ABOUT = '/feedback';
 
     const PARAM_LANGUAGE = 'language';
     const PARAM_POLICY = 'policy';
@@ -90,6 +97,8 @@ class BotUser extends \yii\db\ActiveRecord
 
     const STEP_TYPE_CHOOSE_LANGUAGE = 'choose_language';
     const STEP_TYPE_PHONE = 'phone';
+    const STEP_TYPE_CONTACT = 'contact';
+    const STEP_TYPE_FEEDBACK = 'feedback';
     const STEP_TYPE_CHOOSE_PRODUCT = 'choose_product';
     const STEP_TYPE_POLICY_OSGO_VEHICLE_GOV_NUMBER = 'vehicle_gov_number';
     const STEP_TYPE_POLICY_OSGO_TECH_PASS = 'tech_pass';
@@ -173,6 +182,39 @@ class BotUser extends \yii\db\ActiveRecord
             'updated_at' => Yii::t('telegram', 'Updated At'),
             'base_url' => Yii::t('telegram', 'Webhook url'),
         ];
+    }
+
+    public function getFullName()
+    {
+        $_name = !empty($this->first_name) ? trim($this->first_name) : $this->t_id;
+        $_name .= !empty($this->last_name) ? ' '.trim($this->last_name) : '';
+        return $_name;
+    }
+
+    /**
+     * @return string
+     */
+    public function getUserLink()
+    {
+        $_name = $this->fullName;
+        $t_id = $this->t_id;
+        $t_link = "<a href='tg://user?id={$t_id}'>{$_name}</a>";
+        if (!empty($this->phone)) {
+            $phone = $this->phone;
+            $t_link = "<a href='https://t.me/+{$phone}'>{$_name}</a>";
+        }
+        $full_str = !empty($this->t_username) ? "@".$this->t_username : $t_link;
+        return "\n\n{$full_str}";
+    }
+
+    public function getSuffixMessage($buyed = false)
+    {
+        $text = $this->userLink;
+        if ($buyed) {
+            $text = "\n\n📃 ".Yii::t('telegram', 'Polislar:')."\n";
+//            $text .= $this->getBuyedPolicyList();
+        }
+        return $text;
     }
 
     /**
@@ -269,7 +311,7 @@ class BotUser extends \yii\db\ActiveRecord
                 $str .= $name;
                 $response[] = [
                     'text' => $str,
-                    'callback_data' => self::PARAM_LANGUAGE . '-' . $lang_id,
+                    'callback_data' => self::PARAM_LANGUAGE.'-'.$lang_id,
                 ];
             }
         }
@@ -281,21 +323,21 @@ class BotUser extends \yii\db\ActiveRecord
     {
         $menu = [
             [
-                ['text' => self::PREFIX_ICON_NEW_POLICY . ' ' . Yii::t('telegram', 'New policy')],
-                ['text' => self::PREFIX_ICON_ABOUT . ' ' . Yii::t('telegram', 'About')],
+                ['text' => self::PREFIX_ICON_NEW_POLICY.' '.Yii::t('telegram', 'New policy')],
+                ['text' => self::PREFIX_ICON_ABOUT.' '.Yii::t('telegram', 'About')],
             ],
-            //            [
-            //                ['text' => self::PREFIX_ICON_SETTINGS.' '.Yii::t('telegram', 'Settings')],
-            //                ['text' => self::PREFIX_ICON_MY_POLICY.' '.Yii::t('telegram', 'My policy')],
-            //            ],
-            //            [
-            //                ['text' => self::PREFIX_ICON_CONTACT.' '.Yii::t('telegram', 'Contact')],
-            //                ['text' => self::PREFIX_ICON_CLAIM.' '.Yii::t('telegram', 'In claim')],
-            //            ],
+//            [
+//                ['text' => self::PREFIX_ICON_SETTINGS.' '.Yii::t('telegram', 'Settings')],
+//                ['text' => self::PREFIX_ICON_MY_POLICY.' '.Yii::t('telegram', 'My policy')],
+//            ],
+            [
+                ['text' => self::PREFIX_ICON_CONTACT.' '.Yii::t('telegram', 'Contact')],
+//                ['text' => self::PREFIX_ICON_CLAIM.' '.Yii::t('telegram', 'In claim')],
+            ],
         ];
         if ($is_agent && 0) {
             $menu[] = [
-                ['text' => self::PREFIX_ICON_MY_REFERRAL . ' ' . Yii::t('policy', 'Referral havola')],
+                ['text' => self::PREFIX_ICON_MY_REFERRAL.' '.Yii::t('policy', 'Referral havola')],
             ];
         }
         return $menu;
@@ -306,16 +348,16 @@ class BotUser extends \yii\db\ActiveRecord
         return [
             [
                 [
-                    'text' => self::PREFIX_ICON_SETTINGS_LANGUAGE . ' ' . Yii::t('telegram', 'Change language')
+                    'text' => self::PREFIX_ICON_SETTINGS_LANGUAGE.' '.Yii::t('telegram', 'Change language')
                 ],
                 [
-                    'text' => self::PREFIX_ICON_SETTINGS_PHONE . ' ' . Yii::t('telegram', 'Share my phone number'),
+                    'text' => self::PREFIX_ICON_SETTINGS_PHONE.' '.Yii::t('telegram', 'Share my phone number'),
                     'request_contact' => true,
                 ],
             ],
             [
                 [
-                    'text' => self::PREFIX_ICON_SETTINGS_BACK . ' ' . Yii::t('telegram', 'Orqaga')
+                    'text' => self::PREFIX_ICON_SETTINGS_BACK.' '.Yii::t('telegram','Orqaga')
                 ]
             ]
         ];
@@ -330,12 +372,12 @@ class BotUser extends \yii\db\ActiveRecord
     {
         $array = [
             self::PRODUCT_TYPE_OSGO => Yii::t('policy', 'OSAGO'),
-            //            self::PRODUCT_TYPE_OSGOP => Yii::t('policy', 'TFJMSQ (OSGOP)'),
-            //            self::PRODUCT_TYPE_OSGOR => Yii::t('policy', 'IBFJMSQ (OSGOR)'),
-            //            self::PRODUCT_TYPE_TRAVEL => Yii::t('policy', 'TRAVEL'),
-            //            self::PRODUCT_TYPE_ACCIDENT => Yii::t('policy', 'Baxtsiz hodisalardan sug\'urta qilish'),
-            ////            self::PRODUCT_TYPE_DOCUMENT => Yii::t('policy', 'Shahsiy hujjatlarni sug\'urtalash'),
-            //            self::PRODUCT_TYPE_SPORT => Yii::t('policy', 'Sportchilarni sug\'urtalash'),
+//            self::PRODUCT_TYPE_OSGOP => Yii::t('policy', 'TFJMSQ (OSGOP)'),
+//            self::PRODUCT_TYPE_OSGOR => Yii::t('policy', 'IBFJMSQ (OSGOR)'),
+//            self::PRODUCT_TYPE_TRAVEL => Yii::t('policy', 'TRAVEL'),
+//            self::PRODUCT_TYPE_ACCIDENT => Yii::t('policy', 'Baxtsiz hodisalardan sug\'urta qilish'),
+////            self::PRODUCT_TYPE_DOCUMENT => Yii::t('policy', 'Shahsiy hujjatlarni sug\'urtalash'),
+//            self::PRODUCT_TYPE_SPORT => Yii::t('policy', 'Sportchilarni sug\'urtalash'),
         ];
 
         return $status === null ? $array : $array[$status];
@@ -435,6 +477,18 @@ class BotUser extends \yii\db\ActiveRecord
         $message = null;
         if (!empty($model->body)) {
             $message = "<b>" . $model->name . "</b>" . "\n" . "\n";
+            $message .= $model->body;
+            return $message;
+        }
+        return $message;
+    }
+
+    public static function getContactThankYou()
+    {
+        $model = Pages::find()->where(['url' => 'contact_thank'])->one();
+        $message = null;
+        if (!empty($model->body)) {
+            $message = "<b>".$model->name."</b>"."\n"."\n";
             $message .= $model->body;
             return $message;
         }
@@ -577,5 +631,6 @@ class BotUser extends \yii\db\ActiveRecord
         }
 
         return true;
+
     }
 }

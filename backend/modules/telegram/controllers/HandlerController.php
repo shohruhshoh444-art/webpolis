@@ -3,6 +3,7 @@
 namespace backend\modules\telegram\controllers;
 
 use backend\models\page\SourceCounter;
+use backend\models\review\Contact;
 use backend\modules\handbook\models\InsAgent;
 use backend\modules\policy\models\PolicyOsgo;
 use backend\modules\telegram\models\BotUser;
@@ -37,6 +38,9 @@ class HandlerController extends Controller
     public $default_error_message = null;
     public $policyModel = null;
     public $policyModelId = null;
+    public $chat_feedback = null;
+    public $validation_key = null;
+
 
     public function __construct($id, $module, $config = [])
     {
@@ -46,13 +50,39 @@ class HandlerController extends Controller
         $this->default_error_message = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг')."\n";
         $this->bot_token = !empty(Yii::$app->params['tg.botTokenRobot']) ? Yii::$app->params['tg.botTokenRobot'] : BOT_TOKENT_SALE;
 
+        $this->chat_feedback = !empty(Yii::$app->params['tg.chat_id_site_feedback']) ? Yii::$app->params['tg.chat_id_site_feedback'] : CHAT_ID_ME;
+        $this->validation_key = !empty(Yii::$app->params['tg.cookieValidationKey']) ? Yii::$app->params['tg.cookieValidationKey'] : '';
+
     }
 
     public function checkAccess($key) {
-        if(Yii::$app->request->cookieValidationKey != $key) {
+        if($this->validation_key != $key) {
             return false;
         }
         return true;
+    }
+
+    public function checkReplyMessage() {
+
+        $bot_id = !empty(Yii::$app->params['tg.chat_id_bot']) ? Yii::$app->params['tg.chat_id_bot'] : null;
+
+        Yii::warning("this - checkReplyMessage - in");
+        Yii::warning($bot_id);
+
+        if (!empty($this->request_data['message']['reply_to_message']['message_id']) && !empty($this->request_data['message']['reply_to_message']['from']['id']) && ($this->request_data['message']['reply_to_message']['from']['id'] == $bot_id) && ($contact = Contact::findOne(['message_reply_id' => $this->request_data['message']['reply_to_message']['message_id']])) != null) {
+            $message_data = json_decode($contact->message_json, true);
+            $params = [
+                'chat_id' => $message_data['message']['from']['id'],
+                'reply_to_message_id' => $message_data['message']['message_id'],
+                'text' => $this->request_data['message']['text'],
+                'parse_mode' => 'HTML',
+            ];
+//            $res = sendTelegramData('sendMessage', $params, $this->bot_token);
+
+            Contact::createNewFormTg($this->modelBotUser, $this->request_data, $contact->id);
+            return $params;
+        }
+        return null;
     }
 
     /**
@@ -278,8 +308,17 @@ class HandlerController extends Controller
                     }
                 } else {
                     $this->setLang();
-                    $text = !empty($this->request_data['message']['text']) ? $this->request_data['message']['text'] : null;
-                    if (!empty($text)) {
+                    $param_name = null;
+                    if (!empty($this->request_data['callback_query']['data'])) {
+                        $explode = explode('-',$this->request_data['callback_query']['data']);
+                        $param_name = (!empty($explode[0]) && $explode[0] == BotUser::PREFIX_ICON_CONTACT) ? ($explode[0]) : null;
+                    }
+                    $text = !empty($this->request_data['message']['text']) ? $this->request_data['message']['text'] : $param_name;
+                    if (($response = $this->checkReplyMessage()) != null) {
+                        Yii::warning("this - checkReplyMessage");
+                        Yii::warning($response);
+                    }
+                    elseif (!empty($text)) {
                         $explode = explode(' ', $text);
                         if (!empty($explode) && is_array($explode) && !empty($explode[1])) {
                             $str_1 = $explode[0];
@@ -352,7 +391,7 @@ class HandlerController extends Controller
                                 case BotUser::PREFIX_ICON_CONTACT:
                                     if (!empty($this->modelBotUser)) {
                                         $this->modelBotUser->current_product = null;
-                                        $this->modelBotUser->current_step_type = null;
+                                        $this->modelBotUser->current_step_type = BotUser::STEP_TYPE_CONTACT;
                                         $this->modelBotUser->current_step_val = null;
                                         if (!$this->modelBotUser->save()) {
                                             Yii::$app->session->addFlash('error', _generate_error($this->modelBotUser->errors));
@@ -539,7 +578,7 @@ class HandlerController extends Controller
             return $response;
         }
 
-        return $this->render('index');
+        return $this->checkAccess('test');
     }
 
     /**
@@ -609,27 +648,6 @@ class HandlerController extends Controller
                     break;
                 case BotUser::STEP_TYPE_CHOOSE_PRODUCT:
                     $params = $this->sendChooseProductTypeMessage();
-                    break;
-                case BotUser::STEP_TYPE_POLICY_OSGO_VEHICLE_GOV_NUMBER:
-                    $params = $this->osgoVehicleGovNumberInfo();
-                    break;
-                case BotUser::STEP_TYPE_POLICY_OSGO_TECH_PASS:
-                    $params = $this->osgoTechPassInfo();
-                    break;
-                case BotUser::STEP_TYPE_POLICY_OSGO_CHOOSE_APPLICANT:
-                    $params = $this->osgoChooseApplicantType();
-                    break;
-                case BotUser::STEP_TYPE_POLICY_OSGO_APPLICANT:
-                    $params = $this->osgoApplicantInfo();
-                    break;
-                case BotUser::STEP_TYPE_POLICY_OSGO_CHOOSE_DRIVER_LIMIT:
-                    $params = $this->osgoChooseDriverLimit();
-                    break;
-                case BotUser::STEP_TYPE_POLICY_OSGO_OWNER_IS_DRIVER:
-                    $params = $this->osgoChooseOwnerIsDriver();
-                    break;
-                case BotUser::STEP_TYPE_POLICY_OSGO_ADD_DRIVERS:
-                    $params = $this->osgoAddDriver();
                     break;
                 default:
                     $params = $this->sendHomeMessage();
@@ -761,25 +779,60 @@ class HandlerController extends Controller
                     ])."\n\n";
             }
         }
-        $message = !empty($message) ? $message.Yii::t('telegram', 'Iltimos kerakli menuni tanlang')."\n" : Yii::t('telegram', 'Iltimos kerakli menuni tanlang')."\n";
-        $params = [
-            'chat_id' => $this->chat_id,
-            'text' => $message,
-            'parse_mode' => 'HTML',
-            'reply_markup' => json_encode([
-                'keyboard'=>$menu_keyboard,
-                'resize_keyboard'=>true,
-            ]),
-        ];
-        if (!empty($this->modelBotUser)) {
-            $this->modelBotUser->current_product = null;
-            $this->modelBotUser->current_step_type = null;
-            if (!$this->modelBotUser->save()) {
-                Yii::$app->session->addFlash('error', _generate_error($this->modelBotUser->errors));
-                Yii::warning($this->modelBotUser->errors);
-                _send_error('HandlerController modelBotUser not saved 531', json_encode($this->modelBotUser->errors, JSON_UNESCAPED_UNICODE));
+
+        if ($this->modelBotUser->current_step_type == BotUser::STEP_TYPE_CONTACT) {
+
+            $message = Yii::t('telegram', 'Bizga murojaatni shu bot orqali yozib qoldirishingiz mumkin! 🙂')."\n";
+
+            if ((!empty($this->request_data['message']['text'])) && $this->request_data['message']['text'] != BotUser::BOT_COMMAND_START && ($this->request_data['message']['from']['id'] == $this->request_data['message']['chat']['id'])) {
+                $message = BotUser::getContactThankYou() ?: Yii::t('telegram', 'Thank you for messages! We will answer soon!')."🙂 \n";
+                Contact::createNewFormTg($this->modelBotUser, $this->request_data);
+            }
+
+            $chat_id = !empty(Yii::$app->params['tg.chat_id_site_feedback']) ? Yii::$app->params['tg.chat_id_site_feedback'] : null;
+            if (!empty($this->request_data['message']['chat']['id']) && $this->request_data['message']['chat']['id'] != $chat_id) {
+                $params = [
+                    'chat_id' => $this->chat_id,
+                    'text' => $message,
+                    'parse_mode' => 'HTML',
+                    'reply_markup' => json_encode([
+                        'keyboard'=>$menu_keyboard,
+                        'resize_keyboard'=>true,
+                    ]),
+                ];
+                if (!empty($this->modelBotUser)) {
+                    $this->modelBotUser->current_product = null;
+                    $this->modelBotUser->current_step_type = BotUser::STEP_TYPE_CONTACT;
+                    if (!$this->modelBotUser->save()) {
+                        Yii::$app->session->addFlash('error', _generate_error($this->modelBotUser->errors));
+                        Yii::warning($this->modelBotUser->errors);
+                        _send_error('HandlerController modelBotUser not saved 728', json_encode($this->modelBotUser->errors, JSON_UNESCAPED_UNICODE));
+                    }
+                }
+            }
+        } else {
+
+            $message = !empty($message) ? $message.Yii::t('telegram', 'Iltimos kerakli menuni tanlang')."\n" : Yii::t('telegram', 'Iltimos kerakli menuni tanlang')."\n";
+            $params = [
+                'chat_id' => $this->chat_id,
+                'text' => $message,
+                'parse_mode' => 'HTML',
+                'reply_markup' => json_encode([
+                    'keyboard'=>$menu_keyboard,
+                    'resize_keyboard'=>true,
+                ]),
+            ];
+            if (!empty($this->modelBotUser)) {
+                $this->modelBotUser->current_product = null;
+                $this->modelBotUser->current_step_type = null;
+                if (!$this->modelBotUser->save()) {
+                    Yii::$app->session->addFlash('error', _generate_error($this->modelBotUser->errors));
+                    Yii::warning($this->modelBotUser->errors);
+                    _send_error('HandlerController modelBotUser not saved 531', json_encode($this->modelBotUser->errors, JSON_UNESCAPED_UNICODE));
+                }
             }
         }
+
         return $params;
     }
 
@@ -912,8 +965,7 @@ class HandlerController extends Controller
     public function sendContactInfo()
     {
         $menu_keyboard = BotUser::mainMenu($this->modelBotUser->is_agent);
-//        $message = BotUser::getContactInfo() ?: Yii::t('telegram', 'Iltimos kerakli menuni tanlang')."\n";
-        $message = Yii::t('telegram','Contact Info');
+        $message = Yii::t('telegram', 'Bizga murojaatni shu bot orqali yozib qoldirishingiz mumkin! 🙂')."\n";
         $params = [
             'chat_id' => $this->chat_id,
             'text' => $message,
@@ -925,7 +977,7 @@ class HandlerController extends Controller
         ];
         if (!empty($this->modelBotUser)) {
             $this->modelBotUser->current_product = null;
-            $this->modelBotUser->current_step_type = null;
+            $this->modelBotUser->current_step_type = BotUser::STEP_TYPE_CONTACT;
             if (!$this->modelBotUser->save()) {
                 Yii::$app->session->addFlash('error', _generate_error($this->modelBotUser->errors));
                 Yii::warning($this->modelBotUser->errors);
