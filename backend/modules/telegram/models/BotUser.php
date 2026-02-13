@@ -59,6 +59,10 @@ class BotUser extends \yii\db\ActiveRecord
     const STATUS_INACTIVE = 0;
     const STATUS_DELETED = -1;
 
+    const BOT_COMMAND_START = '/start';
+    const BOT_COMMAND_HELP = '/auth';
+    const BOT_COMMAND_ABOUT = '/feedback';
+
     const PARAM_LANGUAGE = 'language';
     const PARAM_POLICY = 'policy';
     const PARAM_PRODUCT = 'product';
