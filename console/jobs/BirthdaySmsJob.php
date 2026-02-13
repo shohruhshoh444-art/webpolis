@@ -2,6 +2,7 @@
 
 namespace console\jobs;
 
+use backend\modules\telegram\models\BotUser;
 use common\models\MessageTemplate;
 use common\models\User;
 use frontend\modules\sms\SMSApiPlayMobile;
@@ -53,9 +54,14 @@ class BirthdaySmsJob extends BaseObject implements JobInterface
 
             $message = MessageTemplate::render($template->body, $payload->toArray());
 
-           
             $api_client = new SMSApiPlayMobile();
             $api_client->type = \frontend\modules\sms\models\Sms::TYPE_BIRTHDAY;
+
+            $telegram_user = BotUser::find(['phone' => $user->phone]);
+
+            if ($telegram_user) {
+                $telegram_user->sendMessageToUser($message);
+            }
 
             $data = [
                 [
@@ -63,10 +69,8 @@ class BirthdaySmsJob extends BaseObject implements JobInterface
                     'text' => $message,
                 ]
             ];
-            
             $api_client->prepareSMS($data);
             $result = $api_client->sendRequest();
-            
             Yii::info("Birthday SMS processed for user #{$user->id} ({$user->phone}). Result code: " . (is_array($result) ? json_encode($result) : $result), 'job-birthday-sms');
         }
     }
