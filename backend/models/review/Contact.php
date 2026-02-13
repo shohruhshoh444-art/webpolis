@@ -41,6 +41,7 @@ use yii\web\BadRequestHttpException;
  * @property string $bot_group_chat_id
  * @property string $fullPolicyNumber
  *
+ * @property BotUser $tgBotUser
  * @property User $createdBy
  * @property User $deletedBy
  * @property User $updatedBy
@@ -176,6 +177,16 @@ class Contact extends \yii\db\ActiveRecord
         $policy_number = $this->policy_series ?: null;
         $policy_number .= (!empty($this->policy_number)) ? ' '.$this->policy_number : null;
         return $policy_number;
+    }
+
+    /**
+     * Gets query for [[BotUser]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getTgBotUser()
+    {
+        return $this->hasOne(BotUser::className(), ['id' => 'tg_bot_user_id']);
     }
 
     /**
