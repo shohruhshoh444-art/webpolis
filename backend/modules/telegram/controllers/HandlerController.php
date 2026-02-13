@@ -925,8 +925,7 @@ class HandlerController extends Controller
     public function sendContactInfo()
     {
         $menu_keyboard = BotUser::mainMenu($this->modelBotUser->is_agent);
-//        $message = BotUser::getContactInfo() ?: Yii::t('telegram', 'Iltimos kerakli menuni tanlang')."\n";
-        $message = Yii::t('telegram','Contact Info');
+        $message = Yii::t('telegram', 'Bizga murojaatni shu bot orqali yozib qoldirishingiz mumkin! 🙂')."\n";
         $params = [
             'chat_id' => $this->chat_id,
             'text' => $message,
@@ -938,7 +937,7 @@ class HandlerController extends Controller
         ];
         if (!empty($this->modelBotUser)) {
             $this->modelBotUser->current_product = null;
-            $this->modelBotUser->current_step_type = null;
+            $this->modelBotUser->current_step_type = BotUser::STEP_TYPE_CONTACT;
             if (!$this->modelBotUser->save()) {
                 Yii::$app->session->addFlash('error', _generate_error($this->modelBotUser->errors));
                 Yii::warning($this->modelBotUser->errors);
