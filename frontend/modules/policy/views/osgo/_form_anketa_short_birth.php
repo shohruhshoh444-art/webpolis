@@ -381,7 +381,12 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                                     'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
                                                             ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
                                                 </div>
-                                                <div class="row driver-license-info license-block">
+                                                <div class="col-12 mt-3">
+                                                    <a href="javascript:void(0);" class="toggle-license-block text-danger text-decoration-underline mb-2 d-inline-block">
+                                                        <?= Yii::t('policy', 'Haydovchilik guvohnomasini to\'ldirish majburiy emas') ?>
+                                                    </a>
+                                                </div>
+                                                <div class="row driver-license-info license-block d-none">
                                                     <div class="col-lg-7 col-12 field">
                                                         <?php $label = $modelItem->getAttributeLabel('license_issue_date'); ?>
                                                         <?= $form->field($modelItem, "[{$i}]license_issue_date", ['options' => ['class' => 'form-group']])
@@ -618,12 +623,18 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
 $jsShortForm = <<<JS
 $(function() {
     // Toggle applicant section based on checkbox
-    $('.on-change-insurer').on('change', function() {
+    $('.on-change-insurer-short').on('change', function() {
         if ($(this).is(':checked')) {
             $('#applicant-info').addClass('d-none');
         } else {
             $('#applicant-info').removeClass('d-none');
         }
+    });
+
+    $(document).on('click', '.toggle-license-block', function(e) {
+        e.preventDefault();
+        var \$item = $(this).closest('.item-driver');
+        \$item.find('.license-block').toggleClass('d-none');
     });
 
     // Phone validation

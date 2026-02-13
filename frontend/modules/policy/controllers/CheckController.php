@@ -138,34 +138,51 @@ class CheckController extends Controller
     {
         if (!empty($h)) {
 
-            $model = PolicyOsgo::findOne(['uuid_fond' => $h]);
-
-            // TODO disable reklama polis pdf
-            if (!empty($model->downloadPolicyFondUrlView)) {
-                return $this->redirect($model->downloadPolicyFondUrlView);
-            }
-            if (($path = $model->getDownloadedPolicyPdf())) {
-                return Yii::$app->response->sendFile($path, $model->fullFileName.'.pdf');
+            $id_model = _model_decrypt($h);
+            if (!empty($id_model['id']) && !empty($id_model['formName'])) {
+                $modelClassName = 'backend\modules\policy\models\\'.$id_model['formName'];
+                $model = $modelClassName::findOne($id_model['id']);
             } else {
-                if (!empty($model->policyOrder)) {
-                    \console\jobs\DownloadPolicyPdfJob::pushUnique($model->id);
-                    sleep(3);
-                    $model->refresh();
-                    if (($path = $model->getDownloadedPolicyPdf())) {
-                        return Yii::$app->response->sendFile($path, $model->fullFileName.'.pdf');
-                    } else {
-                        Yii::$app->session->addFlash('info', Yii::t('policy',"Polis PDF generatsiya bo'lish jarayonida. Iltimos yana bir bor yuklab ko'ring!"));
-                        return $this->render('status',[
-                            'model' => $model,
-                            'h' => $h,
-                        ]);
+                $model = PolicyOsgo::findOne(['uuid_fond' => $h]);
+            }
+
+            if (!empty($model)) {
+                // TODO disable reklama polis pdf
+                if (method_exists($model, 'getDownloadPolicyFondUrlView') && !empty($model->getDownloadPolicyFondUrlView())) {
+                    return $this->redirect($model->getDownloadPolicyFondUrlView());
+                }
+
+                if (method_exists($model, 'getDownloadPolicyFondUrl') && !empty($model->getDownloadPolicyFondUrl())) {
+                    return $this->redirect($model->getDownloadPolicyFondUrl());
+                }
+
+                if (method_exists($model, 'getDownloadedPolicyPdf') && ($path = $model->getDownloadedPolicyPdf())) {
+                    return Yii::$app->response->sendFile($path, $model->fullFileName . '.pdf');
+                } else {
+                    if (!empty($model->policyOrder)) {
+                        \console\jobs\DownloadPolicyPdfJob::pushUnique($model->id);
+                        sleep(3);
+                        $model->refresh();
+                        if (method_exists($model, 'getDownloadedPolicyPdf') && ($path = $model->getDownloadedPolicyPdf())) {
+                            return Yii::$app->response->sendFile($path, $model->fullFileName . '.pdf');
+                        } else {
+                            if (method_exists($model, 'getDownloadPolicyFondUrl') && !empty($model->getDownloadPolicyFondUrl())) {
+                                return $this->redirect($model->getDownloadPolicyFondUrl());
+                            }
+                            Yii::$app->session->addFlash('info', Yii::t('policy', "Polis PDF generatsiya bo'lish jarayonida. Iltimos yana bir bor yuklab ko'ring!"));
+                            return $this->render('status', [
+                                'model' => $model,
+                                'h' => $h,
+                            ]);
+                        }
                     }
                 }
-                throw new \yii\web\NotFoundHttpException(Yii::t('policy','Policy is not found!'));
             }
+
+            throw new \yii\web\NotFoundHttpException(Yii::t('policy', 'Policy is not found!'));
         }
 
-        throw new \yii\web\NotFoundHttpException(Yii::t('policy','Policy is not found!'));
+        throw new \yii\web\NotFoundHttpException(Yii::t('policy', 'Policy is not found!'));
     }
 
 

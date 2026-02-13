@@ -179,6 +179,8 @@ class HandBookIns extends Model
     const METHOD_POST_TRAVEL_PROVIDER_PASSPORT = 'provider/v2/passport-birth-date';
 
     const METHOD_POST_TRAVEL_CALCULATE_FULL_PRICE = 'travel/price/total';
+    const METHOD_POST_TRAVEL_CALCULATE_INITIAL_PRICE = 'travel/price/initial';
+
 
 //    EAI METHODS
     const METHOD_POST_LOOKUP_REGIONS = 'v1/insurance/lookups/regions';

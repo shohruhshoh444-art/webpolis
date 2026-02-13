@@ -1599,7 +1599,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             Company::COMPANY_MY => [
                 self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
                 self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
-                self::PERIOD_20_DAY => Yii::t('policy', '20 дней'),
+//                self::PERIOD_20_DAY => Yii::t('policy', '20 дней'),
             ],
             Company::COMPANY_ALSKOM => [
                 self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
@@ -1616,7 +1616,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             Company::COMPANY_EUROASIA => [
                 self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
                 self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
-                self::PERIOD_20_DAY => Yii::t('policy', '20 дней'),
+//                self::PERIOD_20_DAY => Yii::t('policy', '20 дней'),
             ],
         ];
 
@@ -3409,6 +3409,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
         $handBookService->setMethod(HandBookIns::METHOD_OSGO_KAFOLAT_POST_CREATE_ANKETA);
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+        $handBookService->setTimeout(HandBookIns::HTTP_CLIENT_TIMEOUT_MAX);
+
         if (!empty($data)) {
             $handBookService->setParams($data);
             $data = $handBookService->sendRequestIns();

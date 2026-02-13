@@ -82,7 +82,7 @@ class VehicleValidator extends Validator
         }
 
         // Minimal uzunlik tekshirish
-        if (strlen($techPassSeries) < 2 || strlen($techPassNumber) < 7 || strlen($vehicleGovNumber) < 8) {
+        if (strlen($techPassSeries) < 2 || strlen($techPassNumber) < 7 || strlen($vehicleGovNumber) < 7) {
             return;
         }
 

@@ -49,26 +49,18 @@ $menusItems = !empty($menus) ? $menus->getMenuItemsByCondition(['parent_id' => n
                             <div class="collapse nav-submenu show" id="menu-<?= mb_strtolower($menu->id) ?>">
                                 <?php foreach ($items as $index => $item): ?>
                                     <div class="submenu-item">
-                                        <button class="submenu-toggle collapsed"
-                                                data-bs-toggle="collapse"
-                                                data-bs-target="#submenu-<?= mb_strtolower($item->id) ?>"
-                                                aria-expanded="false">
+                                        <a href="<?= $item->url ?>" class="submenu-toggle">
                                             <div class="submenu-icon">
                                                 <i class="bx bx-circle"></i>
                                             </div>
                                             <span class="submenu-text"><?= $item->label ?></span>
-                                            <i class="submenu-arrow bx bx-chevron-right"></i>
-                                        </button>
+                                            <?php if (!empty($item->children)): ?>
+                                                <i class="submenu-arrow bx bx-chevron-right"></i>
+                                            <?php endif; ?>
+                                        </a>
 
                                         <div class="collapse submenu-content"
                                              id="submenu-<?= mb_strtolower($item->id) ?>">
-                                            <!-- Portfel Link -->
-                                            <a href="<?= $item->url ?>" class="submenu-link">
-                                                <div class="submenu-link-icon">
-                                                    <i class="bx bxs-shopping-bag text-danger"></i>
-                                                </div>
-                                                <span class="submenu-link-text"><?= Yii::t('frontend', 'Portfel') ?></span>
-                                            </a>
 
                                             <!-- Sub Items -->
                                             <?php if (!empty($subItems = $item->children)): ?>
@@ -101,7 +93,7 @@ $menusItems = !empty($menus) ? $menus->getMenuItemsByCondition(['parent_id' => n
             <?php endforeach ?>
         </nav>
     </div>
-</div>
+
 <!-- Sidebar Footer -->
 <div class="sidebar-footer px-2 pb-3 mt-auto">
     <?php if (!Yii::$app->user->isGuest && Yii::$app->user->identity): ?>
@@ -196,6 +188,7 @@ $menusItems = !empty($menus) ? $menus->getMenuItemsByCondition(['parent_id' => n
 
         </ul>
     </div>
+</div>
 </div>
 
 
@@ -346,13 +339,43 @@ $menusItems = !empty($menus) ? $menus->getMenuItemsByCondition(['parent_id' => n
         /*background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);*/
         border-right: 1px solid #e9ecef;
         /*min-height: 70vh;*/
-        position: relative;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow: hidden;
+        padding-bottom: 40px;
     }
 
     /* Sidebar Header */
     .sidebar-header {
         background: rgba(255, 255, 255, 0.8);
         backdrop-filter: blur(10px);
+        flex-shrink: 0;
+    }
+
+    .sidebar-content {
+        flex: 1;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #dc3545 #f8f9fa;
+    }
+
+    .sidebar-content::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .sidebar-content::-webkit-scrollbar-track {
+        background: #f8f9fa;
+    }
+
+    .sidebar-content::-webkit-scrollbar-thumb {
+        background-color: #dc3545;
+        border-radius: 10px;
+    }
+
+    .sidebar-footer {
+        flex-shrink: 0;
+        margin-top: auto;
     }
 
     .sidebar-logo i {

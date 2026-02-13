@@ -2,50 +2,62 @@
 
 use frontend\modules\policy\assets\OsgoAsset;
 use yii\helpers\Html;
-use yii\widgets\Breadcrumbs;
+use yii\widgets\Pjax;
 
 /* @var $this yii\web\View */
-/* @var $model backend\modules\policy\models\PolicyOsgo */
+/* @var $model backend\modules\policy\models\PolicyAccident */
 /* @var $modelPage \backend\models\page\Pages */
 /* @var $logo string */
+/* @var $companies backend\modules\policy\models\Company[] */
+/* @var $result array */
+/* @var $tariffs array */
 
 OsgoAsset::register($this);
 
-$this->title = !empty($modelPage->name) ? $modelPage->name : Yii::t('policy','Онлайн оформление полиса ОСГОВТС');
-$this->params['breadcrumbs'][] = !empty($modelPage->name) ? $modelPage->name : Yii::t('policy','Онлайн оформление полиса ОСГОВТС');
-
-$this->params['meta_title'] = !empty($modelPage->meta_title) ? $modelPage->meta_title : null;
-$this->params['meta_type'] = 'page';
-$this->params['meta_url'] = Yii::$app->request->hostInfo . \yii\helpers\Url::current();
-if (!empty($modelPage->image)) {
-    $this->params['meta_image'] = Yii::$app->request->hostInfo . $modelPage->image;
-} else {
-    $this->params['meta_image'] = $logo;
-}
-if ($modelPage->meta_keywords)
-    $this->params['meta_keywords'] = $modelPage->meta_keywords;
-if ($modelPage->meta_description)
-    $this->params['meta_description'] = $modelPage->meta_description;
+$this->title = !empty($modelPage->name) ? $modelPage->name : Yii::t('policy', 'Baxtsiz hodisalardan sug\'urtalash');
+$this->params['breadcrumbs'][] = $this->title;
 
 ?>
 
-<?php if (!empty($modelPage->body)):?>
-    <?php $this->params['footer_text'] = $modelPage->body; ?>
-<?php endif;?>
-
-<?php if (!empty($modelPage->image)):?>
-    <?php $this->params['header_bg_image'] = $modelPage->image; ?>
-<?php endif;?>
-
-<main class="middle">
-    <div class="policy-travel-create">
-        <div class="container">
-            <div class="flex-center-block contact-us-page__container my-3">
-
-                <?= $this->render('_form_calc', [
-                    'model' => $model,
-                ]) ?>
-
+<div class="py-5 bg-light min-vh-100">
+    <div class="container">
+        <!-- Calculator Section -->
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-10">
+                <?php Pjax::begin([
+                    'id' => 'document-calc-pjax',
+                    'enablePushState' => false,
+                    'timeout' => 5000,
+                ]); ?>
+                    <?= $this->render('_form_calc', [
+                        'model' => $model,
+                        'companies' => $companies,
+                        'result' => $result,
+                        'tariffs' => $tariffs,
+                    ]) ?>
+                <?php Pjax::end(); ?>
             </div>
         </div>
-</main>
+
+        <?php if (!empty($modelPage->body)): ?>
+            <div class="row mt-5 pt-5 border-top">
+                <div class="col-12">
+                    <div class="prose max-w-none text-muted">
+                        <?= $modelPage->body ?>
+                    </div>
+                </div>
+            </div>
+        <?php endif; ?>
+    </div>
+</div>
+
+<style>
+.letter-spacing-1 { letter-spacing: 1px; }
+.apply-suggestion-doc:hover {
+    background-color: #dc3545 !important;
+    color: white !important;
+    border-color: #dc3545 !important;
+    transform: translateY(-2px);
+}
+.badge { cursor: pointer; }
+</style>

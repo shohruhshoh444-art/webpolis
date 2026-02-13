@@ -211,13 +211,16 @@ class TravelController extends Controller
                     }
                 }
             }
-//            d($tmp_array);
-            $model->_traveller_birthday = $tmp_array;
-            Yii::warning("\n\n_traveller_birthday");
-            Yii::warning($model->_traveller_birthday);
 
+            if ($model->also_traveller && !empty($model->app_birthday) && !in_array($model->app_birthday, $tmp_array)) {
+                array_unshift($tmp_array, $model->app_birthday);
+            }
+
+            $model->_traveller_birthday = $tmp_array;
             if (!empty($model->_traveller_birthday)) {
                 $model->calculateFullPrice();
+            } else {
+                $model->calculateInitialPrice();
             }
             $session_calc_countries = null;
             if (!empty($model->start_date) && !empty($model->end_date) && !empty($model->days)) {
@@ -391,19 +394,7 @@ class TravelController extends Controller
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
 
             $model->setDays();
-            if (!empty($model->_traveller_birthday)) {
-                $model->calculateFullPrice();
-            }
-
-            $model->amount_uzs = $model->_policy_price_uzs;
-            $model->amount_usd = $model->_policy_price_usd;
-
-            $modelParentTravellers = Model::createMultiple(PolicyTravelParentTraveller::class);
-            $modelTravellers = Model::createMultiple(PolicyTravelTraveller::class);
-            Model::loadMultiple($modelParentTravellers, Yii::$app->request->post());
-            Model::loadMultiple($modelTravellers, Yii::$app->request->post());
-
-            $tmp_array =[];
+            $tmp_array = [];
             if (!empty($modelParentTravellers)) {
                 foreach ($modelParentTravellers as $modelTraveller) {
                     $age = floor((time() - strtotime($modelTraveller->birthday)) / 31556926);
@@ -419,6 +410,13 @@ class TravelController extends Controller
                         $tmp_array[] = $modelTraveller->birthday;
                     }
                 }
+            }
+            $model->_traveller_birthday = $tmp_array;
+
+            if (!empty($model->_traveller_birthday)) {
+                $model->calculateFullPrice();
+            } else {
+                $model->calculateInitialPrice();
             }
             $session['model_travel_calc_countries'] = $model->_travelCountries;
             $session['model_travel_calc_travellers'] = json_encode($tmp_array);

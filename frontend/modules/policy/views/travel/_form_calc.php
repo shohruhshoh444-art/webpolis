@@ -103,7 +103,7 @@ HTML;
                                             'class' => 'form-control d-flex flex-column on-change id-custom',
                                             'item' => function ($index, $label, $name, $checked, $value) use ($info_svg) {
                                                 $checked = $checked ? 'checked' : '';
-                                                return "<div class='pretty p-default p-round p-smooth mb-2 d-flex align-items-center'><input class='text-danger' style='accent-color: #dc3545;' type='radio' {$checked} name='{$name}' value='{$value}' id='program-{$value}'><i class='ml-05'></i><div class='state p-danger-o'><label class='checkbox checkbox-custom mb-0 d-flex align-items-center' for='program-{$value}'><span class='me-2'>{$label}</span><span role='button' data-toggle='modal' data-target='#modalProgramInfo' class='show-modal-program d-none' data-title='{$label}' data-key='{$value}'>{$info_svg}</span></label></div></div>";
+                                                return "<div class='pretty p-default p-round p-smooth mb-2 d-flex align-items-center'><input class='text-danger on-change' style='accent-color: #dc3545;' type='radio' {$checked} name='{$name}' value='{$value}' id='program-{$value}'><i class='ml-05'></i><div class='state p-danger-o'><label class='checkbox checkbox-custom mb-0 d-flex align-items-center' for='program-{$value}'><span class='me-2'>{$label}</span><span role='button' data-toggle='modal' data-target='#modalProgramInfo' class='show-modal-program d-none' data-title='{$label}' data-key='{$value}'>{$info_svg}</span></label></div></div>";
                                             }
                                         ]) ?>
                                         <?php if (!empty($model->programs_info)) :?>
@@ -181,7 +181,7 @@ HTML;
                                     'class' => 'form-control on-change form-custom',
                                     'item' => function ($index, $label, $name, $checked, $value) {
                                         $checked = $checked ? 'checked' : '';
-                                        return "<div class='mb-2'><input style='accent-color: #dc3545;' type='radio' {$checked} name='{$name}' value='{$value}' id='purpose-{$value}'><label class='form-check-label ms-2' for='purpose-{$value}'>{$label}</label></div>";
+                                        return "<div class='mb-2'><input class='on-change' style='accent-color: #dc3545;' type='radio' {$checked} name='{$name}' value='{$value}' id='purpose-{$value}'><label class='form-check-label ms-2' for='purpose-{$value}'>{$label}</label></div>";
                                     }
                                 ])->label($label, ['class' => 'control-label main-form-label']) ?>
                             </div>
@@ -515,7 +515,7 @@ HTML;
                                                 'maxlength' => true,
                                                 'readonly' => !empty($model->app_birthday),
                                                 'autocomplete' => 'off',
-                                                'class' => 'field__input form-control mask-birthday app_birthday on-change-app-info',
+                                                'class' => 'field__input form-control mask-birthday app_birthday on-change on-change-app-info',
                                                 'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
                                             ])->label($label, ['class' => 'control-label main-form-label']) ?>
                                     </div>
@@ -1325,7 +1325,7 @@ $jsPjax =<<<JS
         
         if (app_birthday.val().length >= app_birthday_maxLength && app_pass_sery.val().length >= app_pass_sery_maxLength && app_pass_num.val().length >= app_pass_num_maxLength) {
             $(this).trigger('change');
-            _getPassBirthdayData(app_birthday.val(), app_pass_sery.val(), app_pass_num.val(), null);
+            // _getPassBirthdayData(app_birthday.val(), app_pass_sery.val(), app_pass_num.val(), null);
         } else {
             // Only clear if not readonly (manually entered data) or if user deleted characters (making it invalid)
              if (!$('#policytravel-app_surname').prop('readonly') || 
@@ -1398,7 +1398,7 @@ $jsPjax =<<<JS
                 $(this).trigger('change');
                 $('#policy'+param+'traveller-'+driver_id+'-birthday').datepicker('hide');
                 // $('#policy'+param+'traveller-'+driver_id+'-birthday').trigger('change');
-                _getPassBirthdayData(birthday.val(), pass_sery.val(), pass_num.val(), driver_id, param);
+                // _getPassBirthdayData(birthday.val(), pass_sery.val(), pass_num.val(), driver_id, param);
             } else {
                 $('#policy'+param+'traveller-'+driver_id+'-first_name').val('').removeAttr('readonly');
                 $('#policy'+param+'traveller-'+driver_id+'-surname').val('').removeAttr('readonly');
