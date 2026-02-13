@@ -774,25 +774,60 @@ class HandlerController extends Controller
                     ])."\n\n";
             }
         }
-        $message = !empty($message) ? $message.Yii::t('telegram', 'Iltimos kerakli menuni tanlang')."\n" : Yii::t('telegram', 'Iltimos kerakli menuni tanlang')."\n";
-        $params = [
-            'chat_id' => $this->chat_id,
-            'text' => $message,
-            'parse_mode' => 'HTML',
-            'reply_markup' => json_encode([
-                'keyboard'=>$menu_keyboard,
-                'resize_keyboard'=>true,
-            ]),
-        ];
-        if (!empty($this->modelBotUser)) {
-            $this->modelBotUser->current_product = null;
-            $this->modelBotUser->current_step_type = null;
-            if (!$this->modelBotUser->save()) {
-                Yii::$app->session->addFlash('error', _generate_error($this->modelBotUser->errors));
-                Yii::warning($this->modelBotUser->errors);
-                _send_error('HandlerController modelBotUser not saved 531', json_encode($this->modelBotUser->errors, JSON_UNESCAPED_UNICODE));
+
+        if ($this->modelBotUser->current_step_type == BotUser::STEP_TYPE_CONTACT) {
+
+            $message = Yii::t('telegram', 'Bizga murojaatni shu bot orqali yozib qoldirishingiz mumkin! 🙂')."\n";
+
+            if ((!empty($this->request_data['message']['text'])) && $this->request_data['message']['text'] != BotUser::BOT_COMMAND_START && ($this->request_data['message']['from']['id'] == $this->request_data['message']['chat']['id'])) {
+                $message = BotUser::getContactThankYou() ?: Yii::t('telegram', 'Thank you for messages! We will answer soon!')."🙂 \n";
+                Contact::createNewFormTg($this->modelBotUser, $this->request_data);
+            }
+
+            $chat_id = !empty(Yii::$app->params['tg.chat_id_site_feedback']) ? Yii::$app->params['tg.chat_id_site_feedback'] : null;
+            if (!empty($this->request_data['message']['chat']['id']) && $this->request_data['message']['chat']['id'] != $chat_id) {
+                $params = [
+                    'chat_id' => $this->chat_id,
+                    'text' => $message,
+                    'parse_mode' => 'HTML',
+                    'reply_markup' => json_encode([
+                        'keyboard'=>$menu_keyboard,
+                        'resize_keyboard'=>true,
+                    ]),
+                ];
+                if (!empty($this->modelBotUser)) {
+                    $this->modelBotUser->current_product = null;
+                    $this->modelBotUser->current_step_type = BotUser::STEP_TYPE_CONTACT;
+                    if (!$this->modelBotUser->save()) {
+                        Yii::$app->session->addFlash('error', _generate_error($this->modelBotUser->errors));
+                        Yii::warning($this->modelBotUser->errors);
+                        _send_error('HandlerController modelBotUser not saved 728', json_encode($this->modelBotUser->errors, JSON_UNESCAPED_UNICODE));
+                    }
+                }
+            }
+        } else {
+
+            $message = !empty($message) ? $message.Yii::t('telegram', 'Iltimos kerakli menuni tanlang')."\n" : Yii::t('telegram', 'Iltimos kerakli menuni tanlang')."\n";
+            $params = [
+                'chat_id' => $this->chat_id,
+                'text' => $message,
+                'parse_mode' => 'HTML',
+                'reply_markup' => json_encode([
+                    'keyboard'=>$menu_keyboard,
+                    'resize_keyboard'=>true,
+                ]),
+            ];
+            if (!empty($this->modelBotUser)) {
+                $this->modelBotUser->current_product = null;
+                $this->modelBotUser->current_step_type = null;
+                if (!$this->modelBotUser->save()) {
+                    Yii::$app->session->addFlash('error', _generate_error($this->modelBotUser->errors));
+                    Yii::warning($this->modelBotUser->errors);
+                    _send_error('HandlerController modelBotUser not saved 531', json_encode($this->modelBotUser->errors, JSON_UNESCAPED_UNICODE));
+                }
             }
         }
+
         return $params;
     }
 
