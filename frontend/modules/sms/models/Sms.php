@@ -170,7 +170,6 @@ class Sms extends \yii\db\ActiveRecord
     public static function getTypesArray()
     {
         return [
-            self::TYPE_OPT => 'OTP',
             self::TYPE_ADMIN => 'Admin',
             self::TYPE_BIRTHDAY => 'Birthday',
         ];
