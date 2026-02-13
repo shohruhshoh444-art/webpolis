@@ -3,6 +3,7 @@
 namespace backend\models\review;
 
 use backend\modules\policy\models\HandBookIns;
+use backend\modules\telegram\models\BotUser;
 use common\components\behaviors\AuthorBehavior;
 use common\models\User;
 use Yii;
@@ -31,6 +32,11 @@ use yii\web\BadRequestHttpException;
  * @property string|null $created_at
  * @property string|null $updated_at
  * @property string|null $deleted_at
+ * @property int|null $tg_bot_user_id
+ * @property int|null $parent_id
+ * @property int|null $message_reply_id
+ * @property string|null $message_json
+ * @property string|null $message_reply_json
  *
  * @property string $bot_group_chat_id
  * @property string $fullPolicyNumber
@@ -45,11 +51,13 @@ class Contact extends \yii\db\ActiveRecord
     const TYPE_CONTACT = 0;
     const TYPE_CLAIM = 1;
     const TYPE_FEEDBACK = 2;
+    const TYPE_FEEDBACK_TG = 3;
     const TYPE_FEEDBACK_APP = 8;
     const TYPE_FUEL = 4;
     const TYPE_EVAKUATOR = 5;
     const TYPE_EUROPROTOKOL = 6;
     const TYPE_EVALUATION = 7;
+    const TYPE_CLAIM_TG = 8;
 
     const STATUS_NEW = 1;
     const STATUS_DELETED = -1;
@@ -71,6 +79,12 @@ class Contact extends \yii\db\ActiveRecord
     public $verifyCode;
 //    public $bot_group_chat_id = "-1001552601477";
     public $bot_group_chat_id = CHAT_ID_ME;
+
+    public function __construct($config = [])
+    {
+        $this->bot_group_chat_id = !empty(Yii::$app->params['tg.chat_id_site_feedback']) ? Yii::$app->params['tg.chat_id_site_feedback'] : CHAT_ID_ME;
+        parent::__construct($config);
+    }
 
     /**
      * @return array
@@ -109,6 +123,7 @@ class Contact extends \yii\db\ActiveRecord
             [['full_name', 'phone', ], 'required', 'on' => self::SCENARIO_EUROPROTOKOL],
             [['full_name', 'phone', ], 'required', 'on' => self::SCENARIO_EVALUATION],
             [['id', ], 'safe'],
+            [['tg_bot_user_id', 'parent_id', 'message_reply_id', 'message_json', 'message_reply_json', ], 'safe'],
             [['message', ], 'string'],
             [['user_id', 'weight', 'status', 'created_by', 'updated_by', 'deleted_by'], 'integer'],
             [['type', 'created_at', 'updated_at', 'deleted_at', ], 'safe'],
@@ -117,6 +132,9 @@ class Contact extends \yii\db\ActiveRecord
             [['deleted_by'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['deleted_by' => 'id']],
             [['updated_by'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['updated_by' => 'id']],
             [['user_id'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['user_id' => 'id']],
+
+            [['parent_id'], 'exist', 'skipOnError' => true, 'targetClass' => Contact::className(), 'targetAttribute' => ['parent_id' => 'id']],
+            [['tg_bot_user_id'], 'exist', 'skipOnError' => true, 'targetClass' => BotUser::className(), 'targetAttribute' => ['tg_bot_user_id' => 'id']],
 
             // verifyCode needs to be entered correctly
 //            ['verifyCode', 'captcha'],
@@ -232,6 +250,8 @@ class Contact extends \yii\db\ActiveRecord
             self::TYPE_CONTACT => Yii::t('frontend', 'Contact'),
             self::TYPE_CLAIM => Yii::t('frontend', 'Claim'),
             self::TYPE_FEEDBACK => Yii::t('frontend', 'Feedback'),
+            self::TYPE_FEEDBACK_TG => Yii::t('frontend', 'Telegram bot feedback'),
+            self::TYPE_CLAIM_TG => Yii::t('frontend', 'Telegram bot claim'),
             self::TYPE_FUEL => Yii::t('frontend', 'Fuel'),
             self::TYPE_EVAKUATOR => Yii::t('frontend', 'Evakuator'),
             self::TYPE_EUROPROTOKOL => Yii::t('frontend', 'Europrotokol'),
@@ -250,6 +270,8 @@ class Contact extends \yii\db\ActiveRecord
             self::TYPE_CONTACT => '<b>' . self::getContactTypeArray(self::TYPE_CONTACT) . '</b>',
             self::TYPE_CLAIM => '<b>' . self::getContactTypeArray(self::TYPE_CLAIM) . '</b>',
             self::TYPE_FEEDBACK => '<b>' . self::getContactTypeArray(self::TYPE_FEEDBACK) . '</b>',
+            self::TYPE_FEEDBACK_TG => '<b>' . self::getContactTypeArray(self::TYPE_FEEDBACK_TG) . '</b>',
+            self::TYPE_CLAIM_TG => '<b>' . self::getContactTypeArray(self::TYPE_CLAIM_TG) . '</b>',
             self::TYPE_FUEL => '<b>' . self::getContactTypeArray(self::TYPE_FUEL) . '</b>',
             self::TYPE_EVAKUATOR => '<b>' . self::getContactTypeArray(self::TYPE_EVAKUATOR) . '</b>',
             self::TYPE_EUROPROTOKOL => '<b>' . self::getContactTypeArray(self::TYPE_EUROPROTOKOL) . '</b>',
@@ -325,16 +347,36 @@ class Contact extends \yii\db\ActiveRecord
      */
     public function afterSave($insert, $changedAttributes) {
         parent::afterSave($insert, $changedAttributes);
-        if (!empty($changedAttributes) && !isset($changedAttributes['status'])) {
-            $this->sendNewContactMessage();
+        if (!empty($changedAttributes) && !isset($changedAttributes['status']) && ((!isset($changedAttributes['message_reply_id']) && empty($this->message_reply_id) && empty($this->parent_id)))) {
+            $only_bot = ($this->type == self::TYPE_CLAIM_TG && (!empty($this->message_reply_id) && empty($this->parent_id)) && !empty($this->tg_bot_user_id)) ?? false;
+            $this->sendNewContactMessage($only_bot);
+        } elseif (!empty($changedAttributes) && isset($changedAttributes['status']) && (!isset($changedAttributes['message_reply_id']) && (!empty($this->message_reply_id) && empty($this->parent_id)) && !empty($this->tg_bot_user_id) && ($this->type == self::TYPE_CLAIM_TG))) {
+            $this->sendNewContactMessage(true);
         }
         return true;
+    }
+
+    public static function createNewFormTg(BotUser $botUser, $tg_data, $parent_id = null, $type = self::TYPE_FEEDBACK_TG)
+    {
+        $model = new self();
+        $model->type = $type;
+        $model->parent_id = $parent_id;
+        $model->tg_bot_user_id = $botUser->id;
+        $model->full_name = $botUser->fullName;
+        $model->phone = $botUser->phone;
+        $model->message = $tg_data['message']['text'];
+        $model->message_json = json_encode($tg_data,JSON_UNESCAPED_UNICODE);
+        $model->status = self::STATUS_NEW;
+        if ($model->save()) {
+            return $model;
+        }
+        return null;
     }
 
     /**
      *
      */
-    public function sendNewContactMessage()
+    public function sendNewContactMessage($only_bot=false)
     {
         $text = Yii::t('frontend',"📩 {type} qoldirildi\n🆔 {id}\n👤 {full_name}\n📞 {phone}",[
             'id' => $this->id,
@@ -360,12 +402,60 @@ class Contact extends \yii\db\ActiveRecord
         }
 
         Yii::warning("\n\n$text\n");
+        $bot_token = BOT_TOKENT_SALE;
 
-        $res = sendTelegramData('sendMessage', [
-            'chat_id' => $this->bot_group_chat_id,
-            'text' => $text,
-            'parse_mode' => 'HTML'
-        ],BOT_TOKENT_SALE,'contact_'.$this->type);
+        if (!empty($this->tgBotUser)) {
+            $bot_token = !empty(Yii::$app->params['tg.botTokenRobot']) ? Yii::$app->params['tg.botTokenRobot'] : null;
+
+            $_name = !empty($this->tgBotUser->first_name) ? trim($this->tgBotUser->first_name) : $this->tgBotUser->t_id;
+            $t_id = $this->tgBotUser->t_id;
+            $t_link = "<a href='tg://user?id={$t_id}'>{$_name}</a>";
+            if (!empty($this->tgBotUser->phone)) {
+                $phone = $this->tgBotUser->phone;
+                $t_link = "<a href='https://t.me/+{$phone}'>{$_name}</a>";
+            }
+            $full_str = !empty($this->tgBotUser->suffixMessage) ? $this->tgBotUser->suffixMessage : $t_link;
+            $text .= $full_str;
+        }
+
+        if ($only_bot && !empty($this->tgBotUser->status)) {
+
+            $text = Yii::t('frontend',"<b>{id}</b> raqamli murojatingiz statusi o'zgardi\n<b>Status:</b> {status}\n<b>Vaqti</b>: {time}",[
+                'id' => $this->id,
+                'status' => $this->getStatusArray($this->status),
+                'time' => date('d.m.Y H:i', strtotime($this->updated_at)),
+            ]);
+
+            $res = sendTelegramData('sendMessage', [
+                'chat_id' => $this->tgBotUser->t_id,
+                'text' => $text,
+                'parse_mode' => 'HTML'
+            ],$bot_token,'contact_'.$this->type);
+
+            if (!empty($this->tg_bot_user_id) && !empty($res['result']['message_id'])) {
+                if (!$this->updateAttributes([
+                    'message_reply_json' => json_encode($res,JSON_UNESCAPED_UNICODE),
+                    'message_reply_id' => $res['result']['message_id'],
+                ])) {
+                    _send_error('Error save message_reply_id', json_encode($this->errors,JSON_UNESCAPED_UNICODE));
+                }
+            }
+        } else {
+            $res = sendTelegramData('sendMessage', [
+                'chat_id' => $this->bot_group_chat_id,
+                'text' => $text,
+                'parse_mode' => 'HTML'
+            ],$bot_token,'contact_'.$this->type);
+
+            if (!empty($this->tg_bot_user_id) && !empty($res['result']['message_id'])) {
+                if (!$this->updateAttributes([
+                    'message_reply_json' => json_encode($res,JSON_UNESCAPED_UNICODE),
+                    'message_reply_id' => $res['result']['message_id'],
+                ])) {
+                    _send_error('Error save message_reply_id', json_encode($this->errors,JSON_UNESCAPED_UNICODE));
+                }
+            }
+        }
 
     }
 
