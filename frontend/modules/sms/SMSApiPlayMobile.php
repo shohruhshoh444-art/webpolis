@@ -63,16 +63,18 @@ class SMSApiPlayMobile
         foreach ($data as $index => $item) {
             if (is_array($item)) {
                 $modelSms = $this->performSMS($item);
-                $state_params[$index] = [
-                    'recipient' => $modelSms->recipient,
-                    'message-id' => $modelSms->message_id,
-                    'sms' => [
-                        "originator" => "3700",
-                        "content" => [
-                            'text' => $modelSms->text,
+                if (is_object($modelSms)) {
+                    $state_params[$index] = [
+                        'recipient' => $modelSms->recipient,
+                        'message-id' => $modelSms->message_id,
+                        'sms' => [
+                            "originator" => "3700",
+                            "content" => [
+                                'text' => $modelSms->text,
+                            ],
                         ],
-                    ],
-                ];
+                    ];
+                }
             }
         }
 
@@ -132,7 +134,10 @@ class SMSApiPlayMobile
                 'Content-type' => 'application/json',
                 'Accept' => 'application/json',
             ])
-            ->setData($content);
+            ->setData($content)
+            ->setOptions([
+                'timeout' => 30, // 30 seconds timeout
+            ]);
         $request->headers->set('Authorization', 'Basic ' . base64_encode("$this->login:$this->password"));
 
         // Set Request history

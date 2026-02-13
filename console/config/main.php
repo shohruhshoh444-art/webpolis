@@ -43,6 +43,11 @@ return [
                 [
                     'class' => 'yii\log\FileTarget',
                     'levels' => ['error', 'warning', 'info'],
+                    'except' => [
+                        'yii\db\Command::query',
+                        'yii\db\Command::execute',
+                        'yii\db\Connection::*',
+                    ],
                 ],
             ],
         ],

@@ -55,9 +55,19 @@ class BirthdaySmsJob extends BaseObject implements JobInterface
 
            
             $api_client = new SMSApiPlayMobile();
-            $response = $api_client->sendSmsRaw($user->phone, $message);
-            Yii::info("SMS sent to user #{$user->id} ({$user->phone}). Status: {$response}", 'job-birthday-sms');
-        
+            $api_client->type = \frontend\modules\sms\models\Sms::TYPE_BIRTHDAY;
+
+            $data = [
+                [
+                    'recipient' => $user->phone,
+                    'text' => $message,
+                ]
+            ];
+            
+            $api_client->prepareSMS($data);
+            $result = $api_client->sendRequest();
+            
+            Yii::info("Birthday SMS processed for user #{$user->id} ({$user->phone}). Result code: " . (is_array($result) ? json_encode($result) : $result), 'job-birthday-sms');
         }
     }
 }

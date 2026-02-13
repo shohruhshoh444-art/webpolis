@@ -375,7 +375,7 @@ class PolicyOsgoController extends Controller
                 'attribute' => 'id',
                 'label' => Yii::t('policy', 'ID'),
                 'value' => function ($row) {
-                    return $row['id'];
+                    return (int) $row['id'];
                 },
                 'visible' => Yii::$app->user->can('accessAdministrator'),
             ],
@@ -426,14 +426,14 @@ class PolicyOsgoController extends Controller
                 'attribute' => 'start_date',
                 'label' => Yii::t('policy', 'Start Date'),
                 'value' => function ($row) {
-                    return $row['start_date'];
+                    return !empty($row['start_date']) ? date('d.m.Y', is_numeric($row['start_date']) ? $row['start_date'] : strtotime($row['start_date'])) : null;
                 },
             ],
             [
                 'attribute' => 'end_date',
-                'end_date' => Yii::t('policy', 'End Date'),
+                'label' => Yii::t('policy', 'End Date'),
                 'value' => function ($row) {
-                    return $row['end_date'];
+                    return !empty($row['end_date']) ? date('d.m.Y', is_numeric($row['end_date']) ? $row['end_date'] : strtotime($row['end_date'])) : null;
                 },
             ],
             [
@@ -498,7 +498,7 @@ class PolicyOsgoController extends Controller
                         return null;
                     }
                     $agent_earning = ($row['agent_percent'] / 100) * $row['total_amount'];
-                    return Yii::$app->formatter->asDecimal($agent_earning, 0);
+                    return (float) $agent_earning;
                 },
             ],
             [
@@ -537,14 +537,14 @@ class PolicyOsgoController extends Controller
                 'attribute' => 'ins_anketa_id',
                 'label' => Yii::t('policy', 'Anketa ID'),
                 'value' => function ($row) {
-                    return $row['ins_anketa_id'];
+                    return (int) $row['ins_anketa_id'];
                 },
             ],
             [
                 'attribute' => 'created_at',
                 'label' => Yii::t('policy', 'Yaratilgan sana'),
                 'value' => function ($row) {
-                    return $row['created_at'];
+                    return !empty($row['created_at']) ? date('d.m.Y', is_numeric($row['created_at']) ? $row['created_at'] : strtotime($row['created_at'])) : null;
                 },
             ],
             [
@@ -576,7 +576,7 @@ class PolicyOsgoController extends Controller
                     $company_percent = $row['agent_percent_parent'];
                     $agent_percent = $row['agent_percent'];
                     $leftover_percent = $company_percent - $agent_percent;
-                    return Yii::$app->formatter->asDecimal(($total * $leftover_percent) / 100, 0);
+                    return (float) (($total * $leftover_percent) / 100);
                 },
                 'visible' => Yii::$app->user->can('accessAdmin'),
             ],
