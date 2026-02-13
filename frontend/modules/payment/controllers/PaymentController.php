@@ -74,7 +74,6 @@ class PaymentController extends Controller
                 switch ($type) {
                     case CompanyPayment::PAYMENT_TYPE_BALANCE:
                         $user = Yii::$app->user->identity;
-                        // Agar foydalanuvchining telefon raqami ruxsat berilgan ro'yxatda bo'lsa
                         if ($user->balance_payment_available) {
                             $payment_type_list[$type] = [
                                 'name' => $payment,
