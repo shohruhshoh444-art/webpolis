@@ -483,6 +483,18 @@ class BotUser extends \yii\db\ActiveRecord
         return $message;
     }
 
+    public static function getContactThankYou()
+    {
+        $model = Pages::find()->where(['url' => 'contact_thank'])->one();
+        $message = null;
+        if (!empty($model->body)) {
+            $message = "<b>".$model->name."</b>"."\n"."\n";
+            $message .= $model->body;
+            return $message;
+        }
+        return $message;
+    }
+
     public static function getClaimInfo()
     {
         $model = Pages::find()->where(['url' => 'claim_bot'])->one();
