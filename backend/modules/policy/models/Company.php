@@ -79,6 +79,24 @@ class Company extends \yii\db\ActiveRecord
     const COMPANY_EUROASIA_CHAT_MARK_USER = '@Abbos555 @sarvar1919';
     const COMPANY_DEFAULT_LOGO = '/themes/v2/assets/images/svg/site-logo.svg'; // SET DEFAULT EPOLISPLUS LOGO
 
+    // Territory konstantalari
+    const TERRITORY_TASHKENT_CITY = 1;
+    const TERRITORY_TASHKENT_REGION = 2;
+    const TERRITORY_ANDIJAN = 3;
+    const TERRITORY_BUKHARA = 4;
+    const TERRITORY_JIZZAKH = 5;
+    const TERRITORY_KASHKADARYA = 6;
+    const TERRITORY_KARAKALPAKSTAN = 7;
+    const TERRITORY_NAVOI = 8;
+    const TERRITORY_NAMANGAN = 9;
+    const TERRITORY_SAMARKAND = 10;
+    const TERRITORY_SYRDARYA = 11;
+    const TERRITORY_SURKHANDARYA = 12;
+    const TERRITORY_FERGANA = 13;
+    const TERRITORY_KHOREZM = 14;
+
+    const ALL_TERRITORIES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+
     /**
      * {@inheritdoc}
      */
@@ -133,6 +151,121 @@ class Company extends \yii\db\ActiveRecord
             'status_acc' => Yii::t('policy', 'Status Accident'),
         ];
     }
+
+
+    // ============================================
+    // TERRITORY METHODS
+    // ============================================
+
+    /**
+     * Territory nomlari
+     */
+    public static function getTerritoryNames()
+    {
+        return [
+            1  => 'г.Ташкент',
+            2  => 'Ташкентская обл.',
+            3  => 'Андижанская обл.',
+            4  => 'Бухарская обл.',
+            5  => 'Джизакская обл.',
+            6  => 'Кашкадарьинская обл.',
+            7  => 'Каракалпакстан',
+            8  => 'Навоийская обл.',
+            9  => 'Наманганская обл.',
+            10 => 'Самаркандская обл.',
+            11 => 'Сырдарьинская обл.',
+            12 => 'Сурхандарьинская обл.',
+            13 => 'Ферганская обл.',
+            14 => 'Хорезмская обл.',
+        ];
+    }
+
+    // ============================================
+    // OSGO CONFIG METHODS
+    // ============================================
+
+    /**
+     * osgo_config ni array sifatida olish
+     */
+    public function getOsgoConfigArray()
+    {
+        if (empty($this->osgo_config)) {
+            return self::getDefaultOsgoConfig();
+        }
+
+        if (is_string($this->osgo_config)) {
+            $decoded = json_decode($this->osgo_config, true);
+            return $decoded ?: self::getDefaultOsgoConfig();
+        }
+
+        if (is_array($this->osgo_config)) {
+            return $this->osgo_config;
+        }
+
+        return self::getDefaultOsgoConfig();
+    }
+
+    /**
+     * Default osgo_config yaratish
+     */
+    public static function getDefaultOsgoConfig($enabled = false, $weight = 999)
+    {
+        $config = [];
+
+        foreach (self::ALL_TERRITORIES as $territoryId) {
+            $config[$territoryId] = [
+                'limited' => ['enabled' => $enabled, 'weight' => $weight],
+                'unlimited' => ['enabled' => $enabled, 'weight' => $weight],
+            ];
+        }
+
+        return $config;
+    }
+
+    /**
+     * osgo_config ni JSON ga o'girish
+     */
+    public function setOsgoConfigArray($config)
+    {
+        if (is_array($config)) {
+            $this->osgo_config = json_encode($config, JSON_UNESCAPED_UNICODE);
+        }
+    }
+
+    /**
+     * Bitta territory uchun config olish
+     */
+    public function getTerritoryConfig($territoryId, $limitType = 'limited')
+    {
+        $config = $this->getOsgoConfigArray();
+        return $config[$territoryId][$limitType] ?? ['enabled' => false, 'weight' => 999];
+    }
+
+    /**
+     * Form dan kelgan ma'lumotlarni saqlash
+     */
+    public function saveOsgoConfigFromPost($postData)
+    {
+        $config = [];
+
+        foreach (self::ALL_TERRITORIES as $territoryId) {
+            $config[$territoryId] = [
+                'limited' => [
+                    'enabled' => !empty($postData[$territoryId]['limited']['enabled']),
+                    'weight' => (int)($postData[$territoryId]['limited']['weight'] ?? 999),
+                ],
+                'unlimited' => [
+                    'enabled' => !empty($postData[$territoryId]['unlimited']['enabled']),
+                    'weight' => (int)($postData[$territoryId]['unlimited']['weight'] ?? 999),
+                ],
+            ];
+        }
+
+        $this->osgo_config = json_encode($config, JSON_UNESCAPED_UNICODE);
+
+        return $this->save(false, ['osgo_config']);
+    }
+
 
 
     /**
@@ -263,12 +396,21 @@ class Company extends \yii\db\ActiveRecord
         return $query->orderBy(['weight' => SORT_ASC])->all();
     }
 
-    public static function getCompanyList($use_territory_id = PolicyOsgo::USE_TERRITORY_REGION_OTHER, $driver_limit = PolicyOsgo::DRIVER_UNLIMITED)
+    /**
+     * Kompaniyalar ro'yxatini territory va driver_limit bo'yicha filtrlash
+     *
+     * @param int|null $territory_id - Viloyat ID (handbook_fond_region.territory_id)
+     * @param int $driver_limit - PolicyOsgo::DRIVER_LIMITED (1) yoki PolicyOsgo::DRIVER_UNLIMITED (0)
+     * @param string|null $product_group - Mahsulot guruhi
+     * @return Company[] - Filtrlangan va tartiblangan kompaniyalar
+     */
+    public static function getCompanyList($territory_id  = null, $driver_limit = PolicyOsgo::DRIVER_UNLIMITED)
     {
         $query = Company::find()->where(['status' => Company::STATUS_ACTIVE]);
 
         $driver_limit == !empty($driver_limit) ? PolicyOsgo::DRIVER_LIMITED : PolicyOsgo::DRIVER_UNLIMITED;
 
+        // Agent uchun cheklangan kompaniyalarni chiqarib tashlash
         if (User::checkIsAgent()) {
             $user_id = Yii::$app->user->getId();
 
@@ -283,42 +425,48 @@ class Company extends \yii\db\ActiveRecord
             }
         }
 
-        $companies = $query->orderBy(['weight' => SORT_ASC])->all();
+        $companies = $query->all();
 
-        if (!empty($companies)) {
-
-            foreach ($companies as $key_c => $company)
-            {
-                $osgo_config = ($company->osgo_config);
-                $tmp_use_t = false;
-                foreach ($osgo_config as $use_t_id => $config) {
-                    if ($use_territory_id == $use_t_id) {
-                        $tmp_use_t = true;
-                        if (($driver_limit == PolicyOsgo::DRIVER_LIMITED && (isset($config['osgo_limit']) && $config['osgo_limit'] === false)) || ($driver_limit == PolicyOsgo::DRIVER_UNLIMITED && (isset($config['osgo']) && $config['osgo'] === false))) {
-                            unset($companies[$key_c]);
-                        }
-                    }
-                }
-                if (!$tmp_use_t) {
-                    unset($companies[$key_c]);
-                }
-
-//                $user = Yii::$app->user->identity; //TODO check company id for only MY user after test
-//                if (!empty($user)) {
-//                    $allowedPhones = User::allowedPhones();
-//                    // Agar foydalanuvchining telefon raqami ruxsat berilgan ro'yxatda topilmasa
-//                    if (in_array($user->phone, $allowedPhones) && $company['id'] != Company::COMPANY_MY) {
-//                        unset($companies[$key_c]);
-//                    }
-////                    elseif (!Yii::$app->user->identity->can_use_api && $company['id'] == Company::COMPANY_MY) {
-////                        unset($companies[$key_c]); // TODO after test to do disable this elseif
-////                    }
-//                }
-
-            }
+        if (empty($companies) || $territory_id === null) {
+            return $companies;
         }
 
-        return $companies;
+        // Driver limit turini aniqlash
+        $limit_type = ($driver_limit == PolicyOsgo::DRIVER_LIMITED) ? 'limited' : 'unlimited';
+
+        // Filtrlash va weight olish
+        $filtered = [];
+        foreach ($companies as $company) {
+            $config = $company->getOsgoConfigArray();
+
+            // Territory uchun sozlama mavjudligini tekshirish
+            if (!isset($config[$territory_id][$limit_type])) {
+                continue;
+            }
+
+            $territory_config = $config[$territory_id][$limit_type];
+
+            // Yoqilganligini tekshirish
+            if (empty($territory_config['enabled'])) {
+                continue;
+            }
+
+            // Weight olish (default: kompaniyaning asosiy weighti)
+            $weight = $territory_config['weight'] ?? $company->weight;
+
+            $filtered[] = [
+                'company' => $company,
+                'weight' => $weight,
+            ];
+        }
+
+        // Weight bo'yicha tartiblash (kichik = yuqori prioritet)
+        usort($filtered, function($a, $b) {
+            return $a['weight'] <=> $b['weight'];
+        });
+
+        // Faqat kompaniyalarni qaytarish
+        return array_column($filtered, 'company');
     }
 
     public static function getCompanyListAsArray($use_territory_id = PolicyOsgo::USE_TERRITORY_REGION_CITY, $driver_limit = PolicyOsgo::DRIVER_UNLIMITED)
@@ -347,6 +495,7 @@ class Company extends \yii\db\ActiveRecord
         $list = [
             self::COMPANY_NEO,
             self::COMPANY_GROSS,
+            self::COMPANY_ALSKOM,
         ];
         return $list;
     }
