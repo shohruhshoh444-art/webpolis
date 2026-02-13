@@ -64,7 +64,7 @@ class BotUser extends \yii\db\ActiveRecord
     const PARAM_PRODUCT = 'product';
 
     const PREFIX_ICON_HOME = '🏠';
-    const PREFIX_ICON_ABOUT= '🏢';
+    const PREFIX_ICON_ABOUT = '🏢';
     const PREFIX_ICON_NEW_POLICY = '➕';
     const PREFIX_ICON_SETTINGS = '⚙';
     const PREFIX_ICON_MY_POLICY = '💾';
@@ -140,13 +140,13 @@ class BotUser extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['t_id', ], 'required'],
-            [['t_id', ], 'unique'],
+            [['t_id',], 'required'],
+            [['t_id',], 'unique'],
             [['created_at', 'updated_at'], 'default', 'value' => null],
             [['t_id', 'created_at', 'updated_at'], 'integer'],
             [['is_bot', 'is_admin'], 'boolean'],
             [['source', 'ins_agent_id', 'status', 'is_agent', 'ref_user_id'], 'safe'],
-            [['current_step_val', 't_username',  'last_name', 'source' , 'base_url', ], 'safe'],
+            [['current_step_val', 't_username',  'last_name', 'source', 'base_url',], 'safe'],
             [['message_id_l', 'message_id_d', 'message_id_e', 'is_premium'], 'safe'],
             [['first_name', 'last_name', 'phone', 'language_code', 'callback_data', 'current_product', 'current_step_type', 'info'], 'string', 'max' => 255],
         ];
@@ -276,7 +276,7 @@ class BotUser extends \yii\db\ActiveRecord
     public static function getCheckItemUsers()
     {
         return [
-          self::CAN_CHECK_ITEM_1 => self::CAN_CHECK_ITEM_1,
+            self::CAN_CHECK_ITEM_1 => self::CAN_CHECK_ITEM_1,
         ];
     }
 
@@ -285,7 +285,7 @@ class BotUser extends \yii\db\ActiveRecord
     public static function getDeliveryItemUsers()
     {
         return [
-          self::CAN_DELIVERY_ITEM_1 => self::CAN_DELIVERY_ITEM_1,
+            self::CAN_DELIVERY_ITEM_1 => self::CAN_DELIVERY_ITEM_1,
         ];
     }
 
@@ -394,32 +394,32 @@ class BotUser extends \yii\db\ActiveRecord
     }
 
 
-    public static function chooseProductType($bot_user_id=null, $lang = null, $s_p_id=null)
+    public static function chooseProductType($bot_user_id = null, $lang = null, $s_p_id = null)
     {
         $response = null;
         $itemIcons = [
-//            self::PRODUCT_TYPE_OSGO => '🚙 ',
-//            self::PRODUCT_TYPE_TRAVEL => '🕵️‍♂️ ',
+            //            self::PRODUCT_TYPE_OSGO => '🚙 ',
+            //            self::PRODUCT_TYPE_TRAVEL => '🕵️‍♂️ ',
         ];
         $items = self::getProductTypeArray();
-        if ($items && count($items)>=1) {
+        if ($items && count($items) >= 1) {
             foreach ($items as $key => $name) {
-//                if (!($bot_user_id == 549 || $bot_user_id == 1) && $key != self::PRODUCT_TYPE_OSGO) {
-//                    continue;
-//                }
+                //                if (!($bot_user_id == 549 || $bot_user_id == 1) && $key != self::PRODUCT_TYPE_OSGO) {
+                //                    continue;
+                //                }
                 $str = !empty($itemIcons[$key]) ? $itemIcons[$key] : '';
                 $str .= $name;
                 $baseUrl = Yii::$app->params['tg.policyBaseUrl'];
                 if ($bot_user_id == 1) {
-                    $baseUrl .= '/'.$key.'/calculate';
+                    $baseUrl .= '/' . $key . '/calculate';
                 } else {
-                    $baseUrl .= '/'.$key.'/calculate';
+                    $baseUrl .= '/' . $key . '/calculate';
                 }
                 $response[][] = [
                     'text' => $str,
-//                    'callback_data' => self::PARAM_PRODUCT.'-'.$key,
+                    //                    'callback_data' => self::PARAM_PRODUCT.'-'.$key,
                     'web_app' => [
-                        'url' => $baseUrl."?telegram_bot=telegram_bot&s_p_id={$s_p_id}&language-picker-language={$lang}&b_u_id=".$bot_user_id
+                        'url' => $baseUrl . "?telegram_bot=telegram_bot&s_p_id={$s_p_id}&language-picker-language={$lang}&b_u_id=" . $bot_user_id
                     ],
                 ];
             }
@@ -459,7 +459,7 @@ class BotUser extends \yii\db\ActiveRecord
             $body = preg_replace("/\n\s*\n/", "\n\n", $body);
 
 
-            $message = "<b>".$model->name."</b>"."\n"."\n";
+            $message = "<b>" . $model->name . "</b>" . "\n" . "\n";
             $message .= trim($body); // Bosh va oxiridagi bo'sh joylarni olib tashlaymiz
 
             return $message;
@@ -472,7 +472,7 @@ class BotUser extends \yii\db\ActiveRecord
         $model = Pages::find()->where(['url' => 'contact_bot'])->one();
         $message = null;
         if (!empty($model->body)) {
-            $message = "<b>".$model->name."</b>"."\n"."\n";
+            $message = "<b>" . $model->name . "</b>" . "\n" . "\n";
             $message .= $model->body;
             return $message;
         }
@@ -484,7 +484,7 @@ class BotUser extends \yii\db\ActiveRecord
         $model = Pages::find()->where(['url' => 'claim_bot'])->one();
         $message = null;
         if (!empty($model->body)) {
-            $message = "<b>".$model->name."</b>"."\n"."\n";
+            $message = "<b>" . $model->name . "</b>" . "\n" . "\n";
             $message .= $model->body;
             return $message;
         }
@@ -528,7 +528,7 @@ class BotUser extends \yii\db\ActiveRecord
         }
         $message = Yii::t('telegram', 'Sizda {n,plural,=0{mavjud polislar topilmadi} =1{ta polis topildi} other{# ta polis topildi}}!', ['n' => $count]);
         if ($is_agent) {
-            $message .= "\n".Yii::t('telegram', "Polislarni ko'rish uchun quydagi havolaga kirishingiz mumkin: {link}", ['link' => 'webpolis.uz']);;
+            $message .= "\n" . Yii::t('telegram', "Polislarni ko'rish uchun quydagi havolaga kirishingiz mumkin: {link}", ['link' => 'webpolis.uz']);;
         }
         return $message;
     }
@@ -564,9 +564,24 @@ class BotUser extends \yii\db\ActiveRecord
     /**
      * @inheritdoc
      */
-    public function afterSave($insert, $changedAttributes) {
+    public function afterSave($insert, $changedAttributes)
+    {
         parent::afterSave($insert, $changedAttributes);
         return true;
+    }
+
+    public function sendMessageToUserCustom($message)
+    {
+        $bot_token = !empty(Yii::$app->params['tg.botTokenRobot']) ? Yii::$app->params['tg.botTokenRobot'] : BOT_TOKENT_SALE;
+
+        if (!empty($this->t_id)) {
+            $params = [
+                'chat_id' => $this->t_id,
+                'text' => $message,
+                'parse_mode' => 'HTML',
+            ];
+            sendTelegramData('sendMessage', $params, $bot_token);
+        }
     }
 
     public function sendMessageToUser()
@@ -575,7 +590,7 @@ class BotUser extends \yii\db\ActiveRecord
 
         if (!empty($this->t_id)) {
 
-            $message = Yii::t('telegram', 'Assalomu alaykum! / Здравствуйте!')."\n";
+            $message = Yii::t('telegram', 'Assalomu alaykum! / Здравствуйте!') . "\n";
             $params = [
                 'chat_id' => $this->t_id,
                 'text' => $message,
@@ -586,14 +601,14 @@ class BotUser extends \yii\db\ActiveRecord
             $this->current_product = null;
             $this->current_step_type = BotUser::STEP_TYPE_CHOOSE_LANGUAGE;
 
-            $message = Yii::t('telegram', 'Iltimos o’zingga qulay tilni tanlang. / Пожалуйста, выберите язык.')."\n";
+            $message = Yii::t('telegram', 'Iltimos o’zingga qulay tilni tanlang. / Пожалуйста, выберите язык.') . "\n";
             $reply_markup = BotUser::chooseLangugage();
             $params = [
                 'chat_id' => $this->t_id,
                 'text' => $message,
                 'parse_mode' => 'HTML',
                 'reply_markup' => json_encode([
-                    'inline_keyboard'=>[$reply_markup]
+                    'inline_keyboard' => [$reply_markup]
                 ]),
             ];
             $res = sendTelegramData('sendMessage', $params, $bot_token);
