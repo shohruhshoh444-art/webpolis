@@ -63,7 +63,12 @@ class HandlerController extends Controller
     }
 
     public function checkReplyMessage() {
+
         $bot_id = !empty(Yii::$app->params['tg.chat_id_bot']) ? Yii::$app->params['tg.chat_id_bot'] : null;
+
+        Yii::warning("this - checkReplyMessage - in");
+        Yii::warning($bot_id);
+
         if (!empty($this->request_data['message']['reply_to_message']['message_id']) && !empty($this->request_data['message']['reply_to_message']['from']['id']) && ($this->request_data['message']['reply_to_message']['from']['id'] == $bot_id) && ($contact = Contact::findOne(['message_reply_id' => $this->request_data['message']['reply_to_message']['message_id']])) != null) {
             $message_data = json_decode($contact->message_json, true);
             $params = [

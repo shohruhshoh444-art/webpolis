@@ -441,7 +441,7 @@ class Contact extends \yii\db\ActiveRecord
                 'chat_id' => $this->tgBotUser->t_id,
                 'text' => $text,
                 'parse_mode' => 'HTML'
-            ],$bot_token,'contact_'.$this->type);
+            ],$bot_token,'contact_'.$this->type, true);
 
             if (!empty($this->tg_bot_user_id) && !empty($res['result']['message_id'])) {
                 if (!$this->updateAttributes([
@@ -456,7 +456,7 @@ class Contact extends \yii\db\ActiveRecord
                 'chat_id' => $this->bot_group_chat_id,
                 'text' => $text,
                 'parse_mode' => 'HTML'
-            ],$bot_token,'contact_'.$this->type);
+            ],$bot_token,'contact_'.$this->type, true);
 
             if (!empty($this->tg_bot_user_id) && !empty($res['result']['message_id'])) {
                 if (!$this->updateAttributes([
