@@ -17,6 +17,16 @@ $this->params['breadcrumbs'][] = $this->title;
     <div class="box-body">
         <p class="btn-group">
             <?php
+
+            if (Helper::checkRoute('osgo-config'))
+            {
+                echo \yii\helpers\Html::a(
+                        '<i class="fa fa-cog"></i> ' . Yii::t('policy', 'OSGO Sozlamalari'),
+                        ['osgo-config', 'id' => $model->id],
+                        ['class' => 'btn btn-warning']
+                );
+            }
+
             if (Helper::checkRoute('update'))
                 echo Html::a(Yii::t('policy', 'Update'), ['update', 'id' => $model->id], ['class' => 'btn btn-primary']);
 

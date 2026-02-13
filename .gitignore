@@ -7,6 +7,9 @@
 # phpstorm project files
 .idea
 
+# osp files
+.osp
+
 # netbeans project files
 nbproject
 

@@ -136,6 +136,36 @@ class CompanyController extends Controller
         ]);
     }
 
+
+    /**
+     * OSGO Config sozlamalari
+     *
+     * @param integer $id Company ID
+     * @return mixed
+     * @throws NotFoundHttpException
+     */
+    public function actionOsgoConfig($id)
+    {
+        $model = $this->findModel($id);
+
+        if (Yii::$app->request->isPost) {
+            $postData = Yii::$app->request->post('OsgoConfig', []);
+
+            if ($model->saveOsgoConfigFromPost($postData)) {
+                Yii::$app->session->setFlash('success', Yii::t('policy', 'OSGO konfiguratsiyasi muvaffaqiyatli saqlandi.'));
+                return $this->redirect(['osgo-config', 'id' => $model->id]);
+            } else {
+                Yii::$app->session->setFlash('error', Yii::t('policy', 'Xatolik yuz berdi.'));
+            }
+        }
+
+        return $this->render('osgo-config', [
+            'model' => $model,
+            'territories' => Company::getTerritoryNames(),
+            'config' => $model->getOsgoConfigArray(),
+        ]);
+    }
+
     /**
      * Deletes an existing Company model.
      * If deletion is successful, the browser will be redirected to the 'index' page.
