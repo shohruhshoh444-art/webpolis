@@ -49,11 +49,11 @@ class m260131_140206_update_company_osgo_config extends Migration
             1  => ['limited' => false, 'unlimited' => false],           // Toshkent shahar
             2  => ['limited' => 1, 'unlimited' => 2],                   // Toshkent viloyat
             7  => ['limited' => 1, 'unlimited' => 1],                   // Qoraqalpog'iston
-            9  => ['limited' => 1, 'unlimited' => 1],                   // Namangan
+//            9  => ['limited' => 1, 'unlimited' => 1],                   // Namangan
         ];
         foreach ($this->otherRegions as $t) {
             if (!isset($alskom[$t])) {
-                $alskom[$t] = ['limited' => 10, 'unlimited' => 10];
+                $alskom[$t] = ['limited' => false, 'unlimited' => false];
             }
         }
         $this->updateCompanyConfig(Company::COMPANY_ALSKOM, $alskom);
@@ -61,13 +61,16 @@ class m260131_140206_update_company_osgo_config extends Migration
         // ============================================
         // GROSS (ID: 7)
         // ============================================
-        // Oddiy: Faqat Toshkent shahar - 1
-        // VIP: Hech qayerda ishlamaydi
-        $gross = [];
+        // Oddiy: Hech qayerda
+        // VIP: Faqat viloyatlarda
+        $gross = [
+            1  => ['limited' => false, 'unlimited' => false],           // Toshkent shahar
+            2  => ['limited' => false, 'unlimited' => false],                   // Toshkent viloyat
+            7  => ['limited' => false, 'unlimited' => false],                   // Qoraqalpog'iston
+        ];
         foreach ($this->allTerritories as $t) {
-            $gross[$t] = ['limited' => false, 'unlimited' => false];
+            $gross[$t] = ['limited' => false, 'unlimited' => 1];
         }
-        $gross[2] = ['limited' => 1, 'unlimited' => false]; // Faqat Toshkent shahar, faqat oddiy
         $this->updateCompanyConfig(Company::COMPANY_GROSS, $gross);
 
         // ============================================
@@ -76,8 +79,8 @@ class m260131_140206_update_company_osgo_config extends Migration
         // Oddiy: Toshkent shahar/viloyat - yo'q, Qoraqalpog'iston - yo'q, Qolganlar - 1
         // VIP: Toshkent shahar - 2, Toshkent viloyat - 3, Qoraqalpog'iston - yo'q, Qolganlar - yo'q
         $neo = [
-            1  => ['limited' => 1, 'unlimited' => 2],               // Toshkent shahar
-            2  => ['limited' => 1, 'unlimited' => 3],               // Toshkent viloyat
+            1  => ['limited' => false, 'unlimited' => 1],               // Toshkent shahar
+            2  => ['limited' => false, 'unlimited' => 1],               // Toshkent viloyat
             7  => ['limited' => false, 'unlimited' => false],           // Qoraqalpog'iston
         ];
         foreach ($this->otherRegions as $t) {
@@ -95,10 +98,10 @@ class m260131_140206_update_company_osgo_config extends Migration
         $myI = [
             1  => ['limited' => false, 'unlimited' => false],               // Toshkent shahar
             2  => ['limited' => false, 'unlimited' => false],               // Toshkent viloyat
-            7  => ['limited' => false, 'unlimited' => false],           // Qoraqalpog'iston
+            7  => ['limited' => 1, 'unlimited' => 1],           // Qoraqalpog'iston
         ];
         foreach ($this->allTerritories as $t) {
-            $sqb[$t] = ['limited' => true, 'unlimited' => true];
+            $sqb[$t] = ['limited' => 1, 'unlimited' => 1];
         }
         $this->updateCompanyConfig(Company::COMPANY_MY, $myI);
 
@@ -110,7 +113,7 @@ class m260131_140206_update_company_osgo_config extends Migration
         $kafolat = [
             1  => ['limited' => false, 'unlimited' => false],               // Toshkent shahar
             2  => ['limited' => false, 'unlimited' => false],               // Toshkent viloyat
-            7  => ['limited' => false, 'unlimited' => false],           // Qoraqalpog'iston
+            7  => ['limited' => 10, 'unlimited' => 10],           // Qoraqalpog'iston
         ];
         foreach ($this->allTerritories as $t) {
             $kafolat[$t] = ['limited' => 10, 'unlimited' => 10];
