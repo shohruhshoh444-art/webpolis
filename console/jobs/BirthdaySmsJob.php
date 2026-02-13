@@ -57,7 +57,7 @@ class BirthdaySmsJob extends BaseObject implements JobInterface
             $api_client = new SMSApiPlayMobile();
             $api_client->type = \frontend\modules\sms\models\Sms::TYPE_BIRTHDAY;
 
-            $telegram_user = BotUser::find(['phone' => $user->phone]);
+            $telegram_user = BotUser::find(['phone' => $user->phone])->one();
 
             if ($telegram_user) {
                 $telegram_user->sendMessageToUser($message);
