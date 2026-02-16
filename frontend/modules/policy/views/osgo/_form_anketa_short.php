@@ -613,14 +613,16 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
 // JavaScript for toggling applicant section
 $jsShortForm = <<<JS
 $(function() {
+    
     // Toggle applicant section based on checkbox
-    $('.on-change-insurer').on('change', function() {
+    $('.on-change-insurer-short').on('change', function() {
         if ($(this).is(':checked')) {
             $('#applicant-info').addClass('d-none');
         } else {
             $('#applicant-info').removeClass('d-none');
         }
     });
+
 
     // Phone validation
     function validatePhone(\$input) {
