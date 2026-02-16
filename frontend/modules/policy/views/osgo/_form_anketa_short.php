@@ -242,7 +242,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                         </div>
 
                         <!-- Applicant Section (shown when owner is not applicant) -->
-                        <div id="applicant-info" class="bg-white mb-3 px-3 rounded-4 py-3 row row-gap-1 <?= ($model->owner_is_applicant || $model->isNewRecord) ? 'd-none' : ''; ?>">
+                        <div id="applicant-info" class="bg-white mb-3 px-3 rounded-4 py-3 row row-gap-1 <?= ($model->owner_is_applicant) ? 'd-none' : ''; ?>">
                             <p class="contact-us-page__label text-bold"><?= Yii::t('policy', 'Applicant information') ?></p>
 
                             <div class="col-md-6 col-12">
