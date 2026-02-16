@@ -46,7 +46,7 @@ if ($modelPage->meta_description)
         <div class="container pb-0">
             <div class="flex-center-block contact-us-page__container my-3">
                 <?php if (in_array($model->company_id, Company::getListForShortOsgoForm())): ?>
-                    <?php if (($model->owner_fy == PolicyOsgo::LEGAL_TYPE_YUR) && $model->company_id != Company::COMPANY_NEO){
+                    <?php if (($model->owner_fy == PolicyOsgo::LEGAL_TYPE_YUR) && ($model->company_id != Company::COMPANY_NEO)){
                         $model->owner_is_applicant = PolicyOsgo::DEFAULT_OWNER_NO_APPLICANT;
                     }?>
                     <?= $this->render('_form_anketa_short', [
