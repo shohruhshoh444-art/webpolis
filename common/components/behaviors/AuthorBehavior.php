@@ -45,7 +45,10 @@ class AuthorBehavior extends AttributeBehavior
     protected function getValue($event)
     {
         if ($this->value === null) {
-            return \Yii::$app->getUser()->id;
+            if (\Yii::$app instanceof \yii\console\Application) {
+                return null;
+            }
+            return \Yii::$app->has('user') ? \Yii::$app->getUser()->id : null;
         }
         return parent::getValue($event);
     }

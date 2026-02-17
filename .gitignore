@@ -2,9 +2,13 @@
 /yii
 /yii_test
 /yii_test.bat
+/backups
 
 # phpstorm project files
 .idea
+
+# osp files
+.osp
 
 # netbeans project files
 nbproject

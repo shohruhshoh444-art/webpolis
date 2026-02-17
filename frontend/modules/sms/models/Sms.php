@@ -42,6 +42,7 @@ class Sms extends \yii\db\ActiveRecord
 
     const TYPE_OPT = 'otp';
     const TYPE_ADMIN = 'admin';
+    const TYPE_BIRTHDAY = 'birthday';
 
     const STATUS_VERIFIED = 1;
     const STATUS_NOT_VERIFIED = 0;
@@ -165,5 +166,12 @@ class Sms extends \yii\db\ActiveRecord
         $rendered_body = MessageTemplate::render($template->body, $payload->toArray());
 
         $this->text = $rendered_body;
+    }
+    public static function getTypesArray()
+    {
+        return [
+            self::TYPE_ADMIN => 'Admin',
+            self::TYPE_BIRTHDAY => 'Birthday',
+        ];
     }
 }

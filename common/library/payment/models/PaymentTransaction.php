@@ -225,12 +225,12 @@ class PaymentTransaction extends \yii\db\ActiveRecord
         $array = [
             self::PAYMENT_TYPE_PAYME => Html::img('@web' . self::getPaymentTypeImgSourceList(self::PAYMENT_TYPE_PAYME, $company_id), ['class' => 'w-75 payment-type-img']),
             self::PAYMENT_TYPE_CLICK => Html::img('@web' . self::getPaymentTypeImgSourceList(self::PAYMENT_TYPE_CLICK, $company_id), ['class' => 'w-75 payment-type-img']),
-            'balance' => '<i class="bx bx-wallet" style="font-size: 24px;"></i> ' . Yii::t('policy', 'Balansdan to`lash'), // NEW: Balance with icon
         ];
 
         if (!empty($company_id) && $company_id == Company::COMPANY_MY) {
             $array[self::PAYMENT_TYPE_PAYNET] = Html::img('@web' . self::getPaymentTypeImgSourceList(self::PAYMENT_TYPE_PAYNET, $company_id), ['class' => 'w-100 px-0 payment-type-img']);
             $array[self::PAYMENT_TYPE_UZUM] = Html::img('@web' . self::getPaymentTypeImgSourceList(self::PAYMENT_TYPE_UZUM, $company_id), ['class' => 'w-100 px-0 payment-type-img']);
+            $array['balance'] = '<i class="bx bx-wallet" style="font-size: 24px;"></i> ' . Yii::t('policy', 'Balansdan to`lash');
         }
 
         if ($item && $company_id) {

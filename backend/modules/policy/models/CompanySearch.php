@@ -50,6 +50,7 @@ class CompanySearch extends Company
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
+            'sort' => ['defaultOrder' => ['weight' => SORT_ASC, 'id' => SORT_DESC]],
         ]);
 
         $this->load($params);

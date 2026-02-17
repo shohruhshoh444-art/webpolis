@@ -2619,6 +2619,7 @@ class Provider
                 // fondcode va fondmessage ni response ga qo'shish
                 $response['fondcode'] = $data['fondcode'] ?? null;
                 $response['fondmessage'] = $data['fondmessage'] ?? null;
+                $response['vehicle_type_id'] = !empty($data['vehicle_type_id']) ? abs($data['vehicle_type_id']) : null;
 
                 // fondcode 503 - tizimda uzilish
                 if (isset($data['fondcode']) && $data['fondcode'] == 503) {

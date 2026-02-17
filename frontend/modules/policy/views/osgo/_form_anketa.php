@@ -1064,7 +1064,7 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                         <?php if (!empty($model->ins_anketa_id) && !$model->isNewRecord && PolicyOsgo::RENEW_IS_ENABLED):?>
                             <div class="calculator-card__value mb-2">
                                 <div class="form-group field-policyosgo-company_id_select has-success mb-3">
-                                    <?= Html::activeDropDownList($model, 'company_id', Company::getCompanyListAsArray(PolicyOsgo::_getUseTerritoryIdStatic($model->region_id), $model->driver_limit_id), [
+                                    <?= Html::activeDropDownList($model, 'company_id', Company::getCompanyListAsArray(($model->region_id), $model->driver_limit_id), [
                                         'id' => 'policyosgo-company_id_select',
                                         'class' => 'field__input form-control on-change-company-info change-company_id',
                                         'value' => $model->company_id
