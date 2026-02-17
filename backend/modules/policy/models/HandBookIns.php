@@ -134,7 +134,7 @@ class HandBookIns extends Model
     const METHOD_OSGO_MY_POST_CHECK_ANKETA_STATUS = 'online/ins/osago/get_polis_info';
     const METHOD_OSGO_MY_GET_CHECK_ANKETA_STATUS = 'online/ins/osago/get_polis';
     const METHOD_OSGO_MY_POST_PAYMENT_ANKETA = 'online/ins/osago/payment';
-    const METHOD_ACCIDENT_MY_POST_CHECK_ANKETA_STATUS = 'online/ins/website/get_polis_info';
+    const METHOD_ACCIDENT_MY_POST_CHECK_ANKETA_STATUS = 'website/get_polis_info';
 
     const METHOD_OSGO_KAFOLAT_GET_CHECK_ANKETA_STATUS = 'online/ins/osago/get_polis';
     const METHOD_OSGO_ALSKOM_GET_CHECK_ANKETA_STATUS = 'v1/osago/contract/policy-check';
