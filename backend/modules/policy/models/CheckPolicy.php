@@ -357,6 +357,8 @@ class CheckPolicy extends Model
                 if ($model->formName() == "PolicyAccident") {
                     $handBookService = new HandBookIns();
                     $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
+                    $handBookService->setLogin(Yii::$app->params['myInsuranceLogin']);
+                    $handBookService->setPassword(Yii::$app->params['myInsurancePassword']);
                     $handBookService->setMethod(HandBookIns::METHOD_ACCIDENT_MY_POST_CHECK_ANKETA_STATUS);
                     $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
                     
