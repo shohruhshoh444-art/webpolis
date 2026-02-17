@@ -3262,16 +3262,31 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
         if ($this->owner_fy) {
             $applicant_info = [
-                'organization' => [
-                    'inn' => $this->owner_inn,
-                    'name' => $this->owner_orgname,
-                    'phoneNumber' => clear_phone_full($this->app_phone),
+                'person' => [
+                    'passportData' => [
+                        'pinfl' => $this->app_pinfl ?: '',
+                        'seria' => $this->app_pass_sery ?: '',
+                        'number' => $this->app_pass_num ?: '',
+                        'issuedBy' => $this->app_pass_issued_by ?: '',
+                        'issueDate' => $this->app_pass_issue_date ?: '',
+                    ],
+                    'fullName' => [
+                        'firstname' => $this->app_first_name ?: '',
+                        'lastname' => $this->app_last_name ?: '',
+                        'middlename' => $this->app_middle_name ?: '',
+                    ],
+                    'phoneNumber' => clear_phone_full($this->app_phone) ?: '',
+                    'gender' => '',
+                    'birthDate' => $this->app_birthday ?: '',
+                    'regionId' => $this->app_region ?: '',
+                    'districtId' => $this->app_district ?: '',
                 ],
-                "address" => $this->app_address,
-                "email" => $this->app_email,
-                "residentOfUzb" => 1,
-                "citizenshipId" => 1
+                'address' => $this->app_address ?: '',
+                "email" => $this->app_email ?: '',
+                "residentOfUzb" => "1",
+                "citizenshipId" => "210"
             ];
+
             $owner_info = [
                 'organization' => [
                     'inn' => $this->owner_inn,
