@@ -50,15 +50,15 @@ $this->params['breadcrumbs'][] = $this->title;
                                                 <?= Yii::t('policy','Download'); ?>
                                             </a>
                                         </td>
-                                    <?php elseif($model->formName() == 'PolicyTravel'):?>
+                                    <?php elseif($model->formName() == 'PolicyTravel' && !empty($model->download_url)):?>
                                         <td>
-                                            <a href="https://openapi.ksc.uz/p/<?= $model->ins_policy_id?>/<?= $model->ins_anketa_id?>" target="_blank" class="s-custom-btn s-custom-primary btn--sm s-custom-btn--icon text-capitalize">
+                                            <a href="<?= $model->download_url ?>" target="_blank" class="s-custom-btn s-custom-primary btn--sm s-custom-btn--icon text-capitalize">
                                                 <?= Yii::t('policy','Download'); ?>
                                             </a>
                                         </td>
-                                    <?php elseif($model->formName() == 'PolicyAccident'):?>
+                                    <?php elseif($model->formName() == 'PolicyAccident' && !empty($model->download_url)):?>
                                         <td>
-                                            <a href="https://openapi.ksc.uz/p/<?= $model->ins_policy_id?>/<?= $model->ins_anketa_id?>" target="_blank" class="s-custom-btn s-custom-primary btn--sm s-custom-btn--icon text-capitalize">
+                                            <a href="<?= $model->download_url ?>" target="_blank" class="s-custom-btn s-custom-primary btn--sm s-custom-btn--icon text-capitalize">
                                                 <?= Yii::t('policy','Download'); ?>
                                             </a>
                                         </td>
