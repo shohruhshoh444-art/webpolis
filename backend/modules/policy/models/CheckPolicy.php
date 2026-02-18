@@ -353,8 +353,66 @@ class CheckPolicy extends Model
         if (!empty($model)) {
             /* @var $model PolicyOsgo */
             if (!empty($model->policyOrder)) {
-                if ($model->formName() == "PolicyOsgo"  || $model->formName() == "PolicyAccident") {
-
+                // Handle PolicyAccident separately
+                if ($model->formName() == "PolicyAccident") {
+                    $handBookService = new HandBookIns();
+                    $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
+                    $handBookService->setLogin(Yii::$app->params['myInsuranceLogin']);
+                    $handBookService->setPassword(Yii::$app->params['myInsurancePassword']);
+                    $handBookService->setMethod(HandBookIns::METHOD_ACCIDENT_MY_POST_CHECK_ANKETA_STATUS);
+                    $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+                    
+                    // Prepare request parameters for PolicyAccident
+                    $params = [
+                        'pasp_sery' => !empty($model->app_pass_sery) ? $model->app_pass_sery : '',
+                        'pasp_num' => !empty($model->app_pass_num) ? $model->app_pass_num : '',
+                        'pinfl' => !empty($model->app_pinfl) ? intval($model->app_pinfl) : 0,
+                    ];
+                    
+                    $handBookService->setParams($params);
+                    $data = $handBookService->sendRequestIns();
+                    
+                    if (!empty($data) && is_array($data) && !empty($data['polis']) && is_array($data['polis'])) {
+                        // Get the first policy from the array
+                        $polis_data = $data['polis'][0];
+                        
+                        if (!empty($polis_data['polis_sery']) && !empty($polis_data['polis_number'])) {
+                            $model->policy_series = trim($polis_data['polis_sery']);
+                            $model->policy_number = trim($polis_data['polis_number']);
+                            $model->status = PolicyOsgo::STATUS_GIVEN;
+                            
+                            // Store download URL if available
+                            if (!empty($polis_data['polis_url'])) {
+                                $model->download_url = trim($polis_data['polis_url']);
+                            }
+                        }
+                        
+                        $model->ins_log = json_encode($data);
+                        if (!$model->save(false)) {
+                            $title = "CheckController actionCheckPayment modelPolicy policy number not saved";
+                            Yii::warning("\n\n\n{$title}");
+                            Yii::warning($model->errors);
+                            _send_error($title, json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                        } else {
+                            $model->policyOrder->payment_status = PaymentTransaction::STATUS_PAYMENT_PAID;
+                            if (!$model->policyOrder->save()) {
+                                $title = "CheckController actionCheckPayment order status not saved";
+                                Yii::warning("\n\n\n{$title}");
+                                Yii::warning($model->policyOrder->errors);
+                                _send_error($title, json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
+                            }
+                        }
+                        
+                        if ($model->policyOrder->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID) {
+                            $response['status'] = true;
+                            $response['message'] = Yii::t('frontend', 'Transaction success');
+                        }
+                    } elseif (!empty($data['result']) && $data['result'] != 0) {
+                        $response['ERROR'] = $data['result'];
+                        $response['ERROR_MESSAGE'] = !empty($data['result_message']) ? $data['result_message'] : Yii::t('policy', 'Data not found');
+                    }
+                } 
+                elseif ($model->formName() == "PolicyOsgo") {
                     $handBookService = new HandBookIns();
                     $companyModel = Company::findOne($model->company_id);
                     if (!empty($companyModel)) {
