@@ -4323,6 +4323,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                         'phone' => clear_phone_full($this->app_phone),
                         'period' => $this->getPeriodGross(),
                         'start_date' => $this->start_date,
+                        'redirect_url' => $this->getRedirectUrl(),
                     ],
                 ];
 
@@ -4330,14 +4331,21 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $step2Response = $handBookService->sendRequestIns();
 
                 // Retry once if failed
-                if (empty($step2Response['response'])) {
+                if (empty($step2Response['data']['response'])) {
                     $step2Response = $handBookService->sendRequestIns();
                 }
 
                 // Update amount_uzs from step 2 response
-                if (!empty($step2Response['response']['amount_uzs'])) {
-                    $this->amount_uzs = $step2Response['response']['amount_uzs'];
+                if (!empty($step2Response['data']['response']['amount_uzs'])) {
+                    $this->amount_uzs = $step2Response['data']['response']['amount_uzs'];
                     $this->ins_log = json_encode($step2Response);
+
+                    if (!empty($step2Response['data']['response']['click']['url'])) {
+                        $this->pay_link_click = $step2Response['data']['response']['click']['url'];
+                    }
+                    if (!empty($step2Response['data']['response']['payme']['url'])) {
+                        $this->pay_link_payme = $step2Response['data']['response']['payme']['url'];
+                    }
 
                     // Update policyOrder total_amount
                     if (!empty($this->policyOrder)) {
@@ -6966,5 +6974,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'drivers' => !empty($policy->policyOsgoDriversApiInfo) ? $policy->policyOsgoDriversApiInfo : [],
             'created_at' => !empty($policy['created_at']) ? date('Y-m-d H:i:s', $policy['created_at']) : ''
         ];
+    }
+
+    public function getRedirectUrl()
+    {
+        $returnURL = Url::to(['/policy/check/status', 'h' => _model_encrypt($this)], true);
+        return $returnURL;
     }
 }
