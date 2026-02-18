@@ -552,7 +552,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
             $id_model['formName'] == "PolicyTravel" ||
             ($id_model['formName'] == "PolicyOsgo" && !empty($model->product_type) && $model->product_type == PolicyOsgo::PRODUCT_TYPE_GAZ)
         ) {
-            $companyPayment = CompanyPayment::findOne(['company_id' => Company::COMPANY_KS, 'type' => CompanyPayment::PAYMENT_TYPE_PAYME]);
+            $companyPayment = CompanyPayment::findOne(['company_id' => Company::COMPANY_MY, 'type' => CompanyPayment::PAYMENT_TYPE_PAYME]);
             if (!empty($companyPayment) && !empty($companyPayment->merchant_id)) {
                 $merchantID = $companyPayment->merchant_id;
                 $merchantKey = $companyPayment->key;
@@ -614,7 +614,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
             $id_model['formName'] == "PolicyTravel" ||
             ($id_model['formName'] == "PolicyOsgo" && !empty($model->product_type) && $model->product_type == PolicyOsgo::PRODUCT_TYPE_GAZ)
         ) {
-            $companyPayment = CompanyPayment::findOne(['company_id' => Company::COMPANY_KS, 'type' => CompanyPayment::PAYMENT_TYPE_CLICK]);
+            $companyPayment = CompanyPayment::findOne(['company_id' => Company::COMPANY_MY, 'type' => CompanyPayment::PAYMENT_TYPE_CLICK]);
             if (!empty($companyPayment) && !empty($companyPayment->merchant_id)) {
                 $merchantID = $companyPayment->merchant_id;
                 $merchantUserID = $companyPayment->merchant_user_id;

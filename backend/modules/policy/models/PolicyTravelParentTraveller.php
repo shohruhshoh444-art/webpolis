@@ -55,7 +55,7 @@ class PolicyTravelParentTraveller extends ActiveRecord
     {
         $maxBirthdayDateParent = ($this->isNewRecord) ? date('d.m.Y',strtotime("-18 year", time())) : date('d.m.Y', strtotime($this->birthday));
         return [
-            [['birthday', 'first_name', 'surname', 'pass_sery', 'pass_num',], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC, 'message' => Yii::t('policy', 'Необходимо заполнить')],
+            [['birthday', 'first_name', 'surname', 'pass_sery', 'pass_num', 'pinfl', ], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC, 'message' => Yii::t('policy', 'Необходимо заполнить')],
             [['birthday', ], 'date', 'format' => 'dd.MM.yyyy', 'max' => $maxBirthdayDateParent, 'tooBig' => Yii::t('policy', 'The traveller must be 18 years ago')],
             [['is_parent',], 'boolean',],
             [['address','pinfl'], 'string', 'max' => 255,],

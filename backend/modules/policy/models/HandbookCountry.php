@@ -145,8 +145,9 @@ class HandbookCountry extends \yii\db\ActiveRecord
         $name_field = 'name_'._lang();
         return ArrayHelper::map(
             self::find()
-                ->where(['status' =>self::STATUS_ACTIVE])
-//                ->andWhere(['IS NOT', 'parent_id', null])
+                ->innerJoinWith('policyTravelProgramToCountries')
+                ->where(['{{%handbook_country}}.status' => self::STATUS_ACTIVE])
+                ->distinct()
                 ->all(), 'id' ,"{$name_field}"
         );
     }

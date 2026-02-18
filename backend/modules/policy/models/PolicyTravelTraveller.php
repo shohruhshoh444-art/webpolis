@@ -53,7 +53,7 @@ class PolicyTravelTraveller extends \yii\db\ActiveRecord
         return [
             [['policy_travel_id', 'created_at', 'updated_at'], 'default', 'value' => null],
             [['policy_travel_id', 'created_at', 'updated_at'], 'integer'],
-            [['birthday', 'first_name', 'surname', 'pass_sery', 'pass_num',], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC, 'message' => Yii::t('policy', 'Необходимо заполнить')],
+            [['birthday', 'first_name', 'surname', 'pass_sery', 'pass_num', 'pinfl', ], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC, 'message' => Yii::t('policy', 'Необходимо заполнить')],
             [['birthday','is_parent'], 'safe'],
             [['is_parent',], 'default','value' => false],
             [['first_name', 'surname', 'pass_sery', 'pass_num', 'pinfl', 'phone', 'email', 'address'], 'string', 'max' => 255],

@@ -198,7 +198,7 @@ class PolicyTravel extends ActiveRecord
         return [
             [['_travelCountries', 'start_date', 'end_date', 'days',  'purpose_id', 'program_id', ], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC, ],
             [
-                ['app_name', 'app_surname', 'app_pass_sery', 'app_pass_num', 'app_birthday', 'app_phone', 'app_address', ],
+                ['app_name', 'app_surname', 'app_pass_sery', 'app_pass_num', 'app_birthday', 'app_phone', 'app_address', 'app_pinfl', ],
                 'required', 'on' => self::SCENARIO_SITE_STEP_CALC,
                 'message' => Yii::t('policy', 'Необходимо заполнить'),
                 'when' => function (PolicyTravel $model) {
@@ -653,6 +653,10 @@ class PolicyTravel extends ActiveRecord
             if($av) $program_ids[] = $pr;
         }
 
+        if (empty($program_ids)) {
+            return [];
+        }
+
         $response = PolicyTravelProgram::_getItemsList($program_ids);
         if (empty($response)) {
             $this->program_id = null;
@@ -670,24 +674,8 @@ class PolicyTravel extends ActiveRecord
      */
     public function calculateFullPrice()
     {
-        return $this->_calculatePrice(HandBookIns::METHOD_POST_TRAVEL_CALCULATE_FULL_PRICE, true);
-    }
-
-    public function calculateInitialPrice()
-    {
-        return $this->_calculatePrice(HandBookIns::METHOD_POST_TRAVEL_CALCULATE_INITIAL_PRICE, false);
-    }
-
-    private function _calculatePrice($method, $isFull = true)
-    {
         $response = [];
-        $company = Company::findOne(Company::COMPANY_KS);
-        if (!empty($this->days) && !empty($this->program_id) && !is_null($this->purpose_id) && !empty($company)) {
-            if ($isFull && empty($this->_traveller_birthday)) {
-                $this->_policy_price_usd = 0;
-                $this->_policy_price_uzs = 0;
-                return $response;
-            }
+        if (!empty($this->days) && !empty($this->program_id) && !is_null($this->purpose_id)) {
 
             $this->abroad_group = $this->is_family ? 1 : 0;
             $purpose = PolicyTravelPurpose::findOne($this->purpose_id);
@@ -698,34 +686,67 @@ class PolicyTravel extends ActiveRecord
                 $multi = PolicyTravelMultiDays::findOne([$this->multi_days_id]);
             }
 
+            // Build country string (ins_ids joined by colon)
+            $country_ids = $this->_travelCountries;
+            $country_ins_ids = [];
+            if (!empty($country_ids)) {
+                $countries = HandbookCountry::find()->where(['id' => $country_ids])->asArray()->all();
+                foreach ($countries as $country) {
+                    if (!empty($country['ins_id'])) {
+                        $country_ins_ids[] = $country['ins_id'];
+                    }
+                }
+            }
+            $countryString = implode(':', $country_ins_ids);
+
             $handBookService = new HandBookIns();
-            $handBookService->setBaseUrl(EBASE_URL_INS_V2);
-            $handBookService->setLogin($company->login);
-            $handBookService->setPassword($company->password);
+            $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
+            $handBookService->setLogin(Yii::$app->params['myInsuranceLogin']);
+            $handBookService->setPassword(Yii::$app->params['myInsurancePassword']);
             $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
-            $handBookService->setMethod($method);
+            $handBookService->setMethod(HandBookIns::METHOD_POST_TRAVEL_CALCULATE_FULL_PRICE_MY);
+
+            // Build travelers array
+            $travelers = [];
+            if (!empty($this->_traveller_birthday)) {
+                foreach ($this->_traveller_birthday as $birthday) {
+                    $travelers[] = [
+                        'birthdate' => date('d.m.Y', strtotime($birthday)),
+                    ];
+                }
+            }
 
             $params = [
-                'day' => $this->days,
-                'program_id' => !empty($program->id) ? $program->ins_id : null,
-                'activity_id' => !empty($purpose->id) ? $purpose->ins_id : null,
-                'group_id' => $this->abroad_group,
-                'type_id' => !empty($abroad_type->id) ? $abroad_type->ins_id : null,
-                'multi_id' => !empty($multi->id) ? $multi->ins_id : 0,
-                'date_reg' => date('d.m.Y'),
+                'policy' => [
+                    'policy_type' => !empty($abroad_type->id) ? $abroad_type->ins_id : 0,
+                    'multi_days' => !empty($multi->id) ? $multi->ins_id : null,
+                    'start_date' => date('d.m.Y', strtotime($this->start_date)),
+                    'end_date' => !empty($this->end_date) ? date('d.m.Y', strtotime($this->end_date)) : null,
+                    'country' => $countryString,
+                    'program' => !empty($program->id) ? $program->ins_id : null,
+                    'trip_purpose' => !empty($purpose->id) ? $purpose->ins_id : 0,
+                    'travelers_type' => $this->abroad_group,
+                ],
+                'travelers' => $travelers,
             ];
-
-            if ($isFull) {
-                $params['date_births'] = $this->_traveller_birthday;
-            }
 
             $handBookService->setParams($params);
 
             $data = $handBookService->sendRequestIns();
-            if (!empty($data['cost_usd'])) {
-                $this->_policy_price_uzs = floatval($data['cost_uzs']);
-                $this->_policy_price_usd = floatval($data['cost_usd']);
-                $response['prem'] = floatval($data['cost_uzs']);
+            if (!empty($data) && isset($data['result']) && $data['result'] == 0) {
+                if (!empty($data['insurance_premium'])) {
+                    $this->_policy_price_uzs = floatval($data['insurance_premium']);
+                    $this->_policy_price_usd = !empty($data['premium_usd']) ? floatval($data['premium_usd']) : 0;
+                    if (!empty($data['insurance_liability'])) {
+                        $this->_ins_amount = floatval($data['insurance_liability']);
+                    } elseif (!empty($data['program_liability'])) {
+                        $this->_ins_amount = floatval($data['program_liability']);
+                    }
+                    $response['prem'] = floatval($data['insurance_premium']);
+                } else {
+                    $this->_policy_price_usd = 0;
+                    $this->_policy_price_uzs = 0;
+                }
             } else {
                 $this->_policy_price_usd = 0;
                 $this->_policy_price_uzs = 0;
@@ -854,6 +875,20 @@ class PolicyTravel extends ActiveRecord
      */
     public function saveInsAnketa($user_id = self::INS_USER_ID_TRAVEL_ONLINE_STTE)
     {
+        return $this->saveInsAnketaMY($user_id);
+//        if ($this->company_id == Company::COMPANY_MY) {
+//            return $this->saveInsAnketaMY($user_id);
+//        }
+//        return $this->saveInsAnketaKS($user_id);
+    }
+
+    /**
+     * @param int $user_id
+     * @return bool
+     * @throws BadRequestHttpException
+     */
+    public function saveInsAnketaKS($user_id = self::INS_USER_ID_TRAVEL_ONLINE_STTE)
+    {
         if (empty($this->ins_policy_id) && empty($this->ins_anketa_id) && empty($this->policy_number)) {
             $insured = null;
             if (!empty($this->policyTravelTravellers)) {
@@ -978,6 +1013,135 @@ class PolicyTravel extends ActiveRecord
         return false;
     }
 
+    /**
+     * @param int $user_id
+     * @return bool
+     * @throws BadRequestHttpException
+     */
+    public function saveInsAnketaMY($user_id = self::INS_USER_ID_TRAVEL_ONLINE_STTE)
+    {
+        if (empty($this->ins_policy_id) && empty($this->ins_anketa_id) && empty($this->policy_number)) {
+            if (empty($this->policyTravelTravellers)) {
+                $title = Yii::t('policy','Саёҳатчилар тўлдирилмаган');
+                throw new BadRequestHttpException($title);
+            }
+
+            $purpose = PolicyTravelPurpose::findOne($this->purpose_id);
+            $program = PolicyTravelProgram::findOne($this->program_id);
+            $abroad_type = PolicyTravelAbroadType::findOne($this->abroad_type_id);
+            $multi = null;
+            if ($this->isMulti() && !empty($this->multi_days_id)) {
+                $multi = PolicyTravelMultiDays::findOne([$this->multi_days_id]);
+            }
+
+            if (empty($this->_ins_amount) && !empty($program)) {
+                $this->_ins_amount = !empty($program->totalRiskAmount) ? $program->totalRiskAmount : $program->liability;
+            }
+
+
+            // Build country string (ins_ids joined by colon)
+            $country_ins_ids = [];
+            if (!empty($this->policyTravelToCountries)) {
+                foreach ($this->policyTravelToCountries as $trcountrymodel) {
+                    $country_ins_ids[] = $trcountrymodel->country->ins_id;
+                }
+            }
+            $countryString = implode(':', $country_ins_ids);
+
+            if ($this->days > 1) {
+                $day = $this->days - 1;
+                $end_date = date('d.m.Y', strtotime("+{$day} days", strtotime($this->start_date)));
+            } else {
+                $end_date = date('d.m.Y', strtotime($this->start_date));
+            }
+
+            // Build travelers array
+        $travelers_count = count($this->policyTravelTravellers);
+        $travelers = [];
+        foreach ($this->policyTravelTravellers as $traveller) {
+            $age = floor((time() - strtotime($traveller->birthday)) / 31556926);
+            $travelers[] = [
+                'pinfl' => !empty($traveller->pinfl) ? intval($traveller->pinfl) : null,
+                'seria' => $traveller->pass_sery,
+                'number' => intval($traveller->pass_num),
+                'firstname' => $traveller->first_name,
+                'lastname' => $traveller->surname,
+                'birthdate' => date('d.m.Y', strtotime($traveller->birthday)),
+                'age' => intval($age),
+                'liability' => !empty($this->_ins_amount) ? floatval($this->_ins_amount) : 0,
+                'premium' => (!empty($this->amount_usd) && $travelers_count > 0) ? round(floatval($this->amount_usd) / $travelers_count, 2) : 0,
+                'coefficient' => 1,
+            ];
+        }
+
+            $data = [
+                'policy' => [
+                    'policy_type' => !empty($abroad_type->id) ? $abroad_type->ins_id : 0,
+                    'multi_days' => !empty($multi->id) ? $multi->ins_id : null,
+                    'start_date' => date('d.m.Y', strtotime($this->start_date)),
+                    'end_date' => $end_date,
+                    'country' => $countryString,
+                    'program' => !empty($program->id) ? $program->ins_id : null,
+                    'trip_purpose' => !empty($purpose->id) ? $purpose->ins_id : 0,
+                    'travelers_type' => $this->abroad_group,
+                ],
+                'applicant' => [
+                    'pinfl' => !empty($this->app_pinfl) ? intval($this->app_pinfl) : null,
+                    'seria' => $this->app_pass_sery,
+                    'number' => intval($this->app_pass_num),
+                    'firstname' => $this->app_name,
+                    'lastname' => $this->app_surname,
+                    'birthdate' => date('d.m.Y', strtotime($this->app_birthday)),
+                    'address' => $this->app_address,
+                    'phone' => $this->app_phone,
+                ],
+                'cost' => [
+                    'program_liability' => !empty($this->_ins_amount) ? floatval($this->_ins_amount) : 0,
+                    'insurance_premium' => !empty($this->amount_uzs) ? floatval($this->amount_uzs) : 0,
+                    'program_premium' => !empty($this->amount_usd) ? floatval($this->amount_usd) : 0,
+                    'insurance_liability' => !empty($this->_ins_amount) ? floatval($this->_ins_amount) : 0,
+                    'premium_usd' => !empty($this->amount_usd) ? floatval($this->amount_usd) : 0,
+                    'exchange_rate' => (!empty($this->amount_uzs) && !empty($this->amount_usd) && $this->amount_usd > 0)
+                        ? round($this->amount_uzs / $this->amount_usd, 2)
+                        : 0,
+                ],
+                'travelers' => $travelers,
+            ];
+
+            $handBookService = new HandBookIns();
+            $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
+            $handBookService->setLogin(Yii::$app->params['myInsuranceLogin']);
+            $handBookService->setPassword(Yii::$app->params['myInsurancePassword']);
+            $handBookService->setMethod(HandBookIns::METHOD_POST_TRAVEL_SAVE_MY);
+            $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+
+            if (!empty($data)) {
+                $handBookService->setParams($data);
+                $data = $handBookService->sendRequestIns();
+                if (!empty($data) && isset($data['result']) && $data['result'] == 0 && !empty($data['contract_id'])) {
+                    $this->ins_anketa_id = $data['contract_id'];
+                    $this->amount_uzs = !empty($data['amount']) ? floatval($data['amount']) : $this->amount_uzs;
+                    if (!$this->save(false)) {
+                        _send_error('Policy Travel model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
+                        if (LOG_DEBUG_SITE) {
+                            $session = Yii::$app->session;
+                            if (!$session->isActive) $session->open();
+                            $session->addFlash('error', $this->errors);
+                        }
+                    }
+                    return true;
+                } else {
+                    $title = Yii::t('policy','Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+                    $titleLog = 'sendRequestIns MY Anketa saqlashda xatolik';
+                    $this->_tmp_message = $title;
+                    _send_error($titleLog, json_encode($data, JSON_UNESCAPED_UNICODE));
+                }
+            }
+        }
+
+        return false;
+    }
+
 
     /**
      * @param $items
@@ -1082,7 +1246,7 @@ class PolicyTravel extends ActiveRecord
     public function beforeSave($insert)
     {
         if (empty($this->company_id)) {
-            $this->company_id = Company::COMPANY_KS;
+            $this->company_id = Company::COMPANY_MY;
         }
         return parent::beforeSave($insert);
     }
@@ -1102,7 +1266,7 @@ class PolicyTravel extends ActiveRecord
                 'total_amount' => $this->amount_uzs,
                 'type' => PolicyOrder::PRODUCT_TYPE_TRAVEL,
                 'user_id' => $this->created_by,
-                'company_id' => Company::COMPANY_KS,
+                'company_id' => Company::COMPANY_MY,
                 'parent_user_id' => !empty($this->createdBy->parent_user_id) ? $this->createdBy->parent_user_id : $this->created_by,
             ]);
             if (!$model->save()) {

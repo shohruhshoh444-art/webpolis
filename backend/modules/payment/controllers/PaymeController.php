@@ -68,7 +68,7 @@ class PaymeController extends \yii\web\Controller
                 $merchantID = null;
                 if ($id_model['formName'] == "PolicyTravel")
                 {
-                    $companyPayment = CompanyPayment::findOne(['company_id' => Company::COMPANY_KS,'type' => CompanyPayment::PAYMENT_TYPE_PAYME]);
+                    $companyPayment = CompanyPayment::findOne(['company_id' => Company::COMPANY_MY,'type' => CompanyPayment::PAYMENT_TYPE_PAYME]);
                     if (!empty($companyPayment) && !empty($companyPayment->merchant_id))
                     {
                         $merchantID = $companyPayment->merchant_id;

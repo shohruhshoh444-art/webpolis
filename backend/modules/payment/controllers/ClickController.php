@@ -149,7 +149,7 @@ class ClickController extends \yii\web\Controller
                 $merchantUserID = null;
                 if ($id_model['formName'] == "PolicyTravel")
                 {
-                    $companyPayment = CompanyPayment::findOne(['company_id' => Company::COMPANY_KS,'type' => CompanyPayment::PAYMENT_TYPE_CLICK]);
+                    $companyPayment = CompanyPayment::findOne(['company_id' => Company::COMPANY_MY,'type' => CompanyPayment::PAYMENT_TYPE_CLICK]);
                     if (!empty($companyPayment) && !empty($companyPayment->merchant_id))
                     {
                         $merchantID = $companyPayment->merchant_id;
