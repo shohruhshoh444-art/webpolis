@@ -541,6 +541,11 @@ class PolicyOrder extends \yii\db\ActiveRecord
         $id_model = _model_decrypt($h);
         $model->refresh();
 
+        if (!empty($model->pay_link_payme) && $model->company_id == Company::COMPANY_GROSS) {
+            $paylink = $model->pay_link_payme;
+            return ($paylink);
+        }
+
         $merchantID = null;
         $merchantKey = null;
         if (
