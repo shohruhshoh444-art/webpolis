@@ -25,7 +25,7 @@ services:
       - ./:/app
 
   pgsql:
-    image: postgres
+    image: docker.io/postgres
     ports:
       - "5433:5432"
     environment:
@@ -36,7 +36,7 @@ services:
       - pg_data_webpolis:/var/lib/postgresql
 
   adminer:
-    image: adminer
+    image: docker.io/adminer
     restart: always
     ports:
       - 8080:8080
