@@ -308,7 +308,14 @@ class UserController extends Controller
                 try {
                     if (($user = $model->signup())) {
                         if (Yii::$app->user->can('accessAdmin') || Yii::$app->user->can('administrator')) {
-                            $user->assignAgentRole();
+                            // Shartni faqat model formdan kelgan role'ga qarab qilish yaxshiroq, 
+                            // lekin bu yerda barcha yangi userlarni Agent qilyapti.
+                            // CRM agent ajratish uchun qo'shimcha logic yozish mumkin:
+                            if (Yii::$app->request->post('role') == User::USER_ROLE_CRM_AGENT) {
+                                $user->assignCrmAgentRole();
+                            } else {
+                                $user->assignAgentRole();
+                            }
                         } elseif (Yii::$app->user->can('agent')) {
                             // Agent subagent yarata oladi (hozir disable qilindi, lekin kelajakda kerak bo'lishi mumkin)
                             // $user->assignSubAgentRole(); // Comment qilib qo'yamiz

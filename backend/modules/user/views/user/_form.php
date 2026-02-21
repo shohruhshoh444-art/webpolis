@@ -232,6 +232,18 @@ use yii\helpers\Url;
                         ->dropDownList(User::getCuratorsAsArray(), ['prompt' => 'Tanlang']) ?>
             </div>
         <?php endif; ?>
+
+        <?php if (Yii::$app->user->can('accessAdmin') || Yii::$app->user->can('administrator')): ?>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Foydalanuvchi Roli</label>
+                    <?= Html::dropDownList('role', User::USER_ROLE_AGENT, [
+                        User::USER_ROLE_AGENT => 'Agent',
+                        User::USER_ROLE_CRM_AGENT => 'CRM Agent',
+                    ], ['class' => 'form-control']) ?>
+                </div>
+            </div>
+        <?php endif; ?>
     </div>
 
     <div class="form-group mt-2">
