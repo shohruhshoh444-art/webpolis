@@ -143,7 +143,7 @@ class VehicleValidator extends Validator
         $url = $this->checkUrl ?: Yii::$app->urlManager->createUrl(['policy/osgo/check-vehicle']);
         $message = json_encode($this->message);
         $message404 = json_encode(Yii::t('policy', 'Transport vositasi ma\'lumotlari topilmadi. Iltimos, texnik passport ma\'lumotlarini tekshiring.'));
-        $message503 = json_encode(Yii::t('policy', 'Tizim vaqtincha ishlamayapti. Iltimos, bir ozdan so\'ng qayta urinib ko\'ring.'));
+        $message503 = json_encode(Yii::t('policy', 'Iltimos, bir ozdan so\'ng qayta urinib ko\'ring.'));
 
         return <<<JS
 (function(attribute, value, messages, deferred) {
