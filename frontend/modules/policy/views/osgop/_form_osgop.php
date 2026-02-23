@@ -64,7 +64,18 @@ use yii\widgets\ActiveForm;
                 ]) ?>
             </div>
 
-            <div class="col-lg-3 col-md-6 col-12 d-flex align-items-end">
+            <div class="col-lg-3 col-md-6">
+                <?= $form->field($model, 'kafolat_vehicle_type_id')->dropDownList(
+                    PolicyOsgo::getVehicleTypesKafolat(),
+                    [
+                        'class' => 'form-select on-change-vehicle py-3 fs-6 rounded-3 border-2',
+                    ]
+                )->label(Yii::t('policy', 'Транспорт тури (Kafolat)'), [
+                    'class' => 'form-label fw-bold text-dark mb-2'
+                ]) ?>
+            </div>
+
+            <div class="col-lg-3 col-md-6 col-12 mx-auto d-flex align-items-end">
                 <button type="submit"
                         class="btn btn-danger w-100 py-3 fs-6 fw-bold rounded-3 shadow-sm calculate-btn-osgop <?= !empty($result['osgop']['prem']) ? 'disabled' : '' ?>">
                     <i class="bi bi-calculator me-2"></i><?= Yii::t('frontend', 'Расчет') ?>
@@ -112,10 +123,17 @@ $this->registerJs($js);
                         <div class="text-center mb-4 p-3 bg-light rounded-3">
                             <img src="<?= $company->logo ?>" alt="<?= $company->name ?>" class="img-fluid" style="max-height: 60px; object-fit: contain;">
                         </div>
-                        <?php if (!empty($result['osgop']['prem'])): ?>
+                        <?php 
+                        $prem = 0;
+                        if ($company->id == \backend\modules\policy\models\Company::COMPANY_KAFOLAT && !empty($result['osgop_kafolat']['prem'])) {
+                            $prem = $result['osgop_kafolat']['prem'];
+                        } elseif (!empty($result['osgop']['prem'])) {
+                            $prem = $result['osgop']['prem'];
+                        }
+                        if ($prem > 0): ?>
                             <div class="text-center mb-4 flex-grow-1">
                                 <div class="text-muted small mb-1"><?= Yii::t('policy', 'Полис нархи') ?></div>
-                                <div class="fs-4 fw-bold text-danger"><?= number_format($result['osgop']['prem']) ?> <span class="fs-6"><?= Yii::t('policy', 'сўм') ?></span></div>
+                                <div class="fs-4 fw-bold text-danger"><?= number_format($prem) ?> <span class="fs-6"><?= Yii::t('policy', 'сўм') ?></span></div>
                             </div>
                             <a href="<?= Url::to(['/policy/osgop/form', 'cid' => $company->id]) ?>"
                                class="btn btn-danger w-100 py-3 fw-bold rounded-3 shadow-sm"

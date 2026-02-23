@@ -120,7 +120,8 @@ class OsgopController extends Controller
                 $modelOsgo->vehicle_seats_count = $out['SEATS'] ?? null;
                 $modelOsgo->period = $out['PERIOD'] ?? PolicyOsgo::PERIOD_12;
 
-                $result['osgop'] = $modelOsgo->calculatePremPriceOsgop();
+                $result['osgop'] = $modelOsgo->calculatePremPriceOsgopKs();
+                $result['osgop_kafolat'] = $modelOsgo->calculatePremPriceOsgopKafolat();
 //                $result['osgop_neo'] = $modelOsgo->calculatePremPriceOsgopNeo();
             } else {
                 $modelOsgo->addError('vehicle_gov_number', Yii::t('policy', 'Transport vositasi topilmadi'));

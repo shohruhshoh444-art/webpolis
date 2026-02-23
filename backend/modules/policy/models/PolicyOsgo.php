@@ -294,6 +294,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
     const PERIOD_3 = 3;
     const PERIOD_6 = 6;
+    const PERIOD_9 = 9;
     const PERIOD_12 = 12;
 
     const PERIOD_INS_3 = 7;
@@ -344,6 +345,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public $driversArray;
     public $isManual = false;
     public $app_oked;
+    public $kafolat_vehicle_type_id = 2; // Default to Light vehicles (2)
 
     /**
      * {@inheritdoc}
@@ -421,7 +423,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             [['start_date', 'end_date', 'created_by','owner_oked'], 'safe', 'on' => self::SCENARIO_SITE_STEP_FORM],
             [['owner_inn', 'owner_orgname', 'owner_address', 'owner_region', 'owner_district', 'owner_oked', 'org_okonx', 'org_annual_salary', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOR_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['app_phone',], 'required', 'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_STEP_GAS_FORM], 'message' => Yii::t('validation', 'Необходимо заполнить')],
-            [['company_id', 'start_date', 'end_date', 'owner_birthday', 'owner_region', 'owner_district', 'owner_is_driver', 'owner_is_pensioner', 'owner_pass_issue_date', 'app_birthday', 'app_pass_issue_date', 'app_inn', 'app_orgname', 'tech_pass_issue_date', 'vehicle_type_id', 'owner_fy', 'app_region', 'app_district', 'bot_user_id', 'ins_agent_id', 'is_document', 'pay_link_payme', 'pay_link_click', 'pay_link_uzum', 'pay_link_paynet', 'vehicle_owner_type', 'ref_user_id',], 'safe'],
+            [['company_id', 'start_date', 'end_date', 'owner_birthday', 'owner_region', 'owner_district', 'owner_is_driver', 'owner_is_pensioner', 'owner_pass_issue_date', 'app_birthday', 'app_pass_issue_date', 'app_inn', 'app_orgname', 'tech_pass_issue_date', 'vehicle_type_id', 'owner_fy', 'app_region', 'app_district', 'bot_user_id', 'ins_agent_id', 'is_document', 'pay_link_payme', 'pay_link_click', 'pay_link_uzum', 'pay_link_paynet', 'vehicle_owner_type', 'ref_user_id', 'kafolat_vehicle_type_id'], 'safe'],
             [['vehicle_gov_number', ], VehicleValidator::class, 'on' => self::SCENARIO_SITE_STEP_CALC_FRONT],
 //            [['owner_address',], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить'),],
             [
@@ -1315,6 +1317,28 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      * @return array
      * @throws BadRequestHttpException
      */
+    public static function getVehicleTypesKafolat()
+    {
+        return [
+            1 => Yii::t('policy', 'Avtobuslar'),
+            2 => Yii::t('policy', 'Yengil avtomobillar'),
+            3 => Yii::t('policy', 'Tirkamalar'),
+            4 => Yii::t('policy', 'Mototsikl va motorollerlar'),
+            5 => Yii::t('policy', 'Elektromobillar'),
+            6 => Yii::t('policy', 'Yuk avtomobillar'),
+            7 => Yii::t('policy', 'Mikroavtobuslar'),
+            8 => Yii::t('policy', 'Maxsus texnika'),
+            9 => Yii::t('policy', 'Boshqa er usti transport vositalari'),
+            10 => Yii::t('policy', 'Yuk-yo\'lovchi transport vositalari'),
+            11 => Yii::t('policy', 'Yarim tirkamalar'),
+            12 => Yii::t('policy', 'Trolleybuslar'),
+            13 => Yii::t('policy', 'Tramvaylar'),
+            14 => Yii::t('policy', 'Metropoliten'),
+            15 => Yii::t('policy', 'Temir yo\'l transporti'),
+            16 => Yii::t('policy', 'Havo transporti'),
+        ];
+    }
+
     public function getVehicleTypesList($item = null)
     {
         $response = [];
@@ -1680,6 +1704,41 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     const PERIOD_6_MONTH_EA = '9848096e-cc12-4dbd-893b-41f2cdfc9a0e'; // Период страхования - 6 месяцев
     const PERIOD_12_MONTH_EA = '8465a831-850f-4445-a995-ef71195094ab'; // Период страхования - 1 год
     const PERIOD_20_DAY_EA = '0d546748-0ba6-43bc-9ce2-1b977ad9e494'; // Период страхования - 1 год
+
+    /**
+     * @param $item
+     * @return array|mixed
+     */
+    public function getPeriodKafolat($item = null)
+    {
+        $arr = [
+            self::PERIOD_12 => 4,
+            self::PERIOD_9 => 8,
+            self::PERIOD_6 => 3,
+            self::PERIOD_3 => 7,
+        ];
+
+        if (!is_null($this->period)) {
+            return !empty($arr[$this->period]) ? $arr[$this->period] : $this->period;
+        }
+        return $arr;
+    }
+
+    /**
+     * @param null $status
+     * @return array|mixed
+     */
+    public function getPeriodArrayKafolat($status = null)
+    {
+        $array = [
+            self::PERIOD_3 => Yii::t('policy', 'на 3 месяца'),
+            self::PERIOD_6 => Yii::t('policy', 'на 6 месяцев'),
+            self::PERIOD_9 => Yii::t('policy', 'на 9 месяцев'),
+            self::PERIOD_12 => Yii::t('policy', 'на 12 месяцев'),
+        ];
+
+        return $status === null ? $array : $array[$status];
+    }
 
     /**
      * @param $item
@@ -2327,8 +2386,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     {
         if ($this->company_id == Company::COMPANY_KS) {
             return $this->sendAnketaOsgopKs();
-        } elseif ($this->company_id == Company::COMPANY_ALSKOM) {
-            return $this->sendAnketaOsgopAlskom();
+        } elseif ($this->company_id == Company::COMPANY_KAFOLAT) {
+            return $this->saveInsAnketaOsgopKafolat();
         }
         return false;
     }
@@ -5956,6 +6015,122 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         return false;
     }
 
+    public function saveInsAnketaOsgopKafolat()
+    {
+        if (empty($this->ins_anketa_id) && empty($this->policy_number)) {
+            $termId = $this->getPeriodKafolat();
+
+            $data = [
+                'details' => [
+                    'start_date' => date('Y-m-d', strtotime($this->start_date)),
+                    'period_id' => $termId,
+                    'phone_number' => clear_phone_full($this->app_phone)
+                ],
+                'techPassport' => [
+                    'govNumber' => $this->vehicle_gov_number,
+                    'tech_sery' => $this->tech_pass_series,
+                    'tech_number' => $this->tech_pass_number,
+                    'vehicleTypeId' => $this->kafolat_vehicle_type_id,
+                    'numberOfSeats' => $this->vehicle_seats_count
+                ],
+                'owner' => [
+                    'person' => [
+                        'pinfl' => $this->owner_pinfl,
+                        'pass_seria' => $this->owner_pass_sery,
+                        'pass_number' => $this->owner_pass_num
+                    ]
+                ]
+            ];
+
+            if (empty($this->owner_is_applicant)) {
+                $applicant_info = [
+                    'applicant' => [
+                        'pinfl' => $this->app_pinfl,
+                        'pass_seria' => $this->app_pass_sery,
+                        'pass_number' => $this->app_pass_num
+                    ]
+                ];
+                $data = array_merge($data, $applicant_info);
+            } else {
+                $data['applicant'] = [
+                    'pinfl' => $this->owner_pinfl,
+                    'pass_seria' => $this->owner_pass_sery,
+                    'pass_number' => $this->owner_pass_num
+                ];
+            }
+
+            $handBookService = new HandBookIns();
+            $companyModel = Company::findOne($this->company_id);
+            if (!empty($companyModel)) {
+                $handBookService->setBaseUrl(HandBookIns::BASE_URL_KAFOLAT);
+                $handBookService->setLogin($companyModel->login);
+                $handBookService->setPassword($companyModel->password);
+                $handBookService->setMethod(HandBookIns::METHOD_OSGOP_KAFOLAT_POST_CREATE_ANKETA);
+            }
+
+            $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+            $handBookService->setTimeout(HandBookIns::HTTP_CLIENT_TIMEOUT_MAX);
+
+            if (!empty($data)) {
+                $requestData = $data;
+                $requestUrl = $handBookService->baseUrl . $handBookService->method;
+                $handBookService->setParams($data);
+                $response = $handBookService->sendRequestIns();
+
+                if (isset($response['result']) && $response['result'] == 0 && !empty($response['contract_id'])) {
+                    $this->ins_log = json_encode($response);
+                    $this->ins_anketa_id = $response['contract_id'] ?: null;
+
+                    if (!empty($response['amount'])) {
+                        $this->amount_uzs = $response['amount'];
+                    }
+
+                    $this->pay_link_payme = !empty($response['payme_url']) ? $response['payme_url'] : null;
+                    $this->pay_link_click = !empty($response['click_url']) ? $response['click_url'] : null;
+                    $this->uuid_fond = !empty($response['uuid']) ? $response['uuid'] : null;
+
+                    if (!$this->save(false)) {
+                        _send_error('Policy Osgo Kafolat model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
+                        if (LOG_DEBUG_SITE) {
+                            $session = Yii::$app->session;
+                            if (!$session->isActive)
+                                $session->open();
+                            $session->addFlash('error', _generate_error($this->errors));
+                        }
+                    }
+                    return true;
+                } else {
+                    $title = Yii::t('policy', 'Ozgina xatolik yuz berdi biz o\'zdan so\'ng qayta urinib ko\'ring');
+                    $titleLog = Yii::t('policy', 'sendRequestIns Anketa Kafolat saqlashda xatolik');
+                    $this->_tmp_message = $title;
+                    _send_error($titleLog, json_encode($response, JSON_UNESCAPED_UNICODE));
+
+                    $session = Yii::$app->session;
+                    if (!$session->isActive)
+                        $session->open();
+
+                    if (!empty($response['result_message'])) {
+                        $session->addFlash('error', $response['result_message']);
+                    } else {
+                        $session->addFlash('error', $title);
+                    }
+                    $this->ins_log = json_encode($response);
+                    if (!$this->save(false)) {
+                        _send_error('Policy Osgo model Kafolat saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
+                        if (LOG_DEBUG_SITE) {
+                            $session = Yii::$app->session;
+                            if (!$session->isActive)
+                                $session->open();
+                            $session->addFlash('error', _generate_error($this->errors));
+                        }
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
 
     /**
      * @return string
@@ -5977,12 +6152,88 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
         return $policy_download_url;
     }
+    public function calculatePremPriceOsgop(){
+        if ($this->company_id == Company::COMPANY_KAFOLAT) {
+            return $this->calculatePremPriceOsgopKafolat();
+        }
+        return $this->calculatePremPriceOsgopKs();
+    }
+
+    /**
+     * @return array|mixed
+     */
+    public function calculatePremPriceOsgopKafolat()
+    {
+        $response = [];
+        $company = Company::findOne(Company::COMPANY_KAFOLAT);
+
+        if (!$company) {
+            $response['ERROR'] = 404;
+            $response['ERROR_MESSAGE'] = Yii::t('policy', 'Компания маълумотлари топилмади');
+            return $response;
+        }
+
+        if (1) {
+            $handBookService = new HandBookIns();
+            $handBookService->setBaseUrl(HandBookIns::BASE_URL_KAFOLAT);
+            $handBookService->setLogin($company->login);
+            $handBookService->setPassword($company->password);
+            $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+            $handBookService->setMethod(HandBookIns::METHOD_OSGOP_KAFOLAT_POST_CALC_PREM);
+
+            if (!empty($this->kafolat_vehicle_type_id) && !empty($this->vehicle_seats_count) && !is_null($this->period)) {
+                $termId = $this->getPeriodKafolat();
+
+                $handBookService->setParams([
+                    'policies' => [
+                        [
+                            'insuranceTermId' => $termId,
+                            'objects' => [
+                                [
+                                    'vehicle' => [
+                                        'vehicleTypeId' => $this->kafolat_vehicle_type_id,
+                                        'numberOfSeats' => $this->vehicle_seats_count,
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]);
+
+                $data = $handBookService->sendRequestIns();
+
+                if (isset($data['result']) && $data['result'] == 0 && !empty($data['policies'][0]['insurancePremium'])) {
+                    $response = $data;
+                    $prem = $data['policies'][0]['insurancePremium'];
+                    $response['prem'] = $prem;
+                    $this->_policy_price_uzs = $prem;
+                    $this->amount_uzs = $prem;
+                    $this->_policy_price_usd = 0;
+                } else {
+                    $this->_policy_price_usd = 0;
+                    $this->_policy_price_uzs = 0;
+                    $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
+                    $this->_tmp_message = $title;
+                    _send_error($title, json_encode($data, JSON_UNESCAPED_UNICODE));
+                }
+                $this->setEndDate();
+                $this->end_date = date('d.m.Y', strtotime($this->end_date));
+                $response['end_date'] = $this->end_date;
+                $response['period_name'] = $this->getPeriodName();
+                $this->_ins_amount = self::getCurrentInsuranceSum();
+            } else {
+                $this->_policy_price_usd = 0;
+                $this->_policy_price_uzs = 0;
+            }
+        }
+        return $response;
+    }
 
     /**
      * @return array|mixed
      * @throws BadRequestHttpException
      */
-    public function calculatePremPriceOsgop()
+    public function calculatePremPriceOsgopKs()
     {
         $response = [];
         if (1) {
@@ -6301,11 +6552,20 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      */
     public function getPeriodName()
     {
-        $array = [
-            self::PERIOD_3 => '<span class="">' . self::getPeriodArray(self::PERIOD_3) . '</span>',
-            self::PERIOD_6 => '<span class="">' . self::getPeriodArray(self::PERIOD_6) . '</span>',
-            self::PERIOD_12 => '<span class="">' . self::getPeriodArray(self::PERIOD_12) . '</span>',
-        ];
+        if ($this->company_id == Company::COMPANY_KAFOLAT) {
+            $array = [
+                self::PERIOD_3 => '<span class="">' . $this->getPeriodArrayKafolat(self::PERIOD_3) . '</span>',
+                self::PERIOD_6 => '<span class="">' . $this->getPeriodArrayKafolat(self::PERIOD_6) . '</span>',
+                self::PERIOD_9 => '<span class="">' . $this->getPeriodArrayKafolat(self::PERIOD_9) . '</span>',
+                self::PERIOD_12 => '<span class="">' . $this->getPeriodArrayKafolat(self::PERIOD_12) . '</span>',
+            ];
+        } else {
+            $array = [
+                self::PERIOD_3 => '<span class="">' . self::getPeriodArray(self::PERIOD_3) . '</span>',
+                self::PERIOD_6 => '<span class="">' . self::getPeriodArray(self::PERIOD_6) . '</span>',
+                self::PERIOD_12 => '<span class="">' . self::getPeriodArray(self::PERIOD_12) . '</span>',
+            ];
+        }
 
         return isset($array[$this->period]) ? $array[$this->period] : $this->period;
     }
