@@ -115,7 +115,7 @@ class TravelController extends Controller
                 if (!empty($model->program_id)) {
                     $programModel = PolicyTravelProgram::findOne($model->program_id);
                     if (!empty($programModel)) {
-                        $model->_ins_amount = $programModel->totalRiskAmount;
+                        $model->_ins_amount = !empty($programModel->totalRiskAmount) ? $programModel->totalRiskAmount : $programModel->liability;
                     }
                 }
                 if (!empty($_modelParentTravellers)) {
@@ -168,7 +168,7 @@ class TravelController extends Controller
             if (!empty($model->program_id)) {
                 $programModel = PolicyTravelProgram::findOne($model->program_id);
                 if (!empty($programModel)) {
-                    $model->_ins_amount = $programModel->totalRiskAmount;
+                    $model->_ins_amount = !empty($programModel->totalRiskAmount) ? $programModel->totalRiskAmount : $programModel->liability;
                 }
             }
 
@@ -219,8 +219,6 @@ class TravelController extends Controller
             $model->_traveller_birthday = $tmp_array;
             if (!empty($model->_traveller_birthday)) {
                 $model->calculateFullPrice();
-            } else {
-                $model->calculateInitialPrice();
             }
             $session_calc_countries = null;
             if (!empty($model->start_date) && !empty($model->end_date) && !empty($model->days)) {
@@ -415,8 +413,6 @@ class TravelController extends Controller
 
             if (!empty($model->_traveller_birthday)) {
                 $model->calculateFullPrice();
-            } else {
-                $model->calculateInitialPrice();
             }
             $session['model_travel_calc_countries'] = $model->_travelCountries;
             $session['model_travel_calc_travellers'] = json_encode($tmp_array);

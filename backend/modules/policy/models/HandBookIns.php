@@ -134,7 +134,7 @@ class HandBookIns extends Model
     const METHOD_OSGO_MY_POST_CHECK_ANKETA_STATUS = 'online/ins/osago/get_polis_info';
     const METHOD_OSGO_MY_GET_CHECK_ANKETA_STATUS = 'online/ins/osago/get_polis';
     const METHOD_OSGO_MY_POST_PAYMENT_ANKETA = 'online/ins/osago/payment';
-    const METHOD_ACCIDENT_MY_POST_CHECK_ANKETA_STATUS = 'website/get_polis_info';
+    const METHOD_ACCIDENT_MY_POST_CHECK_ANKETA_STATUS = 'website/get';
 
     const METHOD_OSGO_KAFOLAT_GET_CHECK_ANKETA_STATUS = 'online/ins/osago/get_polis';
     const METHOD_OSGO_ALSKOM_GET_CHECK_ANKETA_STATUS = 'v1/osago/contract/policy-check';
@@ -189,6 +189,17 @@ class HandBookIns extends Model
     const METHOD_POST_OSGO_EAI_GET_INVOICE_LINK = 'v1/insurance/policies/';
     const METHOD_OSGO_EAI_POST_CREATE_ANKETA = 'v1/insurance/osago/create';
     const METHOD_OSGO_EAI_GET_CHECK_ANKETA_STATUS = 'v1/insurance/policies';
+
+// MY Travel METHODS
+    const METHOD_POST_TRAVEL_CALCULATE_FULL_PRICE_MY = 'website/travel/calc';
+    const METHOD_POST_TRAVEL_SAVE_MY = 'website/travel/sale';
+    const METHOD_GET_TRAVEL_COUNTRIES_MY = 'website/reference/countries';
+    const METHOD_GET_TRAVEL_MULTI_DAYS_MY = 'website/reference/multi_days';
+    const METHOD_GET_TRAVEL_ABROAD_TYPE_MY = 'website/reference/policy_type';
+    const METHOD_GET_TRAVEL_ABROAD_ACTIVITY_MY = 'website/reference/trip_purpose';
+    const METHOD_POST_TRAVEL_PROGRAMS_MY = 'website/reference/programs';
+
+
 
     public function __construct($token = null, $config = [])
     {

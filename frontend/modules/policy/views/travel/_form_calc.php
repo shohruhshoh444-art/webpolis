@@ -248,8 +248,17 @@ HTML;
                                                 if (! $modelItem->isNewRecord) {
                                                     echo Html::activeHiddenInput($modelItem, "[{$i}]id");
                                                 }
-                                                echo Html::activeHiddenInput($modelItem, "[{$i}]pinfl");
                                                 ?>
+                                                <div class="row custom-row--sm mb-2">
+                                                    <div class="col-md-6 col-12">
+                                                        <?php $label = Yii::t('policy', 'ПИНФЛ'); ?>
+                                                        <?= $form->field($modelItem, "[{$i}]pinfl", ['options' => ['class' => 'form-group']])->textInput([
+                                                            'maxlength' => 14,
+                                                            'class' => 'field__input form-control only_number',
+                                                            'placeholder' => Yii::t('policy', 'ПИНФЛ'),
+                                                        ])->label($label, ['class' => 'control-label main-form-label']) ?>
+                                                    </div>
+                                                </div>
                                                 <div class="row custom-row--sm align-start">
                                                     <div class="col-md-6 col-12">
                                                         <?php $label = $modelItem->getAttributeLabel('birthday'); ?>
@@ -388,8 +397,17 @@ HTML;
                                                 if (! $modelItem->isNewRecord) {
                                                     echo Html::activeHiddenInput($modelItem, "[{$i}]id");
                                                 }
-                                                echo Html::activeHiddenInput($modelItem, "[{$i}]pinfl");
                                                 ?>
+                                                <div class="row custom-row--sm mb-2">
+                                                    <div class="col-md-6 col-12">
+                                                        <?php $label = Yii::t('policy', 'ПИНФЛ'); ?>
+                                                        <?= $form->field($modelItem, "[{$i}]pinfl", ['options' => ['class' => 'form-group']])->textInput([
+                                                            'maxlength' => 14,
+                                                            'class' => 'field__input form-control only_number',
+                                                            'placeholder' => Yii::t('policy', 'ПИНФЛ'),
+                                                        ])->label($label, ['class' => 'control-label main-form-label']) ?>
+                                                    </div>
+                                                </div>
                                                 <div class="row custom-row--sm align-start">
                                                     <div class="col-md-6 col-12">
                                                         <?php $label = $modelItem->getAttributeLabel('birthday'); ?>
@@ -591,9 +609,16 @@ HTML;
                                             'placeholder' => Yii::t('policy', '{label}ни киритинг',
                                                 ['label' => $label]),
                                         ])->label($label, ['class' => 'control-label main-form-label']) ?>
-                                        <?php
-                                        echo Html::activeHiddenInput($model, "app_pinfl");
-                                        ?>
+                                    </div>
+                                </div>
+                                <div class="row custom-row--sm">
+                                    <div class="col-md-6 col-12 field">
+                                        <?php $label = Yii::t('policy', 'ПИНФЛ'); ?>
+                                        <?= $form->field($model, 'app_pinfl', ['options' => ['class' => 'form-group']])->textInput([
+                                            'maxlength' => 14,
+                                            'class' => 'field__input form-control only_number on-change-insurer',
+                                            'placeholder' => Yii::t('policy', 'ПИНФЛ'),
+                                        ])->label($label, ['class' => 'control-label main-form-label']) ?>
                                     </div>
                                 </div>
 
@@ -677,8 +702,17 @@ HTML;
                                                 if (! $modelItem->isNewRecord) {
                                                     echo Html::activeHiddenInput($modelItem, "[{$i}]id");
                                                 }
-                                                echo Html::activeHiddenInput($modelItem, "[{$i}]pinfl");
                                                 ?>
+                                                <div class="row custom-row--sm mb-2">
+                                                    <div class="col-md-6 col-12">
+                                                        <?php $label = Yii::t('policy', 'ПИНФЛ'); ?>
+                                                        <?= $form->field($modelItem, "[{$i}]pinfl", ['options' => ['class' => 'form-group']])->textInput([
+                                                            'maxlength' => 14,
+                                                            'class' => 'field__input form-control only_number',
+                                                            'placeholder' => Yii::t('policy', 'ПИНФЛ'),
+                                                        ])->label($label, ['class' => 'control-label main-form-label']) ?>
+                                                    </div>
+                                                </div>
                                                 <div class="row custom-row--sm align-start">
                                                     <div class="col-md-6 col-12">
                                                         <?php $label = $modelItem->getAttributeLabel('birthday'); ?>
@@ -1414,18 +1448,21 @@ $jsPjax =<<<JS
                 let birthday = $('#policytravel-app_birthday').val();
                 let pass_sery = $('#policytravel-app_pass_sery').val();
                 let pass_num = $('#policytravel-app_pass_num').val();
+                let pinfl = $('#policytravel-app_pinfl').val();
                 
                 $('#policytraveltraveller-0-first_name').val(first_name).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                 $('#policytraveltraveller-0-surname').val(surname).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                 $('#policytraveltraveller-0-birthday').val(birthday).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                 $('#policytraveltraveller-0-pass_sery').val(pass_sery).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                 $('#policytraveltraveller-0-pass_num').val(pass_num).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                $('#policytraveltraveller-0-pinfl').val(pinfl).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
             } else {
                 $('#policytraveltraveller-0-first_name').removeAttr('readonly');
                 $('#policytraveltraveller-0-surname').removeAttr('readonly');
                 $('#policytraveltraveller-0-birthday').removeAttr('readonly');
                 $('#policytraveltraveller-0-pass_sery').removeAttr('readonly');
                 $('#policytraveltraveller-0-pass_num').removeAttr('readonly');
+                $('#policytraveltraveller-0-pinfl').removeAttr('readonly');
             }
             
         $(document).on('change', '.on-change-insurer', function(event) {
@@ -1435,6 +1472,7 @@ $jsPjax =<<<JS
                 let birthday = $('#policytravel-app_birthday').val();
                 let pass_sery = $('#policytravel-app_pass_sery').val();
                 let pass_num = $('#policytravel-app_pass_num').val();
+                let pinfl = $('#policytravel-app_pinfl').val();
                 
                 let birthday_maxLength = $('#policytravel-app_birthday').attr('maxlength');
                 
@@ -1448,12 +1486,14 @@ $jsPjax =<<<JS
                 }
                 $('#policytraveltraveller-0-pass_sery').val(pass_sery).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
                 $('#policytraveltraveller-0-pass_num').val(pass_num).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
+                $('#policytraveltraveller-0-pinfl').val(pinfl).attr('readonly', true).parent('div').removeClass('has-error').find('.help-block').html('');
             } else {
                 $('#policytraveltraveller-0-first_name').removeAttr('readonly');
                 $('#policytraveltraveller-0-surname').removeAttr('readonly');
                 $('#policytraveltraveller-0-birthday').removeAttr('readonly');
                 $('#policytraveltraveller-0-pass_sery').removeAttr('readonly');
                 $('#policytraveltraveller-0-pass_num').removeAttr('readonly');
+                $('#policytraveltraveller-0-pinfl').removeAttr('readonly');
             }
         })
 

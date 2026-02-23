@@ -12,4 +12,6 @@ return [
     'tg.BotUrl' => "https://t.me/webpolisbot",
     'frontendUrl' => 'https://webpolis.uz',
     'multiLanguages' => true,
+    'myInsuranceLogin' => 'webpolis',
+    'myInsurancePassword' => 'E8ztDUc3gKzbzt',
 ];

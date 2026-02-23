@@ -136,7 +136,7 @@ class PaymentController extends Controller
                                 $model instanceof \backend\modules\policy\models\PolicyTravel ||
                                 ($model instanceof \backend\modules\policy\models\PolicyOsgo && !empty($model->product_type) && $model->product_type == \backend\modules\policy\models\PolicyOsgo::PRODUCT_TYPE_GAZ)
                             ) {
-                                $companyPayment = \backend\modules\policy\models\CompanyPayment::findOne(['company_id' => \backend\modules\policy\models\Company::COMPANY_KS, 'type' => \backend\modules\policy\models\CompanyPayment::PAYMENT_TYPE_CLICK]);
+                                $companyPayment = \backend\modules\policy\models\CompanyPayment::findOne(['company_id' => \backend\modules\policy\models\Company::COMPANY_MY, 'type' => \backend\modules\policy\models\CompanyPayment::PAYMENT_TYPE_CLICK]);
                                 if (!empty($companyPayment) && !empty($companyPayment->merchant_id)) {
                                     $merchantID = $companyPayment->merchant_id;
                                     $merchantUserID = $companyPayment->merchant_user_id;
@@ -172,7 +172,7 @@ class PaymentController extends Controller
                                 $model instanceof \backend\modules\policy\models\PolicyTravel ||
                                 ($model instanceof \backend\modules\policy\models\PolicyOsgo && !empty($model->product_type) && $model->product_type == \backend\modules\policy\models\PolicyOsgo::PRODUCT_TYPE_GAZ)
                             ) {
-                                $companyPayment = \backend\modules\policy\models\CompanyPayment::findOne(['company_id' => \backend\modules\policy\models\Company::COMPANY_KS, 'type' => \backend\modules\policy\models\CompanyPayment::PAYMENT_TYPE_PAYME]);
+                                $companyPayment = \backend\modules\policy\models\CompanyPayment::findOne(['company_id' => \backend\modules\policy\models\Company::COMPANY_MY, 'type' => \backend\modules\policy\models\CompanyPayment::PAYMENT_TYPE_PAYME]);
                                 if (!empty($companyPayment) && !empty($companyPayment->merchant_id)) {
                                     $merchantID = $companyPayment->merchant_id;
                                     $merchantKey = $companyPayment->key;

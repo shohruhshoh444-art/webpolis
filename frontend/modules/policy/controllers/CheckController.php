@@ -147,6 +147,11 @@ class CheckController extends Controller
             }
 
             if (!empty($model)) {
+                // PolicyAccident and PolicyTravel: use download_url from their table
+                if (($model->formName() == 'PolicyAccident' || $model->formName() == 'PolicyTravel') && !empty($model->download_url)) {
+                    return $this->redirect($model->download_url);
+                }
+
                 // TODO disable reklama polis pdf
                 if (method_exists($model, 'getDownloadPolicyFondUrlView') && !empty($model->getDownloadPolicyFondUrlView())) {
                     return $this->redirect($model->getDownloadPolicyFondUrlView());

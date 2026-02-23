@@ -96,7 +96,7 @@ class PolicyController extends Controller
 
                 if (!empty($model) && !empty($model->policyOrder)) {
 
-                    if (!$model->policyOrder->payment_status != \common\library\payment\models\PaymentTransaction::STATUS_PAYMENT_PAID
+                    if ($model->policyOrder->payment_status != \common\library\payment\models\PaymentTransaction::STATUS_PAYMENT_PAID
                         && !empty($model->ins_anketa_id)
                         && strtotime($model->start_date) >= strtotime(date('Y-m-d'))
                     ) {

@@ -353,8 +353,8 @@ class CheckPolicy extends Model
         if (!empty($model)) {
             /* @var $model PolicyOsgo */
             if (!empty($model->policyOrder)) {
-                // Handle PolicyAccident separately
-                if ($model->formName() == "PolicyAccident") {
+                // Handle PolicyAccident and PolicyTravel separately
+                if ($model->formName() == "PolicyAccident" || $model->formName() == "PolicyTravel") {
                     $handBookService = new HandBookIns();
                     $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
                     $handBookService->setLogin(Yii::$app->params['myInsuranceLogin']);
@@ -362,11 +362,9 @@ class CheckPolicy extends Model
                     $handBookService->setMethod(HandBookIns::METHOD_ACCIDENT_MY_POST_CHECK_ANKETA_STATUS);
                     $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
                     
-                    // Prepare request parameters for PolicyAccident
+                    // Prepare request parameters - use contract_id for PolicyAccident and PolicyTravel
                     $params = [
-                        'pasp_sery' => !empty($model->app_pass_sery) ? $model->app_pass_sery : '',
-                        'pasp_num' => !empty($model->app_pass_num) ? $model->app_pass_num : '',
-                        'pinfl' => !empty($model->app_pinfl) ? intval($model->app_pinfl) : 0,
+                        'contract_id' => !empty($model->ins_anketa_id) ? intval($model->ins_anketa_id) : 0,
                     ];
                     
                     $handBookService->setParams($params);

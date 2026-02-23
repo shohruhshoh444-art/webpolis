@@ -192,6 +192,267 @@ class CheckInsController extends Controller
         return 0;
     }
 
+    public function actionHandbookUpdaterMY(): int
+    {
+        $appName = Yii::$app->name;
+        $date = date('d.m.Y H:i:s');
+        $message_full = "{$appName}\nCRON MY job worked at <b>{$date}</b>\n";
+        $message = null;
+
+        $handBookService = new HandBookIns();
+        $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
+        $handBookService->setLogin(Yii::$app->params['myInsuranceLogin']);
+        $handBookService->setPassword(Yii::$app->params['myInsurancePassword']);
+
+        // GET MULTI DAYS
+        $handBookService->setMethod(HandBookIns::METHOD_GET_TRAVEL_MULTI_DAYS_MY);
+        $handBookService->setLanguage('ru');
+        $data = $handBookService->sendRequestIns();
+        if (!empty($data) && is_array($data) && (!isset($data['result']) || $data['result'] == 0)) {
+            $items = $data['items'] ?? $data;
+            if (is_array($items)) {
+                $counter = 0;
+                foreach ($items as $key_r => $dataItem) {
+                    if (isset($dataItem['id'])) {
+                        $ins_id = $dataItem['id'];
+                        $ins_name = trim($dataItem['name'] ?? '');
+                        $days = intval($dataItem['day'] ?? 0);
+                        
+                        $condition = ['ins_id' => $ins_id];
+                        $model = PolicyTravelMultiDays::findOne($condition) ?:
+                            new PolicyTravelMultiDays([
+                                'ins_id' => $ins_id,
+                                'status' => PolicyTravelMultiDays::STATUS_ACTIVE,
+                            ]);
+
+                        $model->days = $days;
+                        $model->name_ru = $ins_name;
+                        $model->name_uz = $ins_name;
+                        $model->name_en = $ins_name;
+                        $model->weight = $key_r;
+                        if ($model->isNewRecord || $model->isAttributeChanged('name_ru') || $model->isAttributeChanged('days')) {
+                            if ($model->save()) {
+                                $counter++;
+                            } else {
+                                $title = "CheckInsController actionHandbookUpdaterMY MultiDays model saved";
+                                _send_error($title, json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            }
+                        }
+                    }
+                }
+                if ($counter) {
+                    $message .= "<b>{$counter}</b> travel MY MULTI DAYS items updated\n";
+                }
+            }
+        }
+
+        // GET ABROAD TYPES
+        $handBookService->setMethod(HandBookIns::METHOD_GET_TRAVEL_ABROAD_TYPE_MY);
+        $data = $handBookService->sendRequestIns();
+        if (!empty($data) && is_array($data) && (!isset($data['result']) || $data['result'] == 0)) {
+            $items = $data['items'] ?? $data;
+            if (is_array($items)) {
+                $counter = 0;
+                foreach ($items as $key_r => $dataItem) {
+                    if (isset($dataItem['id'])) {
+                        $ins_id = $dataItem['id'];
+                        $ins_name = trim($dataItem['name'] ?? '');
+
+                        $condition = ['ins_id' => $ins_id];
+                        $model = PolicyTravelAbroadType::findOne($condition) ?:
+                            new PolicyTravelAbroadType([
+                                'ins_id' => $ins_id,
+                                'status' => PolicyTravelAbroadType::STATUS_ACTIVE,
+                            ]);
+
+                        $model->name_ru = $ins_name;
+                        $model->name_uz = $ins_name;
+                        $model->name_en = $ins_name;
+                        $model->weight = $key_r;
+                        if ($model->isNewRecord || $model->isAttributeChanged('name_ru')) {
+                            if ($model->save()) {
+                                $counter++;
+                            } else {
+                                $title = "CheckInsController actionHandbookUpdaterMY ABROAD TYPES model saved";
+                                _send_error($title, json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            }
+                        }
+                    }
+                }
+                if ($counter) {
+                    $message .= "<b>{$counter}</b> travel MY ABROAD TYPES items updated\n";
+                }
+            }
+        }
+
+        // GET ABROAD_ACTIVITY
+        $handBookService->setMethod(HandBookIns::METHOD_GET_TRAVEL_ABROAD_ACTIVITY_MY);
+        $data = $handBookService->sendRequestIns();
+        if (!empty($data) && is_array($data) && (!isset($data['result']) || $data['result'] == 0)) {
+            $items = $data['items'] ?? $data;
+            if (is_array($items)) {
+                $counter = 0;
+                foreach ($items as $key_r => $dataItem) {
+                    if (isset($dataItem['id'])) {
+                        $ins_id = $dataItem['id'];
+                        $ins_name = trim($dataItem['name'] ?? '');
+
+                        $condition = ['ins_id' => $ins_id];
+                        $model = PolicyTravelPurpose::findOne($condition) ?:
+                            new PolicyTravelPurpose([
+                                'ins_id' => $ins_id,
+                                'status' => PolicyTravelPurpose::STATUS_ACTIVE,
+                            ]);
+
+                        $model->name_ru = $ins_name;
+                        $model->name_uz = $ins_name;
+                        $model->name_en = $ins_name;
+                        $model->weight = $key_r;
+                        if ($model->isNewRecord || $model->isAttributeChanged('name_ru')) {
+                            if ($model->save()) {
+                                $counter++;
+                            } else {
+                                $title = "CheckInsController actionHandbookUpdaterMY ABROAD_ACTIVITY model saved";
+                                _send_error($title, json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            }
+                        }
+                    }
+                }
+                if ($counter) {
+                    $message .= "<b>{$counter}</b> travel MY ABROAD_ACTIVITY items updated\n";
+                }
+            }
+        }
+
+        // GET ABROAD_PROGRAMS
+        $handBookService->setMethod(HandBookIns::METHOD_POST_TRAVEL_PROGRAMS_MY); // Re-configured to GET in controller logic
+        $data = $handBookService->sendRequestIns();
+        if (!empty($data) && is_array($data) && (!isset($data['result']) || $data['result'] == 0)) {
+            $items = $data['items'] ?? $data;
+            if (is_array($items)) {
+                $counter = 0;
+                foreach ($items as $key_r => $dataItem) {
+                    if (isset($dataItem['id'])) {
+                        $ins_id = $dataItem['id'];
+                        $ins_name = trim($dataItem['name'] ?? '');
+                        $liability = floatval($dataItem['liability'] ?? 0);
+
+                        $condition = ['ins_id' => $ins_id];
+                        $model = PolicyTravelProgram::findOne($condition) ?:
+                            new PolicyTravelProgram([
+                                'ins_id' => $ins_id,
+                                'status' => PolicyTravelProgram::STATUS_ACTIVE,
+                            ]);
+
+                        $model->name_ru = $ins_name;
+                        $model->name_uz = $ins_name;
+                        $model->name_en = $ins_name;
+                        $model->liability = $liability;
+                        $model->weight = $key_r;
+                        if ($model->isNewRecord || $model->isAttributeChanged('name_ru') || $model->isAttributeChanged('liability')) {
+                            if ($model->save()) {
+                                // Update 'MEDEX' risk value
+                                $modelTravelRisk = PolicyTravelRisk::findOne(['key' => 'MEDEX']);
+                                if (!empty($modelTravelRisk->id)) {
+                                    $conditionPR = ['policy_travel_program_id' => $model->id, 'policy_travel_risk_id' => $modelTravelRisk->id];
+                                    $modelPR = PolicyTravelProgramToRisk::findOne($conditionPR) ?:
+                                        new PolicyTravelProgramToRisk([
+                                            'policy_travel_risk_id' => $modelTravelRisk->id,
+                                            'policy_travel_program_id' => $model->id,
+                                        ]);
+                                    $modelPR->value = $liability;
+                                    if ($modelPR->isNewRecord || $modelPR->isAttributeChanged('value')) {
+                                        if (!$modelPR->save()) {
+                                            $title = "CheckInsController actionHandbookUpdaterMY PolicyTravelProgramToRisk model saved";
+                                            _send_error($title, json_encode($modelPR->errors, JSON_UNESCAPED_UNICODE));
+                                        }
+                                    }
+                                }
+                                $counter++;
+                            } else {
+                                $title = "CheckInsController actionHandbookUpdaterMY ABROAD_PROGRAMS model saved";
+                                _send_error($title, json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                            }
+                        }
+                    }
+                }
+                if ($counter) {
+                    $message .= "<b>{$counter}</b> travel MY ABROAD_PROGRAMS items updated\n";
+                }
+            }
+        }
+
+        // GET TRAVEL_COUNTRIES
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
+        $handBookService->setMethod(HandBookIns::METHOD_GET_TRAVEL_COUNTRIES_MY);
+        $handBookService->setLanguage('uz');
+
+        $data = $handBookService->sendRequestIns();
+        if (!empty($data) && is_array($data) && (!isset($data['result']) || $data['result'] == 0)) {
+            $items = $data['items'] ?? $data;
+            if (is_array($items)) {
+                // Delete all existing HandbookCountry records before sync
+                HandbookCountry::deleteAll();
+                
+                $counter = 0;
+                foreach ($items as $key_r => $dataItem) {
+                    if (isset($dataItem['id'])) {
+                        $ins_id = $dataItem['id'];
+                        $name_ru = trim($dataItem['name1'] ?? '');
+                        $name_uz = trim($dataItem['name3'] ?? '');
+                        $name_en = trim($dataItem['ename'] ?? '');
+                        $code = trim($dataItem['kod'] ?? '');
+
+                        $model = new HandbookCountry([
+                            'ins_id' => $ins_id,
+                            'status' => HandbookCountry::STATUS_ACTIVE,
+                        ]);
+
+                        $model->name_ru = $name_ru;
+                        $model->name_uz = $name_uz;
+                        $model->name_en = $name_en;
+                        $model->code = $code;
+
+                        if ($model->save()) {
+                            // Update program mapping based on pr1 - pr7
+                            for ($i = 1; $i <= 7; $i++) {
+                                $pr_key = 'pr' . $i;
+                                if (!empty($dataItem[$pr_key])) {
+                                    $program_ins_id = $i;
+                                    $modelTravelProgram = PolicyTravelProgram::findOne(['ins_id' => $program_ins_id]);
+                                    if (!empty($modelTravelProgram->id)) {
+                                        $conditionPC = ['policy_travel_program_id' => $modelTravelProgram->id, 'country_id' => $model->id];
+                                        $modelPC = new PolicyTravelProgramToCountry([
+                                            'country_id' => $model->id,
+                                            'policy_travel_program_id' => $modelTravelProgram->id,
+                                        ]);
+                                        if (!$modelPC->save()) {
+                                            $title = "CheckInsController actionHandbookUpdaterMY PolicyTravelProgramToCountry model saved";
+                                            _send_error($title, json_encode($modelPC->errors, JSON_UNESCAPED_UNICODE));
+                                        }
+                                    }
+                                }
+                            }
+                            $counter++;
+                        } else {
+                            $title = "CheckInsController actionHandbookUpdaterMY TRAVEL_COUNTRIES model saved";
+                            _send_error($title, json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                        }
+                    }
+                }
+                if ($counter) {
+                    $message .= "<b>{$counter}</b> travel MY TRAVEL_COUNTRIES items updated\n";
+                }
+            }
+        }
+
+        if ($message) {
+            $message_full .= $message;
+        }
+        echo $message_full;
+        return 0;
+    }
+
     public function actionHandbookUpdater(): int
     {
         $appName = Yii::$app->name;
@@ -329,7 +590,7 @@ class CheckInsController extends Controller
 
         // POST ABROAD_PROGRAMS
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
-        $handBookService->setMethod(HandBookIns::METHOD_POST_TRAVEL_PROGRAMS);
+        $handBookService->setMethod(HandBookIns::METHOD_POST_TRAVEL_PROGRAMS_MY);
         $handBookService->setLanguage($this->lang);
         $handBookService->setParams([
             'countries' => [260],

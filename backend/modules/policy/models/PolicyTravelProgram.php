@@ -19,6 +19,7 @@ use yii\helpers\ArrayHelper;
  * @property int|null $covid
  * @property int|null $weight
  * @property int|null $status
+ * @property float|null $liability
  * @property int|null $created_at
  * @property int|null $updated_at
  *
@@ -68,6 +69,7 @@ class PolicyTravelProgram extends \yii\db\ActiveRecord
         return [
             [['parent_id', 'ins_id', 'weight', 'status', 'created_at', 'updated_at'], 'default', 'value' => null],
             [['parent_id', 'ins_id', 'weight', 'status', 'created_at', 'updated_at'], 'integer'],
+            [['liability'], 'number'],
             [['name_ru', 'name_uz', 'name_en'], 'string', 'max' => 255],
             [['covid', ], 'safe'],
             [['parent_id'], 'exist', 'skipOnError' => true, 'targetClass' => PolicyTravelProgram::className(), 'targetAttribute' => ['parent_id' => 'id']],
@@ -87,6 +89,7 @@ class PolicyTravelProgram extends \yii\db\ActiveRecord
             'covid' => Yii::t('policy', 'Pokrivaet Covid?'),
             'parent_id' => Yii::t('policy', 'Parent ID'),
             'ins_id' => Yii::t('policy', 'Ins ID'),
+            'liability' => Yii::t('policy', 'Liability'),
             'weight' => Yii::t('policy', 'Weight'),
             'status' => Yii::t('policy', 'Status'),
             'created_at' => Yii::t('policy', 'Created At'),
@@ -160,6 +163,10 @@ class PolicyTravelProgram extends \yii\db\ActiveRecord
     public static function _getItemsList($ids = null)
     {
         $name_field = 'name_'._lang();
+        if (is_array($ids) && empty($ids)) {
+            return [];
+        }
+
         if (!empty($ids)) {
             $query = self::find()
                 ->where(['id' => $ids])
