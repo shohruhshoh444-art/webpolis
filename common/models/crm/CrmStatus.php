@@ -96,8 +96,17 @@ class CrmStatus extends \yii\db\ActiveRecord
     public static function getTypesArray()
     {
         return [
-            self::TYPE_ACTIVE => Yii::t('app', 'Active (Retry)'),
+            self::TYPE_ACTIVE  => Yii::t('app', 'Active (Retry)'),
             self::TYPE_PASSIVE => Yii::t('app', 'Passive (Finished)'),
         ];
     }
+
+    /**
+     * Alias for getTypesArray — used in views/filters.
+     */
+    public static function getTypeOptions(): array
+    {
+        return self::getTypesArray();
+    }
 }
+
