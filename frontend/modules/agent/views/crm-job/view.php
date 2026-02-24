@@ -3,6 +3,7 @@
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 use common\models\crm\CrmStatus;
+use backend\modules\handbook\models\HandbookFondRegion;
 
 /* @var $this yii\web\View */
 /* @var $model common\models\crm\CrmJob */
@@ -24,9 +25,9 @@ $statuses = CrmStatus::getList();
         <?php if ($model->isFullyProcessed()): ?>
             <?= Html::a('Vazifani yopish', ['close', 'id' => $model->id], [
                 'class' => 'btn btn-danger',
-                'data' => [
+                'data'  => [
                     'confirm' => 'Haqiqatan ham bu vazifani yopmoqchimisiz?',
-                    'method' => 'post',
+                    'method'  => 'post',
                 ],
             ]) ?>
         <?php else: ?>
@@ -41,7 +42,7 @@ $statuses = CrmStatus::getList();
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>Buyurtma ID (Polis)</th>
+                        <th>Buyurtma ID</th>
                         <th>Egasi haqida</th>
                         <th>Region</th>
                         <th>Status belgilash</th>
@@ -49,33 +50,63 @@ $statuses = CrmStatus::getList();
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($model->crmJobItems as $index => $item): ?>
+                    <?php foreach ($model->crmJobItems as $index => $item):
+                        $order      = $item->order;
+                        // policyModel is the attached PolicyOsgo (or other type) instance
+                        $policyModel = $order ? $order->policyModel : null;
+                    ?>
                         <tr>
                             <td><?= $index + 1 ?></td>
                             <td>
-                                <strong>ID:</strong> <?= $item->order->id ?><br/>
-                                <strong>Summa:</strong> <?= Yii::$app->formatter->asDecimal($item->order->total_amount) ?> UZS<br/>
-                                <strong>Yaratilgan:</strong> <?= Yii::$app->formatter->asDatetime($item->order->created_at) ?>
+                                <strong>ID:</strong> <?= $order ? $order->id : '—' ?><br/>
+                                <strong>Summa:</strong> <?= $order ? Yii::$app->formatter->asDecimal($order->total_amount) . ' UZS' : '—' ?><br/>
+                                <strong>Yaratilgan:</strong> <?= $order ? Yii::$app->formatter->asDatetime($order->created_at) : '—' ?>
                             </td>
                             <td>
-                                <?php if ($item->order->policyOsgo): ?>
-                                    <strong>Egasi:</strong> <?= Html::encode($item->order->policyOsgo->owner_orgname) ?><br/>
-                                    <strong>Tel:</strong> <?= Html::encode($item->order->policyOsgo->app_phone) ?><br/>
-                                    <strong>Avto:</strong> <?= Html::encode($item->order->policyOsgo->vehicle_gov_number) ?>
+                                <?php if ($policyModel): ?>
+                                    <?php if (!empty($policyModel->owner_orgname)): ?>
+                                        <strong>Egasi:</strong> <?= Html::encode($policyModel->owner_orgname) ?><br/>
+                                    <?php elseif (!empty($policyModel->owner_last_name)): ?>
+                                        <strong>Egasi:</strong> <?= Html::encode(implode(' ', array_filter([
+                                            $policyModel->owner_last_name,
+                                            $policyModel->owner_first_name,
+                                            $policyModel->owner_middle_name ?? null,
+                                        ]))) ?><br/>
+                                    <?php endif; ?>
+                                    <?php if (!empty($policyModel->app_phone)): ?>
+                                        <strong>Tel:</strong> <?= Html::encode($policyModel->app_phone) ?><br/>
+                                    <?php endif; ?>
+                                    <?php if (!empty($policyModel->vehicle_gov_number)): ?>
+                                        <strong>Avto:</strong> <?= Html::encode($policyModel->vehicle_gov_number) ?>
+                                    <?php endif; ?>
                                 <?php else: ?>
-                                    <span class="text-muted">Faqat buyurtma (OSGO emas)</span>
+                                    <span class="text-muted">Ma'lumot yo'q</span>
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <?php if ($item->order->policyOsgo): ?>
-                                    <?= \backend\modules\handbook\models\HandbookFondRegion::_getByTerritory($item->order->policyOsgo->region_id)->shortName ?? $item->order->policyOsgo->region_id ?>
-                                <?php endif; ?>
+                                <?php
+                                    // region_id is stored directly on policy_order
+                                    $regionId = $order ? $order->region_id : null;
+                                    if ($regionId) {
+                                        $regionModel = HandbookFondRegion::find()->where(['ins_id' => $regionId])->one();
+                                        echo Html::encode($regionModel ? $regionModel->name_uz : $regionId);
+                                    }
+                                ?>
                             </td>
                             <td style="width: 250px;">
-                                <?= Html::dropDownList("CrmJobItem[{$item->id}][crm_status_id]", $item->crm_status_id, $statuses, ['class' => 'form-control', 'prompt' => 'Tanlang...']) ?>
+                                <?= Html::dropDownList(
+                                    "CrmJobItem[{$item->id}][crm_status_id]",
+                                    $item->crm_status_id,
+                                    $statuses,
+                                    ['class' => 'form-control', 'prompt' => 'Tanlang...']
+                                ) ?>
                             </td>
                             <td style="width: 300px;">
-                                <?= Html::textarea("CrmJobItem[{$item->id}][comment]", $item->comment, ['class' => 'form-control', 'rows' => 2]) ?>
+                                <?= Html::textarea(
+                                    "CrmJobItem[{$item->id}][comment]",
+                                    $item->comment,
+                                    ['class' => 'form-control', 'rows' => 2]
+                                ) ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>

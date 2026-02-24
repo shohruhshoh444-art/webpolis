@@ -12,16 +12,16 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="crm-job-index">
 
-    <h1><?= Html::encode($this->title) ?></h1>
-
-    <p>
-        <?= Html::a('Yangi vazifa olish (Request Job)', ['request-job'], [
-            'class' => 'btn btn-success',
-            'data' => [
-                'method' => 'post',
-            ],
-        ]) ?>
-    </p>
+    <div class="d-flex justify-content-between">
+        <p><?= Html::a('Yangi vazifa olish (Request Job)', ['request-job'], [
+                'class' => 'btn btn-success',
+                'data' => [
+                    'method' => 'post',
+                ],
+            ]) ?>
+        </p>
+        <p><?= Html::a('Tarix', ['history'], []) ?></p>
+    </div>
 
     <div class="row">
         <?php foreach ($activeJobs as $job): ?>
