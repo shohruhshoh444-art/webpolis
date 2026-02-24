@@ -51,7 +51,8 @@ class SignupForm extends Model
     const SCENARIO_CURATOR_UPDATE = 'curator-update';
     const SCENARIO_AGENT_CREATE = 'agent-create';    // Yangi
     const SCENARIO_AGENT_UPDATE = 'agent-update';    // Yangi
-
+    const SCENARIO_CRM_AGENT_CREATE = 'crm-agent-create';
+    const SCENARIO_CRM_AGENT_UPDATE = 'crm-agent-update';
 
     // Yoki oddiy:
     const SCENARIO_CREATE = 'create';
@@ -239,7 +240,9 @@ class SignupForm extends Model
         $scenarios[self::SCENARIO_CURATOR_UPDATE] = ['first_name', 'last_name', 'middle_name', 'password', 'password_repeat', 'birth_date', 'pass_series', 'pass_number', 'latitude', 'longitude', 'region_id', 'district_id', 'address', 'phone', 'status'];
         $scenarios[self::SCENARIO_AGENT_CREATE] = ['first_name', 'last_name', 'middle_name', 'password', 'password_repeat', 'birth_date', 'pass_series', 'pass_number', 'latitude', 'longitude', 'region_id', 'district_id', 'address', 'phone', 'status', 'cards'];
         $scenarios[self::SCENARIO_AGENT_UPDATE] = ['first_name', 'last_name', 'middle_name', 'password', 'password_repeat', 'birth_date', 'pass_series', 'pass_number', 'latitude', 'longitude', 'region_id', 'district_id', 'address', 'phone', 'status', 'cards'];
-
+        $scenarios[self::SCENARIO_CRM_AGENT_CREATE] = ['first_name', 'last_name', 'middle_name', 'password', 'password_repeat', 'birth_date', 'pass_series', 'pass_number', 'latitude', 'longitude', 'region_id', 'district_id', 'address', 'phone', 'status'];
+        $scenarios[self::SCENARIO_CRM_AGENT_UPDATE] = ['first_name', 'last_name', 'middle_name', 'password', 'password_repeat', 'birth_date', 'pass_series', 'pass_number', 'latitude', 'longitude', 'region_id', 'district_id', 'address', 'phone', 'status'];
+        
         return $scenarios;
     }
 
@@ -480,6 +483,7 @@ class SignupForm extends Model
         $user->birth_date = $this->convertDateToDb($this->birth_date);
         $user->latitude = $this->latitude;
         $user->longitude = $this->longitude;
+        $user->region_id = $this->region_id;
         $user->district_id = $this->district_id;
         $user->address = $this->address;
         $user->pass_series = strtoupper($this->pass_series);

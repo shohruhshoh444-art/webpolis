@@ -237,7 +237,7 @@ class PaymentTransaction extends \yii\db\ActiveRecord
             return !empty($array[$item]) ? $array[$item] : null;
         }
 
-        return $item === null ? $array : $array[$item];
+        return $item === null ? $array : (isset($array[$item]) ? $array[$item] : null);
     }
 
     /**
