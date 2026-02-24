@@ -483,6 +483,7 @@ class SignupForm extends Model
         $user->birth_date = $this->convertDateToDb($this->birth_date);
         $user->latitude = $this->latitude;
         $user->longitude = $this->longitude;
+        $user->region_id = $this->region_id;
         $user->district_id = $this->district_id;
         $user->address = $this->address;
         $user->pass_series = strtoupper($this->pass_series);
