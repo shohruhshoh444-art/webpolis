@@ -102,12 +102,8 @@ class CrmJobController extends Controller
 
         $orders = PolicyOrder::find()
             ->alias('po')
-            ->innerJoinWith([
-                'policyOsgo' => function($q) use ($regionId) {
-                    $q->where(['policy_osgo.region_id' => $regionId]);
-                }
-            ])
-            ->where(['not in', 'po.id', $activeJobOrderIds])
+            ->andWhere(['po.region_id' => $regionId])
+            ->andWhere(['not in', 'po.id', $activeJobOrderIds])
             ->andWhere(['not in', 'po.id', $finishedOrderIds])
             ->orderBy(['po.id' => SORT_DESC])
             ->limit($ordersCount)
