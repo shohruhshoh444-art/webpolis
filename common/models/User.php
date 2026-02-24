@@ -86,6 +86,7 @@ class User extends ActiveRecord implements IdentityInterface
     const USER_ROLE_CURATOR = 'curator';
     const USER_ROLE_AGENT = 'agent';
     const USER_ROLE_SUBAGENT = 'subagent';
+    const USER_ROLE_CRM_AGENT = 'crm_agent';
 
     /**
      * @var mixed|string|null
@@ -125,6 +126,7 @@ class User extends ActiveRecord implements IdentityInterface
             ['balance_payment_available', 'integer', 'when' => function($model) {
                 return Yii::$app->has('user') && (Yii::$app->user->can('accessAdmin') || Yii::$app->user->can('accessAnvar'));
             }],
+            [['region_id', 'district_id'], 'integer'],
         ];
     }
 
@@ -147,6 +149,8 @@ class User extends ActiveRecord implements IdentityInterface
             'updated_at' => Yii::t('backend', 'Updated At'),
             'can_use_api' => Yii::t('model', 'Polis orqali ma`lumot qidirish'),
             'balance_payment_available' => Yii::t('model', 'Balans orqali to\'lov qilish imkoniyati'),
+            'region_id' => Yii::t('backend', 'Region'),
+            'district_id' => Yii::t('backend', 'District'),
         ];
     }
     public function getUserFiles()
@@ -493,6 +497,15 @@ class User extends ActiveRecord implements IdentityInterface
     {
         $auth = Yii::$app->authManager;
         $role = $auth->getRole(self::USER_ROLE_AGENT);
+        $auth->assign($role, $this->id);
+    }
+    /**
+     * @throws \Exception
+     */
+    public function assignCrmAgentRole()
+    {
+        $auth = Yii::$app->authManager;
+        $role = $auth->getRole(self::USER_ROLE_CRM_AGENT);
         $auth->assign($role, $this->id);
     }
     /**

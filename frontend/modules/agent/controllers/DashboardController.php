@@ -35,7 +35,7 @@ class DashboardController extends Controller
                 'only' => ['index'],
                 'rules' => [
                     [
-//                        'actions' => ['osgo'],
+                        //                        'actions' => ['osgo'],
                         'allow' => true,
                         'roles' => ['@'],
                     ],
@@ -52,10 +52,16 @@ class DashboardController extends Controller
     public function actionIndex()
     {
         $userID = Yii::$app->user->id;
-        
+
         $role_name = User::getRoleName();
+
         if (empty($role_name) || $role_name === 'guest') {
             return $this->redirect(['/agent/dashboard/profile']);
+        }
+
+
+        if (empty($role_name) || $role_name === 'crm_agent') {
+            return $this->redirect('/agent/crm-job');
         }
 
         // 🔧 CHART QISMI: Date range handling
@@ -151,7 +157,8 @@ class DashboardController extends Controller
             ->where(['po.user_id' => $userID])
             ->andWhere(['po.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID])
             ->andWhere([
-                'between', "po.created_at",
+                'between',
+                "po.created_at",
                 strtotime($startDate . ' 00:00:00'),
                 strtotime($endDate . ' 23:59:59')
             ])
@@ -300,7 +307,6 @@ class DashboardController extends Controller
                     ->select('parent_id')
                     ->where(['ins_id' => $user->district_id])
                     ->scalar();
-
             }
             // Konkurs kategoriyasini olish
             $contestCategory = PostCategories::findOne(['key' => PostCategories::KEY_KONKURS]);
@@ -452,7 +458,6 @@ class DashboardController extends Controller
                 'contestStats' => $contestStats,
                 'dataProvider' => $dataProvider, // ✅ DataProvider qo'shildi
             ]);
-
         } catch (\Exception $e) {
             Yii::error("Contests action error: " . $e->getMessage());
 
@@ -507,7 +512,7 @@ class DashboardController extends Controller
                 'summary' => $contest->summary,
                 'body' => $contest->body,
                 'main_image' => $contest->image, // ✅ Asosiy rasm alohida
-//                'image' => $contest->image,
+                //                'image' => $contest->image,
                 'created_at' => $contest->created_at,
                 'published_date' => $contest->published_date,
                 'end_date' => $contest->end_date,
@@ -599,7 +604,6 @@ class DashboardController extends Controller
             return $this->render('contest-detail', [
                 'contest' => $contestData,
             ]);
-
         } catch (\Exception $e) {
             Yii::error("Contest detail error: " . $e->getMessage());
             throw new \yii\web\NotFoundHttpException('Konkurs topilmadi: ' . $e->getMessage());
@@ -613,39 +617,39 @@ class DashboardController extends Controller
             return $productTitles[$productType];
         }
         // 2. PolicyOrder type'ini InsuranceProduct slug'iga mapping qilish
-//        $typeToSlugMapping = [
-//            'osgo' => 'osgo_vts',  // osgo -> osgo_vts ga mapping
-//            // Boshqa mapping'lar kerak bo'lsa qo'shing
-//        ];
+        //        $typeToSlugMapping = [
+        //            'osgo' => 'osgo_vts',  // osgo -> osgo_vts ga mapping
+        //            // Boshqa mapping'lar kerak bo'lsa qo'shing
+        //        ];
         // Type mapping: PolicyOrder type -> InsuranceProduct slug
         $typeMapping = [
             'osgo' => 'osgo',  // Bu muhim mapping!
         ];
-//        $mappedType = $typeToSlugMapping[$productType] ?? $productType;
+        //        $mappedType = $typeToSlugMapping[$productType] ?? $productType;
         $mappedType = $typeMapping[$productType] ?? $productType;
 
-//        if (isset($productTitles[$mappedType])) {
-//            return $productTitles[$mappedType];
-//        }
+        //        if (isset($productTitles[$mappedType])) {
+        //            return $productTitles[$mappedType];
+        //        }
         // InsuranceProduct jadvalidagi title/subtitle dan olish
         if (isset($productTitles[$mappedType])) {
             return $productTitles[$mappedType];
         }
 
-//        // PolicyOrder mapping'dan olish (xavfsiz)
-//        $typeMapping = [
-//            'osgo' => 'OSAGO (Toshkent)',
-//            'osgo_vts' => 'OSAGO VTS',
-//            'osgo_other' => 'OSAGO (Boshqa viloyatlar)',
-//            'osgo_limit_city' => 'OSAGO Cheklangan (Toshkent)',
-//            'osgo_limit_other' => 'OSAGO Cheklangan (Boshqa)',
-//            'travel' => 'Sayohat',
-//            'accident' => 'Baxtsiz hodisa',
-//            'sport' => 'Sport',
-//            'document' => 'Hujjat',
-//        ];
+        //        // PolicyOrder mapping'dan olish (xavfsiz)
+        //        $typeMapping = [
+        //            'osgo' => 'OSAGO (Toshkent)',
+        //            'osgo_vts' => 'OSAGO VTS',
+        //            'osgo_other' => 'OSAGO (Boshqa viloyatlar)',
+        //            'osgo_limit_city' => 'OSAGO Cheklangan (Toshkent)',
+        //            'osgo_limit_other' => 'OSAGO Cheklangan (Boshqa)',
+        //            'travel' => 'Sayohat',
+        //            'accident' => 'Baxtsiz hodisa',
+        //            'sport' => 'Sport',
+        //            'document' => 'Hujjat',
+        //        ];
 
-//        return $typeMapping[$productType] ?? ucfirst($productType);
+        //        return $typeMapping[$productType] ?? ucfirst($productType);
 
         // 3. Fallback
         return ucfirst($productType);
@@ -658,17 +662,17 @@ class DashboardController extends Controller
     {
         // O'sha kampaniya orqali sotilgan sug'urtalarni olish
         $query = (new Query())
-//            ->select([
-//                "CASE
-//                WHEN po.type IN ('osgo', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other')
-//                THEN 'osgo_all'
-//                ELSE po.type
-//            END AS type_group",
-//                'COUNT(po.id) AS policy_count',
-//                'SUM(po.total_amount) AS total_sold',
-//                'SUM(po.total_amount * (po.agent_percent/100)) AS total_agent_earning',
-//                'AVG(po.agent_percent) AS avg_agent_percent'
-//            ])
+            //            ->select([
+            //                "CASE
+            //                WHEN po.type IN ('osgo', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other')
+            //                THEN 'osgo_all'
+            //                ELSE po.type
+            //            END AS type_group",
+            //                'COUNT(po.id) AS policy_count',
+            //                'SUM(po.total_amount) AS total_sold',
+            //                'SUM(po.total_amount * (po.agent_percent/100)) AS total_agent_earning',
+            //                'AVG(po.agent_percent) AS avg_agent_percent'
+            //            ])
             ->select([
                 "po.type AS type_group",
                 'COUNT(po.id) AS policy_count',
@@ -683,17 +687,18 @@ class DashboardController extends Controller
                 'po.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID
             ])
             ->andWhere([
-                'between', "po.created_at",
+                'between',
+                "po.created_at",
                 strtotime($startDate . ' 00:00:00'),
                 strtotime($endDate . ' 23:59:59')
             ])->groupBy(['po.type']);
-//            ->groupBy([
-//                "CASE
-//                WHEN po.type IN ('osgo', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other')
-//                THEN 'osgo_all'
-//                ELSE po.type
-//            END"
-//            ]);
+        //            ->groupBy([
+        //                "CASE
+        //                WHEN po.type IN ('osgo', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other')
+        //                THEN 'osgo_all'
+        //                ELSE po.type
+        //            END"
+        //            ]);
 
         $results = $query->all();
 
@@ -701,12 +706,12 @@ class DashboardController extends Controller
         foreach ($results as $result) {
             $productType = $result['type_group'];
 
-//            // Product type mapping
-//            if ($productType === 'osgo_all') {
-//                $productKey = 'osgo';
-//            } else {
-//                $productKey = $productType;
-//            }
+            //            // Product type mapping
+            //            if ($productType === 'osgo_all') {
+            //                $productKey = 'osgo';
+            //            } else {
+            //                $productKey = $productType;
+            //            }
             $productKey = $productType;
 
             $data[$productKey] = [
