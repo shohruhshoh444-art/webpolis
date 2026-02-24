@@ -98,18 +98,18 @@ $this->params['breadcrumbs'][] = $this->title;
                         </div>
                         <div class="payment-page__info modal-cont-alt">
 
-                            <?php if (!empty($program['name'])): ?>
-                                <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
-                                    <div class="col-6 calculator-card__label fw-bold">
-                                        <?= Yii::t('policy', 'Program'); ?>
-                                    </div>
-                                    <div class="col-6 calculator-card__value text-danger">
-                                        <span>
-                                            <?= ($program['name']) ?: Yii::t('policy', 'Program not selected') ?>
-                                        </span>
-                                    </div>
-                                </div>
-                            <?php endif; ?>
+<!--                            --><?php //if (!empty($program['name'])): ?>
+<!--                                <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">-->
+<!--                                    <div class="col-6 calculator-card__label fw-bold">-->
+<!--                                        --><?php //= Yii::t('policy', 'Program'); ?>
+<!--                                    </div>-->
+<!--                                    <div class="col-6 calculator-card__value text-danger">-->
+<!--                                        <span>-->
+<!--                                            --><?php //= ($program['name']) ?: Yii::t('policy', 'Program not selected') ?>
+<!--                                        </span>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                            --><?php //endif; ?>
 
                             <div class="calculator-card__item row g-2 pb-1 mb-2 border-bottom">
                                 <div class="col-6 calculator-card__label fw-bold">
