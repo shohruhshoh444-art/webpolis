@@ -750,7 +750,7 @@ $(function () {
                             return;
                         } else {
                             overlay.hide();
-                            toastr["error"]("Tizim vaqtincha ishlamayapti. Iltimos, bir ozdan so'ng qayta urinib ko'ring.");
+                            toastr["error"]("Iltimos, bir ozdan so'ng qayta urinib ko'ring.");
                             return;
                         }
                     }

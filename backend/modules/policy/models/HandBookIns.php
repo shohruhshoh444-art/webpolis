@@ -60,6 +60,9 @@ class HandBookIns extends Model
     const METHOD_OSGOR_POST_CREATE_ANKETA = 'product/osgor/create';
     const METHOD_OSGOR_POST_CREATE_ANKETA_ALSKOM = 'v1/osgor/contract/create';
     const METHOD_OSGOP_POST_CREATE_ANKETA_ALSKOM = 'v1/osgop/contract';
+    const METHOD_OSGOP_KAFOLAT_POST_CREATE_ANKETA = 'osgop/sale';
+    const METHOD_OSGOP_KAFOLAT_POST_CALC_PREM = 'osgop/calc';
+    const BASE_URL_KAFOLAT = 'https://online.kafolat.uz/online/ins/website/';
 
 
     public $policy_series;

@@ -667,11 +667,17 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                                         </div>
                                         <div class="col-sm-4 col-12">
                                             <?php $label = $model->getAttributeLabel('period'); ?>
-                                            <?= $form->field($model, "period", ['options' => ['class' => 'form-group']])->dropDownList($model->getPeriodArray(), [
+                                            <?php 
+                                            $periodData = ($model->company_id == \backend\modules\policy\models\Company::COMPANY_KAFOLAT) ? $model->getPeriodArrayKafolat() : $model->getPeriodArray();
+                                            ?>
+                                            <?= $form->field($model, "period", ['options' => ['class' => 'form-group']])->dropDownList($periodData, [
                                                 'multiple' => false,
                                                 'maximumSelectionLength' => 1,
                                                 'class' => 'field__input form-control get-calc-ajax',
                                             ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                            <?= Html::activeHiddenInput($model, 'company_id') ?>
+                                            <?= Html::activeHiddenInput($model, 'kafolat_vehicle_type_id') ?>
+                                            <?= Html::activeHiddenInput($model, 'vehicle_seats_count') ?>
                                         </div>
                                         <div class="col-sm-4 col-12">
                                             <?php $label = $model->getAttributeLabel('end_date'); ?>
@@ -710,6 +716,15 @@ $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
                             <?= $model->_tmp_message ?>
                         </div>
                     <?php endif; ?>
+
+                    <div class="calculator-card__item">
+                        <div class="calculator-card__label fs-6 fw-bold mb-2 text-black">
+                            <?= Yii::t('policy', 'Sug‘urta kompaniyasi') ?>
+                        </div>
+                        <div class="calculator-card__value">
+                            <span class="fs-7 text-danger fw-bold"><?= $model->company->name ?? '' ?></span>
+                        </div>
+                    </div>
 
                     <div class="calculator-card__item">
                         <div class="calculator-card__label fs-6 fw-bold mb-2 text-black">
