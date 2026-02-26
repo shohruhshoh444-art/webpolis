@@ -1,5 +1,6 @@
 <?php
 
+use backend\modules\admin\components\Helper;
 use backend\modules\policy\models\PolicyAccident;
 use common\library\payment\models\PaymentTransaction;
 use common\models\User;
@@ -135,6 +136,14 @@ $this->params['breadcrumbs'][] = $this->title;
                 ],
                 'policy_series',
                 'policy_number',
+                [
+                    'attribute' => 'type',
+                    'label' => Yii::t('policy', 'Product'),
+                    'value' => function ($model) {
+                        return PolicyAccident::getTypeArray($model->type);
+                    },
+                    'filter' => PolicyAccident::getTypeArray(),
+                ],
                 'start_date',
                 'end_date',
                 //'prem_id',
@@ -215,8 +224,16 @@ $this->params['breadcrumbs'][] = $this->title;
                 ],
                 //'updated_at',
 
-                ['class' => 'yii\grid\ActionColumn'],
-            ],
+                [
+                    'class' => 'yii\grid\ActionColumn',
+                    'template' => Helper::filterActionColumn(['view', 'update', 'delete',]),
+                    'visibleButtons' => [
+                        'update' => function ($model) {
+                            return ($model->status != PolicyAccident::STATUS_GIVEN);
+                        },
+                    ]
+                ],
+                ],
         ]); ?>
     </div>
 

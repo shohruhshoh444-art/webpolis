@@ -36,7 +36,7 @@ class PolicyAccidentController extends Controller
      * Lists all PolicyAccident models.
      * @return mixed
      */
-    public function actionIndex($type = PolicyAccident::TYPE_ACCIDENT)
+    public function actionIndex($type = null)
     {
         $title = Yii::t('policy', 'Policy Accident');
         if ($type == PolicyAccident::TYPE_SPORT)
@@ -48,7 +48,7 @@ class PolicyAccidentController extends Controller
             $title = Yii::t('policy', 'Policy Document');
         }
         $searchModel = new PolicyAccidentSearch();
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams,$type);
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, $type);
 
         return $this->render('index', [
             'searchModel' => $searchModel,

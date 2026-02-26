@@ -169,11 +169,11 @@ class PolicyController extends Controller
         ]);
     }
 
-    public function actionAccident()
+    public function actionAccident($type = null)
     {
         $title = Yii::t('menu_items', 'Accident');
         $searchModel = new PolicyAccidentSearch();
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, PolicyAccident::TYPE_ACCIDENT);
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, $type);
 
         if (Yii::$app->request->get('download_pdf')) {
             $models = $dataProvider->getModels();

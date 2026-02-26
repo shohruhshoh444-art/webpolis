@@ -31,7 +31,7 @@ class PolicyAccidentSearch extends PolicyAccident
             [['company_id', 'start_date', 'end_date', 'policy_series', 'policy_number', 'app_first_name', 'app_last_name', 'app_middle_name', 'app_birthday', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_pass_issued_by', 'app_pass_issue_date', 'app_phone', 'app_email', 'app_address', 'app_gender', 'uuid_ins', 'ins_log', 'created_at', 'updated_at'], 'safe'],
             [['amount_uzs', 'amount_usd'], 'number'],
             [['created_at', 'updated_at', 'company_id', 'dateRange', ], 'safe'],
-            [['payment_type', 'payment_status', 'sub_agent'], 'safe'],
+            [['payment_type', 'payment_status', 'sub_agent', 'type'], 'safe'],
         ];
     }
 
@@ -51,12 +51,12 @@ class PolicyAccidentSearch extends PolicyAccident
      *
      * @return ActiveDataProvider
      */
-    public function search($params, $type = PolicyAccident::TYPE_ACCIDENT, $returnQuery = false, $useAliases = false)
+    public function search($params, $type = null, $returnQuery = false, $useAliases = false)
     {
         $tableAlias = $useAliases ? 'policy' : 'policy_accident';
         $orderAlias = $useAliases ? 'po' : 'policy_order';
 
-        $query = PolicyAccident::find()->alias($tableAlias)->andWhere([$tableAlias . '.type' => $type]);
+        $query = PolicyAccident::find()->alias($tableAlias)->andFilterWhere([$tableAlias . '.type' => $type]);
 
         // add conditions that should always apply here
         $query->joinWith(['policyOrder']);
@@ -133,6 +133,7 @@ class PolicyAccidentSearch extends PolicyAccident
         // grid filtering conditions
         $query->andFilterWhere([
             $tableAlias . '.id' => $this->id,
+            $tableAlias . '.type' => $this->type,
             'start_date' => $this->start_date,
             'end_date' => $this->end_date,
             'amount_uzs' => $this->amount_uzs,

@@ -13,6 +13,13 @@ use backend\modules\policy\models\PolicyAccident;
  */
 class PolicyAccidentSearch extends PolicyAccident
 {
+    public $payment_type = null;
+    public $payment_status = null;
+
+    public $dateRange;
+    public $pickerStartDate;
+    public $pickerEndDate;
+
     /**
      * {@inheritdoc}
      */
@@ -20,9 +27,10 @@ class PolicyAccidentSearch extends PolicyAccident
     {
         return [
             [['id', 'region_id', 'district', 'source', 'bot_user_id', 'ins_anketa_id', 'ins_agent_id', 'ins_policy_id', 'status', 'created_by', 'updated_by'], 'integer'],
-            [['company_id', 'policy_series', 'policy_number', 'app_first_name', 'app_last_name', 'app_middle_name', 'app_birthday', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_pass_issued_by', 'app_pass_issue_date', 'app_phone', 'app_email', 'app_address', 'app_gender', 'uuid_ins', 'ins_log', 'updated_at'], 'safe'],
+            [['company_id', 'policy_series', 'policy_number', 'app_first_name', 'app_last_name', 'app_middle_name', 'app_birthday', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_pass_issued_by', 'app_pass_issue_date', 'app_phone', 'app_email', 'app_address', 'app_gender', 'uuid_ins', 'ins_log', 'updated_at', 'dateRange'], 'safe'],
             [['amount_uzs', 'amount_usd'], 'number'],
             [['created_at','start_date','end_date',], 'date','format' => 'php:Y-m-d'],
+            [['payment_type', 'payment_status', 'type'], 'safe'],
         ];
     }
 
@@ -42,11 +50,15 @@ class PolicyAccidentSearch extends PolicyAccident
      *
      * @return ActiveDataProvider
      */
-    public function search($params)
+    public function search($params, $type = null)
     {
 
         $userID = Yii::$app->user->id;
         $query = PolicyAccident::find()->andWhere(['created_by' => $userID]);
+
+        if ($type !== null) {
+            $query->andFilterWhere(['policy_accident.type' => $type]);
+        }
 
         // add conditions that should always apply here
 
@@ -60,6 +72,13 @@ class PolicyAccidentSearch extends PolicyAccident
 //        }]);
 
         $this->load($params);
+
+        if (empty($this->dateRange)) {
+            $startDate = date('01.m.Y');
+            $endDate = date('d.m.Y');
+            $this->dateRange = "$startDate dan $endDate";
+        }
+
         if (!$this->validate()) {
             // uncomment the following line if you do not want to return any records when validation fails
             // $query->where('0=1');
@@ -86,7 +105,18 @@ class PolicyAccidentSearch extends PolicyAccident
             'policy_accident.status' => $this->status,
             'policy_accident.created_by' => $this->created_by,
             'policy_accident.updated_by' => $this->updated_by,
-        ])->andFilterWhere(["DATE(policy_accident.created_at)" => $this->created_at]);
+        ]);
+
+        if (!empty($this->dateRange)) {
+            list($this->pickerStartDate, $this->pickerEndDate) = explode(Yii::t('app', ' dan '), $this->dateRange);
+            $query->andFilterWhere([
+                'between', "policy_accident.created_at", 
+                date('Y-m-d H:i:s', strtotime($this->pickerStartDate . ' 00:00:00')), 
+                date('Y-m-d H:i:s', strtotime($this->pickerEndDate . ' 23:59:59'))
+            ]);
+        }
+
+        $query->andFilterWhere(["DATE(policy_accident.created_at)" => $this->created_at]);
 
         $query->andFilterWhere(['ilike', 'policy_series', $this->policy_series])
             ->andFilterWhere(['ilike', 'policy_number', $this->policy_number])
