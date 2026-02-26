@@ -67,6 +67,7 @@ use yii\helpers\Url;
     <!-- Link for Swiper JS css -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@8/swiper-bundle.min.css"/>
 
+    <script src="https://api-maps.yandex.ru/2.1/?apikey=cc87bf35-4ea9-4fd1-83dc-e5a7ac3821a4&lang=ru-RU" type="text/javascript"></script>
     <?php $this->head() ?>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
