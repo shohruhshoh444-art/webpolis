@@ -609,7 +609,8 @@ class PolicyOrder extends \yii\db\ActiveRecord
         }
         $merchantID = null;
         $merchantUserID = null;
-        // Fallback for Travel and GAS products to use KS company credentials
+        $serviceID = null;
+        // Fallback for Travel, Accident and GAS products to use MY company credentials
         if (
             $id_model['formName'] == "PolicyTravel" ||
             ($id_model['formName'] == "PolicyOsgo" && !empty($model->product_type) && $model->product_type == PolicyOsgo::PRODUCT_TYPE_GAZ)
@@ -618,6 +619,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
             if (!empty($companyPayment) && !empty($companyPayment->merchant_id)) {
                 $merchantID = $companyPayment->merchant_id;
                 $merchantUserID = $companyPayment->merchant_user_id;
+                $serviceID = $companyPayment->service_id;
             }
         }
         $params = [
@@ -625,7 +627,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
             'osgo' => (!empty($id_model['formName']) && $id_model['formName'] == "PolicyOsgo") ? 'osgo' : null,
             'merchant_id' => !empty($model->company->companyPaymentClick->merchant_id) ? $model->company->companyPaymentClick->merchant_id : $merchantID,
             'user_id' => !empty($model->company->companyPaymentClick->merchant_user_id) ? $model->company->companyPaymentClick->merchant_user_id : $merchantUserID,
-            'service_id' => !empty($model->company->companyPaymentClick->service_id) ? $model->company->companyPaymentClick->service_id : null,
+            'service_id' => !empty($model->company->companyPaymentClick->service_id) ? $model->company->companyPaymentClick->service_id : $serviceID,
             'company_id' => $model->company_id,
             'total_amount' =>  $model->policyOrder->totalAmountPolicy,
         ];
