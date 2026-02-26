@@ -135,6 +135,14 @@ $this->params['breadcrumbs'][] = $this->title;
                 ],
                 'policy_series',
                 'policy_number',
+                [
+                    'attribute' => 'type',
+                    'label' => Yii::t('policy', 'Product'),
+                    'value' => function ($model) {
+                        return PolicyAccident::getTypeArray($model->type);
+                    },
+                    'filter' => PolicyAccident::getTypeArray(),
+                ],
                 'start_date',
                 'end_date',
                 //'prem_id',

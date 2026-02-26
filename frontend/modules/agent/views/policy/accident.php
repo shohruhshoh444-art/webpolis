@@ -7,6 +7,9 @@ use yii\grid\GridView;
 use yii\helpers\Url;
 use common\library\payment\models\PaymentTransaction;
 use yii\widgets\Pjax;
+use kartik\daterange\DateRangePicker;
+use kartik\form\ActiveForm;
+
 /* @var $this yii\web\View */
 /* @var $title string */
 /* @var $productType string */
@@ -16,10 +19,54 @@ use yii\widgets\Pjax;
 $this->title = $title;
 ?>
 <div class="policy-accident-index fs-9 mt-4">
-    <div class="d-flex justify-content-end">
-        <a href="<?= Url::to(['/policy/'.$productType.'/calculate']);?>" class="btn mt-auto btn-danger">
-            <?= Yii::t('frontend', 'Оформить полис') ?>
-        </a>
+    <div class="row">
+        <div class="col-lg-12 col-md-12 col-sm-12 d-flex flex-row">
+            <div class="col-lg-12 col-md-12 col-sm-12">
+                <?php
+                $form = ActiveForm::begin([
+                    'id' => 'date-range-form',
+                    'action' => Url::to(['accident', 'type' => Yii::$app->request->get('type')]),
+                    'method' => 'GET',
+                    'options' => [
+                        'data-pjax' => 1 // Enable PJAX for this form
+                    ],
+                ]);?>
+                <div class="row d-flex flex-row">
+                    <div class="col-md-3">
+                        <?php
+                        echo $form->field($searchModel, 'dateRange', [
+                            'addon'=>['prepend'=>['content'=>'<i class="fas fa-calendar-alt"></i>']],
+                            'options'=>['class'=>'drp-container mb-2']
+                        ])->widget(DateRangePicker::class, [
+                            'convertFormat' => true,
+                            'pluginOptions' => [
+                                'locale' => [
+                                    'format' => 'd.m.Y',
+                                    'separator' => ' dan ',
+                                ],
+                                'opens' => 'left',
+                            ],
+                            'pluginEvents' => [
+                                "apply.daterangepicker" => "function(ev, picker) {
+                                $('#date-range-form').submit();
+                            }",
+                                "cancel.daterangepicker" => "function() {
+                                        $('#policyaccidentsearch-daterange').val('');
+                                        $('#date-range-form').trigger('submit');
+                                    }",
+                            ],
+                        ])->label(Yii::t('app','Davr'));
+                        ?>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-center">
+                        <a href="<?= Url::to(['/policy/'.$productType.'/calculate']);?>" class="btn mt-2 btn-danger">
+                            <?= Yii::t('frontend', 'Оформить полис') ?>
+                        </a>
+                    </div>
+                </div>
+                <?php  ActiveForm::end(); ?>
+            </div>
+        </div>
     </div>
     <div class="table-responsive fs-9 mt-2">
         <?= GridView::widget([
@@ -49,6 +96,7 @@ $this->title = $title;
                         return PolicyAccident::getTypeArray($model->type);
                     },
                     'filter' => PolicyAccident::getTypeArray(),
+                    'contentOptions' => ['style'=>'vertical-align: middle;'],
                 ],
                 [
                     'attribute' => 'start_date',
