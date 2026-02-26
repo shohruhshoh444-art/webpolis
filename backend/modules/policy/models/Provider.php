@@ -2542,6 +2542,14 @@ class Provider
                 $chatId = Company::COMPANY_GROSS_CHAT_ID;
                 $markUser = Company::COMPANY_GROSS_CHAT_MARK_USER;
                 break;
+            case Company::COMPANY_KAFOLAT:
+                $chatId = Company::COMPANY_KAFOLAT_CHAT_ID;
+                $markUser = Company::COMPANY_KAFOLAT_CHAT_MARK_USER;
+                break;
+            case Company::COMPANY_ALSKOM:
+                $chatId = Company::COMPANY_ALSKOM_CHAT_ID;
+                $markUser = Company::COMPANY_ALSKOM_CHAT_MARK_USER;
+                break;
             default:
                 return false;
         }
