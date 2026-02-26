@@ -181,6 +181,31 @@ $gridColumns = [
         },
     ],
     [
+        'label'   => 'CRM Status',
+        'format'  => 'raw',
+        'visible' => Yii::$app->user->can('accessAdmin'),
+        'value'   => function (PolicyOsgo $model) {
+            $order = \backend\modules\policy\models\PolicyOrder::find()
+                ->where(['revision_id' => $model->id, 'revision_model' => 'PolicyOsgo'])
+                ->one();
+            if (!$order) {
+                return '<span class="label label-default">—</span>';
+            }
+            $item = \common\models\crm\CrmJobItem::find()
+                ->where(['order_id' => $order->id])
+                ->orderBy(['id' => SORT_DESC])
+                ->one();
+            if (!$item) {
+                return '<span class="label label-default">Biriktirilmagan</span>';
+            }
+            if ($item->crmStatus) {
+                $color = $item->crmStatus->type == \common\models\crm\CrmStatus::TYPE_ACTIVE ? 'warning' : 'success';
+                return '<span class="label label-' . $color . '">' . \yii\helpers\Html::encode($item->crmStatus->name) . '</span>';
+            }
+            return '<span class="label label-info">Jarayonda</span>';
+        },
+    ],
+    [
         'attribute' => 'amount_uzs',
         'value' => function (PolicyOsgo $model) {
             if (!empty($model->amount_uzs)) {
