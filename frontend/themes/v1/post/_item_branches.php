@@ -12,7 +12,7 @@ use yii\helpers\Url;
     <div class="splide__slide section-latest-news__col border-primary-custom latest-news__bShadow-0818-8 br-18 h-50 m-0 w-100" data-aos="fade-up"
        data-aos-anchor-placement="top-bottom" data-aos-delay="300" data-pjax="0">
         <div class="section-latest-news__box">
-            <h4 class="section-latest-news__box-title text-primary mb-2"><?= $model->title ?></h4>
+            <h4 class="section-latest-news__box-title mb-2"><?= $model->title ?></h4>
             <div class="section-latest-news__paragraf d-flex flex-row">
                 <div class="head-contact-icon">
                     <svg class="nav-icon-info_svg" width="14" height="16" viewBox="0 0 14 16" fill="#0c2f62" xmlns="http://www.w3.org/2000/svg">
