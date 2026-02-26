@@ -639,7 +639,7 @@ class SiteController extends Controller
                 $smsOtp->code = $code;
                 if ($smsOtp->save()) {
                     $api = new SMSApiPlayMobile();
-                    $api->sendSmsRaw($model->phone, 'Sizning tasdiqlash kodingiz: ' . $code);
+                    $api->sendSmsRaw($model->phone, "webpolis.uz platformasida parolni almashtirish uchun bir martalik kod: {$code} . Kodni hech kimga bermang.");
                     Yii::$app->session->setFlash('success', 'Telefoningizga yuborilgan tasdiqlash kodini kiriting.');
                     return $this->redirect(['reset-password-sms', 'phone' => $model->phone]);
                 }
