@@ -32,32 +32,6 @@ $this->title = $title;
                     ],
                 ]);?>
                 <div class="row d-flex flex-row">
-                    <div class="col-md-3">
-                        <?php
-                        echo $form->field($searchModel, 'dateRange', [
-                            'addon'=>['prepend'=>['content'=>'<i class="fas fa-calendar-alt"></i>']],
-                            'options'=>['class'=>'drp-container mb-2']
-                        ])->widget(DateRangePicker::class, [
-                            'convertFormat' => true,
-                            'pluginOptions' => [
-                                'locale' => [
-                                    'format' => 'd.m.Y',
-                                    'separator' => ' dan ',
-                                ],
-                                'opens' => 'left',
-                            ],
-                            'pluginEvents' => [
-                                "apply.daterangepicker" => "function(ev, picker) {
-                                $('#date-range-form').submit();
-                            }",
-                                "cancel.daterangepicker" => "function() {
-                                        $('#policyaccidentsearch-daterange').val('');
-                                        $('#date-range-form').trigger('submit');
-                                    }",
-                            ],
-                        ])->label(Yii::t('app','Davr'));
-                        ?>
-                    </div>
                     <div class="col-md-3 d-flex align-items-center">
                         <a href="<?= Url::to(['/policy/'.$productType.'/calculate']);?>" class="btn mt-2 btn-danger">
                             <?= Yii::t('frontend', 'Оформить полис') ?>

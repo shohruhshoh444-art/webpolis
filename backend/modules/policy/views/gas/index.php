@@ -24,8 +24,8 @@ use yii\widgets\Pjax;
 /* @var $searchModel backend\modules\policy\models\search\PolicyOsgoSearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */
 
-$this->title = $title;
-$this->params['breadcrumbs'][] = $this->title;
+$this->title = Yii::t('backend','Gas polisi');
+$this->params['breadcrumbs'][] = Yii::t('backend','Gas polisi');
 
 
 $gridColumns = [
