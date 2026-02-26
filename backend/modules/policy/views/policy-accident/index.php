@@ -1,5 +1,6 @@
 <?php
 
+use backend\modules\admin\components\Helper;
 use backend\modules\policy\models\PolicyAccident;
 use common\library\payment\models\PaymentTransaction;
 use common\models\User;
@@ -223,8 +224,16 @@ $this->params['breadcrumbs'][] = $this->title;
                 ],
                 //'updated_at',
 
-                ['class' => 'yii\grid\ActionColumn'],
-            ],
+                [
+                    'class' => 'yii\grid\ActionColumn',
+                    'template' => Helper::filterActionColumn(['view', 'update', 'delete',]),
+                    'visibleButtons' => [
+                        'update' => function ($model) {
+                            return ($model->status != PolicyAccident::STATUS_GIVEN);
+                        },
+                    ]
+                ],
+                ],
         ]); ?>
     </div>
 
