@@ -67,16 +67,20 @@ class Company extends \yii\db\ActiveRecord
 
     const COMPANY_INGO = 0;
 
-    const COMPANY_KS_CHAT_ID = '-4161745862';
+    const COMPANY_KS_CHAT_ID = '-5264208930';
     const COMPANY_KS_CHAT_MARK_USER = '@Ibragimov_S07 @Shohrux_505';
-    const COMPANY_NEO_CHAT_ID = '-4815536471';
+    const COMPANY_NEO_CHAT_ID = '-5264208930';
     const COMPANY_NEO_CHAT_MARK_USER = '@musaevsherzod @Ayxanov';
-    const COMPANY_GROSS_CHAT_ID = '-4161745862';
+    const COMPANY_GROSS_CHAT_ID = '-5264208930';
     const COMPANY_GROSS_CHAT_MARK_USER = '@pmgross @Ali_MuhammadSodiq';
-    const COMPANY_MY_CHAT_ID = '-1002551542682';
-    const COMPANY_MY_CHAT_MARK_USER = ' ';
-    const COMPANY_EUROASIA_CHAT_ID = '-4161745862';
+    const COMPANY_MY_CHAT_ID = '-5264208930';
+    const COMPANY_MY_CHAT_MARK_USER = '@Kamoliddin5858  ';
+    const COMPANY_EUROASIA_CHAT_ID = '-5264208930';
     const COMPANY_EUROASIA_CHAT_MARK_USER = '@Abbos555 @sarvar1919';
+    const COMPANY_KAFOLAT_CHAT_ID = '-5264208930';
+    const COMPANY_KAFOLAT_CHAT_MARK_USER = '@Kafolat_Inomiddinov @smartdevelopers_llc @i_muhutdinov @i_k_i2022';
+    const COMPANY_ALSKOM_CHAT_ID = '-5264208930';
+    const COMPANY_ALSKOM_CHAT_MARK_USER = '@jal0l0v @Abdulmutalib07';
     const COMPANY_DEFAULT_LOGO = '/themes/v2/assets/images/svg/site-logo.svg'; // SET DEFAULT EPOLISPLUS LOGO
 
     // Territory konstantalari
