@@ -2717,7 +2717,7 @@ class Provider
                 }
             } else {
                 $response['ERROR'] = 503;
-                $response['ERROR_MESSAGE'] = Yii::t('policy', 'Tizimda xatolik yuz berdi');
+                $response['ERROR_MESSAGE'] = Yii::t('policy', 'Ma`lumotlarni olishda xatolik yuz berdi. Qayta urining!');
             }
         } catch (\Exception $e) {
             Yii::error("_checkVehicle error: " . $e->getMessage(), __METHOD__);
