@@ -66,7 +66,8 @@ class PolicyOsgoSearch extends PolicyOsgo
         $currentUserId = Yii::$app->user->id;
         $currentUserRole = User::getRoleName($currentUserId);
 
-        if ($currentUserRole === User::USER_ROLE_CURATOR) {
+        if ($currentUserRole === 'optional-insurance' && $productType === PolicyOsgo::PRODUCT_TYPE_OSGOP) {
+        } elseif ($currentUserRole === User::USER_ROLE_CURATOR) {
             $subAgentIds = User::find()
                 ->select('id')
                 ->where(['user_id' => $currentUserId])
