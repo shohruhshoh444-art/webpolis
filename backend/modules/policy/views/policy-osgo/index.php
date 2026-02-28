@@ -48,7 +48,7 @@ $gridColumns = [
             PolicyOsgo::PRODUCT_TYPE_OSGO,
             PolicyOsgo::PRODUCT_TYPE_OSGOR,
             PolicyOsgo::PRODUCT_TYPE_OSGOP
-        ]) && Yii::$app->user->can('accessAdmin')) || ($productType === PolicyOsgo::PRODUCT_TYPE_OSGOP && User::getRoleName() === 'optional-insurance'),
+        ]) && Yii::$app->user->can('accessAdmin')) || ($productType === PolicyOsgo::PRODUCT_TYPE_OSGOP && Yii::$app->user->can('/policy/policy-osgo/index?product_type=osgop')),
         'contentOptions' => ['style' => 'vertical-align: middle;'],
         'filter' => User::getAgentList(),
     ],
