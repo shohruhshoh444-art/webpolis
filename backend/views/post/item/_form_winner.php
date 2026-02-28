@@ -33,8 +33,8 @@ use mihaildev\elfinder\InputFile;
 
             <!-- ✅ AGENTS SELECT - ActiveForm Field -->
             <?php $label = $model->getAttributeLabel('user_id'); ?>
-            <?php $prompt = Yii::t('views', "{label}ni tanlang",['label' => $label]).' ...'; ?>
-            <?php $url = \yii\helpers\Url::to(['/post/agents-list']);?>
+            <?php $prompt = Yii::t('views', "{label}ni tanlang", ['label' => $label]) . ' ...'; ?>
+            <?php $url = \yii\helpers\Url::to(['/post/contest-agents-list', 'id' => $modelPost->id]); ?>
             <?= $form->field($model, 'user_id')->widget(Select2::classname(), [
                 'data' => $data = $model->user_id && $model->user ? [$model->user_id => $model->user->username] : [],
                 'options' => ['placeholder' => $prompt],
@@ -53,12 +53,16 @@ use mihaildev\elfinder\InputFile;
                     'templateResult' => new JsExpression('function(user_id) { return user_id.text; }'),
                     'templateSelection' => new JsExpression('function (user_id) { return user_id.text; }'),
                 ],
+                'pluginEvents' => [
+                    "select2:select" => "function(e) { if(e.params.data.rank) $('#contestwinner-weight').val(e.params.data.rank); }",
+                    "select2:clear" => "function() { $('#contestwinner-weight').val(''); }"
+                ],
             ]); ?>
 
         </div>
         <div class="col-lg-4 col-md-6 col-sm-12">
             <!-- ✅ G'olib  o'rni - ActiveForm Field -->
-            <?php echo $form->field($model, 'weight')->textInput(['maxlength' => true]) ?>
+            <?php echo $form->field($model, 'weight')->textInput(['maxlength' => true, 'readonly' => true]) ?>
 
         </div>
         <div class="clearfix"></div>
@@ -67,10 +71,10 @@ use mihaildev\elfinder\InputFile;
         <div class="col-lg-8 col-md-8 col-sm-12">
             <!-- ✅ SOVRIN TAVSIFI - ActiveForm Field -->
             <?php $label = $model->getAttributeLabel('prize_text'); ?>
-            <?php $prompt = Yii::t('views', "{label}ni kirting",['label' => $label]).' ...'; ?>
+            <?php $prompt = Yii::t('views', "{label}ni kirting", ['label' => $label]) . ' ...'; ?>
             <?= $form->field($model, 'prize_text')->textarea([
                 'rows' => 4,
-                'placeholder' => Yii::t('views','Masalan: 100,000 so\'m pul mukofoti, sertifikat, qo\'shimcha imtiyozlar va boshqa tafsilotlar...'),
+                'placeholder' => Yii::t('views', 'Masalan: 100,000 so\'m pul mukofoti, sertifikat, qo\'shimcha imtiyozlar va boshqa tafsilotlar...'),
                 'style' => 'resize: vertical; min-height: 120px;'
             ])->label($prompt) ?>
         </div>

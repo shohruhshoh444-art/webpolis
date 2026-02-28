@@ -76,9 +76,9 @@ $category_key = PostCategories::getKeyTypeArray($model->category->key);
                             'label' => 'Viloyatlar',
                             'format' => 'html',
                             'value' => function ($model) {
-                                $regions = $model->regionsList;
-                                return !empty($regions) ? implode(', ', $regions) : '-';
-                            }
+                                    $regions = $model->regionsList;
+                                    return !empty($regions) ? implode(', ', $regions) : '-';
+                                }
                         ],
 
                         [
@@ -143,34 +143,34 @@ $category_key = PostCategories::getKeyTypeArray($model->category->key);
                             'format' => 'html', // ✅ HTML taglarni render qiladi
                             'visible' => (in_array($category_key, $visible_field_in_types['body']) || Yii::$app->user->can('administrator')),
                         ],
-                            [
-                                    'label' => 'Qo\'shilgan sovrinlar',
-                                    'format' => 'raw',
-                                    'value' => function ($model) {
-                                        // ✅ FAQAT BU QATORNI O'ZGARTIRISH:
-                                        $postFiles = $model->getPostFiles()->orderBy(['position' => SORT_ASC])->all();
-                                        if (empty($postFiles)) {
-                                            return '<span class="text-muted">' . Yii::t('views', 'Rasmlar yuklanmagan') . '</span>';
-                                        }
+                        [
+                            'label' => 'Qo\'shilgan sovrinlar',
+                            'format' => 'raw',
+                            'value' => function ($model) {
+                                    // ✅ FAQAT BU QATORNI O'ZGARTIRISH:
+                                    $postFiles = $model->getPostFiles()->orderBy(['position' => SORT_ASC])->all();
+                                    if (empty($postFiles)) {
+                                        return '<span class="text-muted">' . Yii::t('views', 'Rasmlar yuklanmagan') . '</span>';
+                                    }
 
-                                        $html = '<div style="display: flex; flex-wrap: wrap; gap: 10px;">';
-                                        foreach ($postFiles as $file) {
-                                            $html .= '<div>';
-                                            $html .= Html::img($file->path, [
-                                                    'alt' => $file->name,
-                                                    'style' => 'width: 80px; height: 80px; object-fit: contain; border-radius: 4px; cursor: pointer;',
-                                                    'title' => $file->name,
-                                                    'onclick' => "window.open('{$file->path}', '_blank')"
-                                            ]);
-                                            $html .= '</div>';
-                                        }
+                                    $html = '<div style="display: flex; flex-wrap: wrap; gap: 10px;">';
+                                    foreach ($postFiles as $file) {
+                                        $html .= '<div>';
+                                        $html .= Html::img($file->path, [
+                                            'alt' => $file->name,
+                                            'style' => 'width: 80px; height: 80px; object-fit: contain; border-radius: 4px; cursor: pointer;',
+                                            'title' => $file->name,
+                                            'onclick' => "window.open('{$file->path}', '_blank')"
+                                        ]);
                                         $html .= '</div>';
-                                        $html .= '<small class="text-muted">' . Yii::t("backend","Jami:") . count($model->postFiles) .' '. Yii::t("backend","ta sovrin") . ' </small>';
+                                    }
+                                    $html .= '</div>';
+                                    $html .= '<small class="text-muted">' . Yii::t("backend", "Jami:") . count($model->postFiles) . ' ' . Yii::t("backend", "ta sovrin") . ' </small>';
 
-                                        return $html;
-                                    },
-                                    'visible' => !empty($model->postFiles)
-                            ],
+                                    return $html;
+                                },
+                            'visible' => !empty($model->postFiles)
+                        ],
 
                         [
                             'attribute' => 'meta_title',
@@ -217,105 +217,116 @@ $category_key = PostCategories::getKeyTypeArray($model->category->key);
 </div>
 
 <?php if (!empty($model->category) && $model->category->key === 'konkurs'): ?>
-<!-- ✅ KONKURS G'OLIBLARI BO'LIMI -->
-<div class="box box-warning">
-    <div class="box-header with-border">
-        <h3 class="box-title">
-            <i class="fa fa-trophy"></i> <?= Yii::t('frontend', 'Konkurs g\'oliblari') ?>
-        </h3>
-    </div>
+    <!-- ✅ KONKURS G'OLIBLARI BO'LIMI -->
+    <div class="box box-warning">
+        <div class="box-header with-border">
+            <h3 class="box-title">
+                <i class="fa fa-trophy"></i> <?= Yii::t('frontend', 'Konkurs g\'oliblari') ?>
+            </h3>
+        </div>
 
-    <div class="box-body">
-        <div id="winners-messages"></div>
+        <div class="box-body">
+            <div id="winners-messages"></div>
 
-        <div class="row">
             <div class="row">
-                <div class="col-auto">
+                <div class="row">
+                    <div class="col-auto">
 
-                    <?php
-                    if (Helper::checkRoute('create-winner'))
-                        echo Html::a('<i class="fa fa-trophy"></i> '. Yii::t('frontend', 'G\'olib belgilash'), ['create-winner', 'id' => $model->id], ['class' => 'btn btn-success']);
-                    ?>
+                        <?php
+                        if (Helper::checkRoute('create-winner'))
+                            echo Html::a('<i class="fa fa-trophy"></i> ' . Yii::t('frontend', 'G\'olib belgilash'), ['create-winner', 'id' => $model->id], ['class' => 'btn btn-success']);
+                        ?>
 
-                </div>
-                <div class="col-auto">
-                    <div class="well well-sm">
-                        <?= Html::a(
-                            '<i class="fa fa-arrow-left"></i> '. Yii::t('frontend', 'Konkurslar ro\'yxatiga qaytish'),
-                            ['view', 'id' => $model->category_id],
-                            [
-                                'class' => 'btn btn-primary',
-                                'style' => '',
-                                'title' => Yii::t('frontend', 'Barcha konkurslar sahifasiga qaytish')
-                            ]
-                        ) ?>
+                        <?php
+                        if (Helper::checkRoute('auto-assign-winners'))
+                            echo Html::a('<i class="fa fa-magic"></i> ' . Yii::t('frontend', 'Avtomatik G\'olib Belgilash'), ['auto-assign-winners', 'id' => $model->id], [
+                                'class' => 'btn btn-warning',
+                                'data' => [
+                                    'confirm' => Yii::t('views', 'Haqiqatan ham barcha g\'oliblarni avtomatik tarzda belgilamoqchimisiz?'),
+                                    'method' => 'post',
+                                ],
+                            ]);
+                        ?>
+
+                    </div>
+                    <div class="col-auto">
+                        <div class="well well-sm">
+                            <?= Html::a(
+                                '<i class="fa fa-arrow-left"></i> ' . Yii::t('frontend', 'Konkurslar ro\'yxatiga qaytish'),
+                                ['view', 'id' => $model->category_id],
+                                [
+                                    'class' => 'btn btn-primary',
+                                    'style' => '',
+                                    'title' => Yii::t('frontend', 'Barcha konkurslar sahifasiga qaytish')
+                                ]
+                            ) ?>
+                        </div>
                     </div>
                 </div>
+
+
             </div>
 
+            <div class="row">
+                <div class="col-lg-8 col-md-10 col-sm-12">
+                    <?php Pjax::begin(['id' => 'pjax-gridview']); ?>
 
-        </div>
-
-        <div class="row">
-            <div class="col-lg-8 col-md-10 col-sm-12">
-                <?php Pjax::begin(['id' => 'pjax-gridview']); ?>
-
-                <?= GridView::widget([
-                    'dataProvider' => $dataProvider,
-                    'columns' => [
-                        ['class' => 'yii\grid\SerialColumn'],
-                        [
-                            'attribute' => 'user_id',
-                            'format' => 'raw',
-                            'value' => function (ContestWinner $data) {
-                                $full_str = !empty($data->user_id) ? $data->user->getFullName() : $data->user_id;
-                                return $full_str;
+                    <?= GridView::widget([
+                        'dataProvider' => $dataProvider,
+                        'columns' => [
+                            ['class' => 'yii\grid\SerialColumn'],
+                            [
+                                'attribute' => 'user_id',
+                                'format' => 'raw',
+                                'value' => function (ContestWinner $data) {
+                            $full_str = !empty($data->user_id) ? $data->user->getFullName() : $data->user_id;
+                            return $full_str;
+                        },
+                                'contentOptions' => ['style' => 'vertical-align: middle;'],
+                                'filter' => User::getAgentList(),
+                            ],
+                            [
+                                'attribute' => 'weight',
+                                'format' => 'raw',
+                                'contentOptions' => ['style' => 'vertical-align: middle;'],
+                            ],
+                            [
+                                'label' => Yii::t('model', 'Yutuq'),
+                                'format' => 'raw',
+                                'value' => function (ContestWinner $data) {
+                            if (!empty($data->contestImageWin->path)) {
+                                return Html::img($data->contestImageWin->path, ['alt' => 'prize', 'width' => 300]);
+                            }
+                            return Yii::t('views', "Yutuq rasmi topilmadi");
+                        },
+                            ],
+                            [
+                                'class' => 'yii\grid\ActionColumn',
+                                'template' => Helper::filterActionColumn(['update-winner', 'delete-winner']),
+                                'buttons' => [
+                                    'update-winner' => function ($url) {
+                                return Html::a('<span class="glyphicon glyphicon-pencil"></span>', $url, [
+                                    'title' => Yii::t('yii', 'Update'),
+                                    'data-pjax' => 0,
+                                ]);
                             },
-                            'contentOptions' => ['style' => 'vertical-align: middle;'],
-                            'filter' => User::getAgentList(),
+                                    'delete-winner' => function ($url) {
+                                return Html::a('<span class="glyphicon glyphicon-trash"></span>', $url, [
+                                    'title' => Yii::t('yii', 'Delete'),
+                                    'data' => [
+                                        'confirm' => 'Are you sure you want to delete this item?',
+                                        'method' => 'post',
+                                    ],
+                                ]);
+                            }
+                                ]
+                            ],
                         ],
-                        [
-                            'attribute' => 'weight',
-                            'format' => 'raw',
-                            'contentOptions' => ['style' => 'vertical-align: middle;'],
-                        ],
-                        [
-                            'label' => Yii::t('model','Yutuq'),
-                            'format' => 'raw',
-                            'value' => function (ContestWinner $data) {
-                                if (!empty($data->contestImageWin->path)) {
-                                    return Html::img($data->contestImageWin->path, ['alt' => 'prize', 'width' => 300]);
-                                }
-                                return Yii::t('views', "Yutuq rasmi topilmadi");
-                            },
-                        ],
-                        [
-                            'class' => 'yii\grid\ActionColumn',
-                            'template' => Helper::filterActionColumn(['update-winner', 'delete-winner']),
-                            'buttons' => [
-                                'update-winner' => function ($url) {
-                                    return Html::a('<span class="glyphicon glyphicon-pencil"></span>', $url, [
-                                        'title' => Yii::t('yii', 'Update'),
-                                        'data-pjax' => 0,
-                                    ]);
-                                },
-                                'delete-winner' => function ($url) {
-                                    return Html::a('<span class="glyphicon glyphicon-trash"></span>', $url, [
-                                        'title' => Yii::t('yii', 'Delete'),
-                                        'data' => [
-                                            'confirm' => 'Are you sure you want to delete this item?',
-                                            'method' => 'post',
-                                        ],
-                                    ]);
-                                }
-                            ]
-                        ],
-                    ],
-                ]) ?>
+                    ]) ?>
 
-                <?php Pjax::end(); ?>
+                    <?php Pjax::end(); ?>
+                </div>
             </div>
-        </div>
 
-    </div>
+        </div>
     <?php endif; ?>

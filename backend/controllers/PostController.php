@@ -452,9 +452,11 @@ class PostController extends Controller
         if ($post = Yii::$app->request->post()) {
             if (isset($post['selection'])) {
 
-                $condition = ['id' => array_map(function ($value) {
-                    return (int)$value;
-                }, $post['selection'])];
+                $condition = [
+                    'id' => array_map(function ($value) {
+                        return (int) $value;
+                    }, $post['selection'])
+                ];
 
                 switch ($post['action']) {
                     case 'deactivate':
@@ -511,7 +513,7 @@ class PostController extends Controller
         if ($post = Yii::$app->request->post()) {
             if (isset($post['selection'])) {
                 $productIds = array_map(function ($value) {
-                    return (int)$value;
+                    return (int) $value;
                 }, $post['selection']);
 
                 if (!empty($productIds)) {
@@ -731,6 +733,207 @@ class PostController extends Controller
             Yii::error("Search agents error: " . $e->getMessage(), 'agent-search');
             return ['results' => []];
         }
+    }
+
+    /**
+     * Ajax - Konkurs agentlarini reyting bo'yicha olish
+     */
+    public function actionContestAgentsList($id, $q = null)
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+        $out = ['results' => []];
+
+        try {
+            $post = \backend\models\post\Posts::findOne($id);
+            if (!$post || $post->category->key !== 'konkurs') {
+                return $out;
+            }
+
+            $startDate = $post->published_date ? strtotime($post->published_date . ' 00:00:00') : 0;
+            $endDate = $post->end_date ? strtotime($post->end_date . ' 23:59:59') : time();
+
+            $query = (new \yii\db\Query())
+                ->select(['user_id', 'total_revenue' => 'SUM(total_amount)'])
+                ->from('policy_order')
+                ->where(['payment_status' => 2])
+                ->andWhere(['>=', 'created_at', $startDate])
+                ->andWhere(['<=', 'created_at', $endDate])
+                ->groupBy('user_id')
+                ->orderBy(['total_revenue' => SORT_DESC])
+                ->limit(3);
+
+            $topAgents = $query->all();
+            $rank = 1;
+            foreach ($topAgents as $agentData) {
+                $user = \common\models\User::findOne($agentData['user_id']);
+                if ($user) {
+                    $fullName = trim($user->first_name . ' ' . $user->last_name);
+                    $displayName = !empty($fullName) ? $fullName : $user->username;
+                    $revenue = number_format($agentData['total_revenue'], 0, '', ' ');
+                    $out['results'][] = ['id' => $user->id, 'text' => $rank . ' - ' . $displayName . ' (' . $revenue . ' UZS)', 'rank' => $rank];
+                    $rank++;
+                }
+            }
+        } catch (\Exception $e) {
+            Yii::error("Contest agents list error: " . $e->getMessage(), 'contest');
+        }
+        return $out;
+    }
+
+    /**
+     * Auto Assign Winners based on revenue
+     */
+    public function actionAutoAssignWinners($id)
+    {
+        if (!Yii::$app->request->isPost) {
+            return $this->redirect(['view-item', 'id' => $id]);
+        }
+
+        try {
+            $post = \backend\models\post\Posts::findOne($id);
+            if (!$post || $post->category->key !== 'konkurs') {
+                Yii::$app->session->addFlash('error', Yii::t('views', 'Konkurs topilmadi yoki bu post konkurs emas.'));
+                return $this->redirect(['index']);
+            }
+
+            $startDate = $post->published_date ? strtotime($post->published_date . ' 00:00:00') : 0;
+            $endDate = $post->end_date ? strtotime($post->end_date . ' 23:59:59') : time();
+
+            $eligibleAgents = (new \yii\db\Query())
+                ->select(['user_id', 'total_revenue' => 'SUM(total_amount)'])
+                ->from('policy_order')
+                ->where(['payment_status' => 2])
+                ->andWhere(['>=', 'created_at', $startDate])
+                ->andWhere(['<=', 'created_at', $endDate])
+                ->groupBy('user_id')
+                ->having('SUM(total_amount) > 0')
+                ->orderBy(['total_revenue' => SORT_DESC])
+                ->limit(100)
+                ->all();
+
+            if (empty($eligibleAgents)) {
+                Yii::$app->session->addFlash('warning', Yii::t('views', 'Ushbu konkurs davrida birorta ham agent sotuvni amalga oshirmagan.'));
+                return $this->redirect(['view-item', 'id' => $post->id]);
+            }
+
+            $userIds = array_column($eligibleAgents, 'user_id');
+            $users = User::find()
+                ->where(['id' => $userIds])
+                ->indexBy('id')
+                ->all();
+
+            $existingWinnerIds = ContestWinner::find()
+                ->select('user_id')
+                ->where(['post_id' => $post->id])
+                ->andWhere(['user_id' => $userIds])
+                ->column();
+
+            $existingWinnerIds = array_flip($existingWinnerIds);
+
+            $template = MessageTemplate::findOne(['key' => 'contest_winner']);
+            $templateText = $template ? $template->body : "Tabriklaymiz {full_name}, Siz '{prize}' yutib oldingiz o'rningiz: {rank}";
+            $winnerRows = [];
+            $notificationRows = [];
+            $successCount = 0;
+            $rank = 1;
+            $now = time();
+            $currentUserId = Yii::$app->user->id;
+
+            foreach ($eligibleAgents as $agentData) {
+                $userId = $agentData['user_id'];
+
+                if (!isset($users[$userId]) || isset($existingWinnerIds[$userId])) {
+                    if (isset($existingWinnerIds[$userId])) {
+                        $rank++;
+                    }
+                    continue;
+                }
+
+                $user = $users[$userId];
+                $prizeText = MessageTemplate::render($templateText, [
+                    'first_name' => $user->first_name,
+                    'last_name' => $user->last_name,
+                    'middle_name' => $user->middle_name,
+                    'full_name' => $user->getFullName(),
+                    'rank' => $rank,
+                    'prize' => "Konkurs G'olibi Mukofoti"
+                ]);
+
+                $winnerRows[] = [
+                    'post_id' => $post->id,
+                    'user_id' => $userId,
+                    'weight' => $rank,
+                    'prize_text' => $prizeText,
+                    'status' => ContestWinner::STATUS_ACTIVE,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+
+                $payload = MessageTemplate::createPayloadInstance();
+                $payload->load([
+                    'MessageTemplatePayload' => [
+                        'first_name' => $user->first_name,
+                        'last_name' => $user->last_name,
+                        'middle_name' => $user->middle_name,
+                        'full_name' => $user->getFullName(),
+                        'rank' => $rank,
+                        'prize' => "Konkurs G'olibi Mukofoti"
+                    ]
+                ], 'MessageTemplatePayload');
+
+                $notificationRows[] = [
+                    'to_user_id' => $userId,
+                    'from_user_id' => $currentUserId,
+                    'payload' => json_encode($payload->toArray()), // Adjust based on your schema
+                    'created_at' => $now,
+                ];
+
+                $successCount++;
+                $rank++;
+            }
+
+            // 6. Batch insert winners
+            if (!empty($winnerRows)) {
+                Yii::$app->db->createCommand()
+                    ->batchInsert(ContestWinner::tableName(), array_keys($winnerRows[0]), $winnerRows)
+                    ->execute();
+
+                // Get inserted IDs if needed for notifications
+                $firstWinnerId = Yii::$app->db->getLastInsertID();
+
+                // 7. Batch insert notifications
+                if (!empty($notificationRows) && method_exists(Notification::class, 'batchInsert')) {
+                    // If Notification supports batch insert
+                    Yii::$app->db->createCommand()
+                        ->batchInsert(Notification::tableName(), array_keys($notificationRows[0]), $notificationRows)
+                        ->execute();
+                } else {
+                    // Fallback: individual inserts in transaction
+                    $transaction = Yii::$app->db->beginTransaction();
+                    try {
+                        foreach ($notificationRows as $i => $notifData) {
+                            $notification = new Notification();
+                            $notification->loadFromTemplate($payload); // You may need to adjust this
+                            $notification->attributes = $notifData;
+                            $notification->revision_model_id = $firstWinnerId + $i; // Approximate mapping
+                            $notification->save();
+                        }
+                        $transaction->commit();
+                    } catch (\Exception $e) {
+                        $transaction->rollBack();
+                        throw $e;
+                    }
+                }
+            }
+
+            Yii::$app->session->addFlash('success', Yii::t('views', "Avtomatik tarzda {count} ta g'olib belgilandi.", ['count' => $successCount]));
+
+        } catch (\Exception $e) {
+            Yii::error("Auto assign winners error: " . $e->getMessage(), 'contest');
+            Yii::$app->session->addFlash('error', Yii::t('views', "Avtomatik g'olib tanlashda xatolik yuz berdi: " . $e->getMessage()));
+        }
+
+        return $this->redirect(['view-item', 'id' => $id]);
     }
 
     /**
