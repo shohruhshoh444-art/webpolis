@@ -60,7 +60,7 @@ class VehicleValidator extends Validator
         parent::init();
 
         if ($this->message === null) {
-            $this->message = Yii::t('policy', 'Ma\'lumotlari topilmadi');
+            $this->message = Yii::t('policy', 'Ma`lumotlarni olishda xatolik yuz berdi. Qayta urining!');
         }
     }
 
