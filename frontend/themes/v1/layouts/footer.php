@@ -43,26 +43,22 @@ $menu_front_header = Menus::findOne(['key' => 'front_footer', 'status' => Menus:
                                         </li>
                                     <?php endif; ?>
                                 <?php endforeach; ?>
-                                <li>
-                                    <a href="<?= Url::to(['/rule/privacy'])?>" target="_blank" style="color: var(--primary-red);font-size: 18px;"><?=Yii::t('frontend','Maxfiylik siyosati')?></a>
-                                </li>
-                                <li>
-                                    <a href="<?= Url::to(['/rule/offer'])?>" target="_blank" style="color: var(--primary-red);font-size: 18px;"><?=Yii::t('frontend','Ommaviy oferta')?></a>
-                                </li>
+
                                 <li>
                                     <a href="/site/prices" style="color: var(--primary-red);font-size: 18px;"><?=Yii::t('frontend','Sug\'urta narxlari')?></a>
                                 </li>
                             </ul>
                         <?php } ?>
                     </div>
-                    <div class="col-lg-3 col-md-5 col-12 ">
+                    <div class="col-lg-3 col-md-5 col-12 mb-4 ">
                         <a href="https://t.me/webpolisbot" target="_blank">
                         <button class="header-navbar-button fw-medium me-4" data-bs-toggle="modal" data-bs-target="#SendmessageModal" data-bs-whatever="@fat">
                             <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/teligram-logo.svg" class="me-2" alt="">
                             <?=Yii::t('frontend','Biz bilan bog‘lanish')?>
                         </button>
                         </a><br><br>
-                        <br>
+                        <a href="<?= Url::to(['/rule/privacy'])?>" target="_blank" style="color: var(--primary-red);font-size: 18px;"><?=Yii::t('frontend','Maxfiylik siyosati')?></a> <br><br>
+                        <a href="<?= Url::to(['/rule/offer'])?>" target="_blank" style="color: var(--primary-red);font-size: 18px;"><?=Yii::t('frontend','Ommaviy oferta')?></a>
                     </div>
 
                     <div class="col-xl-3 col-lg-4 col-12 mb-5">
