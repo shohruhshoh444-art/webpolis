@@ -2949,6 +2949,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $session->addFlash('error', $title);
                 //                    throw new BadRequestHttpException($title);
 
+                $requestUrl = $handBookService->baseUrl . $handBookService->method;
+                Provider::sendCompanyTelegramError(Company::COMPANY_NEO, $requestUrl, $requestData, $data);
+
+
             } elseif (empty($data['error']) && !empty($data['message'])) {
                 $this->ins_log = json_encode($data);
                 if (!$this->save(false)) {
@@ -2990,6 +2994,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     $session->addFlash('error', $title);
                 }
                 $this->ins_log = json_encode($data);
+
+                $requestUrl = $handBookService->baseUrl . $handBookService->method;
+                Provider::sendCompanyTelegramError(Company::COMPANY_NEO, $requestUrl, $requestData, $data);
+
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                     if (LOG_DEBUG_SITE) {
@@ -3486,6 +3494,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $handBookService->setTimeout(HandBookIns::HTTP_CLIENT_TIMEOUT_MAX);
 
         if (!empty($data)) {
+            $requestData = $data;
             $handBookService->setParams($data);
             $data = $handBookService->sendRequestIns();
             if (empty($data['contract_id']) && empty($data['UUID'])) {
@@ -3536,6 +3545,9 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     $session->open();
                 $session->addFlash('error', $title);
                 //                    throw new BadRequestHttpException($title);
+                $requestUrl = $handBookService->baseUrl . $handBookService->method;
+                Provider::sendCompanyTelegramError(Company::COMPANY_KAFOLAT, $requestUrl, $requestData, $data);
+
 
             } elseif (empty($data['error']) && !empty($data['message'])) {
                 $this->ins_log = json_encode($data);
@@ -3559,6 +3571,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $parsed = InsuranceErrorParser::parse($data, $this->company_id);
                 // O'zbekcha xabarni olish
                 $session->addFlash('error', Html::decode($parsed['message']));
+
+                $requestUrl = $handBookService->baseUrl . $handBookService->method;
+                Provider::sendCompanyTelegramError(Company::COMPANY_KAFOLAT, $requestUrl, $requestData, $data);
+
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
@@ -3575,6 +3591,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     $session->addFlash('error', $title);
                 }
                 $this->ins_log = json_encode($data);
+
+                $requestUrl = $handBookService->baseUrl . $handBookService->method;
+                Provider::sendCompanyTelegramError(Company::COMPANY_KAFOLAT, $requestUrl, $requestData, $data);
+
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                     if (LOG_DEBUG_SITE) {
@@ -4202,6 +4222,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $session->addFlash('error', $title);
                 //                    throw new BadRequestHttpException($title);
 
+                $requestUrl = $handBookService->baseUrl . $handBookService->method;
+                Provider::sendCompanyTelegramError(Company::COMPANY_EUROASIA, $requestUrl, $data, $dataResponse);
+
+
             } elseif (empty($dataResponse['success']) && !empty($dataResponse['message'])) {
                 $this->ins_log = json_encode($dataResponse);
                 if (!$this->save(false)) {
@@ -4230,6 +4254,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
                 // O'zbekcha xabarni olish
                 $session->addFlash('error', Html::decode($parsed['message']));
+
+                $requestUrl = $handBookService->baseUrl . $handBookService->method;
+                Provider::sendCompanyTelegramError(Company::COMPANY_EUROASIA, $requestUrl, $data, $dataResponse);
+
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $titleLog = Yii::t('policy', 'sendRequestIns Anketa saqlashda xatolik');
@@ -4246,6 +4274,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     $session->addFlash('error', $title);
                 }
                 $this->ins_log = json_encode($dataResponse);
+
+                $requestUrl = $handBookService->baseUrl . $handBookService->method;
+                Provider::sendCompanyTelegramError(Company::COMPANY_EUROASIA, $requestUrl, $data, $dataResponse);
+
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                     if (LOG_DEBUG_SITE) {
@@ -4440,6 +4472,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     $parsed = InsuranceErrorParser::parse($step2Response, $this->company_id);
                     // O'zbekcha xabarni olish
                     $session->addFlash('error', Html::decode($parsed['message']));
+
+                    $requestUrl = $handBookService->baseUrl . $handBookService->method;
+                    Provider::sendCompanyTelegramError(Company::COMPANY_GROSS, $requestUrl, $data, $step2Response);
+
                     return false;
                 }
 
@@ -4459,6 +4495,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $parsed = InsuranceErrorParser::parse($responseData, $this->company_id);
                 // O'zbekcha xabarni olish
                 $session->addFlash('error', Html::decode($parsed['message']));
+
+                $requestUrl = $handBookService->baseUrl . $handBookService->method;
+                Provider::sendCompanyTelegramError(Company::COMPANY_GROSS, $requestUrl, $data, $responseData);
+
             } else {
                 $title = Yii::t('policy', 'Хатолик юз берди биз оздан сўнг қайта уриниб кўринг');
                 $titleLog = Yii::t('policy', 'sendRequestIns GROSS Anketa saqlashda xatolik');
@@ -4473,6 +4513,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     $session->addFlash('error', $title);
                 }
                 $this->ins_log = json_encode($responseData);
+
+                $requestUrl = $handBookService->baseUrl . $handBookService->method;
+                Provider::sendCompanyTelegramError(Company::COMPANY_GROSS, $requestUrl, $data, $responseData);
+
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo GROSS model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                 }
