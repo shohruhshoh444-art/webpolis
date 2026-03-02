@@ -2542,6 +2542,14 @@ class Provider
                 $chatId = Company::COMPANY_GROSS_CHAT_ID;
                 $markUser = Company::COMPANY_GROSS_CHAT_MARK_USER;
                 break;
+            case Company::COMPANY_KAFOLAT:
+                $chatId = Company::COMPANY_KAFOLAT_CHAT_ID;
+                $markUser = Company::COMPANY_KAFOLAT_CHAT_MARK_USER;
+                break;
+            case Company::COMPANY_ALSKOM:
+                $chatId = Company::COMPANY_ALSKOM_CHAT_ID;
+                $markUser = Company::COMPANY_ALSKOM_CHAT_MARK_USER;
+                break;
             default:
                 return false;
         }
@@ -2709,7 +2717,7 @@ class Provider
                 }
             } else {
                 $response['ERROR'] = 503;
-                $response['ERROR_MESSAGE'] = Yii::t('policy', 'Tizimda xatolik yuz berdi');
+                $response['ERROR_MESSAGE'] = Yii::t('policy', 'Ma`lumotlarni olishda xatolik yuz berdi. Qayta urining!');
             }
         } catch (\Exception $e) {
             Yii::error("_checkVehicle error: " . $e->getMessage(), __METHOD__);

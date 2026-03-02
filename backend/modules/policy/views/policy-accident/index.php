@@ -1,5 +1,6 @@
 <?php
 
+use backend\modules\admin\components\Helper;
 use backend\modules\policy\models\PolicyAccident;
 use common\library\payment\models\PaymentTransaction;
 use common\models\User;
@@ -135,6 +136,14 @@ $this->params['breadcrumbs'][] = $this->title;
                 ],
                 'policy_series',
                 'policy_number',
+                [
+                    'attribute' => 'type',
+                    'label' => Yii::t('policy', 'Product'),
+                    'value' => function ($model) {
+                        return PolicyAccident::getTypeArray($model->type);
+                    },
+                    'filter' => PolicyAccident::getTypeArray(),
+                ],
                 'start_date',
                 'end_date',
                 //'prem_id',
@@ -213,10 +222,35 @@ $this->params['breadcrumbs'][] = $this->title;
                         'options' => ['class' => 'form-control'],
                     ]),
                 ],
+                [
+                    'format' => 'raw',
+                    'filter' => PolicyAccident::getStatusArray(),
+                    'value' => function (PolicyAccident $model) {
+
+                        if (in_array($model->status, [PolicyAccident::STATUS_NEW])) {
+                            $dataToEncrypt = $model->id . '|PolicyAccident';
+                            $encryptedId = encrypt_decrypt($dataToEncrypt, 'encrypt');
+                            $statusUrl = \yii\helpers\Url::to(['/policy/check/status', 'h' => $encryptedId]);
+                            $statusIcon = ' <a href="' . $statusUrl . '" class="text-primary" title="To\'lovni tekshirish" style="margin-left: 10px;">
+                <i class="fa fa-refresh"></i>
+            </a>';
+                            return $statusIcon;
+                        }
+                        return '';
+                    },
+                ],
                 //'updated_at',
 
-                ['class' => 'yii\grid\ActionColumn'],
-            ],
+                [
+                    'class' => 'yii\grid\ActionColumn',
+                    'template' => Helper::filterActionColumn(['view', 'update', 'delete',]),
+                    'visibleButtons' => [
+                        'update' => function ($model) {
+                            return ($model->status != PolicyAccident::STATUS_GIVEN);
+                        },
+                    ]
+                ],
+                ],
         ]); ?>
     </div>
 

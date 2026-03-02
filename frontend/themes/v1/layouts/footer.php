@@ -11,7 +11,7 @@ use yii\helpers\Url;
 $phone = Settings::getValueByKey(Settings::KEY_MAIN_PHONE);
 $email = Settings::getValueByKey(Settings::KEY_MAIN_EMAIL);
 $location = HtmlParts::getItemByKey(HtmlParts::KEY_MAIN_LOCATION);
-$menu_front_header = Menus::findOne(['key' => 'front_header', 'status' => Menus::STATUS_ACTIVE]);
+$menu_front_header = Menus::findOne(['key' => 'front_footer', 'status' => Menus::STATUS_ACTIVE]);
 
 ?>
 <!--================| FOOTER |================-->
@@ -20,7 +20,7 @@ $menu_front_header = Menus::findOne(['key' => 'front_header', 'status' => Menus:
         <div class="container-lg container-fluid d-flex align-items-center justify-content-center">
             <div class="footer-menu">
                 <div class="row">
-                    <div class="col-xl-3 col-md-4 col-sm-7 col-12 mb-5">
+                    <div class="col-xl-3 col-md-4 col-sm-7 col-12 mb-sm-5 mb-3">
                         <div class="footer-logo">
                             <?= Html::a(Html::img(Settings::getLogoValue(),
                                 ['class' => 'header-nav-logo me-3', 'alt' => 'logo']),
@@ -28,37 +28,40 @@ $menu_front_header = Menus::findOne(['key' => 'front_header', 'status' => Menus:
                                 ['class' => 'd-flex align-items-center column-gap-2']) ?>
                             <p class="fw-medium"><?= Yii::t('frontend', 'Siz hayotingizga ishonch bilan <br> qarang, biz sizni himoya qilamiz.') ?></p>
                         </div>
-                        <a href="/site/prices" style="color: var(--primary-red);font-size: 20px;"><?=Yii::t('frontend','Sug\'urta narxlari')?></a>
                     </div>
-                    <div class="col-xl-2 col-md-3 col-sm-5 col-12 mb-5">
+                    <div class="col-lg-3 col-md-3 col-sm-5 col-12 mb-5">
                         <?php if ((($menuItems = $menu_front_header->getMenuItemsActive()->all()) !== null)) { ?>
+                                <h4 class="mb-3 fw-medium footer-menu-link"><?=Yii::t('frontend','Tezkor havolalar')?></h4>
                             <ul class="navbar-nav d-xl-flex align-items-start gap-3 ms-auto me-auto my-md-2 my-lg-0 navbar-nav-scroll">
                                 <?php foreach ($menuItems as $key_item => $item) : ?>
                                     <?php if (empty($item->menuItemsActive)): ?>
-                                        <li class="nav-item mx-md-3 d-flex align-items-center">
-                                            <a class="colors position-relative fw-medium ps-1"
-                                               href="<?= $item->url ?>">
-                                                <img style="width: 50px; height: 40px" src="<?= Yii::getAlias('@web') ?><?= $item->svg ?>">
+                                        <li class="">
+                                            <a class=""
+                                               href="<?= $item->url ?>" style="color: var(--primary-red);font-size: 18px;">
                                                 <?= $item->label ?>
                                             </a>
                                         </li>
                                     <?php endif; ?>
                                 <?php endforeach; ?>
+
+                                <li>
+                                    <a href="/site/prices" style="color: var(--primary-red);font-size: 18px;"><?=Yii::t('frontend','Sug\'urta narxlari')?></a>
+                                </li>
                             </ul>
                         <?php } ?>
                     </div>
-                    <div class="col-xl-3 col-md-5 col-12 mb-5">
+                    <div class="col-lg-3 col-md-5 col-12 mb-4 ">
                         <a href="https://t.me/webpolisbot" target="_blank">
                         <button class="header-navbar-button fw-medium me-4" data-bs-toggle="modal" data-bs-target="#SendmessageModal" data-bs-whatever="@fat">
                             <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/teligram-logo.svg" class="me-2" alt="">
                             <?=Yii::t('frontend','Biz bilan bog‘lanish')?>
                         </button>
                         </a><br><br>
-                        <a href="<?= Url::to(['/rule/privacy'])?>" target="_blank" style="color: var(--primary-red);font-size: 20px;"><?=Yii::t('frontend','Maxfiylik siyosati')?></a><br>
-                        <a href="<?= Url::to(['/rule/offer'])?>" target="_blank" style="color: var(--primary-red);font-size: 20px;"><?=Yii::t('frontend','Ommaviy oferta')?></a>
+                        <a href="<?= Url::to(['/rule/privacy'])?>" target="_blank" style="color: var(--primary-red);font-size: 18px;"><?=Yii::t('frontend','Maxfiylik siyosati')?></a> <br><br>
+                        <a href="<?= Url::to(['/rule/offer'])?>" target="_blank" style="color: var(--primary-red);font-size: 18px;"><?=Yii::t('frontend','Ommaviy oferta')?></a>
                     </div>
 
-                    <div class="col-xl-4 col-12 mb-5">
+                    <div class="col-xl-3 col-lg-4 col-12 mb-5">
                         <div class="icone-groups">
                             <div class="icons d-flex align-items-center mb-3">
                                 <a href="https://www.facebook.com/share/1AWwu3Pzar/?mibextid=wwXIfr" target="_blank">

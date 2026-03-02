@@ -44,11 +44,11 @@ $gridColumns = [
             $full_str = !empty($data->created_by) ? $data->createdBy->getFullName() : $data->created_by;
             return $full_str;
         },
-        'visible' => in_array($productType, [
+        'visible' => (in_array($productType, [
             PolicyOsgo::PRODUCT_TYPE_OSGO,
             PolicyOsgo::PRODUCT_TYPE_OSGOR,
             PolicyOsgo::PRODUCT_TYPE_OSGOP
-        ]) && Yii::$app->user->can('accessAdmin'),
+        ]) && Yii::$app->user->can('accessAdmin')) || ($productType === PolicyOsgo::PRODUCT_TYPE_OSGOP && Yii::$app->user->can('/policy/policy-osgo/index?product_type=osgop')),
         'contentOptions' => ['style' => 'vertical-align: middle;'],
         'filter' => User::getAgentList(),
     ],

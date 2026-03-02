@@ -204,6 +204,17 @@ class Settings extends ActiveRecord
 
         $year = (int)$now->format('Y');
 
+        $springStart = new \DateTime($year . '-03-01 00:00:00');
+        $springEnd   = new \DateTime($year . '-05-31 23:59:59');
+
+        if ($now >= $springStart && $now <= $springEnd) {
+            $key = 'spring_' . _lang();
+            $value = self::getValueByKey($key);
+            if (!empty($value)) {
+                return $value;
+            }
+        }
+
         $start = new \DateTime($year . '-12-15');
         $end   = new \DateTime(($year + 1) . '-01-15');
 

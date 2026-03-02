@@ -66,7 +66,11 @@ class PolicyOsgoSearch extends PolicyOsgo
         $currentUserId = Yii::$app->user->id;
         $currentUserRole = User::getRoleName($currentUserId);
 
-        if ($currentUserRole === User::USER_ROLE_CURATOR) {
+        if (Yii::$app->user->can('accessAdministrator') || Yii::$app->user->can('accessAdmin')) {
+            // Admins can see all policies
+        } elseif ($productType === PolicyOsgo::PRODUCT_TYPE_OSGOP && Yii::$app->user->can('/policy/policy-osgo/index?product_type=osgop')) {
+            // Users with specific access to OSGOP index can see all OSGOP policies
+        } elseif ($currentUserRole === User::USER_ROLE_CURATOR) {
             $subAgentIds = User::find()
                 ->select('id')
                 ->where(['user_id' => $currentUserId])

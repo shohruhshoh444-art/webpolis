@@ -436,13 +436,13 @@ class PolicyAccident extends ActiveRecord
     public static function getTypeArray($status = null)
     {
         $array = [
-            self::TYPE_ACCIDENT => Yii::t('policy', 'NS'),
-            self::TYPE_DOCUMENT => Yii::t('policy', 'ShH'),
+            self::TYPE_ACCIDENT => Yii::t('policy', 'Baxtsiz hodisa'),
+            self::TYPE_DOCUMENT => Yii::t('policy', 'Shaxsiy hujjat'),
             self::TYPE_SPORT => Yii::t('policy', 'SPORT'),
             self::TYPE_ECO => Yii::t('policy', 'ECO'),
             self::TYPE_TEZKOR => Yii::t('policy', 'TEZKOR'),
             self::TYPE_UZTRAVEL => Yii::t('policy', 'UZTRAVEL'),
-            self::TYPE_PERSONAL => Yii::t('policy', 'PERSONAL'),
+            self::TYPE_PERSONAL => Yii::t('policy', 'Shaxsiy'),
         ];
 
         return $status === null ? $array : $array[$status];
