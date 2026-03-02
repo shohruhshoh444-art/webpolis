@@ -222,6 +222,23 @@ $this->params['breadcrumbs'][] = $this->title;
                         'options' => ['class' => 'form-control'],
                     ]),
                 ],
+                [
+                    'format' => 'raw',
+                    'filter' => PolicyAccident::getStatusArray(),
+                    'value' => function (PolicyAccident $model) {
+
+                        if (in_array($model->status, [PolicyAccident::STATUS_NEW])) {
+                            $dataToEncrypt = $model->id . '|PolicyAccident';
+                            $encryptedId = encrypt_decrypt($dataToEncrypt, 'encrypt');
+                            $statusUrl = \yii\helpers\Url::to(['/policy/check/status', 'h' => $encryptedId]);
+                            $statusIcon = ' <a href="' . $statusUrl . '" class="text-primary" title="To\'lovni tekshirish" style="margin-left: 10px;">
+                <i class="fa fa-refresh"></i>
+            </a>';
+                            return $statusIcon;
+                        }
+                        return '';
+                    },
+                ],
                 //'updated_at',
 
                 [
