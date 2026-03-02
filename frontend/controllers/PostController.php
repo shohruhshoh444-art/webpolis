@@ -3,6 +3,7 @@
 namespace frontend\controllers;
 
 use backend\models\post\PostsSearch;
+use common\models\Settings;
 use Yii;
 use yii\helpers\Json;
 use yii\web\Controller;
@@ -12,6 +13,30 @@ use backend\models\post\PostCategories;
 
 class PostController extends Controller
 {
+
+    /**
+     * PostController constructor.
+     * @param $id
+     * @param $module
+     * @param array $config
+     */
+    public function __construct($id, $module, $config = [])
+    {
+        if (is_mobile_app()) {
+            $this->layout = '@frontend/themes/v1/layouts/webview';
+        }
+        parent::__construct($id, $module, $config);
+    }
+
+    public function beforeAction($action)
+    {
+        if ($action->id !== 'maintenance' && Settings::getValueByKey(Settings::KEY_SITE_ON_MAINTENANCE)) {
+            return $this->redirect(['/maintenance'], 302);
+        }
+
+        return parent::beforeAction($action);
+    }
+
     /**
      * Post Category View
      * @param $slug
