@@ -29,7 +29,7 @@ $menu_front_header = Menus::findOne(['key' => 'front_footer', 'status' => Menus:
                             <p class="fw-medium"><?= Yii::t('frontend', 'Siz hayotingizga ishonch bilan <br> qarang, biz sizni himoya qilamiz.') ?></p>
                         </div>
                     </div>
-                    <div class="col-lg-3 col-md-3 col-sm-5 col-12 mb-sm-5">
+                    <div class="col-lg-3 col-md-3 col-sm-5 col-12 mb-5">
                         <?php if ((($menuItems = $menu_front_header->getMenuItemsActive()->all()) !== null)) { ?>
                                 <h4 class="mb-3 fw-medium footer-menu-link"><?=Yii::t('frontend','Tezkor havolalar')?></h4>
                             <ul class="navbar-nav d-xl-flex align-items-start gap-3 ms-auto me-auto my-md-2 my-lg-0 navbar-nav-scroll">
@@ -55,7 +55,7 @@ $menu_front_header = Menus::findOne(['key' => 'front_footer', 'status' => Menus:
                             </ul>
                         <?php } ?>
                     </div>
-                    <div class="col-lg-3 col-md-5 col-12 mb-sm-5 d-none">
+                    <div class="col-lg-3 col-md-5 col-12 ">
                         <a href="https://t.me/webpolisbot" target="_blank">
                         <button class="header-navbar-button fw-medium me-4" data-bs-toggle="modal" data-bs-target="#SendmessageModal" data-bs-whatever="@fat">
                             <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/teligram-logo.svg" class="me-2" alt="">
@@ -65,7 +65,7 @@ $menu_front_header = Menus::findOne(['key' => 'front_footer', 'status' => Menus:
                         <br>
                     </div>
 
-                    <div class="col-lg-4 col-12 mb-sm-5">
+                    <div class="col-xl-3 col-lg-4 col-12 mb-5">
                         <div class="icone-groups">
                             <div class="icons d-flex align-items-center mb-3">
                                 <a href="https://www.facebook.com/share/1AWwu3Pzar/?mibextid=wwXIfr" target="_blank">
