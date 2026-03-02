@@ -816,6 +816,7 @@ a {
     box-shadow: rgba(0, 0, 0, 0.15) 0px 5px 15px 0px;
 }
 
+.footer-menu-link,
 .application h4 {
     font-size: 20px;
     font-family: 'Poppins', serif;
@@ -1005,7 +1006,7 @@ a {
         font-size: 14px;
     }
 
-    .navbar-nav {
+   header .navbar-nav {
         position: absolute;
         top: 100%;
         left: -100%;
