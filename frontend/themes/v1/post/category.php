@@ -128,12 +128,12 @@ $map_data = [];
                                             balloonContentFooter: map_data[i].phone
                                         }
                                     }, {
-                                        preset: 'islands#blueIcon', //все метки красные
+                                        preset: 'islands#redIcon', //все метки красные
                                     }
                                 );
                             }
                             var myClusterer = new ymaps.Clusterer({
-                                preset: 'islands#invertedBlueClusterIcons',
+                                preset: 'islands#invertedRedClusterIcons',
                                 clusterDisableClickZoom: false,
                             });
 

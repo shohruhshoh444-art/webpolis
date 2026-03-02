@@ -39,6 +39,7 @@ $menu_front_header = Menus::findOne(['key' => 'front_footer', 'status' => Menus:
                                             <a class=""
                                                href="<?= $item->url ?>" style="color: var(--primary-red);font-size: 18px;">
                                                 <?= $item->label ?>
+                                                <img style="width: 50px; height: 40px" src="<?= $item->svg ?>">
                                             </a>
                                         </li>
                                     <?php endif; ?>
