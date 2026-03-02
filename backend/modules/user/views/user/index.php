@@ -143,6 +143,7 @@ $isAgent = Yii::$app->user->can('accessAgent') && !Yii::$app->user->can('accessC
                             ['/user/agent-balance-transaction/manage', 'id' => $model->id],
                             [
                                 'class' => 'btn btn-sm btn-success',
+                                'style' => 'margin-left: 4px',
                                 'title' => Yii::t('backend', 'Balans boshqarish'),
                                 'data-pjax' => '0',
                             ]
