@@ -21,8 +21,9 @@ $isAgent = Yii::$app->user->can('accessAgent') && !Yii::$app->user->can('accessC
 <div class="user-index">
 
     <p>
-        <?php if (Helper::checkRoute('create')){
-            echo Html::a(Yii::t('views', 'Sotuvchi qo`shish'), ['create'], ['class' => 'btn btn-danger']);}
+        <?php if (Helper::checkRoute('create')) {
+            echo Html::a(Yii::t('views', 'Sotuvchi qo`shish'), ['create'], ['class' => 'btn btn-danger']);
+        }
         echo Html::a(Yii::t('views', 'Barcha agentlar uchun fayl qo\'shish'), ['user/all-files'], ['class' => 'btn btn-success', 'style' => 'margin-left: 5px;']);
         ?>
     </p>
@@ -38,7 +39,8 @@ $isAgent = Yii::$app->user->can('accessAgent') && !Yii::$app->user->can('accessC
     <?php endif; ?>
 
     <?php Pjax::begin(); ?>
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
+    <?php // echo $this->render('_search', ['model' => $searchModel]); 
+    ?>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
@@ -51,23 +53,23 @@ $isAgent = Yii::$app->user->can('accessAgent') && !Yii::$app->user->can('accessC
                 'format' => 'raw',
                 'visible' => (Yii::$app->user->can('administrator')),
             ],
-//            'id',
-//            'username',
-//            'auth_key',
-//            'password_hash',
-//            'password_reset_token',
+            //            'id',
+            //            'username',
+            //            'auth_key',
+            //            'password_hash',
+            //            'password_reset_token',
             //'verification_token',
             //'access_token',
             //'expire_at',
             //'email:email',
             'first_name',
             'last_name',
-//            'middle_name',
+            //            'middle_name',
             [
                 'attribute' => 'phone',
                 'format' => 'raw',
                 'value' => function (User $data) {
-                    $full_str = '+'.$data->phone;
+                    $full_str = '+' . $data->phone;
                     return mask_to_phone_format($full_str);
                 },
             ],
@@ -98,8 +100,7 @@ $isAgent = Yii::$app->user->can('accessAgent') && !Yii::$app->user->can('accessC
 
             [
                 'class' => 'yii\grid\ActionColumn',
-                // ⭐ DELETE TUGMASI O'CHIRILDI! Faqat view, update qoldi
-                'template' => Helper::filterActionColumn(['view', 'update', 'file', 'update-products']) ,
+                'template' => Helper::filterActionColumn(['view', 'update', 'file', 'update-products']) . "{balance}",
                 'buttons' => [
                     'view' => function ($url, $model, $key) {
                         return Html::a('<i class="fa fa-eye"></i>', ['view', 'id' => $model->id], [
@@ -134,6 +135,17 @@ $isAgent = Yii::$app->user->can('accessAgent') && !Yii::$app->user->can('accessC
                             "%",
                             ['user/update-products', 'id' => $model->id],
                             ['title' => Yii::t('views', 'Update Products'), 'data-pjax' => '0']
+                        );
+                    },
+                    'balance' => function ($url, $model, $key) {
+                        return Html::a(
+                            '<i class="fa fa-money"></i>',
+                            ['/user/agent-balance-transaction/manage', 'id' => $model->id],
+                            [
+                                'class' => 'btn btn-sm btn-success',
+                                'title' => Yii::t('backend', 'Balans boshqarish'),
+                                'data-pjax' => '0',
+                            ]
                         );
                     },
                 ],
