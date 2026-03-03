@@ -1076,16 +1076,17 @@ class User extends ActiveRecord implements IdentityInterface
         $userId = $userId ?? Yii::$app->user->id;
 
         $query = (new Query())
-            ->from('agent_balance_transaction')
+            ->from('policy_order')
             ->where(['user_id' => $userId])
-            ->andWhere(['transaction_type' => 'earning']);
+            ->andWhere(['payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
 
 
 
         if ($dateFrom) $query->andWhere(['>=', 'created_at', $dateFrom]);
         if ($dateTo) $query->andWhere(['<=', 'created_at', $dateTo]);
 
-        $sum = $query->sum('ABS(amount)');
+        // Calculate earnings: sum of (total_amount * agent_percent/100) where agent_percent > 0
+        $sum = $query->sum('CASE WHEN agent_percent > 0 THEN (total_amount * agent_percent/100) ELSE 0 END');
 
         return (float) ($sum ?? 0);
     }
@@ -1110,6 +1111,7 @@ class User extends ActiveRecord implements IdentityInterface
         if ($dateFrom) $query->andWhere(['>=', 'created_at', $dateFrom]);
         if ($dateTo) $query->andWhere(['<=', 'created_at', $dateTo]);
 
+        // Amount is negative for spending, so we use ABS to get positive value
         $sum = $query->sum('ABS(amount)');
 
         return (float) ($sum ?? 0);
