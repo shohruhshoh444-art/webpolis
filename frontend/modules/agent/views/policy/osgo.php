@@ -235,11 +235,11 @@ $gridColumns = [
 
             if ($order && $order->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID) {
 
-                $policy_pdf_link = Url::to(['/policy/check/downloadp', 'h' => $model->uuid_fond]);
+                $download_url = !empty($model->download_url) ? $model->download_url : Url::to(['/policy/check/downloadp', 'h' => $model->uuid_fond]);
 
                 return Html::a(
                     '<i class="bx bx-download"></i>&nbsp' . Yii::t('policy', 'Download'),
-                    $policy_pdf_link,
+                    $download_url,
                     [
                         'class' => 'btn btn-sm text-white d-flex align-items-center justify-content-center',
                         'target' => '_blank',

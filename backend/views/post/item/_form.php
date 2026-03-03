@@ -30,7 +30,7 @@ $isKonkurs = ($model->category_key === 'konkurs' || ($modelCategory && $modelCat
         <div class="col-lg-5 col-md-6 col-sm-12">
             <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?>
 
-            <?php if (in_array($model->category_key, $visible_field_in_types['summary']) || Yii::$app->user->can('accessModerator')): ?>
+            <?php if (in_array($model->category_key, $visible_field_in_types['summary']) || Yii::$app->user->can('administrator')): ?>
                 <?= $form->field($model, 'summary')->textarea(['rows' => 3]) ?>
             <?php endif; ?>
 
