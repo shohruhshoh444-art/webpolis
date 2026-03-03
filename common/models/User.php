@@ -7,9 +7,11 @@ use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\handbook\models\InsAgent;
 use backend\modules\policy\models\PolicyOsgoDriver;
 use backend\modules\translatemanager\models\Language;
+use backend\modules\user\models\AgentBalanceTransaction;
 use backend\modules\user\models\UserFiles;
 use backend\modules\user\models\UserProduct;
 use backend\modules\user\models\UserCard; // Import qo'shing
+use common\library\payment\models\PaymentTransaction;
 use mdm\admin\components\UserStatus;
 use Yii;
 use yii\base\NotSupportedException;
@@ -123,7 +125,7 @@ class User extends ActiveRecord implements IdentityInterface
         return [
             ['status', 'default', 'value' => self::STATUS_INACTIVE],
             ['status', 'in', 'range' => [self::STATUS_ACTIVE, self::STATUS_INACTIVE, self::STATUS_DELETED]],
-            ['balance_payment_available', 'integer', 'when' => function($model) {
+            ['balance_payment_available', 'integer', 'when' => function ($model) {
                 return Yii::$app->has('user') && (Yii::$app->user->can('accessAdmin') || Yii::$app->user->can('accessAnvar'));
             }],
             [['region_id', 'district_id'], 'integer'],
@@ -1059,7 +1061,7 @@ class User extends ActiveRecord implements IdentityInterface
      */
     public function getBalanceTransactions()
     {
-        return $this->hasMany(\backend\modules\user\models\AgentBalanceTransaction::className(), ['user_id' => 'id']);
+        return $this->hasMany(AgentBalanceTransaction::className(), ['user_id' => 'id']);
     }
 
     /**
@@ -1074,23 +1076,16 @@ class User extends ActiveRecord implements IdentityInterface
         $userId = $userId ?? Yii::$app->user->id;
 
         $query = (new Query())
-            ->from('policy_order')
+            ->from('agent_balance_transaction')
             ->where(['user_id' => $userId])
-            ->andWhere(['payment_status' => \common\library\payment\models\PaymentTransaction::STATUS_PAYMENT_PAID]);
+            ->andWhere(['transaction_type' => 'earning']);
 
-        if ($dateFrom == null) {
-            $dateFrom = strtotime(date('Y-m-01'));
-        }
 
-        if ($dateTo == null) {
-            $dateTo = time();
-        }
 
-        $query->andWhere(['>=', 'created_at', $dateFrom]);
-        $query->andWhere(['<=', 'created_at', $dateTo]);
+        if ($dateFrom) $query->andWhere(['>=', 'created_at', $dateFrom]);
+        if ($dateTo) $query->andWhere(['<=', 'created_at', $dateTo]);
 
-        // Calculate earnings: sum of (total_amount * agent_percent/100) where agent_percent > 0
-        $sum = $query->sum('CASE WHEN agent_percent > 0 THEN (total_amount * agent_percent/100) ELSE 0 END');
+        $sum = $query->sum('ABS(amount)');
 
         return (float) ($sum ?? 0);
     }
@@ -1110,18 +1105,11 @@ class User extends ActiveRecord implements IdentityInterface
             ->from('agent_balance_transaction')
             ->where(['user_id' => $userId])
             ->andWhere(['transaction_type' => 'spending']);
-        if ($dateFrom == null) {
-            $dateFrom = strtotime(date('Y-m-01'));
-        }
 
-        if ($dateTo == null) {
-            $dateTo = time();
-        }
 
-        $query->andWhere(['>=', 'created_at', $dateFrom]);
-        $query->andWhere(['<=', 'created_at', $dateTo]);
+        if ($dateFrom) $query->andWhere(['>=', 'created_at', $dateFrom]);
+        if ($dateTo) $query->andWhere(['<=', 'created_at', $dateTo]);
 
-        // Amount is negative for spending, so we use ABS to get positive value
         $sum = $query->sum('ABS(amount)');
 
         return (float) ($sum ?? 0);
