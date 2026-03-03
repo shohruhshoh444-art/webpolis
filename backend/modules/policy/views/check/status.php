@@ -58,9 +58,15 @@ $this->params['breadcrumbs'][] = $this->title;
                                     <th class="text-left"><?= Yii::t('policy','Download policy')?></th>
                                     <?php if ($model->formName() == 'PolicyOsgo') :?>
                                         <td>
-                                            <a href="<?= $model->downloadPolicyFondUrl?>?id=<?= $model->uuid_fond?>" target="_blank">
-                                                <?= Yii::t('policy','Download'); ?>
-                                            </a>
+                                            <?php if (!empty($model->download_url)): ?>
+                                                <a href="<?= $model->download_url ?>" target="_blank">
+                                                    <?= Yii::t('policy','Download'); ?>
+                                                </a>
+                                            <?php else: ?>
+                                                <a href="<?= $model->downloadPolicyFondUrl?>?id=<?= $model->uuid_fond?>" target="_blank">
+                                                    <?= Yii::t('policy','Download'); ?>
+                                                </a>
+                                            <?php endif; ?>
                                         </td>
                                     <?php else:?>
                                         <td>

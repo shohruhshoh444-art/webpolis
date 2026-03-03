@@ -193,7 +193,11 @@ $this->params['breadcrumbs'][] = $this->title;
                 'format' => 'raw',
                 'value' => function (PolicyOsgo $model) {
                     $policy_number = !empty($model->fullPolicyNumber) ? $model->fullPolicyNumber : '<b>'.Yii::t('policy', 'Polis nomer topilmadi.').'</b>';
-                    $policy_link = !empty($model->uuid_fond) ? '<a href="'.$model->getDownloadPolicyPdfLocalUrl().'" target="_blank">'.$policy_number.'</a>' : '<b>'.Yii::t('policy', 'Xatolik!!! Polis uuid berilmadi.').'</b>';
+                    if (empty($model->download_url)) {
+                        $policy_link = '<a href="'.$model->download_url.'" target="_blank">'.$policy_number.'</a>';
+                    } else {
+                        $policy_link = !empty($model->uuid_fond) ? '<a href="'.$model->getDownloadPolicyPdfLocalUrl().'" target="_blank">'.$policy_number.'</a>' : '<b>'.Yii::t('policy', 'Xatolik!!! Polis uuid berilmadi.').'</b>';
+                    }
                     return $policy_link;
                 },
                 'visible' => (!empty($model->policy_series)),
