@@ -182,8 +182,11 @@ class DashboardController extends Controller
 
         $role_name = User::getRoleName();
         if (!empty($role_name)) {
-            $totalSpending = User::getTotalSpending($userID);
+            $balanceStart = strtotime($startDate . ' 00:00:00');
+            $balanceEnd = strtotime($endDate . ' 23:59:59');
+            $totalSpending = User::getTotalSpending($userID, $balanceStart, $balanceEnd);
             $availableBalance = AgentBalanceTransaction::getUserCurrentBalance($userID);
+
 
             return $this->render('index', [
                 'searchModel' => $searchModel,
