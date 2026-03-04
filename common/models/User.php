@@ -1103,7 +1103,7 @@ class User extends ActiveRecord implements IdentityInterface
         $userId = $userId ?? Yii::$app->user->id;
 
         $query = (new Query())
-            ->from('agent_balance_transaction')
+            ->from('agent_balance_ledger')
             ->where(['user_id' => $userId])
             ->andWhere(['transaction_type' => 'spending']);
 
