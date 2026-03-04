@@ -38,12 +38,19 @@ class LedgerBackfillController extends Controller
     /** @var bool Whether to prompt for confirmation before writing */
     public $interactive = true;
 
+    /**
+     * Months to skip settlement for (YYYY-MM format).
+     * Add months where agents have NOT yet been cashed out.
+     * Example: --excludeMonths=2026-02 or --excludeMonths=2026-01,2026-02
+     */
+    public $excludeMonths = '2026-02';
+
     /** Table name — must match your migration */
     const LEDGER_TABLE = "agent_balance_ledger";
 
     public function options($actionID)
     {
-        return ["dryRun", "userId", "startDate", "interactive"];
+        return ["dryRun", "userId", "startDate", "interactive", "excludeMonths"];
     }
 
     public function optionAliases()
@@ -453,6 +460,18 @@ class LedgerBackfillController extends Controller
     ): int {
         // Only settle completed past months
         if ($month >= $currentMonth) {
+            return 0;
+        }
+
+        // Skip months that have not been cashed out yet
+        $excluded = array_filter(array_map('trim', explode(',', $this->excludeMonths)));
+        if (in_array($month, $excluded)) {
+            $balance = $balances[$userId] ?? 0.0;
+            $this->stdout(
+                "  [SKIPPED settlement] {$month} | User #{$userId} | balance " .
+                number_format($balance, 2, '.', ' ') . " carried over (excluded month)\n",
+                Console::FG_CYAN,
+            );
             return 0;
         }
 
