@@ -12,6 +12,7 @@ use backend\modules\policy\models\PolicyOrder;
 use backend\modules\user\models\UserFiles;
 use backend\modules\user\models\UserProduct;
 use backend\models\insurance\InsuranceProduct;
+use backend\modules\user\models\AgentBalanceTransaction;
 use backend\services\ProductAnalyticsService;
 use common\library\payment\models\PaymentTransaction;
 use common\models\User;
@@ -146,10 +147,10 @@ class DashboardController extends Controller
                 'COUNT(po.id) AS policy_count',
                 'SUM(po.total_amount) AS total_sold',
                 "SUM(
-        CASE 
-            WHEN po.user_id IS NULL OR po.agent_percent = 0 
-            THEN 0  
-            ELSE (po.total_amount * (po.agent_percent/100)) 
+        CASE
+            WHEN po.user_id IS NULL OR po.agent_percent = 0
+            THEN 0
+            ELSE (po.total_amount * (po.agent_percent/100))
         END
     ) AS total_agent_earning"
             ])
@@ -181,12 +182,11 @@ class DashboardController extends Controller
 
         $role_name = User::getRoleName();
         if (!empty($role_name)) {
-            // Calculate balance for this period
             $balanceStart = strtotime($startDate . ' 00:00:00');
             $balanceEnd = strtotime($endDate . ' 23:59:59');
-            $totalEarnings = User::getTotalEarnings($userID, $balanceStart, $balanceEnd);
             $totalSpending = User::getTotalSpending($userID, $balanceStart, $balanceEnd);
-            $availableBalance = $totalEarnings - $totalSpending;
+            $availableBalance = AgentBalanceTransaction::getUserCurrentBalance($userID);
+
 
             return $this->render('index', [
                 'searchModel' => $searchModel,
@@ -206,7 +206,6 @@ class DashboardController extends Controller
                     'pie' => $pieChartData,
                 ],
                 'role_name' => $role_name,
-                'totalEarnings' => $totalEarnings ?? 0,
                 'totalSpending' => $totalSpending ?? 0,
                 'availableBalance' => $availableBalance ?? 0,
             ]);

@@ -522,6 +522,12 @@ class CheckPolicy extends Model
                             $model->policy_series = trim($data_result['seria']);
                             $model->policy_number = trim($data_result['number']);
                         }
+
+                        if (!empty($data['path'])) {
+                            $model->download_url = trim($data['path']);
+                        } elseif (!empty($data['result']['details']['path'])) {
+                            $model->download_url = trim($data['result']['details']['path']);
+                        }
                         $model->ins_log = json_encode($data);
                         if (!$model->save(false)) {
                             $title = "CheckController actionCheckPayment modelPolicy policy number not saved";
