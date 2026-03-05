@@ -2607,20 +2607,23 @@ class Provider
             return $response;
         }
 
+        $handBookService = new HandBookIns();
+        $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
+        $handBookService->setLogin(Yii::$app->params["myinsurance_api_username"]);
+        $handBookService->setPassword(Yii::$app->params["myinsurance_api_password"]);
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+        $handBookService->setMethod('osago/check_avto');
+
+        $params = [
+            'techSeria' => mb_strtoupper($items['tech_pass_series']),
+            'techNumber' => mb_strtoupper($items['tech_pass_number']),
+            'govNumber' => mb_strtoupper($items['vehicle_gov_number']),
+        ];
+        $handBookService->setParams($params);
+
+        $requestUrl = $handBookService->baseUrl . $handBookService->method;
+
         try {
-            $handBookService = new HandBookIns();
-            $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
-            $handBookService->setLogin(Yii::$app->params["myinsurance_api_username"]);
-            $handBookService->setPassword(Yii::$app->params["myinsurance_api_password"]);
-            $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
-            $handBookService->setMethod('osago/check_avto');
-
-            $handBookService->setParams([
-                'techSeria' => mb_strtoupper($items['tech_pass_series']),
-                'techNumber' => mb_strtoupper($items['tech_pass_number']),
-                'govNumber' => mb_strtoupper($items['vehicle_gov_number']),
-            ]);
-
             $data = $handBookService->sendRequestIns();
 
             if (!empty($data) && is_array($data)) {
@@ -2651,6 +2654,8 @@ class Provider
                     // Log qilish
                     Yii::warning("_checkVehicle: 503 error after {$maxRetries} retries. Items: " . json_encode($items), __METHOD__);
 
+                    Provider::sendCompanyTelegramError(Company::COMPANY_MY, $requestUrl, $params, $data);
+
                     return $response;
                 }
 
@@ -2664,6 +2669,9 @@ class Provider
                         'fondcode' => 404,
                         'fondmessage' => $data['fondmessage'] ?? null,
                     ]);
+
+                    Provider::sendCompanyTelegramError(Company::COMPANY_MY, $requestUrl, $params, $data);
+
                     return $response;
                 }
 
@@ -2714,15 +2722,24 @@ class Provider
                         'error_type' => \common\components\InsuranceErrorParser::ERROR_TYPE_VEHICLE_NOT_FOUND,
                         'fondcode' => $data['fondcode'] ?? 404,
                     ]);
+
+                    Provider::sendCompanyTelegramError(Company::COMPANY_MY, $requestUrl, $params, $data);
+
                 }
             } else {
                 $response['ERROR'] = 503;
                 $response['ERROR_MESSAGE'] = Yii::t('policy', 'Ma`lumotlarni olishda xatolik yuz berdi. Qayta urining!');
+
+                Provider::sendCompanyTelegramError(Company::COMPANY_MY, $requestUrl, $params, $response);
+
             }
         } catch (\Exception $e) {
             Yii::error("_checkVehicle error: " . $e->getMessage(), __METHOD__);
             $response['ERROR'] = 500;
             $response['ERROR_MESSAGE'] = Yii::t('policy', 'Serverda xatolik yuz berdi');
+
+            Provider::sendCompanyTelegramError(Company::COMPANY_MY, $requestUrl, $params, ['response' => $response, 'e' => $e->getMessage(), 'method' => __METHOD__, ]);
+
         }
 
         return $response;
