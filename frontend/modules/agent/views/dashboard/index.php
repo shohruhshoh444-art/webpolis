@@ -3,7 +3,8 @@
 use backend\modules\policy\models\PolicyOrder;
 use backend\modules\policy\models\Company;
 use backend\modules\policy\models\search\AgentEarningsSearch;
-use common\models\User;use kartik\daterange\DateRangePicker;
+use common\models\User;
+use kartik\daterange\DateRangePicker;
 use kartik\export\ExportMenu;
 use kartik\form\ActiveForm;
 use yii\helpers\Html;
@@ -590,7 +591,7 @@ $unreadCount = count($user->getNotifications(true));
 ?>
 
 <!-- Page Header -->
-<?php if (!empty($role_name)):?>
+<?php if (!empty($role_name)): ?>
 
 <?php endif; ?>
 <div class="mt-md-4 mt-2">
@@ -666,8 +667,8 @@ $unreadCount = count($user->getNotifications(true));
         </div>
         <?php
         $user = Yii::$app->user->identity;
-        if ($user->balance_payment_available)  :
-            ?>
+        if ($user->balance_payment_available) :
+        ?>
             <div class="stat-card">
                 <div class="stat-icon" style="background: #10b981;">
                     <i class="bx bx-credit-card"></i>
@@ -678,6 +679,7 @@ $unreadCount = count($user->getNotifications(true));
                     <?= Yii::t('policy', 'Sarflangan') ?>: <?= number_format($totalSpending ?? 0, 0, '.', ' ') ?>
                 </small>
             </div>
+
         <?php endif; ?>
 
         <div class="stat-card">
@@ -957,37 +959,37 @@ $unreadCount = count($user->getNotifications(true));
 
     <!-- Charts Section - Site/index dan aynan nusxa -->
     <?php if ($totalSold > 0): ?>
-    <div class="row">
-        <div class="col-lg-8 col-12">
-            <div class="card rounded-4 p-3" style="max-height: 400px">
-                <canvas id="chart1" width="800" height="400"></canvas>
+        <div class="row">
+            <div class="col-lg-8 col-12">
+                <div class="card rounded-4 p-3" style="max-height: 400px">
+                    <canvas id="chart1" width="800" height="400"></canvas>
+                </div>
             </div>
-        </div>
-        <div class="col-lg-4 col-12">
-            <div class="card rounded-4 p-3" style="height: 400px">
-                <canvas id="chartPie" width="800" height="400"></canvas>
-            </div>
-        </div>
-    </div>
-    <div class="row mt-4">
-        <div class="col-12">
-            <div class="card rounded-4 p-3" style="max-height: 400px;">
-                <canvas id="chartBar" width="800" height="400"></canvas>
-            </div>
-        </div>
-    </div>
-    <?php else: ?>
-    <div class="row">
-        <div class="col-12">
-            <div class="card rounded-4 p-4 text-center">
-                <div class="empty-state">
-                    <i class="bx bx-line-chart"></i>
-                    <h5 class="mt-3"><?= Yii::t('policy', 'Hali statistika mavjud emas') ?></h5>
-                    <p class="text-muted"><?= Yii::t('policy', 'Birinchi sug\'urta polisini sotganingizdan keyin bu yerda statistikalar ko\'rinadi') ?></p>
+            <div class="col-lg-4 col-12">
+                <div class="card rounded-4 p-3" style="height: 400px">
+                    <canvas id="chartPie" width="800" height="400"></canvas>
                 </div>
             </div>
         </div>
-    </div>
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card rounded-4 p-3" style="max-height: 400px;">
+                    <canvas id="chartBar" width="800" height="400"></canvas>
+                </div>
+            </div>
+        </div>
+    <?php else: ?>
+        <div class="row">
+            <div class="col-12">
+                <div class="card rounded-4 p-4 text-center">
+                    <div class="empty-state">
+                        <i class="bx bx-line-chart"></i>
+                        <h5 class="mt-3"><?= Yii::t('policy', 'Hali statistika mavjud emas') ?></h5>
+                        <p class="text-muted"><?= Yii::t('policy', 'Birinchi sug\'urta polisini sotganingizdan keyin bu yerda statistikalar ko\'rinadi') ?></p>
+                    </div>
+                </div>
+            </div>
+        </div>
     <?php endif; ?>
 </div>
 

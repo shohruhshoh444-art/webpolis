@@ -147,10 +147,10 @@ class DashboardController extends Controller
                 'COUNT(po.id) AS policy_count',
                 'SUM(po.total_amount) AS total_sold',
                 "SUM(
-        CASE 
-            WHEN po.user_id IS NULL OR po.agent_percent = 0 
-            THEN 0  
-            ELSE (po.total_amount * (po.agent_percent/100)) 
+        CASE
+            WHEN po.user_id IS NULL OR po.agent_percent = 0
+            THEN 0
+            ELSE (po.total_amount * (po.agent_percent/100))
         END
     ) AS total_agent_earning"
             ])
@@ -182,8 +182,11 @@ class DashboardController extends Controller
 
         $role_name = User::getRoleName();
         if (!empty($role_name)) {
-            $totalSpending = User::getTotalSpending($userID);
+            $balanceStart = strtotime($startDate . ' 00:00:00');
+            $balanceEnd = strtotime($endDate . ' 23:59:59');
+            $totalSpending = User::getTotalSpending($userID, $balanceStart, $balanceEnd);
             $availableBalance = AgentBalanceTransaction::getUserCurrentBalance($userID);
+
 
             return $this->render('index', [
                 'searchModel' => $searchModel,

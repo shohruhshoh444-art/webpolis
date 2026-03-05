@@ -217,7 +217,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
                 /* @var $productModel InsuranceProduct */
                 /* @var $userProductModel UserProduct */
                 /* @var $userProductModelParent UserProduct */
-                if (!empty($this->policyModel)  && !empty($this->policyModel->region_id)) {
+                if (!empty($this->policyModel) && !empty($this->policyModel->region_id)) {
                     $this->region_id = $this->policyModel->region_id;
                 }
                 $product_name = mb_strtolower($this->getProductName()); // TODO if product osgo check type also, may be osgor, osgop
@@ -375,10 +375,10 @@ class PolicyOrder extends \yii\db\ActiveRecord
     public function checkAndAwardCoins()
     {
         Yii::info('[COIN DEBUG] Starting coin check for order #' . $this->id, 'coin-system');
-        
+
         // Refresh model to ensure we have the latest data from DB (fixes issue where payment_status might be stale)
         $this->refresh();
-        
+
         Yii::info('[COIN DEBUG] payment_status: ' . $this->payment_status . ', coins_awarded: ' . $this->coins_awarded . ', user_id: ' . $this->user_id, 'coin-system');
 
         if ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID && !$this->coins_awarded && $this->user_id) {
@@ -629,7 +629,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
             'user_id' => !empty($model->company->companyPaymentClick->merchant_user_id) ? $model->company->companyPaymentClick->merchant_user_id : $merchantUserID,
             'service_id' => !empty($model->company->companyPaymentClick->service_id) ? $model->company->companyPaymentClick->service_id : $serviceID,
             'company_id' => $model->company_id,
-            'total_amount' =>  $model->policyOrder->totalAmountPolicy,
+            'total_amount' => $model->policyOrder->totalAmountPolicy,
         ];
         if (!empty($params['company_id']) && $params['company_id'] == Company::COMPANY_EUROASIA) {
             $params['order_id'] = $model->ins_policy_id;
@@ -723,9 +723,9 @@ class PolicyOrder extends \yii\db\ActiveRecord
         $array = [
             self::PRODUCT_TYPE_OSGOR => Yii::t('menu_items', 'OSGOR'),
             self::PRODUCT_TYPE_OSGOP => Yii::t('menu_items', 'OSGOP'),
-            //            self::PRODUCT_TYPE_ACCIDENT => Yii::t('menu_items','Accident'),
-            //            self::PRODUCT_TYPE_DOCUMENT => Yii::t('menu_items','Document'),
-            //            self::PRODUCT_TYPE_SPORT => Yii::t('menu_items','SPORT'),
+                //            self::PRODUCT_TYPE_ACCIDENT => Yii::t('menu_items','Accident'),
+                //            self::PRODUCT_TYPE_DOCUMENT => Yii::t('menu_items','Document'),
+                //            self::PRODUCT_TYPE_SPORT => Yii::t('menu_items','SPORT'),
             self::PRODUCT_TYPE_TRAVEL => Yii::t('menu_items', 'SAYOHAT'),
         ];
         return $type === null ? $array : $array[$type];
@@ -835,7 +835,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
                 throw new \Exception('Failed to update policy order');
             }
 
-            // Create spending transaction
+            // Create spending transaction (full premium deducted from balance)
             $balanceTransaction = \backend\modules\user\models\AgentBalanceTransaction::createSpendingTransaction(
                 $userId,
                 $this->id,
@@ -844,7 +844,25 @@ class PolicyOrder extends \yii\db\ActiveRecord
             );
 
             if (!$balanceTransaction) {
-                throw new \Exception('Failed to create balance transaction');
+                throw new \Exception('Failed to create balance spending transaction');
+            }
+
+            // Create earning transaction (commission credited back to balance)
+            // Agent earns commission even when paying via their own balance
+            if ($this->agent_percent > 0) {
+                $earningAmount = round(($this->total_amount * $this->agent_percent) / 100, 2);
+
+                $earningTransaction = \backend\modules\user\models\AgentBalanceTransaction::createEarningTransaction(
+                    $userId,
+                    $this->id,
+                    $earningAmount,
+                    'Commission from balance order #' . $this->id . ' (' . $this->agent_percent . '%)'
+                );
+
+                if (!$earningTransaction) {
+                    // Log but don't fail — spending already recorded
+                    Yii::error("Failed to create earning transaction for balance order #{$this->id}, user #{$userId}");
+                }
             }
 
             $transaction->commit();
