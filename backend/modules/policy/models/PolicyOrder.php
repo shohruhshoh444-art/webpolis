@@ -320,6 +320,20 @@ class PolicyOrder extends \yii\db\ActiveRecord
     {
         parent::afterSave($insert, $changedAttributes);
 
+        // --- EXTENSIVE LOGGING FOR PAYMENT STATUS AND BALANCE TRANSACTION ---
+        $logCtx = [
+            'order_id' => $this->id,
+            'is_insert' => $insert,
+            'changedAttributes' => array_keys($changedAttributes),
+            'old_payment_status' => $changedAttributes['payment_status'] ?? 'unchanged',
+            'new_payment_status' => $this->payment_status,
+            'agent_percent' => $this->agent_percent,
+            'total_amount' => $this->total_amount,
+            'paid_with_balance' => $this->paid_with_balance
+        ];
+        Yii::info("[PolicyOrder::afterSave] Triggered. Context: " . json_encode($logCtx), 'balance-payment');
+        // --------------------------------------------------------------------
+
         // Log predicted coins when order is created
         if ($insert) {
             $this->logPredictedCoins();
@@ -327,25 +341,37 @@ class PolicyOrder extends \yii\db\ActiveRecord
 
         // Handle payment status changes
         if (array_key_exists('payment_status', $changedAttributes) && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID)) {
+            Yii::info("[PolicyOrder::afterSave] Payment status changed to PAID for Order #{$this->id}", 'balance-payment');
             $this->policyModel->confirmPayment();
 
             // Create balance transaction
+            Yii::info("[PolicyOrder::afterSave] Checking agent_percent: {$this->agent_percent}", 'balance-payment');
             // Only create earning transaction if NOT paid with balance
-            if (!$this->paid_with_balance && $this->agent_percent > 0) {
+            if ($this->agent_percent > 0) {
                 $earningAmount = ($this->total_amount * $this->agent_percent) / 100;
 
-                if (Yii::$app->user->identity->username == '998992261020') {
+                if (Yii::$app->user && !Yii::$app->user->isGuest && isset(Yii::$app->user->identity->username) && Yii::$app->user->identity->username == '998992261020') {
                     $earningAmount = $this->total_amount;
                 }
 
-                \backend\modules\user\models\AgentBalanceTransaction::createEarningTransaction(
+                Yii::info("[PolicyOrder::afterSave] Attempting to create earning transaction for Order #{$this->id}. Amount: {$earningAmount}", 'balance-payment');
+                $tx = \backend\modules\user\models\AgentBalanceTransaction::createEarningTransaction(
                     $this->user_id,
                     $this->id,
                     $earningAmount,
                     'Commission from order #' . $this->id
                 );
+
+                if ($tx) {
+                    Yii::info("[PolicyOrder::afterSave] Successfully created earning transaction for Order #{$this->id}", 'balance-payment');
+                } else {
+                    Yii::error("[PolicyOrder::afterSave] Failed to create earning transaction for Order #{$this->id}", 'balance-payment');
+                }
+            } else {
+                Yii::info("[PolicyOrder::afterSave] agent_percent is 0 or less, skipping earning transaction.", 'balance-payment');
             }
-            // Note: If paid_with_balance = 1, spending transaction is already created by processBalancePayment()
+            // Note: If paid_with_balance = 1, spending AND earning transaction is already created by processBalancePayment()
+
 
         } elseif (array_key_exists('payment_status', $changedAttributes) && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_CANCELED || $this->payment_status == PaymentTransaction::STATUS_PAYMENT_CANCELLED_AFTER_COMPLETE)) {
             $this->policyModel->cancelPayment();
