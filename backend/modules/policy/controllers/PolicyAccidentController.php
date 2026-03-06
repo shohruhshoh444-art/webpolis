@@ -123,7 +123,7 @@ class PolicyAccidentController extends Controller
         return $this->redirect(['index']);
     }
 
-    public function actionExportLarge($type = PolicyAccident::TYPE_ACCIDENT, $format = 'xlsx')
+    public function actionExportLarge($type = null, $format = 'xlsx')
     {
         @ini_set('display_errors', 0);
         @ini_set('log_errors', 0);
@@ -135,15 +135,13 @@ class PolicyAccidentController extends Controller
         ob_start();
         Yii::$app->response->format = \yii\web\Response::FORMAT_RAW;
 
-        $searchModel = new PolicyAccidentSearch();
-        $query = $searchModel->search(Yii::$app->request->queryParams, $type, true, true);
-
-        // Build a RAW query that joins everything you need
+        // Build a RAW query directly (not via ActiveQuery) to avoid alias/joinWith issues
         $rawQuery = (new \yii\db\Query())
             ->select([
                 'policy.id',
                 'policy.created_by',
                 'policy.status',
+                'policy.type',
                 'policy.policy_series',
                 'policy.policy_number',
                 'policy.start_date',
@@ -166,8 +164,67 @@ class PolicyAccidentController extends Controller
             ->leftJoin(['u' => 'user'], 'u.id = policy.created_by')
             ->leftJoin(['po' => 'policy_order'], "po.revision_id = policy.id AND po.revision_model = 'PolicyAccident'")
             ->leftJoin(['c' => 'company'], 'c.id = policy.company_id')
-            ->where($query->where)
-            ->orderBy($query->orderBy);
+            ->orderBy(['policy.id' => SORT_DESC]);
+
+        // Apply type filter
+        if (!empty($type)) {
+            $rawQuery->andWhere(['policy.type' => $type]);
+        }
+
+        // Load search model to read filter params
+        $searchModel = new PolicyAccidentSearch();
+        $searchModel->load(Yii::$app->request->queryParams);
+
+        // Apply dateRange filter
+        $dateRange = $searchModel->dateRange;
+        if (empty($dateRange)) {
+            $startDate = date('01.m.Y');
+            $endDate = date('d.m.Y');
+            $dateRange = "$startDate dan $endDate";
+        }
+        if (!empty($dateRange)) {
+            $parts = explode(Yii::t('app', ' dan '), $dateRange);
+            if (count($parts) === 2) {
+                $rawQuery->andWhere([
+                    'between', 'policy.created_at',
+                    date('Y-m-d 00:00:00', strtotime($parts[0])),
+                    date('Y-m-d 23:59:59', strtotime($parts[1]))
+                ]);
+            }
+        }
+
+        // Apply created_by filter (agent)
+        if (!empty($searchModel->created_by)) {
+            $user = User::findOne($searchModel->created_by);
+            if ($user && User::getRoleName($user->id) === 'agent') {
+                $subAgentIds = User::find()
+                    ->select('id')
+                    ->where(['user_id' => $user->id])
+                    ->column();
+                $rawQuery->andWhere([
+                    'or',
+                    ['policy.created_by' => $searchModel->created_by],
+                    ['policy.created_by' => $subAgentIds]
+                ]);
+                if (!empty($searchModel->sub_agent)) {
+                    $rawQuery->andWhere(['policy.created_by' => $searchModel->sub_agent]);
+                }
+            } else {
+                $rawQuery->andWhere(['policy.created_by' => $searchModel->created_by]);
+            }
+        }
+
+        // Apply grid filters
+        $rawQuery->andFilterWhere(['policy.status' => $searchModel->status]);
+        $rawQuery->andFilterWhere(['policy.company_id' => $searchModel->company_id]);
+        $rawQuery->andFilterWhere(['ilike', 'policy.policy_series', $searchModel->policy_series]);
+        $rawQuery->andFilterWhere(['ilike', 'policy.policy_number', $searchModel->policy_number]);
+        $rawQuery->andFilterWhere(['ilike', 'policy.app_first_name', $searchModel->app_first_name]);
+        $rawQuery->andFilterWhere(["DATE(policy.created_at)" => $searchModel->created_at]);
+
+        // Apply payment filters
+        $rawQuery->andFilterWhere(['po.payment_status' => $searchModel->payment_status]);
+        $rawQuery->andFilterWhere(['po.payment_type' => $searchModel->payment_type]);
 
         $columns = [
             [

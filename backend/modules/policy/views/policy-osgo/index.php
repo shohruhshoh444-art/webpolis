@@ -317,7 +317,6 @@ $gridColumns = [
         'attribute' => 'company_id',
         'format' => 'raw',
         'value' => 'company.name',
-        'visible' => $productType == PolicyOsgo::PRODUCT_TYPE_OSGO,
         'contentOptions' => ['style' => 'vertical-align: middle;'],
         'filter' => ArrayHelper::map(Company::find()->all(), 'id', 'name'),
     ],

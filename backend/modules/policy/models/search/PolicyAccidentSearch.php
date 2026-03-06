@@ -126,7 +126,9 @@ class PolicyAccidentSearch extends PolicyAccident
         if (!empty($this->dateRange)) {
             list($this->pickerStartDate, $this->pickerEndDate) = explode(Yii::t('app', ' dan '), $this->dateRange);
             $query->andFilterWhere([
-                'between', $orderAlias . ".created_at", strtotime($this->pickerStartDate . ' 00:00:00'), strtotime($this->pickerEndDate . ' 23:59:59')
+                'between', $tableAlias . ".created_at",
+                date('Y-m-d 00:00:00', strtotime($this->pickerStartDate)),
+                date('Y-m-d 23:59:59', strtotime($this->pickerEndDate))
             ]);
         }
 
