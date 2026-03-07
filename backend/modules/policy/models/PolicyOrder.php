@@ -53,7 +53,7 @@ use yii\web\BadRequestHttpException;
  *
  * @property string $type // product type osgor, osgop, travel, osgo ....
  */
-class PolicyOrder extends \yii\db\ActiveRecord
+class PolicyOrder extends ActiveRecord
 {
     const PRODUCT_TYPE_OSGO = 'osgo';
     const PRODUCT_TYPE_OSGO_LIMIT = 'osgo_limit';
@@ -340,8 +340,12 @@ class PolicyOrder extends \yii\db\ActiveRecord
         }
 
         // Handle payment status changes
-        if (array_key_exists('payment_status', $changedAttributes) && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID)) {
-            Yii::info("[PolicyOrder::afterSave] Payment status changed to PAID for Order #{$this->id}", 'balance-payment');
+        // Check if payment_status changed OR if this is a new record that's already paid
+        $paymentStatusChanged = array_key_exists('payment_status', $changedAttributes);
+        $newlyCreatedAsPaid = $insert && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID);
+
+        if (($paymentStatusChanged || $newlyCreatedAsPaid) && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID)) {
+            Yii::info("[PolicyOrder::afterSave] Payment status changed to PAID for Order #{$this->id}. paymentStatusChanged={$paymentStatusChanged}, newlyCreatedAsPaid={$newlyCreatedAsPaid}", 'balance-payment');
             $this->policyModel->confirmPayment();
 
             // Create balance transaction
@@ -373,7 +377,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
             // Note: If paid_with_balance = 1, spending AND earning transaction is already created by processBalancePayment()
 
 
-        } elseif (array_key_exists('payment_status', $changedAttributes) && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_CANCELED || $this->payment_status == PaymentTransaction::STATUS_PAYMENT_CANCELLED_AFTER_COMPLETE)) {
+        } elseif ($paymentStatusChanged && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_CANCELED || $this->payment_status == PaymentTransaction::STATUS_PAYMENT_CANCELLED_AFTER_COMPLETE)) {
             $this->policyModel->cancelPayment();
 
             // Create refund transaction if was paid with balance
