@@ -96,8 +96,7 @@ class CompanyProductPayment extends ActiveRecord
      */
     public static function supportsBalancePayment($companyId, $productId = null)
     {
-        // temporarily disable company check
-        return true;
+        // First check for exact company+product match
         $userId = Yii::$app->user->id;
         if ($productId) {
             $config = self::findOne([
