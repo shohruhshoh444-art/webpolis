@@ -970,7 +970,7 @@ class PolicyOrder extends ActiveRecord
         $hasBalance = User::hasSufficientBalance($this->total_amount, $userId);
 
         if (!$hasBalance) {
-            $available = User::getAvailableBalance($userId);
+            $available = User::getBalance($userId);
             Yii::info(
                 "[BalancePayment] Insufficient balance for Order #{$this->id}. " .
                 "User: {$userId}, " .
