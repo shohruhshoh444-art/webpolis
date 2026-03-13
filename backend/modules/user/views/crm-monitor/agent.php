@@ -62,47 +62,62 @@ $this->params['breadcrumbs'][] = $this->title;
                 'value'  => function (CrmJob $job) {
                     $rows = '';
                     foreach ($job->crmJobItems as $item) {
-                        $order = $item->order;
-                        if (!$order) continue;
+                        $dp = $item->dataPolicy;
+                        if (!$dp) continue;
 
-                        $policy  = $order->policyModel;
-                        $phone   = $policy && !empty($policy->app_phone) ? \yii\helpers\Html::encode($policy->app_phone) : '—';
-                        $orgname = $policy && !empty($policy->owner_orgname) ? \yii\helpers\Html::encode($policy->owner_orgname) : '';
-                        $name    = $policy ? trim(($policy->owner_last_name ?? '') . ' ' . ($policy->owner_first_name ?? '')) : '';
-                        $owner   = $orgname ?: $name ?: '—';
+                        $phone  = $dp->app_phone ? \yii\helpers\Html::encode($dp->app_phone) : '—';
+                        $owner  = $dp->applicant_name ? \yii\helpers\Html::encode($dp->applicant_name) : '—';
+                        $govNum = $dp->vehicle_gov_number ? \yii\helpers\Html::encode($dp->vehicle_gov_number) : '—';
 
-                        $regionId = $order->region_id;
+                        $regionId    = $dp->region_id;
                         $regionModel = $regionId ? HandbookFondRegion::find()->where(['ins_id' => $regionId])->one() : null;
-                        $region   = $regionId ? ($regionModel ? $regionModel->name_uz : $regionId) : '—';
+                        $region      = $regionId ? ($regionModel ? $regionModel->name_uz : $regionId) : '—';
+
+                        $policyNum = \yii\helpers\Html::encode($dp->getPolicyFullNumber());
+
+                        $endDate = $dp->end_date
+                            ? '<span class="label label-' . $dp->getExpiryLabelClass() . '">'
+                              . Yii::$app->formatter->asDate($dp->end_date, 'dd.MM.yyyy')
+                              . '</span>'
+                            : '—';
 
                         $statusLabel = '<span class="label label-default">—</span>';
                         if ($item->crmStatus) {
                             $color = $item->crmStatus->type == CrmStatus::TYPE_ACTIVE ? 'warning' : 'success';
-                            $statusLabel = '<span class="label label-' . $color . '">' . \yii\helpers\Html::encode($item->crmStatus->name) . '</span>';
+                            $statusLabel = '<span class="label label-' . $color . '">'
+                                . \yii\helpers\Html::encode($item->crmStatus->name) . '</span>';
                         }
 
                         $comment = $item->comment ? '<em>' . \yii\helpers\Html::encode($item->comment) . '</em>' : '';
 
                         $rows .= "<tr>
-                            <td>#{$order->id}</td>
+                            <td>{$policyNum}</td>
                             <td>{$owner}</td>
                             <td>{$phone}</td>
+                            <td>{$govNum}</td>
+                            <td>{$endDate}</td>
                             <td>{$region}</td>
                             <td>{$statusLabel}</td>
                             <td>{$comment}</td>
                         </tr>";
                     }
                     if (!$rows) return '<span class="text-muted">' . Yii::t('app', 'Empty') . '</span>';
-                    
-                    $thOrder = Yii::t('app', 'Task #');
-                    $thOwner = Yii::t('app', 'Owner');
-                    $thPhone = Yii::t('app', 'Phone');
-                    $thRegion = Yii::t('app', 'Region');
-                    $thStatus = Yii::t('app', 'Status');
+
+                    $thOrder   = Yii::t('app', 'Policy');
+                    $thOwner   = Yii::t('app', 'Owner');
+                    $thPhone   = Yii::t('app', 'Phone');
+                    $thVehicle = Yii::t('app', 'Vehicle');
+                    $thEnd     = Yii::t('app', 'End Date');
+                    $thRegion  = Yii::t('app', 'Region');
+                    $thStatus  = Yii::t('app', 'Status');
                     $thComment = Yii::t('app', 'Comment');
 
                     return "<table class='table table-condensed table-bordered' style='margin:0;font-size:12px;'>
-                        <tr><th>{$thOrder}</th><th>{$thOwner}</th><th>{$thPhone}</th><th>{$thRegion}</th><th>{$thStatus}</th><th>{$thComment}</th></tr>
+                        <tr>
+                            <th>{$thOrder}</th><th>{$thOwner}</th><th>{$thPhone}</th>
+                            <th>{$thVehicle}</th><th>{$thEnd}</th><th>{$thRegion}</th>
+                            <th>{$thStatus}</th><th>{$thComment}</th>
+                        </tr>
                         {$rows}</table>";
                 },
             ],
