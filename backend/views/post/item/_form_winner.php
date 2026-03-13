@@ -30,11 +30,10 @@ use mihaildev\elfinder\InputFile;
 
     <div class="row">
         <div class="col-lg-4 col-md-6 col-sm-12">
-
             <!-- ✅ AGENTS SELECT - ActiveForm Field -->
             <?php $label = $model->getAttributeLabel('user_id'); ?>
             <?php $prompt = Yii::t('views', "{label}ni tanlang", ['label' => $label]) . ' ...'; ?>
-            <?php $url = \yii\helpers\Url::to(['/post/contest-agents-list', 'id' => $modelPost->id]); ?>
+            <?php $url = \yii\helpers\Url::to(['/post/agents-list', 'id' => $modelPost->id]); ?>
             <?= $form->field($model, 'user_id')->widget(Select2::classname(), [
                 'data' => $data = $model->user_id && $model->user ? [$model->user_id => $model->user->username] : [],
                 'options' => ['placeholder' => $prompt],
