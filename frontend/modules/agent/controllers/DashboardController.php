@@ -185,7 +185,7 @@ class DashboardController extends Controller
             $balanceStart = strtotime($startDate . ' 00:00:00');
             $balanceEnd = strtotime($endDate . ' 23:59:59');
             $totalSpending = User::getTotalSpending($userID, $balanceStart, $balanceEnd);
-            $availableBalance = AgentBalanceTransaction::getUserCurrentBalance($userID);
+            $availableBalance = User::getBalance($userID);
 
 
             return $this->render('index', [

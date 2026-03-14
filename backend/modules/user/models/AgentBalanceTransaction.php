@@ -40,7 +40,7 @@ class AgentBalanceTransaction extends ActiveRecord
      */
     public static function tableName()
     {
-        return '{{%agent_balance_transaction}}';
+        return '{{%agent_balance_ledger}}';
     }
 
     /**

@@ -364,7 +364,7 @@ class PolicyOsgoController extends Controller
             ->leftJoin(['po' => 'policy_order'], "po.revision_id = policy.id AND po.revision_model = 'PolicyOsgo'")
             ->leftJoin(['c' => 'company'], 'c.id = policy.company_id')
             ->leftJoin(['r' => 'handbook_fond_region'], 'r.territory_id = policy.region_id')
-            ->leftJoin(['abt' => 'agent_balance_transaction'], "abt.order_id = po.id AND abt.transaction_type = 'spending'")
+            ->leftJoin(['abt' => 'agent_balance_ledger'], "abt.order_id = po.id AND abt.transaction_type = 'spending'")
             ->where($baseQuery->where)
             ->orderBy($baseQuery->orderBy);
 

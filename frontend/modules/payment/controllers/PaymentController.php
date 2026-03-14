@@ -8,6 +8,7 @@ use backend\modules\policy\models\Company;
 use backend\modules\policy\models\CompanyPayment;
 use backend\modules\policy\models\HandBookIns;
 use backend\modules\policy\models\PolicyOsgo;
+use backend\modules\user\models\AgentBalanceTransaction;
 use common\library\click\ClickMerchantApi;
 use common\library\paycom\Paycom\PaycomSubscribeApi;
 use common\library\paycom\Paycom\PaycomSubscribeForm;
@@ -263,13 +264,13 @@ class PaymentController extends Controller
             Yii::$app->session->setFlash('error', Yii::t('policy', 'Insufficient balance'));
             return $this->redirect(['/payment/payment', 'h' => $h]);
         }
-        
+
         Yii::info("[BalancePayment] Controller: Balance payment checks passed for Order #{$order->id}. Showing confirmation page.", 'balance-payment');
 
         // Get balance info
-        $availableBalance = \common\models\User::getAvailableBalance($userId);
-        $totalEarnings = \common\models\User::getTotalEarnings($userId);
-        $totalSpending = \common\models\User::getTotalSpending($userId);
+        $availableBalance = User::getBalance($userId);
+        $totalEarnings = User::getTotalEarnings($userId);
+        $totalSpending = User::getTotalSpending($userId);
 
         // Handle POST request - process payment
         if (Yii::$app->request->isPost && Yii::$app->request->post('confirm') === '1') {
@@ -331,7 +332,7 @@ class PaymentController extends Controller
                     $errorMsg = "[BalancePayment] Failed to get policy data for Order #{$order->id}. Data: " . json_encode($data);
                     Yii::error($errorMsg, 'balance-payment');
                     _send_error("[BalancePayment] API Error", $errorMsg);
-                    
+
                     Yii::$app->session->setFlash('warning', Yii::t('policy', 'Payment accepted, but policy generation delayed. Please contact support.'));
                 }
                 return $this->redirect(['/policy/check/status', 'h' => $h]);

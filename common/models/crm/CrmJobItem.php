@@ -4,6 +4,7 @@ namespace common\models\crm;
 
 use Yii;
 use backend\modules\policy\models\PolicyOrder;
+use common\models\data\DataPolicy;
 use yii\behaviors\TimestampBehavior;
 
 /**
@@ -11,7 +12,8 @@ use yii\behaviors\TimestampBehavior;
  *
  * @property int $id
  * @property int $job_id
- * @property int $order_id
+ * @property int|null $order_id       @deprecated use policy_id instead
+ * @property int|null $policy_id
  * @property int|null $crm_status_id
  * @property string|null $comment
  * @property int|null $created_at
@@ -19,7 +21,8 @@ use yii\behaviors\TimestampBehavior;
  *
  * @property CrmStatus $crmStatus
  * @property CrmJob $job
- * @property PolicyOrder $order
+ * @property DataPolicy|null $dataPolicy
+ * @property PolicyOrder|null $order  @deprecated
  */
 class CrmJobItem extends \yii\db\ActiveRecord
 {
@@ -47,12 +50,12 @@ class CrmJobItem extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['job_id', 'order_id'], 'required'],
-            [['job_id', 'order_id', 'crm_status_id', 'created_at', 'updated_at'], 'integer'],
+            [['job_id'], 'required'],
+            [['job_id', 'order_id', 'policy_id', 'crm_status_id', 'created_at', 'updated_at'], 'integer'],
             [['comment'], 'string'],
             [['crm_status_id'], 'exist', 'skipOnError' => true, 'targetClass' => CrmStatus::class, 'targetAttribute' => ['crm_status_id' => 'id']],
             [['job_id'], 'exist', 'skipOnError' => true, 'targetClass' => CrmJob::class, 'targetAttribute' => ['job_id' => 'id']],
-            [['order_id'], 'exist', 'skipOnError' => true, 'targetClass' => PolicyOrder::class, 'targetAttribute' => ['order_id' => 'id']],
+            [['policy_id'], 'exist', 'skipOnError' => true, 'targetClass' => DataPolicy::class, 'targetAttribute' => ['policy_id' => 'id']],
         ];
     }
 
@@ -93,11 +96,18 @@ class CrmJobItem extends \yii\db\ActiveRecord
     }
 
     /**
-     * Gets query for [[Order]].
-     *
-     * @return \yii\db\ActiveQuery
+     * Gets query for [[DataPolicy]].
      */
-    public function getOrder()
+    public function getDataPolicy(): \yii\db\ActiveQuery
+    {
+        return $this->hasOne(DataPolicy::class, ['id' => 'policy_id']);
+    }
+
+    /**
+     * Gets query for [[Order]].
+     * @deprecated Use getDataPolicy() instead.
+     */
+    public function getOrder(): \yii\db\ActiveQuery
     {
         return $this->hasOne(PolicyOrder::class, ['id' => 'order_id']);
     }

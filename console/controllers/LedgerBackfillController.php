@@ -140,7 +140,7 @@ class LedgerBackfillController extends Controller
             ->where([
                 "payment_status" => PaymentTransaction::STATUS_PAYMENT_PAID,
             ])
-            ->andWhere([">=", "created_at", $startTs]) // updated_at = when it was marked paid
+            ->andWhere([">=", "created_at", $startTs])
             ->andWhere(["not", ["user_id" => null]])
             ->andWhere([">", "user_id", 0])
             ->andWhere([">", "agent_percent", 0]) // must have a commission configured
@@ -385,6 +385,131 @@ class LedgerBackfillController extends Controller
         }
 
         return $rowsCount;
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    //  SYNC MISSING ACTION
+    // ─────────────────────────────────────────────────────────────────────
+
+    /**
+     * Finds paid orders with agent_percent > 0 that are missing from agent_balance_ledger.
+     * Optionally inserts them if --dryRun=0.
+     * 
+     * Usage:
+     *   ./yii ledger-backfill/sync-missing --dryRun=1
+     *   ./yii ledger-backfill/sync-missing --dryRun=1 --userId=42
+     *   ./yii ledger-backfill/sync-missing --dryRun=0
+     */
+    public function actionSyncMissing()
+    {
+        $this->stdout("\n=== Missing Ledger Orders Sync ===\n", Console::BOLD);
+        $this->stdout(
+            "Dry run    : " . ($this->dryRun ? "YES (scan only)" : "NO (will insert)") . "\n",
+            $this->dryRun ? Console::FG_YELLOW : Console::FG_RED
+        );
+        $this->stdout("Agent ID   : " . ($this->userId ? $this->userId : "ALL agents") . "\n");
+        $this->stdout("Table      : " . self::LEDGER_TABLE . "\n");
+        $this->stdout("==================================\n\n");
+
+        if (!$this->dryRun && !$this->tableExists(self::LEDGER_TABLE)) {
+            $this->stderr("ERROR: Table '" . self::LEDGER_TABLE . "' does not exist.\n", Console::FG_RED);
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+
+        $startTs = strtotime($this->startDate);
+        if (!$startTs) {
+            $this->stderr(
+                "Invalid --startDate: {$this->startDate}\n",
+                Console::FG_RED,
+            );
+            return ExitCode::USAGE;
+        }
+
+        // Subquery: all order IDs currently in the ledger
+        $ledgerOrderIds = (new \yii\db\Query())
+            ->select('order_id')
+            ->from(self::LEDGER_TABLE)
+            ->where(['not', ['order_id' => null]]);
+
+        // Main query: pad orders missing from ledger
+        $query = PolicyOrder::find()
+            ->where(['payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID])
+            ->andWhere(['not', ['user_id' => null]])
+            ->andWhere(['>', 'user_id', 0])
+            ->andWhere(['>', 'agent_percent', 0])
+            ->andWhere([">=", "created_at", $startTs])
+            ->andWhere(['not in', 'id', $ledgerOrderIds])
+            ->orderBy(['user_id' => SORT_ASC, 'updated_at' => SORT_ASC, 'id' => SORT_ASC]);
+
+        if ($this->userId > 0) {
+            $query->andWhere(["user_id" => (int) $this->userId]);
+        }
+
+        $totalMissing = (int) $query->count();
+        if ($totalMissing === 0) {
+            $this->stdout("No missing orders found. Ledger is fully in sync.\n", Console::FG_GREEN);
+            return ExitCode::OK;
+        }
+
+        $this->stdout("Found {$totalMissing} missing orders.\n\n", Console::FG_CYAN);
+
+        if (!$this->dryRun && $this->interactive) {
+            if (!$this->confirm("Are you sure you want to INSERT these missing orders into the ledger?")) {
+                $this->stdout("Aborted.\n", Console::FG_YELLOW);
+                return ExitCode::OK;
+            }
+        }
+
+        $balances = []; // We need current balances for insertion
+        $rowsInserted = 0;
+        $ordersOk = 0;
+        $ordersSkipped = 0;
+
+        foreach ($query->batch(100) as $orders) {
+            foreach ($orders as $order) {
+                /** @var PolicyOrder $order */
+                $userId = $order->user_id;
+
+                // Pre-fetch the user's *actual* current balance from the ledger to append correctly
+                if (!isset($balances[$userId])) {
+                    if ($this->dryRun) {
+                        $balances[$userId] = 0.0; // dummy for display
+                    } else {
+                        $lastTrx = (new \yii\db\Query())
+                            ->select(['balance_after'])
+                            ->from(self::LEDGER_TABLE)
+                            ->where(['user_id' => $userId])
+                            ->orderBy(['id' => SORT_DESC])
+                            ->one();
+                        $balances[$userId] = $lastTrx ? (float) $lastTrx['balance_after'] : 0.0;
+                    }
+                }
+
+                $this->stdout("Missing Order #{$order->id} (User: {$userId}, Amount: {$order->total_amount}, Paid: " .
+                    ($order->paid_with_balance ? 'Balance' : 'Normal') . ")\n", Console::FG_YELLOW);
+                $this->stdout("  Reason: Order was paid but no ledger row was created (likely race condition or happened before backfill).\n", Console::FG_GREY);
+
+                try {
+                    $inserted = $this->processOrder($order, $balances);
+                    $rowsInserted += $inserted;
+                    $ordersOk++;
+                } catch (\Exception $e) {
+                    $this->stdout("  ERROR: " . $e->getMessage() . "\n", Console::FG_RED);
+                    $ordersSkipped++;
+                }
+            }
+        }
+
+        $this->stdout("\n=== Missing Orders Sync Done ===\n", Console::BOLD);
+        $this->stdout("Missing processed: {$ordersOk}\n");
+        $this->stdout("Missing skipped  : {$ordersSkipped}\n");
+        $this->stdout("Ledger rows " . ($this->dryRun ? "previewed" : "inserted") . ": {$rowsInserted}\n", Console::FG_GREEN);
+
+        if ($this->dryRun) {
+            $this->stdout("\n[DRY RUN] No changes were written.\n", Console::FG_YELLOW);
+        }
+
+        return ExitCode::OK;
     }
 
     // ─────────────────────────────────────────────────────────────────────
