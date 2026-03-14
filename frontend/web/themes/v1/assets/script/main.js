@@ -11,18 +11,12 @@ window.addEventListener("load", function (eventObject) {
     $('.load').fadeOut("slow");
 });
 
-let loadingTimeout;
 function showGlobalLoader() {
     overlay.show().css('display', 'flex');
-    clearTimeout(loadingTimeout);
-    loadingTimeout = setTimeout(function () {
-        overlay.hide();
-    }, 5000); // 5 second timeout safety
 }
 
 function hideGlobalLoader() {
     overlay.hide();
-    clearTimeout(loadingTimeout);
 }
 
 $(document).ajaxStart(function () {
