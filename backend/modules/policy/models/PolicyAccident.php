@@ -143,6 +143,7 @@ class PolicyAccident extends ActiveRecord
     public $_policy_price_usd;
     public $_ins_amount;
     public $_tmp_message;
+    public $days;
     public $_persons_count = 1;
     public $offer;
     public $sport_type;
@@ -226,9 +227,12 @@ class PolicyAccident extends ActiveRecord
         return [
             [['start_date', 'end_date', 'app_birthday', 'app_pass_issue_date','insured_birthday','app_pinfl', 'created_at', 'updated_at', 'deleted_at'], 'safe'],
             [['tariff_id', 'region_id', 'district_id', 'source', 'bot_user_id', 'ins_anketa_id', 'ins_agent_id', 'ins_policy_id', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
-            [['tariff_id', 'region_id', 'district_id', 'source', 'bot_user_id', 'ins_anketa_id', 'ins_agent_id', 'ins_policy_id', 'status', 'created_by', 'updated_by'], 'integer'],
+            [['tariff_id', 'region_id', 'district_id', 'source', 'bot_user_id', 'ins_anketa_id', 'ins_agent_id', 'ins_policy_id', 'days', 'status', 'created_by', 'updated_by'], 'integer'],
             [['start_date', 'app_birthday', 'app_pass_sery', 'app_pass_num', 'app_pinfl', 'app_first_name', 'app_last_name', 'region_id', 'district_id', 'app_address', 'amount_uzs',], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'message' => Yii::t('validation','Необходимо заполнить') ],
             [['amount_otv_uzs', '_persons_count'], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC, 'message' => Yii::t('validation','Необходимо заполнить') ],
+            [['start_date', 'days'], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC, 'when' => function($model) {
+                return $model->type != self::TYPE_UZTRAVEL;
+            }, 'message' => Yii::t('validation','Необходимо заполнить') ],
             [
                 ['start_date', ], 'date', 'format' => 'dd.MM.yyyy',
                 'min' => $begin_Date, 'tooSmall' => Yii::t('validation', 'Дата начала страхования не соответствует требованиям'),
@@ -276,6 +280,7 @@ class PolicyAccident extends ActiveRecord
             'id' => Yii::t('policy', 'ID'),
             'start_date' => Yii::t('policy', 'Start Date'),
             'end_date' => Yii::t('policy', 'End Date'),
+            'days' => Yii::t('policy', 'Days'),
             'policy_series' => Yii::t('policy', 'Policy Series'),
             'policy_number' => Yii::t('policy', 'Policy Number'),
             'tariff_id' => Yii::t('policy', 'Prem ID'),
@@ -361,11 +366,13 @@ class PolicyAccident extends ActiveRecord
             $this->company_id = Company::COMPANY_KS;
         }
         $this->amount_uzs = ($this->type == self::TYPE_ACCIDENT) ? self::START_SUM_INSURANCE : 0;
-        $this->start_date = date('d.m.Y', time());
-        $this->setEndDate();
-        $this->end_date = date('d.m.Y', strtotime($this->end_date));
+        if ($this->type != self::TYPE_UZTRAVEL) {
+            $this->start_date = date('d.m.Y', time());
+            $this->setEndDate();
+            $this->end_date = date('d.m.Y', strtotime($this->end_date));
+        }
 
-        $this->app_phone = (!Yii::$app->user->isGuest && is_numeric(clear_phone_full(Yii::$app->user->identity['username']))) ? Yii::$app->user->identity['username'] : $phone_def;
+        $this->app_phone = $phone_def;
 
     }
 
@@ -627,9 +634,28 @@ class PolicyAccident extends ActiveRecord
      */
     public function setEndDate()
     {
-
-        $this->end_date = date('Y-m-d', strtotime("+1 year", strtotime($this->start_date)));
-        $this->end_date = date('Y-m-d', strtotime("-1 day", strtotime($this->end_date)));
+        $startDate = !empty($this->start_date) ? $this->start_date : date('Y-m-d');
+        if ($this->type == self::TYPE_UZTRAVEL) {
+            if (!empty($this->days)) {
+                $days = (int)$this->days;
+                $this->end_date = date('Y-m-d', strtotime("+{$days} days", strtotime($startDate)));
+                $this->end_date = date('Y-m-d', strtotime("-1 day", strtotime($this->end_date)));
+            } elseif (!empty($this->end_date)) {
+                $start = strtotime($startDate);
+                $end = strtotime($this->end_date);
+                if ($start && $end) {
+                    $diff = abs($end - $start);
+                    $this->days = round($diff / (60 * 60 * 24)) + 1;
+                }
+            } else {
+                $this->end_date = date('Y-m-d', strtotime("+1 year", strtotime($startDate)));
+                $this->end_date = date('Y-m-d', strtotime("-1 day", strtotime($this->end_date)));
+                $this->days = 365;
+            }
+        } else {
+            $this->end_date = date('Y-m-d', strtotime("+1 year", strtotime($startDate)));
+            $this->end_date = date('Y-m-d', strtotime("-1 day", strtotime($this->end_date)));
+        }
     }
 
     /**
@@ -686,7 +712,7 @@ class PolicyAccident extends ActiveRecord
     public function setAppPhone()
     {
         if (empty($this->app_phone)) {
-            $this->app_phone = (!Yii::$app->user->isGuest && is_numeric(clear_phone_full(Yii::$app->user->identity['username']))) ? '+'.clear_phone_full(Yii::$app->user->identity['username']) : '+998';
+            $this->app_phone = '+998';
         }
     }
 
@@ -1643,6 +1669,13 @@ class PolicyAccident extends ActiveRecord
                 'persons' => []
             ];
 
+            if ($this->type == self::TYPE_UZTRAVEL) {
+                $this->setEndDate();
+                $data['details']['startDate'] = date('Y-m-d', strtotime($this->start_date));
+                $data['details']['endDate'] = date('Y-m-d', strtotime($this->end_date));
+                $data['details']['days'] = (int)$this->days;
+            }
+
             // Add insured persons
             if ($this->insured_is_applicant || $this->type == self::TYPE_DOCUMENT || $this->type == self::TYPE_ECO || $this->type == self::TYPE_TEZKOR || $this->type == self::TYPE_UZTRAVEL || $this->type == self::TYPE_PERSONAL) {
                 $data['persons'][] = [
@@ -2506,6 +2539,13 @@ class PolicyAccident extends ActiveRecord
             ],
             'persons' => $persons
         ];
+
+        if ($this->type == self::TYPE_UZTRAVEL) {
+            $this->setEndDate();
+            $data['details']['startDate'] = !empty($this->start_date) ? date('d.m.Y', strtotime($this->start_date)) : date('d.m.Y');
+            $data['details']['endDate'] = !empty($this->end_date) ? date('d.m.Y', strtotime($this->end_date)) : date('d.m.Y', strtotime("+1 year"));
+            $data['details']['days'] = (int)$this->days;
+        }
 
         $handBookService->setParams($data);
         $responseData = $handBookService->sendRequestIns();

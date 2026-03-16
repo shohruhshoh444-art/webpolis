@@ -1173,7 +1173,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public function setAppPhone()
     {
         if (empty($this->app_phone)) {
-            $this->app_phone = (!Yii::$app->user->isGuest && is_numeric(clear_phone_full(Yii::$app->user->identity['username']))) ? '+' . clear_phone_full(Yii::$app->user->identity['username']) : '+998';
+            $this->app_phone = '+998';
         }
     }
 

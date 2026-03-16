@@ -220,27 +220,38 @@ use yii\widgets\Pjax;
 
                                 <div id="driver-info" class="">
                                     <div class="row custom-row--xs mt-3">
-                                        <div class="col-md-6 col-6">
+                                        <div class="col-sm-4 col-12">
                                             <?php $label = $model->getAttributeLabel('start_date'); ?>
                                             <?= $form->field($model, 'start_date', ['options' => ['class' => 'form-group']])
                                                 ->textInput(['type' => 'text',
                                                     'maxlength' => 10,
                                                     'autocomplete' => 'off',
+                                                    'id' => 'policyaccident-start_date',
                                                     'class' => 'field__input form-control mask-date',
                                                     'min' => date('Y-m-d'),
                                                     'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
                                                 ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
                                         </div>
-                                        <div class="col-md-6 col-6">
+                                        <div class="col-sm-4 col-12">
                                             <?php $label = $model->getAttributeLabel('end_date'); ?>
                                             <?= $form->field($model, 'end_date', ['options' => ['class' => 'form-group']])
                                                 ->textInput(['type' => 'text',
                                                     'maxlength' => 10,
                                                     'autocomplete' => 'off',
-                                                    'readonly' => true,
-                                                    'disabled' => true,
-                                                    'class' => 'field__input  form-control mask-date disabled readonly',
+                                                    'id' => 'policyaccident-end_date',
+                                                    'class' => 'field__input  form-control mask-date',
                                                     'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
+                                                ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
+                                        </div>
+                                        <div class="col-sm-4 col-12">
+                                            <?php $label = $model->getAttributeLabel('days');?>
+                                            <?= $form->field($model, 'days',['options' => ['class' => 'form-group']])
+                                                ->textInput(['maxlength' => 3,
+                                                    'autocomplete' => 'off',
+                                                    'id' => 'policyaccident-days',
+                                                    'class' => 'form-control',
+                                                    'placeholder' => Yii::t('policy','Кунларни киритинг',
+                                                        ['label' => $label])
                                                 ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
                                         </div>
                                     </div>
@@ -384,6 +395,94 @@ $(function() {
               $('.submitForm').attr('disabled',true)
           }
         });
+        
+        var from;
+        var days;
+        var to;
+
+        function addDays(date, days) {
+            days--;
+            var date_split = date.split(".");
+            var new_date = date_split[2]+"-"+date_split[1]+"-"+date_split[0];
+            var result = new Date(new_date);
+            result.setDate(result.getDate() + Number(days));
+            var year_curr = result.getFullYear();
+            var month_curr = result.getMonth()<9?'0'+(result.getMonth()+1):(result.getMonth()+1);
+            var date_cur = result.getDate()<10?'0'+result.getDate():result.getDate();
+            var full_date = date_cur+'.'+month_curr+'.'+year_curr;
+            return full_date;
+        }
+
+        function subtractDays(strdate1, strdate2){
+            var date_split = strdate1.split(".");
+            var new_strdate1 = date_split[2]+"-"+date_split[1]+"-"+date_split[0];
+            const date1 = new Date(new_strdate1);
+            date_split = strdate2.split(".");
+            var new_strdate2 = date_split[2]+"-"+date_split[1]+"-"+date_split[0];
+            const date2 = new Date(new_strdate2);
+            const diffTime = Math.abs(date2 - date1);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays+1;
+        }
+        
+        $(document).on('change', "#policyaccident-start_date", function (e) {
+            from = e.target.value;
+            aggregated('FROM');
+        })
+        $(document).on('change', "#policyaccident-days, #policyaccident-start_date_max", function (e) {
+            days = e.target.value;
+            aggregated('DAYS');
+        })
+        $(document).on('change', "#policyaccident-end_date", function (e) {
+            to = e.target.value;
+            aggregated('TO');
+        })
+
+        function aggregated(TARGET){
+            switch(TARGET){
+                case 'FROM':
+                    if(!days){
+                        days=1;
+                    }
+                    if(days>365) {
+                        days = 365
+                    }
+                    $('#policyaccident-days').val(days);
+                    $('#policyaccident-end_date').attr('min',from)
+                    $('#policyaccident-end_date').val(addDays(from, days))
+                    $('#policyaccident-end_date').trigger('change');
+                    break;
+                case 'TO':
+                    if(!from)
+                        break;
+                    days = subtractDays(from, to);
+                    if(days>365) {
+                        days = 365
+                    }
+                    $('#policyaccident-end_date').attr('min',from)
+                    $("#policyaccident-days").val(days);
+                    break;
+                case 'DAYS':
+                    if(!from){
+                        from = $("#policyaccident-start_date").val();
+                    }
+                    if(!from)
+                        break;
+                    if(days>365) {
+                        days = 365
+                    }
+                    $('#policyaccident-end_date').attr('min',from)
+                    $('#policyaccident-end_date').val(addDays(from, days))
+                    $('#policyaccident-end_date').trigger('change');
+                    break;
+            }
+        }
+        
+        from = $("#policyaccident-start_date").val();
+        days = $("#policyaccident-days").val();
+        if (from && days) {
+            aggregated('DAYS');
+        }
 });
 JS;
 $this->registerJs($JS);
