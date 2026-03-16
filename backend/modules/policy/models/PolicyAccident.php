@@ -249,6 +249,9 @@ class PolicyAccident extends ActiveRecord
             [['doc_type', 'type', 'sport_type', 'sport_list', 'osgo_id', 'download_url'], 'safe'],
             [['policy_series', 'policy_number', 'app_first_name', 'app_last_name', 'app_middle_name', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_pass_issued_by', 'app_phone', 'app_email', 'app_address', 'app_gender', 'uuid_ins', 'insured_pinfl', 'insured_pass_sery', 'insured_pass_num', 'insured_birthday', 'insured_last_name', 'insured_first_name', 'insured_middle_name'], 'string', 'max' => 255],
             [['insured_is_applicant'], 'boolean'],
+            ['end_date', 'compare', 'compareAttribute' => 'start_date', 'operator' => '>=', 'enableClientValidation' => true, 'when' => function($model) {
+                return !empty($model->start_date) && !empty($model->end_date);
+            }, 'message' => Yii::t('validation', 'Дата окончания не может быть раньше даты начала')],
             [['insured_pinfl', 'insured_pass_sery', 'insured_pass_num', 'insured_birthday', 'insured_last_name', 'insured_first_name'], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'when' => function($model) {
                 return $model->type != self::TYPE_DOCUMENT && $model->type != self::TYPE_ECO && $model->type != self::TYPE_TEZKOR && $model->type != self::TYPE_UZTRAVEL && $model->type != self::TYPE_PERSONAL && !$model->insured_is_applicant;
             },
@@ -644,8 +647,8 @@ class PolicyAccident extends ActiveRecord
                 $start = strtotime($startDate);
                 $end = strtotime($this->end_date);
                 if ($start && $end) {
-                    $diff = abs($end - $start);
-                    $this->days = round($diff / (60 * 60 * 24)) + 1;
+                    $diff = $end - $start;
+                    $this->days = ($diff >= 0) ? round($diff / (60 * 60 * 24)) + 1 : 1;
                 }
             } else {
                 $this->end_date = date('Y-m-d', strtotime("+1 year", strtotime($startDate)));

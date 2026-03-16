@@ -420,9 +420,9 @@ $(function() {
             date_split = strdate2.split(".");
             var new_strdate2 = date_split[2]+"-"+date_split[1]+"-"+date_split[0];
             const date2 = new Date(new_strdate2);
-            const diffTime = Math.abs(date2 - date1);
+            const diffTime = date2 - date1;
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            return diffDays+1;
+            return (diffDays >= 0) ? diffDays + 1 : 1;
         }
         
         $(document).on('change', "#policyaccident-start_date", function (e) {
