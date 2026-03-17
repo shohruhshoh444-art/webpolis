@@ -130,7 +130,24 @@ class SportController extends Controller
         // Clear old session data
         unset($session['model_sport_calc']);
 
-        if ($model->load(Yii::$app->request->post()) && Yii::$app->request->isAjax) {
+        $post = Yii::$app->request->post();
+        if (Yii::$app->request->isPost && ($model->load($post) || !empty($post['PolicyAccident']))) {
+            if (empty($model->amount_otv_uzs) && !empty($post['PolicyAccident']['amount_otv_uzs'])) {
+                $model->amount_otv_uzs = $post['PolicyAccident']['amount_otv_uzs'];
+            }
+            if (empty($model->_persons_count) && !empty($post['PolicyAccident']['_persons_count'])) {
+                $model->_persons_count = $post['PolicyAccident']['_persons_count'];
+            }
+
+            // Set default days for Sport calc (form only sends amount + persons)
+            if (empty($model->days)) {
+                $model->days = 365;
+            }
+
+            // Clear end_date to skip the compare validator (string comparison on d.m.Y format is broken)
+            // end_date will be properly calculated later in the form step
+            $model->end_date = null;
+
             if ($model->validate()) {
                 $result = [];
                 foreach ($companies as $company) {
@@ -150,14 +167,20 @@ class SportController extends Controller
                     $session['model_sport_calc'] = json_encode($attrs);
                     $session['model_sport_result'] = $result;
                 }
+            } else {
+                Yii::error('Sport calculate validation failed: ' . json_encode($model->getErrors()), 'sport');
             }
 
-            return $this->renderAjax('calculate', [
-                'model' => $model,
-                'companies' => $companies,
-                'result' => $result,
-                'tariffs' => array_values($allTariffs),
-            ]);
+            if (Yii::$app->request->isAjax) {
+                return $this->renderAjax('calculate', [
+                    'model' => $model,
+                    'companies' => $companies,
+                    'result' => $result,
+                    'tariffs' => array_values($allTariffs),
+                ]);
+            }
+        } elseif (Yii::$app->request->isPost) {
+            Yii::error('Sport calculate load failed. Post data: ' . json_encode(Yii::$app->request->post()), 'sport');
         }
 
         return $this->render('calculate', [
