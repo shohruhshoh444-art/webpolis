@@ -139,15 +139,6 @@ class SportController extends Controller
                 $model->_persons_count = $post['PolicyAccident']['_persons_count'];
             }
 
-            // Set default days for Sport calc (form only sends amount + persons)
-            if (empty($model->days)) {
-                $model->days = 365;
-            }
-
-            // Clear end_date to skip the compare validator (string comparison on d.m.Y format is broken)
-            // end_date will be properly calculated later in the form step
-            $model->end_date = null;
-
             if ($model->validate()) {
                 $result = [];
                 foreach ($companies as $company) {

@@ -130,11 +130,6 @@ class AccidentController extends Controller
         unset($session['model_accident_calc']);
 
         if ($model->load(Yii::$app->request->post()) && Yii::$app->request->isAjax) {
-            if (empty($model->days)) {
-                $model->days = 365;
-            }
-            $model->end_date = null; // Clear end_date to skip the compare validator
-
             if ($model->validate()) {
                 // Ensure both KS and MY are always considered for calculation
                 $supportedCompanies = $companies;

@@ -141,11 +141,6 @@ class TezkorController extends Controller
                 $model->_persons_count = $post['PolicyAccident']['_persons_count'];
             }
 
-            if (empty($model->days)) {
-                $model->days = 365;
-            }
-            $model->end_date = null; // Clear end_date to skip the compare validator
-
             if ($model->validate()) {
                 $result = [];
                 foreach ($companies as $company) {
