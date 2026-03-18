@@ -231,6 +231,7 @@ class UztravelController extends Controller
                     $attrs = json_decode($session_model, true);
                     $model->attributes = $attrs;
                     if (isset($attrs['_persons_count'])) $model->_persons_count = $attrs['_persons_count'];
+                    if (isset($attrs['days'])) $model->days = $attrs['days'];
 
                     $cur_date = date('d.m.Y');
                     if (strtotime($model->start_date) < strtotime($cur_date)) {

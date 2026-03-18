@@ -338,7 +338,7 @@ class PolicyTravel extends ActiveRecord
         }
         $this->abroad_type_id = self::ABROAD_TYPE_ONE;
         $this->also_traveller = 1;
-        $this->app_phone = (!Yii::$app->user->isGuest && is_numeric(clear_phone_full(Yii::$app->user->identity['username']))) ? Yii::$app->user->identity['username'] : $phone_def;
+        $this->app_phone = $phone_def;
     }
 
     /**
