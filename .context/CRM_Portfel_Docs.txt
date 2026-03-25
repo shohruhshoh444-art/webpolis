@@ -1,0 +1,39 @@
+WEBPOLIS CRM TZ
+
+MAQSAD: CRM CallCenterga Portfelni bo’lib berish va qilingan ishlarni nazorat qilish uchun.
+
+    Portfel qanday bo’linadi?
+
+Portfel umumiy bo’ladi davlat raqam belgisiga qarab filiallarga bo’lib beriladi. Ishni boshlash tugmasini bosgan xodimga o’sha xududga tegishli bo’lgan bo’lgan portfeldan 10 ta beradi. Ishni boshlash tugmasi o’rniga Yangilash tugmasi va Ishni yakunlash tugmasi chiqadi. Qachonki filial xodimi berilgan 10 ta portfelni tugatsa Yangilash tugmasi orqali yangi 10 ta portfel oladi.Ishni yakunlash tugmasi bosilganda o’sha berilgan portfellar bo’yicha ish yakunlanadi va status passiv bo’lgan holatda qayta umumiy portfelga qo’shiladi. Filialga berilgan barcha portfe o’zini portfellar tarixida turadi statusidan qatiy nazar (Foydali ish keffitsientini chiqarsh uchun).
+
+2.Hududlar bo’yicha portfel bo’linishi
+
+Qaysi hududda filial bo’lsa o’sh filial xodimi loginiga o’sh hudud portfeli beriladi qilib admin uchun funksiya qo’shiladi.
+
+Filial bo’lmagan hududlarni portfeli Bosh ofis portfeliga qo’shilib ketadi.\
+
+Rollar
+
+1.SuperAdmin (CRM ustidan to’liq nazorat)
+
+2.Admin(Statistika va xodimlarni nazorati.O’zgartirish va qo’shimchalar kiritish imkoniyati bo’lmaydi)
+
+3.Filial Xidimi.
+
+Kerakli bo’limlar.
+
+1.Dashboard (Statistikalar ko’rinadigan qismi)
+
+2.Portfel(filialga bergan portfellar yig’ilib boriladigan qismi)
+
+3.CRM Lead (Active portfellar ko’rinadigan qismi.Ishlaydigan joy)
+
+4.Daromad
+
+5.Chegirmalar
+
+6.Foydalanuvchilar(foydalanuvchilarni qo’shish rollarini belgilash login parol berish hududga biriktirish superadmin uchun)
+
+Sotuv
+
+CRM Lead bo’limida har bir berilgan portfeldan keyin yangilash tugmachasi bo’ladi va u bosilganda ma’lumtlarni avtomatik to’ldira

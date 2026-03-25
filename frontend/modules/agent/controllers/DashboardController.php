@@ -611,46 +611,14 @@ class DashboardController extends Controller
 
     private function getProductTitle($productType, $productTitles)
     {
-        // Insurance product title'dan olish
         if (isset($productTitles[$productType])) {
             return $productTitles[$productType];
         }
-        // 2. PolicyOrder type'ini InsuranceProduct slug'iga mapping qilish
-        //        $typeToSlugMapping = [
-        //            'osgo' => 'osgo_vts',  // osgo -> osgo_vts ga mapping
-        //            // Boshqa mapping'lar kerak bo'lsa qo'shing
-        //        ];
-        // Type mapping: PolicyOrder type -> InsuranceProduct slug
-        $typeMapping = [
-            'osgo' => 'osgo',  // Bu muhim mapping!
-        ];
-        //        $mappedType = $typeToSlugMapping[$productType] ?? $productType;
-        $mappedType = $typeMapping[$productType] ?? $productType;
 
-        //        if (isset($productTitles[$mappedType])) {
-        //            return $productTitles[$mappedType];
-        //        }
-        // InsuranceProduct jadvalidagi title/subtitle dan olish
-        if (isset($productTitles[$mappedType])) {
-            return $productTitles[$mappedType];
+        if (isset($productTitles[$productType])) {
+            return $productTitles[$productType];
         }
 
-        //        // PolicyOrder mapping'dan olish (xavfsiz)
-        //        $typeMapping = [
-        //            'osgo' => 'OSAGO (Toshkent)',
-        //            'osgo_vts' => 'OSAGO VTS',
-        //            'osgo_other' => 'OSAGO (Boshqa viloyatlar)',
-        //            'osgo_limit_city' => 'OSAGO Cheklangan (Toshkent)',
-        //            'osgo_limit_other' => 'OSAGO Cheklangan (Boshqa)',
-        //            'travel' => 'Sayohat',
-        //            'accident' => 'Baxtsiz hodisa',
-        //            'sport' => 'Sport',
-        //            'document' => 'Hujjat',
-        //        ];
-
-        //        return $typeMapping[$productType] ?? ucfirst($productType);
-
-        // 3. Fallback
         return ucfirst($productType);
     }
 
@@ -659,19 +627,7 @@ class DashboardController extends Controller
      */
     private function getAgentDataByCompany($userId, $companyId, $startDate, $endDate)
     {
-        // O'sha kampaniya orqali sotilgan sug'urtalarni olish
         $query = (new Query())
-            //            ->select([
-            //                "CASE
-            //                WHEN po.type IN ('osgo', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other')
-            //                THEN 'osgo_all'
-            //                ELSE po.type
-            //            END AS type_group",
-            //                'COUNT(po.id) AS policy_count',
-            //                'SUM(po.total_amount) AS total_sold',
-            //                'SUM(po.total_amount * (po.agent_percent/100)) AS total_agent_earning',
-            //                'AVG(po.agent_percent) AS avg_agent_percent'
-            //            ])
             ->select([
                 "po.type AS type_group",
                 'COUNT(po.id) AS policy_count',
@@ -682,7 +638,7 @@ class DashboardController extends Controller
             ->from('policy_order po')
             ->where([
                 'po.user_id' => $userId,
-                'po.company_id' => $companyId,  // 🔧 Bu kampaniya orqali
+                'po.company_id' => $companyId,
                 'po.payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID
             ])
             ->andWhere([
@@ -691,13 +647,6 @@ class DashboardController extends Controller
                 strtotime($startDate . ' 00:00:00'),
                 strtotime($endDate . ' 23:59:59')
             ])->groupBy(['po.type']);
-        //            ->groupBy([
-        //                "CASE
-        //                WHEN po.type IN ('osgo', 'osgo_other', 'osgo_limit_city', 'osgo_limit_other')
-        //                THEN 'osgo_all'
-        //                ELSE po.type
-        //            END"
-        //            ]);
 
         $results = $query->all();
 
@@ -705,12 +654,6 @@ class DashboardController extends Controller
         foreach ($results as $result) {
             $productType = $result['type_group'];
 
-            //            // Product type mapping
-            //            if ($productType === 'osgo_all') {
-            //                $productKey = 'osgo';
-            //            } else {
-            //                $productKey = $productType;
-            //            }
             $productKey = $productType;
 
             $data[$productKey] = [

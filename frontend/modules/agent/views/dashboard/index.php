@@ -774,14 +774,8 @@ $unreadCount = count($user->getNotifications(true));
                     <?php $total_agent_earning = 0; ?>
                     <?php $table_index = 1; ?>
 
-                    <!-- ===== YANGI: 4 ta FIXED OSGO QATORLARI ===== -->
+                    <!-- 🔧 DINAMIK: Barcha sotilgan mahsulotlarni ko'rsatish -->
                     <?php
-                    $fixedOsgoTypes = [
-                        'osgo' => 'osgo',
-                        'osgo_limit' => 'osgo_limit',
-                    ];
-
-                    // Agent sotgan type'larni mapping qilish
                     $soldTypes = [];
                     foreach ($data_agent as $agent) {
                         $soldTypes[$agent['type_group']] = $agent;
@@ -790,21 +784,20 @@ $unreadCount = count($user->getNotifications(true));
                     }
                     ?>
 
-                    <?php foreach ($fixedOsgoTypes as $type => $slug): ?>
-                        <?php $agentData = $soldTypes[$type] ?? null; ?>
-                        <tr <?= $agentData ? '' : 'class="zero-product"' ?>>
+                    <?php foreach ($soldTypes as $type => $agentData): ?>
+                        <tr>
                             <td><?= ($table_index++) ?></td>
                             <td class="sticky-column">
                                 <div class="d-flex align-items-center">
-                                    <i class="bx <?= $agentData ? 'bx-check-circle text-success' : 'bx-minus-circle text-muted' ?> me-2"></i>
-                                    <span class="product-name <?= $agentData ? '' : 'text-muted' ?>"><?= $productTitles[$slug] ?? ucfirst($type) ?></span>
+                                    <i class="bx bx-check-circle text-success me-2"></i>
+                                    <span class="product-name"><?= $productTitles[$type] ?? $agentData['title'] ?? ucfirst($type) ?></span>
                                 </div>
                             </td>
-                            <td class="text-right <?= $agentData ? '' : 'text-muted' ?>">
-                                <?= number_format($agentData['total_sold'] ?? 0, 0, '.', ' ') ?>
+                            <td class="text-right">
+                                <?= number_format($agentData['total_sold'], 0, '.', ' ') ?>
                             </td>
-                            <td class="text-right <?= $agentData ? '' : 'text-muted' ?>">
-                                <?= number_format($agentData['total_agent_earning'] ?? 0, 0, '.', ' ') ?>
+                            <td class="text-right">
+                                <?= number_format($agentData['total_agent_earning'], 0, '.', ' ') ?>
                             </td>
 
                             <?php foreach ($companies as $company): ?>
@@ -837,22 +830,13 @@ $unreadCount = count($user->getNotifications(true));
                         <?php
                         $usedProductTypes = [];
                         foreach ($data_agent as $agent) {
-                            $type = $agent['type_group'];
-                            if ($type === 'osgo_all') {
-                                $usedProductTypes[] = 'osgo';
-                            } else {
-                                $usedProductTypes[] = $type;
-                            }
+                            $usedProductTypes[] = $agent['type_group'];
                         }
                         ?>
 
                         <?php foreach ($activeProducts as $product): ?>
                             <?php
                             $productSlug = $product->slug;
-
-                            if (in_array($productSlug, ['osgo', 'osgo_limit'])) {
-                                continue;
-                            }
 
                             if (!in_array($productSlug, $usedProductTypes)):
                             ?>
