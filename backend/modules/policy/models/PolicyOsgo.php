@@ -7389,6 +7389,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $handBookService->setBaseUrl($company->base_url_api);
         $handBookService->setMethod(HandBookIns::METHOD_MINIKASKO_CREATE_POLICY);
         $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+        $handBookService->setTimeout(HandBookIns::HTTP_CLIENT_TIMEOUT_MAX);
 
         if (!empty($company->login)) {
             $handBookService->setLogin($company->login);
