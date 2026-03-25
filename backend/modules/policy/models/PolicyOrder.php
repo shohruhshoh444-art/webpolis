@@ -584,7 +584,7 @@ class PolicyOrder extends ActiveRecord
         $id_model = _model_decrypt($h);
         $model->refresh();
 
-        if (!empty($model->pay_link_payme) && $model->company_id == Company::COMPANY_GROSS) {
+        if (!empty($model->pay_link_payme) && ($model->company_id == Company::COMPANY_GROSS || ($model instanceof \backend\modules\policy\models\PolicyOsgo && $model->product_type == \backend\modules\policy\models\PolicyOsgo::PRODUCT_MINIKASKO))) {
             $paylink = $model->pay_link_payme;
             return ($paylink);
         }
@@ -593,7 +593,7 @@ class PolicyOrder extends ActiveRecord
         $merchantKey = null;
         if (
         $id_model['formName'] == "PolicyTravel" ||
-        ($id_model['formName'] == "PolicyOsgo" && !empty($model->product_type) && $model->product_type == PolicyOsgo::PRODUCT_TYPE_GAZ)
+        ($id_model['formName'] == "PolicyOsgo" && !empty($model->product_type) && ($model->product_type == PolicyOsgo::PRODUCT_TYPE_GAZ || $model->product_type == PolicyOsgo::PRODUCT_MINIKASKO))
         ) {
             $companyPayment = CompanyPayment::findOne(['company_id' => Company::COMPANY_MY, 'type' => CompanyPayment::PAYMENT_TYPE_PAYME]);
             if (!empty($companyPayment) && !empty($companyPayment->merchant_id)) {

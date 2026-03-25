@@ -138,6 +138,9 @@ class HandBookIns extends Model
     const METHOD_OSGO_MY_GET_CHECK_ANKETA_STATUS = 'online/ins/osago/get_polis';
     const METHOD_OSGO_MY_POST_PAYMENT_ANKETA = 'online/ins/osago/payment';
     const METHOD_ACCIDENT_MY_POST_CHECK_ANKETA_STATUS = 'website/get';
+    const METHOD_MINIKASKO_GET_TARIFFS = 'mini-casco/getTariffs';
+    const METHOD_MINIKASKO_CREATE_POLICY = 'mini-casco/createPolicy';
+    const METHOD_MINIKASKO_GET_POLICY = 'mini-casco/getPolicy';
 
     const METHOD_OSGO_KAFOLAT_GET_CHECK_ANKETA_STATUS = 'online/ins/osago/get_polis';
     const METHOD_OSGO_ALSKOM_GET_CHECK_ANKETA_STATUS = 'v1/osago/contract/policy-check';

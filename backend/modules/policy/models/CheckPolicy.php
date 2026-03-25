@@ -128,7 +128,11 @@ class CheckPolicy extends Model
                 if ((!empty($model->policyOrder) && ($model->policyOrder->payment_status != PaymentTransaction::STATUS_PAYMENT_PAID)) || empty($model->policy_series)) {
                     if ($id_model['formName'] == "PolicyOsgo"  || $id_model['formName'] == "PolicyAccident" || $id_model['formName'] == "PolicyTravel") {
                         if ($model->company_id == Company::COMPANY_NEO) {
-                            $response = self::_checkPaymentNeo($model);
+                            if ($model instanceof PolicyOsgo && $model->product_type == PolicyOsgo::PRODUCT_MINIKASKO) {
+                                $response = self::_checkPaymentNeoMinikasko($model);
+                            } else {
+                                $response = self::_checkPaymentNeo($model);
+                            }
                         } elseif ($model->company_id == Company::COMPANY_KS) {
                             $response = self::_checkPaymentKs($model);
                         } elseif ($model->company_id == Company::COMPANY_KAFOLAT) {
@@ -309,6 +313,80 @@ class CheckPolicy extends Model
                             $policy_info = explodePolicyNumber($data_result['policy_number']);
                             $model->policy_series = trim($policy_info['POLICY_SERY']);
                             $model->policy_number = trim($policy_info['POLICY_NUMBER']);
+                        }
+                        $model->ins_log = json_encode($data);
+                        if (!$model->save(false)) {
+                            $title = "CheckController actionCheckPayment modelPolicy policy number not saved";
+                            Yii::warning("\n\n\n{$title}");
+                            Yii::warning($model->errors);
+                            _send_error($title, json_encode($model->errors, JSON_UNESCAPED_UNICODE));
+                        } else {
+                            $model->policyOrder->payment_status = PaymentTransaction::STATUS_PAYMENT_PAID;
+                            if (!empty($data_result['PAYMENT_TYPE'])) {
+                                $model->policyOrder->payment_type = PaymentTransaction::getPaymentTypeFromInsType($data_result['PAYMENT_TYPE']);
+                            }
+                            if (!$model->policyOrder->save()) {
+                                $title = "CheckController actionCheckPayment order status not saved";
+                                Yii::warning("\n\n\n{$title}");
+                                Yii::warning($model->policyOrder->errors);
+                                _send_error($title, json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
+                            }
+                        }
+                        if ($model->policyOrder->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID) {
+                            $response['status'] = true;
+                            $response['message'] = Yii::t('frontend', 'Transaction success');
+                        }
+                    } elseif (!empty($data['ERROR'])) {
+                        $response['ERROR'] = $data['ERROR'];
+                        $response['ERROR_MESSAGE'] = !empty($data['ERROR_MESSAGE']) ? $data['ERROR_MESSAGE'] : Yii::t('policy', 'Data not found by pinfl');
+                    }
+                }
+            }
+        }
+
+        return $response;
+    }
+
+    public static function _checkPaymentNeoMinikasko($model)
+    {
+        $response = [
+            'status' => false,
+            'message' => Yii::t('frontend', 'Transaction not found'),
+        ];
+
+        if (!empty($model)) {
+            /* @var $model PolicyOsgo */
+            if (!empty($model->policyOrder)) {
+                if ($model->formName() == "PolicyOsgo") {
+
+                    $handBookService = new HandBookIns();
+                    $companyModel = Company::findOne($model->company_id);
+                    if (!empty($companyModel)) {
+                        $handBookService->setBaseUrl($companyModel->base_url_api);
+                        $handBookService->setLogin($companyModel->login);
+                        $handBookService->setPassword($companyModel->password);
+                        $handBookService->setMethod(HandBookIns::METHOD_MINIKASKO_GET_POLICY);
+                    } else {
+                        $handBookService->setBaseUrl(EBASE_URL_INS);
+                        $handBookService->setBearer(EBASE_URL_INS_TOKEN);
+                    }
+
+                    $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+
+                    $handBookService->setParams([
+                        'order_id' => !empty($model->ins_policy_id) ? intval($model->ins_policy_id) : 0,
+                    ]);
+
+                    $data = $handBookService->sendRequestIns();
+                    if (!empty($data) && is_array($data) && isset($data['error']) && $data['error'] == 0 && !empty($data['message']) && $data['message'] == 'PAID' && !empty($data['result'])) {
+                        $data_result = $data['result'];
+                        if (!empty($data_result['policy_number'])) {
+                            $model->policy_series = trim($data_result['policy_seria'] ?? '');
+                            $model->policy_number = trim($data_result['policy_number']);
+                            $model->status = PolicyOsgo::STATUS_GIVEN;
+                        }
+                        if (!empty($data_result['pdf_url'])) {
+                            $model->download_url = trim($data_result['pdf_url']);
                         }
                         $model->ins_log = json_encode($data);
                         if (!$model->save(false)) {
