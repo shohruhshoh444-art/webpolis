@@ -128,7 +128,7 @@ use backend\models\post\PostCategories;
                             </div>
 
                             <div class="card-all-image d-flex justify-content-center">
-                                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/mede-all-image.png"
+                                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/document2.png"
                                      class="" alt="">
                             </div>
                         </div>
