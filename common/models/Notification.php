@@ -195,7 +195,7 @@ class Notification extends \yii\db\ActiveRecord
 
             $sms->sendSMS($sms->recipient, $sms->text);
 
-            $telegram_user = BotUser::find(['phone' => $recipient_user->phone])->one();
+            $telegram_user = BotUser::find()->where(['phone' => $recipient_user->phone])->one();
 
             if ($telegram_user) {
                 $telegram_user->sendMessageToUserCustom($sms->text);
