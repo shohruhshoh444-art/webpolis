@@ -18,7 +18,7 @@ class UserSearch extends User
     public function rules()
     {
         return [
-            [['id', 'expire_at', 'district_id', 'status', 'status_profile', 'created_at', 'updated_at'], 'integer'],
+            [['id', 'expire_at', 'district_id', 'status', 'status_profile', 'created_at', 'updated_at', 'balance_payment_available'], 'integer'],
             [['username', 'auth_key', 'password_hash', 'password_reset_token', 'verification_token', 'access_token', 'email', 'phone', 'first_name', 'last_name', 'middle_name', 'image', 'info', 'address', 'github', 'google', 'facebook'], 'safe'],
         ];
     }
@@ -71,6 +71,7 @@ class UserSearch extends User
             'status_profile' => $this->status_profile,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+            'balance_payment_available' => $this->balance_payment_available,
         ]);
 
         $query->andFilterWhere(['ilike', 'username', $this->username])
