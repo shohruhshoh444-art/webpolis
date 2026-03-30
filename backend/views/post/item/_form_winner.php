@@ -61,7 +61,7 @@ use mihaildev\elfinder\InputFile;
         </div>
         <div class="col-lg-4 col-md-6 col-sm-12">
             <!-- ✅ G'olib  o'rni - ActiveForm Field -->
-            <?php echo $form->field($model, 'weight')->textInput(['maxlength' => true, 'readonly' => true]) ?>
+            <?php echo $form->field($model, 'weight')->textInput(['maxlength' => true]) ?>
 
         </div>
         <div class="clearfix"></div>
