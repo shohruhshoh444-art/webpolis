@@ -5,7 +5,7 @@ return [
         '@npm'   => '@vendor/npm-asset',
     ],
     'vendorPath' => dirname(dirname(__DIR__)) . '/vendor',
-    'name' => 'WEBPOLIS',
+    'name' => 'WEBPOLIS.UZ',
     'language' => 'uz-UZ',
     'sourceLanguage' => 'en-GB',
     'timeZone' => 'Asia/Tashkent',
