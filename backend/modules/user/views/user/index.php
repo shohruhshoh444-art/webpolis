@@ -95,6 +95,13 @@ $isAgent = Yii::$app->user->can('accessAgent') && !Yii::$app->user->can('accessC
                     return '<strong class="text-warning">🪙 ' . number_format($coinBalance, 0, '', ' ') . '</strong>';
                 },
             ],
+            [
+                'attribute' => 'balance_payment_available',
+                'filter' => [1 => 'Ha', 0 => 'Yo\'q'],
+                'value' => function (User $model) {
+                    return $model->balance_payment_available ? 'Ha' : 'Yo\'q';
+                },
+            ],
             'created_at:datetime',
             //'updated_at',
 
