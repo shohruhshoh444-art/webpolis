@@ -1076,9 +1076,9 @@ class User extends ActiveRecord implements IdentityInterface
         $userId = $userId ?? Yii::$app->user->id;
 
         $query = (new Query())
-            ->from('policy_order')
+            ->from('agent_balance_ledger')
             ->where(['user_id' => $userId])
-            ->andWhere(['payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID]);
+            ->andWhere(['transaction_type' => AgentBalanceTransaction::TRANSACTION_TYPE_EARNING]);
 
 
 
@@ -1086,7 +1086,7 @@ class User extends ActiveRecord implements IdentityInterface
         if ($dateTo) $query->andWhere(['<=', 'created_at', $dateTo]);
 
         // Calculate earnings: sum of (total_amount * agent_percent/100) where agent_percent > 0
-        $sum = $query->sum('CASE WHEN agent_percent > 0 THEN (total_amount * agent_percent/100) ELSE 0 END');
+        $sum = $query->sum('ABS(amount)');
 
         return (float) ($sum ?? 0);
     }
@@ -1142,7 +1142,7 @@ class User extends ActiveRecord implements IdentityInterface
      */
     public static function getBalance($userId = null)
     {
-        return self::getAvailableBalance($userId);
+        return AgentBalanceTransaction::getUserCurrentBalance($userId);
     }
 
     /**
@@ -1153,8 +1153,7 @@ class User extends ActiveRecord implements IdentityInterface
      */
     public static function hasSufficientBalance($amount, $userId = null)
     {
-        $balance = self::getAvailableBalance($userId);
-        Yii::error("Insufficient balance for user $userId. Balance: {$balance}");
+        $balance = self::getBalance($userId);
         return $balance >= $amount;
     }
 

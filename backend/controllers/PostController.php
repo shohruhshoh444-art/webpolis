@@ -736,51 +736,6 @@ class PostController extends Controller
     }
 
     /**
-     * Ajax - Konkurs agentlarini reyting bo'yicha olish
-     */
-    public function actionContestAgentsList($id, $q = null)
-    {
-        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
-        $out = ['results' => []];
-
-        try {
-            $post = \backend\models\post\Posts::findOne($id);
-            if (!$post || $post->category->key !== 'konkurs') {
-                return $out;
-            }
-
-            $startDate = $post->published_date ? strtotime($post->published_date . ' 00:00:00') : 0;
-            $endDate = $post->end_date ? strtotime($post->end_date . ' 23:59:59') : time();
-
-            $query = (new \yii\db\Query())
-                ->select(['user_id', 'total_revenue' => 'SUM(total_amount)'])
-                ->from('policy_order')
-                ->where(['payment_status' => 2])
-                ->andWhere(['>=', 'created_at', $startDate])
-                ->andWhere(['<=', 'created_at', $endDate])
-                ->groupBy('user_id')
-                ->orderBy(['total_revenue' => SORT_DESC])
-                ->limit(3);
-
-            $topAgents = $query->all();
-            $rank = 1;
-            foreach ($topAgents as $agentData) {
-                $user = \common\models\User::findOne($agentData['user_id']);
-                if ($user) {
-                    $fullName = trim($user->first_name . ' ' . $user->last_name);
-                    $displayName = !empty($fullName) ? $fullName : $user->username;
-                    $revenue = number_format($agentData['total_revenue'], 0, '', ' ');
-                    $out['results'][] = ['id' => $user->id, 'text' => $rank . ' - ' . $displayName . ' (' . $revenue . ' UZS)', 'rank' => $rank];
-                    $rank++;
-                }
-            }
-        } catch (\Exception $e) {
-            Yii::error("Contest agents list error: " . $e->getMessage(), 'contest');
-        }
-        return $out;
-    }
-
-    /**
      * Auto Assign Winners based on revenue
      */
     public function actionAutoAssignWinners($id)

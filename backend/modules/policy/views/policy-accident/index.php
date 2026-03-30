@@ -10,7 +10,6 @@ use yii\helpers\ArrayHelper;
 use yii\helpers\Html;
 use yii\grid\GridView;
 use yii\helpers\Url;
-use yii\widgets\Pjax;
 
 /* @var $this yii\web\View */
 /* @var $title string */
@@ -23,7 +22,6 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="policy-accident-index">
 
-    <?php Pjax::begin(); ?>
     <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
 
     <div class="row">
@@ -81,8 +79,8 @@ $this->params['breadcrumbs'][] = $this->title;
                                 <?= Yii::t('policy', 'Yuklab olish') ?>
                             </button>
                             <div class="dropdown-menu">
-                                <?= Html::a('XLSX', Url::current(['export-large', 'format' => 'xlsx']), ['class' => 'dropdown-item', 'data-pjax' => 0]) ?>
-                                <?= Html::a('CSV', Url::current(['export-large', 'format' => 'csv']), ['class' => 'dropdown-item', 'data-pjax' => 0]) ?>
+                                <?= Html::a('XLSX', Url::current(['export-large', 'format' => 'xlsx', 'type' => $type]), ['class' => 'dropdown-item', 'data-pjax' => 0]) ?>
+                                <?= Html::a('CSV', Url::current(['export-large', 'format' => 'csv', 'type' => $type]), ['class' => 'dropdown-item', 'data-pjax' => 0]) ?>
                             </div>
                         </div>
                     </div>
@@ -253,8 +251,6 @@ $this->params['breadcrumbs'][] = $this->title;
                 ],
         ]); ?>
     </div>
-
-    <?php Pjax::end(); ?>
 
 </div>
 <style>

@@ -2,6 +2,7 @@
 
 use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyAccident;
+use backend\modules\policy\models\PolicyOsgo;
 use backend\modules\policy\models\PolicyTravel;
 use common\library\payment\models\PaymentTransaction;
 use common\models\User;
@@ -154,8 +155,11 @@ $this->params['breadcrumbs'][] = $this->title;
                                         <?= Yii::t('policy', 'Period'); ?>
                                     </div>
                                     <div class="col-6 calculator-card__value text-danger">
-                                        <span><?= date('d.m.Y', strtotime($model->start_date)) ?> -
-                                            <?= date('d.m.Y', strtotime($model->end_date)) ?></span>
+                                        <span><?= date('d.m.Y', strtotime($model->start_date)) ?>
+                                            <?php if (!($model instanceof PolicyOsgo && $model->product_type == PolicyOsgo::PRODUCT_MINIKASKO)): ?>
+                                                - <?= date('d.m.Y', strtotime($model->end_date)) ?>
+                                            <?php endif; ?>
+                                        </span>
                                     </div>
                                 </div>
 
@@ -239,7 +243,14 @@ $this->params['breadcrumbs'][] = $this->title;
                             foreach ($payment_type_list as $key => $item) {
                                 $divId = 'qrcode-' . $key;
                                 $url = addslashes($item['url']);
-                                $js .= "new QRCode(document.getElementById('$divId'), {text: '$url', width: 200, height: 200});\n";
+                                $js .= "if ('$url' !== '') {\n";
+                                $js .= "    new QRCode(document.getElementById('$divId'), {\n";
+                                $js .= "        text: '$url',\n";
+                                $js .= "        width: 200,\n";
+                                $js .= "        height: 200,\n";
+                                $js .= "        correctLevel: QRCode.CorrectLevel.L\n";
+                                $js .= "    });\n";
+                                $js .= "}\n";
                             }
                             $this->registerJs($js);
                             $_id = $h;

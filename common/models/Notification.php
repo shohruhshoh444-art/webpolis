@@ -3,6 +3,7 @@
 namespace common\models;
 
 use backend\models\post\ContestWinner;
+use backend\modules\telegram\models\BotUser;
 use Error;
 use frontend\modules\sms\models\Sms;
 use Yii;
@@ -193,6 +194,12 @@ class Notification extends \yii\db\ActiveRecord
             }
 
             $sms->sendSMS($sms->recipient, $sms->text);
+
+            $telegram_user = BotUser::find()->where(['phone' => $recipient_user->phone])->one();
+
+            if ($telegram_user) {
+                $telegram_user->sendMessageToUserCustom($sms->text);
+            }
         }
     }
 }

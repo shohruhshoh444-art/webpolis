@@ -53,7 +53,7 @@ use yii\web\BadRequestHttpException;
  *
  * @property string $type // product type osgor, osgop, travel, osgo ....
  */
-class PolicyOrder extends \yii\db\ActiveRecord
+class PolicyOrder extends ActiveRecord
 {
     const PRODUCT_TYPE_OSGO = 'osgo';
     const PRODUCT_TYPE_OSGO_LIMIT = 'osgo_limit';
@@ -107,7 +107,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
             [['user_id', 'revision_id', 'payment_status', 'status', 'created_at', 'updated_at'], 'integer'],
             [['total_amount'], 'number'],
             [['comment'], 'string'],
-            [['payment_type', 'agent_percent', 'agent_percent_parent', 'company_id', 'parent_user_id',], 'safe'],
+            [['payment_type', 'agent_percent', 'agent_percent_parent', 'company_id', 'parent_user_id', ], 'safe'],
             [['status'], 'default', 'value' => self::STATUS_NEW],
             [['session_id', 'revision_model', 'first_name', 'last_name', 'phone', 'type'], 'string', 'max' => 255],
             [['user_id'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['user_id' => 'id']],
@@ -187,7 +187,8 @@ class PolicyOrder extends \yii\db\ActiveRecord
         if (!empty($modelId) && !empty($modelClassName)) {
             if ($modelClassName == 'Rent') {
                 $modelClassName = 'backend\models\rent\\' . $modelClassName;
-            } else {
+            }
+            else {
                 $modelClassName = 'backend\modules\policy\models\\' . $modelClassName;
             }
             $model = $modelClassName::findOne($modelId);
@@ -209,7 +210,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
                 $user_id = $this->user_id;
                 //                Yii::warning("\n\n POLICY ORDER beforeSave user_id if");
                 //                Yii::warning("\n\n$user_id\n\n");
-                $this->user_id = (Yii::$app->user->getId() && empty($this->user_id)) ? Yii::$app->user->getId() : $this->user_id;
+                $this->user_id = (Yii::$app->user->getId() && empty($this->user_id)) ?Yii::$app->user->getId() : $this->user_id;
                 $this->session_id = Yii::$app->session->getId();
             }
             //            Yii::warning("PolicyOrder beforeSave");
@@ -226,19 +227,19 @@ class PolicyOrder extends \yii\db\ActiveRecord
                     $userProductModel = UserProduct::find()
                         ->where(['user_id' => $user_id, 'product_id' => $productModel->id])
                         ->andWhere([
-                            'or',
-                            ['company_id' => $this->company_id],
-                            ['company_id' => null],
-                        ])
+                        'or',
+                        ['company_id' => $this->company_id],
+                        ['company_id' => null],
+                    ])
                         ->andWhere([
-                            'or',
-                            ['region_id' => $this->region_id],
-                            ['region_id' => null],
-                        ])
+                        'or',
+                        ['region_id' => $this->region_id],
+                        ['region_id' => null],
+                    ])
                         ->orderBy([
-                            'company_id' => SORT_ASC,
-                            'region_id' => SORT_ASC,
-                        ])
+                        'company_id' => SORT_ASC,
+                        'region_id' => SORT_ASC,
+                    ])
                         ->one();
                     if (!empty($userProductModel->agent_percent)) {
                         $this->agent_percent = $userProductModel->agent_percent;
@@ -248,19 +249,19 @@ class PolicyOrder extends \yii\db\ActiveRecord
                     $userProductModelParent = UserProduct::find()
                         ->where(['user_id' => $admin_user_id, 'product_id' => $productModel->id])
                         ->andWhere([
-                            'or',
-                            ['company_id' => $this->company_id],
-                            ['company_id' => null],
-                        ])
+                        'or',
+                        ['company_id' => $this->company_id],
+                        ['company_id' => null],
+                    ])
                         ->andWhere([
-                            'or',
-                            ['region_id' => $this->region_id],
-                            ['region_id' => null],
-                        ])
+                        'or',
+                        ['region_id' => $this->region_id],
+                        ['region_id' => null],
+                    ])
                         ->orderBy([
-                            'company_id' => SORT_ASC,
-                            'region_id' => SORT_ASC,
-                        ])
+                        'company_id' => SORT_ASC,
+                        'region_id' => SORT_ASC,
+                    ])
                         ->one();
 
                     if (!empty($userProductModelParent->agent_percent)) {
@@ -293,7 +294,8 @@ class PolicyOrder extends \yii\db\ActiveRecord
 
                 if (!empty($userProductModelParent->agent_percent)) {
                     $this->agent_percent_parent = $userProductModelParent->agent_percent;
-                } else {
+                }
+                else {
                     // Admin (id=2) fallback
                     $adminUserProduct = UserProduct::find()->where([
                         'user_id' => 2,
@@ -320,34 +322,70 @@ class PolicyOrder extends \yii\db\ActiveRecord
     {
         parent::afterSave($insert, $changedAttributes);
 
+        // --- EXTENSIVE LOGGING FOR PAYMENT STATUS AND BALANCE TRANSACTION ---
+        $logCtx = [
+            'order_id' => $this->id,
+            'is_insert' => $insert,
+            'changedAttributes' => array_keys($changedAttributes),
+            'old_payment_status' => $changedAttributes['payment_status'] ?? 'unchanged',
+            'new_payment_status' => $this->payment_status,
+            'agent_percent' => $this->agent_percent,
+            'total_amount' => $this->total_amount,
+            'paid_with_balance' => $this->paid_with_balance
+        ];
+        Yii::info("[PolicyOrder::afterSave] Triggered. Context: " . json_encode($logCtx), 'balance-payment');
+        // --------------------------------------------------------------------
+
         // Log predicted coins when order is created
         if ($insert) {
             $this->logPredictedCoins();
         }
 
         // Handle payment status changes
-        if (array_key_exists('payment_status', $changedAttributes) && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID)) {
+        // Check if payment_status changed OR if this is a new record that's already paid
+        $paymentStatusChanged = array_key_exists('payment_status', $changedAttributes);
+        $newlyCreatedAsPaid = $insert && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID);
+
+        if (($paymentStatusChanged || $newlyCreatedAsPaid) && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_PAID)) {
+            Yii::info("[PolicyOrder::afterSave] Payment status changed to PAID for Order #{$this->id}. paymentStatusChanged={$paymentStatusChanged}, newlyCreatedAsPaid={$newlyCreatedAsPaid}", 'balance-payment');
             $this->policyModel->confirmPayment();
 
             // Create balance transaction
-            // Only create earning transaction if NOT paid with balance
-            if (!$this->paid_with_balance && $this->agent_percent > 0) {
+            Yii::info("[PolicyOrder::afterSave] Checking agent_percent: {$this->agent_percent}, paid_with_balance: {$this->paid_with_balance}", 'balance-payment');
+            // FIX 2: Do NOT create earning transaction for balance-paid orders —
+            // processBalancePayment() already created spending + earning atomically.
+            if ($this->agent_percent > 0 && !$this->paid_with_balance) {
                 $earningAmount = ($this->total_amount * $this->agent_percent) / 100;
 
-                if (Yii::$app->user->identity->username == '998992261020') {
+                if (Yii::$app->user && !Yii::$app->user->isGuest && isset(Yii::$app->user->identity->username) && Yii::$app->user->identity->username == '998992261020') {
                     $earningAmount = $this->total_amount;
                 }
 
-                \backend\modules\user\models\AgentBalanceTransaction::createEarningTransaction(
+                Yii::info("[PolicyOrder::afterSave] Attempting to create earning transaction for Order #{$this->id}. Amount: {$earningAmount}", 'balance-payment');
+                $tx = \backend\modules\user\models\AgentBalanceTransaction::createEarningTransaction(
                     $this->user_id,
                     $this->id,
                     $earningAmount,
                     'Commission from order #' . $this->id
                 );
-            }
-            // Note: If paid_with_balance = 1, spending transaction is already created by processBalancePayment()
 
-        } elseif (array_key_exists('payment_status', $changedAttributes) && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_CANCELED || $this->payment_status == PaymentTransaction::STATUS_PAYMENT_CANCELLED_AFTER_COMPLETE)) {
+                if ($tx) {
+                    Yii::info("[PolicyOrder::afterSave] Successfully created earning transaction for Order #{$this->id}", 'balance-payment');
+                }
+                else {
+                    Yii::error("[PolicyOrder::afterSave] Failed to create earning transaction for Order #{$this->id}", 'balance-payment');
+                }
+            }
+            elseif ($this->paid_with_balance) {
+                Yii::info("[PolicyOrder::afterSave] Skipping earning — order paid with balance, already handled by processBalancePayment().", 'balance-payment');
+            }
+            else {
+                Yii::info("[PolicyOrder::afterSave] agent_percent is 0 or less, skipping earning transaction.", 'balance-payment');
+            }
+
+
+        }
+        elseif ($paymentStatusChanged && ($this->payment_status == PaymentTransaction::STATUS_PAYMENT_CANCELED || $this->payment_status == PaymentTransaction::STATUS_PAYMENT_CANCELLED_AFTER_COMPLETE)) {
             $this->policyModel->cancelPayment();
 
             // Create refund transaction if was paid with balance
@@ -426,16 +464,20 @@ class PolicyOrder extends \yii\db\ActiveRecord
 
                         Yii::info('[COIN DEBUG] ✓ Marked order #' . $this->id . ' as coins_awarded', 'coin-system');
                         return true;
-                    } else {
+                    }
+                    else {
                         Yii::error('[COIN ERROR] ✗ Failed to create transaction! Check AgentCoinTransaction::createEarningTransaction()', 'coin-system');
                     }
-                } else {
+                }
+                else {
                     Yii::warning('[COIN DEBUG] No coin amount configured (amount = 0). Skipping coin award for order #' . $this->id, 'coin-system');
                 }
-            } else {
+            }
+            else {
                 Yii::error('[COIN ERROR] ✗ Product not found for slug: ' . $product_name, 'coin-system');
             }
-        } else {
+        }
+        else {
             $reasons = [];
             if ($this->payment_status != PaymentTransaction::STATUS_PAYMENT_PAID) {
                 $reasons[] = 'payment_status is not PAID (' . $this->payment_status . ' != ' . PaymentTransaction::STATUS_PAYMENT_PAID . ')';
@@ -496,7 +538,8 @@ class PolicyOrder extends \yii\db\ActiveRecord
         if ($coinAmount > 0) {
             Yii::info('[COIN PREDICTION] ✓ Order #' . $this->id . ' WILL award ' . $coinAmount . ' coins once paid', 'coin-system');
             Yii::info('[COIN PREDICTION] Config match - product_id: ' . $productModel->id . ', company_id: ' . ($this->company_id ?? 'null') . ', region_id: ' . ($this->region_id ?? 'null') . ', vehicle_type_id: ' . ($vehicleTypeId ?? 'null') . ', period_id: ' . ($periodId ?? 'null'), 'coin-system');
-        } else {
+        }
+        else {
             Yii::info('[COIN PREDICTION] ✗ Order #' . $this->id . ' will NOT award coins (amount = 0 or no config found)', 'coin-system');
             Yii::info('[COIN PREDICTION] Searched for - product_id: ' . $productModel->id . ', company_id: ' . ($this->company_id ?? 'null') . ', region_id: ' . ($this->region_id ?? 'null') . ', vehicle_type_id: ' . ($vehicleTypeId ?? 'null') . ', period_id: ' . ($periodId ?? 'null'), 'coin-system');
         }
@@ -541,7 +584,7 @@ class PolicyOrder extends \yii\db\ActiveRecord
         $id_model = _model_decrypt($h);
         $model->refresh();
 
-        if (!empty($model->pay_link_payme) && $model->company_id == Company::COMPANY_GROSS) {
+        if (!empty($model->pay_link_payme) && ($model->company_id == Company::COMPANY_GROSS || ($model instanceof \backend\modules\policy\models\PolicyOsgo && $model->product_type == \backend\modules\policy\models\PolicyOsgo::PRODUCT_MINIKASKO))) {
             $paylink = $model->pay_link_payme;
             return ($paylink);
         }
@@ -549,8 +592,8 @@ class PolicyOrder extends \yii\db\ActiveRecord
         $merchantID = null;
         $merchantKey = null;
         if (
-            $id_model['formName'] == "PolicyTravel" ||
-            ($id_model['formName'] == "PolicyOsgo" && !empty($model->product_type) && $model->product_type == PolicyOsgo::PRODUCT_TYPE_GAZ)
+        $id_model['formName'] == "PolicyTravel" ||
+        ($id_model['formName'] == "PolicyOsgo" && !empty($model->product_type) && ($model->product_type == PolicyOsgo::PRODUCT_TYPE_GAZ || $model->product_type == PolicyOsgo::PRODUCT_MINIKASKO))
         ) {
             $companyPayment = CompanyPayment::findOne(['company_id' => Company::COMPANY_MY, 'type' => CompanyPayment::PAYMENT_TYPE_PAYME]);
             if (!empty($companyPayment) && !empty($companyPayment->merchant_id)) {
@@ -585,7 +628,8 @@ class PolicyOrder extends \yii\db\ActiveRecord
             if (!$model->policyOrder->save()) {
                 _send_error('Policy Order not saved in payme pay', json_encode($model->policyOrder->errors, JSON_UNESCAPED_UNICODE));
             }
-        } else {
+        }
+        else {
             $paylink = $model->pay_link_payme;
         }
         return ($paylink);
@@ -612,8 +656,8 @@ class PolicyOrder extends \yii\db\ActiveRecord
         $serviceID = null;
         // Fallback for Travel, Accident and GAS products to use MY company credentials
         if (
-            $id_model['formName'] == "PolicyTravel" ||
-            ($id_model['formName'] == "PolicyOsgo" && !empty($model->product_type) && $model->product_type == PolicyOsgo::PRODUCT_TYPE_GAZ)
+        $id_model['formName'] == "PolicyTravel" ||
+        ($id_model['formName'] == "PolicyOsgo" && !empty($model->product_type) && $model->product_type == PolicyOsgo::PRODUCT_TYPE_GAZ)
         ) {
             $companyPayment = CompanyPayment::findOne(['company_id' => Company::COMPANY_MY, 'type' => CompanyPayment::PAYMENT_TYPE_CLICK]);
             if (!empty($companyPayment) && !empty($companyPayment->merchant_id)) {
@@ -723,9 +767,9 @@ class PolicyOrder extends \yii\db\ActiveRecord
         $array = [
             self::PRODUCT_TYPE_OSGOR => Yii::t('menu_items', 'OSGOR'),
             self::PRODUCT_TYPE_OSGOP => Yii::t('menu_items', 'OSGOP'),
-                //            self::PRODUCT_TYPE_ACCIDENT => Yii::t('menu_items','Accident'),
-                //            self::PRODUCT_TYPE_DOCUMENT => Yii::t('menu_items','Document'),
-                //            self::PRODUCT_TYPE_SPORT => Yii::t('menu_items','SPORT'),
+            //            self::PRODUCT_TYPE_ACCIDENT => Yii::t('menu_items','Accident'),
+            //            self::PRODUCT_TYPE_DOCUMENT => Yii::t('menu_items','Document'),
+            //            self::PRODUCT_TYPE_SPORT => Yii::t('menu_items','SPORT'),
             self::PRODUCT_TYPE_TRAVEL => Yii::t('menu_items', 'SAYOHAT'),
         ];
         return $type === null ? $array : $array[$type];
@@ -817,15 +861,47 @@ class PolicyOrder extends \yii\db\ActiveRecord
     {
         $userId = $userId ?? Yii::$app->user->id;
 
-        // Validate sufficient balance
-        if (!User::hasSufficientBalance($this->total_amount, $userId)) {
-            Yii::error("Insufficient balance for user $userId. Required: {$this->total_amount}");
+        // FIX 3: Idempotency guard — prevent double-processing the same order.
+        // If a spending transaction already exists for this order, it means a concurrent
+        // or duplicate request already completed the payment. Return success silently.
+        $existingSpend = \backend\modules\user\models\AgentBalanceTransaction::findOne([
+            'order_id' => $this->id,
+            'transaction_type' => \backend\modules\user\models\AgentBalanceTransaction::TRANSACTION_TYPE_SPENDING,
+        ]);
+        if ($existingSpend) {
+            Yii::warning("[BalancePayment] processBalancePayment: duplicate call for Order #{$this->id}, user #{$userId}. Spending transaction #{$existingSpend->id} already exists. Aborting.", 'balance-payment');
             return false;
         }
 
-        // Start transaction
+        // FIX 1: Move the balance check INSIDE the DB transaction with SELECT FOR UPDATE
+        // so concurrent requests block each other and cannot both pass the check.
         $transaction = Yii::$app->db->beginTransaction();
         try {
+            // Atomically read current balance and lock the row against concurrent reads.
+            // Any concurrent processBalancePayment() for the same user will wait here.
+            $lockedBalance = Yii::$app->db->createCommand(
+                'SELECT balance_after FROM agent_balance_ledger
+                 WHERE user_id = :uid
+                 ORDER BY id DESC
+                 LIMIT 1
+                 FOR UPDATE',
+            [':uid' => $userId]
+            )->queryScalar();
+
+            // Fall back to legacy calculation if the ledger is empty
+            if ($lockedBalance === false || $lockedBalance === null) {
+                $lockedBalance = (float)User::getAvailableBalance($userId);
+            }
+            else {
+                $lockedBalance = (float)$lockedBalance;
+            }
+
+            if ($lockedBalance < $this->total_amount) {
+                $transaction->rollBack();
+                Yii::error("[BalancePayment] Insufficient balance (locked read) for user #{$userId}. Required: {$this->total_amount}, Available: {$lockedBalance}", 'balance-payment');
+                return false;
+            }
+
             // Mark as paid with balance
             $this->paid_with_balance = 1;
             $this->payment_status = PaymentTransaction::STATUS_PAYMENT_PAID;
@@ -847,8 +923,9 @@ class PolicyOrder extends \yii\db\ActiveRecord
                 throw new \Exception('Failed to create balance spending transaction');
             }
 
-            // Create earning transaction (commission credited back to balance)
-            // Agent earns commission even when paying via their own balance
+            // Create earning transaction (commission credited back to balance).
+            // Agent earns commission even when paying via their own balance.
+            // NOTE: afterSave() will NOT duplicate this because paid_with_balance=1 is guarded there.
             if ($this->agent_percent > 0) {
                 $earningAmount = round(($this->total_amount * $this->agent_percent) / 100, 2);
 
@@ -867,7 +944,8 @@ class PolicyOrder extends \yii\db\ActiveRecord
 
             $transaction->commit();
             return true;
-        } catch (\Exception $e) {
+        }
+        catch (\Exception $e) {
             $transaction->rollBack();
             Yii::error('Balance payment failed: ' . $e->getMessage());
             return false;
@@ -914,7 +992,8 @@ class PolicyOrder extends \yii\db\ActiveRecord
                 "Available methods: " . implode(', ', $methods),
                 'balance-payment'
             );
-        } else {
+        }
+        else {
             Yii::info(
                 "[BalancePayment] Available for Order #{$this->id}. Methods: " . implode(', ', $methods),
                 'balance-payment'
@@ -938,9 +1017,10 @@ class PolicyOrder extends \yii\db\ActiveRecord
 
         $userId = $userId ?? Yii::$app->user->id;
         $hasBalance = User::hasSufficientBalance($this->total_amount, $userId);
+        $available = User::getBalance($userId);
+
 
         if (!$hasBalance) {
-            $available = User::getAvailableBalance($userId);
             Yii::info(
                 "[BalancePayment] Insufficient balance for Order #{$this->id}. " .
                 "User: {$userId}, " .
@@ -948,9 +1028,13 @@ class PolicyOrder extends \yii\db\ActiveRecord
                 "Available: {$available}",
                 'balance-payment'
             );
-        } else {
+        }
+        else {
             Yii::info(
-                "[BalancePayment] Sufficient balance for Order #{$this->id}. User: {$userId}",
+                "[BalancePayment] Sufficient balance for Order #{$this->id}. " .
+                "User: {$userId}, " .
+                "Required: {$this->total_amount}, " .
+                "Available: {$available}",
                 'balance-payment'
             );
         }

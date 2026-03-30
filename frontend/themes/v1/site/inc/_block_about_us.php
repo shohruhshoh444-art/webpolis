@@ -122,16 +122,13 @@ use backend\models\post\PostCategories;
                     <div class="col-xl-6 col-lg-8 col-md-11 col-11">
                         <div class="all-insurance-card  p-4 d-md-flex align-items-center">
                             <div class="all-description d-flex flex-column align-items-center align-items-md-start">
-                                <h3 class="fw-bold text-center text-md-start"><?= Yii::t('frontend', 'Tibbiy sug\'urta') ?></h3>
-                                <p class="fw-normal mb-4 text-center text-md-start"><?= Yii::t('frontend', 'WebPolis tibbiy sug\'urtasi
-                                    orqali siz va oilangizga kerakli davolash, tekshiruvlar va ekstranot holatlarda
-                                    yordamni oldindan ta’minlang. Shifokorlarga ishonch bilan murojaat qiling —
-                                    sarflaringizni esa biz qoplaymiz!') ?></p>
+                                <h3 class="fw-bold text-center text-md-start"><?= Yii::t('frontend', 'Shaxsiy hujjatlarni sug‘urtalash') ?></h3>
+                                <p class="fw-normal mb-4 text-center text-md-start"><?= Yii::t('frontend', 'Hujjatlarning yo‘qolishi, o‘g‘irlanishi, talon-toroj qilinishi, bosqin, oqibatida butunlay yo‘q qilinishi holatlarida sug‘urta himoyasi yuzaga kelgan yo‘qotishlarni qoplaydi.') ?></p>
                                 <button class="fw-medium"><?= Yii::t('frontend', 'Batafsil') ?></button>
                             </div>
 
                             <div class="card-all-image d-flex justify-content-center">
-                                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/mede-all-image.png"
+                                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/document2.png"
                                      class="" alt="">
                             </div>
                         </div>

@@ -60,7 +60,7 @@ class BirthdaySmsJob extends BaseObject implements JobInterface
             $telegram_user = BotUser::find(['phone' => $user->phone])->one();
 
             if ($telegram_user) {
-                $telegram_user->sendMessageToUser($message);
+                $telegram_user->sendMessageToUserCustom($message);
             }
 
             $data = [

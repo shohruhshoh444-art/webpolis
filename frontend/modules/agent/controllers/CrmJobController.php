@@ -10,17 +10,15 @@ use yii\filters\AccessControl;
 use common\models\crm\CrmJob;
 use common\models\crm\CrmJobItem;
 use common\models\crm\CrmStatus;
+use common\models\data\DataPolicy;
 use common\models\Settings;
-use backend\modules\policy\models\PolicyOrder;
 
 /**
- * CrmJobController implements the CRUD actions for CRM Jobs.
+ * CrmJobController — agent-facing CRM job management.
+ * Items are now sourced from `data_policy` instead of `policy_order`.
  */
 class CrmJobController extends Controller
 {
-    /**
-     * {@inheritdoc}
-     */
     public function behaviors()
     {
         return [
@@ -43,14 +41,12 @@ class CrmJobController extends Controller
         ];
     }
 
-    /**
-     * Lists active jobs for the current agent.
-     * @return mixed
-     */
+    // ─── Index ────────────────────────────────────────────────────────────────
+
     public function actionIndex()
     {
         $userId = Yii::$app->user->id;
-        
+
         $activeJobs = CrmJob::find()
             ->where(['agent_id' => $userId, 'status' => CrmJob::STATUS_ACTIVE])
             ->orderBy(['id' => SORT_DESC])
@@ -61,56 +57,60 @@ class CrmJobController extends Controller
         ]);
     }
 
-    /**
-     * Requests a new job.
-     */
+    // ─── Request a new job ────────────────────────────────────────────────────
+
     public function actionRequestJob()
     {
         $userId = Yii::$app->user->id;
+        /** @var \common\models\User $user */
         $user = Yii::$app->user->identity;
-        
+
         $maxJobs = Settings::getSettingValue('crm_max_unclosed_jobs') ?: 3;
         $ordersCount = Settings::getSettingValue('crm_orders_per_job') ?: 10;
-        
+
         $activeCount = CrmJob::find()
             ->where(['agent_id' => $userId, 'status' => CrmJob::STATUS_ACTIVE])
             ->count();
-            
+
         if ($activeCount >= $maxJobs) {
-            Yii::$app->session->setFlash('error', "Sizda maksimal ochilmagan vazifalar soni oshib ketdi ({$maxJobs}). Iltimos, oldin tugatilgan vazifalarni yoping.");
+            Yii::$app->session->setFlash(
+                'error',
+                Yii::t('app', 'You have reached the maximum number of open jobs ({n}). Please close existing ones first.', ['n' => $maxJobs])
+            );
             return $this->redirect(['index']);
         }
 
         $regionId = $user->region_id;
         if (empty($regionId)) {
-            Yii::$app->session->setFlash('error', "Sizning profilingizda viloyat tanlanmagan. Iltimos adminga murojaat qiling.");
+            Yii::$app->session->setFlash(
+                'error',
+                Yii::t('app', 'Your profile has no region assigned. Please contact the administrator.')
+            );
             return $this->redirect(['index']);
         }
 
-        // Find orders eligible for a new job.
-        // Orders must match region and either:
-        // 1) Have NO entry in crm_job_item
-        // 2) Have entries in crm_job_item, but ONLY mapped to CrmStatus of TYPE_ACTIVE (try again)
-        
-        // Exclude orders that are currently in an Active CrmJob
+        // Already locked in an active job
         $activeJobIds = CrmJob::find()->select('id')->where(['status' => CrmJob::STATUS_ACTIVE]);
-        $activeJobOrderIds = CrmJobItem::find()->select('order_id')->where(['job_id' => $activeJobIds]);
+        $lockedPolicyIds = CrmJobItem::find()->select('policy_id')->where(['job_id' => $activeJobIds])->andWhere(['not', ['policy_id' => null]]);
 
-        // Exclude orders that have been marked with a Passive (Finished) status
+        // Already handled with a passive (terminal) status
         $passiveStatusIds = CrmStatus::find()->select('id')->where(['type' => CrmStatus::TYPE_PASSIVE]);
-        $finishedOrderIds = CrmJobItem::find()->select('order_id')->where(['crm_status_id' => $passiveStatusIds]);
+        $finishedPolicyIds = CrmJobItem::find()->select('policy_id')->where(['crm_status_id' => $passiveStatusIds])->andWhere(['not', ['policy_id' => null]]);
 
-        $orders = PolicyOrder::find()
-            ->alias('po')
-            ->andWhere(['po.region_id' => $regionId])
-            ->andWhere(['not in', 'po.id', $activeJobOrderIds])
-            ->andWhere(['not in', 'po.id', $finishedOrderIds])
-            ->orderBy(['po.id' => SORT_DESC])
+        /** @var DataPolicy[] $policies */
+        $policies = DataPolicy::find()
+            ->where(['region_id' => $regionId])
+            ->andWhere(['not in', 'id', $lockedPolicyIds])
+            ->andWhere(['not in', 'id', $finishedPolicyIds])
+            ->orderBy(['end_date' => SORT_ASC])   // nearest expiry first
             ->limit($ordersCount)
             ->all();
-            
-        if (empty($orders)) {
-            Yii::$app->session->setFlash('info', "Ushbu viloyat bo'yicha hozircha bo'sh buyurtmalar mavjud emas.");
+
+        if (empty($policies)) {
+            Yii::$app->session->setFlash(
+                'info',
+                Yii::t('app', 'No available policies for your region at the moment.')
+            );
             return $this->redirect(['index']);
         }
 
@@ -119,43 +119,37 @@ class CrmJobController extends Controller
             $job = new CrmJob();
             $job->agent_id = $userId;
             $job->status = CrmJob::STATUS_ACTIVE;
-            $job->created_at = time();
-            $job->updated_at = time();
-            
+
             if ($job->save()) {
-                foreach ($orders as $order) {
+                foreach ($policies as $policy) {
                     $item = new CrmJobItem();
                     $item->job_id = $job->id;
-                    $item->order_id = $order->id;
-                    $item->created_at = time();
-                    $item->updated_at = time();
+                    $item->policy_id = $policy->id;
                     if (!$item->save()) {
-                        throw new \Exception("Buyurtmani saqlashda xatolik: " . json_encode($item->errors));
+                        throw new \Exception('Error saving job item: ' . json_encode($item->errors));
                     }
                 }
                 $transaction->commit();
-                Yii::$app->session->setFlash('success', "Yangi vazifa yaratildi!");
+                Yii::$app->session->setFlash('success', Yii::t('app', 'New job created!'));
                 return $this->redirect(['view', 'id' => $job->id]);
             } else {
-                throw new \Exception("Vazifani saqlashda xatolik: " . json_encode($job->errors));
+                throw new \Exception('Error saving job: ' . json_encode($job->errors));
             }
         } catch (\Exception $e) {
             $transaction->rollBack();
             Yii::$app->session->setFlash('error', $e->getMessage());
         }
-
         return $this->redirect(['index']);
     }
 
-    /**
-     * Views a single Job.
-     */
+    // ─── View ─────────────────────────────────────────────────────────────────
+
     public function actionView($id)
     {
         $job = $this->findModel($id);
-        
+
         if ($job->agent_id !== Yii::$app->user->id && !Yii::$app->user->can('administrator')) {
-            throw new \yii\web\ForbiddenHttpException("Siz bu vazifani ko'rish huquqiga ega emassiz.");
+            throw new \yii\web\ForbiddenHttpException(Yii::t('app', 'You are not authorised to view this job.'));
         }
 
         if (Yii::$app->request->isPost) {
@@ -166,48 +160,47 @@ class CrmJobController extends Controller
                     if ($item && isset($data['crm_status_id'])) {
                         $item->crm_status_id = $data['crm_status_id'] ?: null;
                         $item->comment = $data['comment'] ?? null;
-                        $item->updated_at = time();
-                        $item->save(false); // fast save
+                        $item->save(false);
                     }
                 }
-                Yii::$app->session->setFlash('success', "O'zgarishlar saqlandi.");
+                Yii::$app->session->setFlash('success', Yii::t('app', 'Changes saved.'));
                 return $this->refresh();
             }
         }
 
+        $statuses = CrmStatus::find()->where(['status' => 1])->all();
+
         return $this->render('view', [
             'model' => $job,
+            'statuses' => $statuses,
         ]);
     }
 
-    /**
-     * Closes a job.
-     */
+    // ─── Close ────────────────────────────────────────────────────────────────
+
     public function actionClose($id)
     {
         $job = $this->findModel($id);
-        
+
         if ($job->agent_id !== Yii::$app->user->id && !Yii::$app->user->can('administrator')) {
-            throw new \yii\web\ForbiddenHttpException("Siz bu vazifani yopish huquqiga ega emassiz.");
+            throw new \yii\web\ForbiddenHttpException(Yii::t('app', 'You are not authorised to close this job.'));
         }
 
         if (!$job->isFullyProcessed()) {
-            Yii::$app->session->setFlash('error', "Barcha buyurtmalarga status belgilanishi shart!");
+            Yii::$app->session->setFlash('error', Yii::t('app', 'All items must have a status before closing.'));
             return $this->redirect(['view', 'id' => $job->id]);
         }
 
         $job->status = CrmJob::STATUS_CLOSED;
         $job->closed_at = time();
-        $job->updated_at = time();
         $job->save(false);
 
-        Yii::$app->session->setFlash('success', "Vazifa muvaffaqiyatli yopildi.");
+        Yii::$app->session->setFlash('success', Yii::t('app', 'Job closed successfully.'));
         return $this->redirect(['index']);
     }
 
-    /**
-     * History page.
-     */
+    // ─── History ──────────────────────────────────────────────────────────────
+
     public function actionHistory()
     {
         $userId = Yii::$app->user->id;
@@ -215,11 +208,22 @@ class CrmJobController extends Controller
         $query = CrmJobItem::find()
             ->alias('cji')
             ->innerJoinWith('job cj', false)
-            ->where(['cj.agent_id' => $userId]);
+            ->joinWith('dataPolicy dp', true)      // eager-load + join for sort
+            ->where(['cj.agent_id' => $userId])
+            ->andWhere(['not', ['cji.policy_id' => null]])
+            ->orderBy(['dp.end_date' => SORT_ASC]); // nearest expiry first
 
         $dataProvider = new \yii\data\ActiveDataProvider([
             'query' => $query,
-            'sort' => ['defaultOrder' => ['id' => SORT_DESC]],
+            'sort' => [
+                'defaultOrder' => ['dp.end_date' => SORT_ASC],
+                'attributes' => [
+                    'end_date' => [
+                        'asc' => ['dp.end_date' => SORT_ASC],
+                        'desc' => ['dp.end_date' => SORT_DESC],
+                    ],
+                ],
+            ],
         ]);
 
         return $this->render('history', [
@@ -227,12 +231,13 @@ class CrmJobController extends Controller
         ]);
     }
 
+    // ─── Helpers ──────────────────────────────────────────────────────────────
+
     protected function findModel($id)
     {
         if (($model = CrmJob::findOne($id)) !== null) {
             return $model;
         }
-
-        throw new NotFoundHttpException('Vazifa topilmadi.');
+        throw new NotFoundHttpException(Yii::t('app', 'Job not found.'));
     }
 }

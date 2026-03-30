@@ -1160,6 +1160,10 @@ $(function () {
     })
 
     $(document).off('keyup', '.on-change-vehicle').on('keyup', '.on-change-vehicle', function (e) {
+        if ($('input[name="PolicyOsgo[vehicle_owner_type]"]:checked').length > 0) {
+            return;
+        }
+
         let vehicle_gov_number = $('#policyosgo-vehicle_gov_number');
         let maxLength_gov_num = vehicle_gov_number.attr('maxlength');
         let tech_pass_series = $('#policyosgo-tech_pass_series');

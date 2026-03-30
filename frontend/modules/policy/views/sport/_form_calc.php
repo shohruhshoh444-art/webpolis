@@ -69,9 +69,9 @@ use yii\widgets\ActiveForm;
                         foreach ($displayTariffs as $t): 
                         ?>
                             <a href="#" class="badge bg-light text-dark border p-2 text-decoration-none apply-suggestion-sport" 
-                                data-sum="<?= $t['insurance_otv'] ?>"
+                                data-sum="<?= !empty($t['liability_min']) ? (int)$t['liability_min'] : (int)$t['insurance_otv'] ?>"
                                 style="transition: all 0.2s ease;">
-                                <?= number_format($t['insurance_otv'], 0, '.', ' ') ?>
+                                <?= number_format(!empty($t['liability_min']) ? (int)$t['liability_min'] : (int)$t['insurance_otv'], 0, '.', ' ') ?>
                             </a>
                         <?php endforeach; ?>
                     <?php else: ?>

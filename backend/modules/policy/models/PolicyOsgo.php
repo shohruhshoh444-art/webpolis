@@ -39,7 +39,9 @@ use common\validators\PinflValidator;
  * @property string $end_date
  * @property string $policy_series
  * @property string $policy_number
+ * @property int $tariff_id
  * @property double $amount_uzs
+ * @property double $amount_uzs_otv
  * @property double $amount_usd
  * @property int $region_id
  * @property int $period_id
@@ -138,6 +140,8 @@ use common\validators\PinflValidator;
  * @property string $bot_group_chat_id
  * @property int $vehicle_owner_type
  * @property int $ref_user_id
+ * @property string $country
+ * @property string $region_name
  * @property int|null $useTerritoryIdByGovNum
  *
  * @property int $_use_territory_id
@@ -151,6 +155,7 @@ use common\validators\PinflValidator;
  * @property boolean $documentPolicyRequired
  * @property array $driversArray
  * @property boolean $isManual
+ * @property boolean $_calculated
  *
  * @property string $baseDownloadUrl
  * @property string $downloadPolicyFondUrl
@@ -185,6 +190,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     const SCENARIO_SITE_STEP_SHORT_FORM_BIRTH = 'site_step_short_form_birth';
     const SCENARIO_SITE_STEP_GAS_FORM = 'site_step_gas_form';
     const SCENARIO_SITE_POLICY_MANUAL = 'site_policy_manual';
+    const SCENARIO_MINIKASKO_FORM = 'minikasko_form';
 
     const SCENARIO_SITE_API = 'api';
 
@@ -193,6 +199,12 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     const RENEW_IS_ENABLED = false;
 
     const ENABLE_CALCULATE_INS = true;
+
+    const PRODUCT_MINIKASKO = 'minikasko';
+    const TYPE_MINIKASKO = 267;
+
+    public $district_id;
+    public $_calculated = false;
     const CALC_TYPE_SECOND = true;
 
     const INSURANCE_SUM = 40000000; // UZS (2025-yilgacha)
@@ -420,11 +432,22 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'tech_pass_issue_date', 'vehicle_model_name', 'vehicle_issue_year', 'driver_limit_id', 'vehicle_body_number', 'vehicle_engine_number', 'vehicle_type_id', 'region_id', 'owner_fy', 'owner_birthday', 'owner_first_name', 'owner_last_name', 'owner_middle_name', 'owner_region', 'owner_district', 'app_phone', 'company_id', 'amount_uzs', 'start_date'], 'required', 'on' => self::SCENARIO_SITE_API, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'vehicle_model_name', 'vehicle_type_id', 'region_id', 'vehicle_issue_year', 'app_phone', 'period', 'owner_orgname', 'vehicle_seats_count', 'start_date', 'end_date', 'license_seria', 'license_number', 'license_begindate', 'license_enddate', 'license_typecode',], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'tech_pass_issue_date', 'vehicle_model_name', 'vehicle_type_id', 'region_id', 'vehicle_issue_year', 'tech_pass_issue_date', 'app_phone', 'owner_region', 'owner_district', 'owner_address', 'owner_orgname', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_POLICY_MANUAL, 'message' => Yii::t('validation', 'Необходимо заполнить')],
+            [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'app_pass_sery', 'app_pass_num', 'app_phone', 'tariff_id', 'amount_uzs', 'amount_uzs_otv', 'start_date'], 'required', 'on' => self::SCENARIO_MINIKASKO_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['start_date', 'end_date', 'created_by','owner_oked'], 'safe', 'on' => self::SCENARIO_SITE_STEP_FORM],
             [['owner_inn', 'owner_orgname', 'owner_address', 'owner_region', 'owner_district', 'owner_oked', 'org_okonx', 'org_annual_salary', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_OSGOR_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['app_phone',], 'required', 'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_STEP_GAS_FORM], 'message' => Yii::t('validation', 'Необходимо заполнить')],
-            [['company_id', 'start_date', 'end_date', 'owner_birthday', 'owner_region', 'owner_district', 'owner_is_driver', 'owner_is_pensioner', 'owner_pass_issue_date', 'app_birthday', 'app_pass_issue_date', 'app_inn', 'app_orgname', 'tech_pass_issue_date', 'vehicle_type_id', 'owner_fy', 'app_region', 'app_district', 'bot_user_id', 'ins_agent_id', 'is_document', 'pay_link_payme', 'pay_link_click', 'pay_link_uzum', 'pay_link_paynet', 'vehicle_owner_type', 'ref_user_id', 'kafolat_vehicle_type_id'], 'safe'],
-            [['vehicle_gov_number', ], VehicleValidator::class, 'on' => self::SCENARIO_SITE_STEP_CALC_FRONT],
+            [['company_id', 'start_date', 'end_date', 'owner_birthday', 'owner_region', 'owner_district', 'owner_is_driver', 'owner_is_pensioner', 'owner_pass_issue_date', 'app_birthday', 'app_pass_issue_date', 'app_inn', 'app_orgname', 'tech_pass_issue_date', 'vehicle_type_id', 'owner_fy', 'app_region', 'app_district', 'bot_user_id', 'ins_agent_id', 'is_document', 'pay_link_payme', 'pay_link_click', 'pay_link_uzum', 'pay_link_paynet', 'vehicle_owner_type', 'ref_user_id', 'kafolat_vehicle_type_id', 'country', 'tariff_id', 'amount_uzs_otv'], 'safe'],
+        [
+            ['vehicle_gov_number'], 
+            VehicleValidator::class, 
+            'on' => [self::SCENARIO_SITE_STEP_CALC_FRONT],
+            'when' => function ($model) {
+                return empty($model->vehicle_owner_type);
+            },
+            'whenClient' => "function (attribute, value) {
+                return $('input[name=\"PolicyOsgo[vehicle_owner_type]\"]:checked').length === 0;
+            }"
+        ],
 //            [['owner_address',], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'message' => Yii::t('validation', 'Необходимо заполнить'),],
             [
                 ['start_date',],
@@ -543,7 +566,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 ['app_phone'],
                 'match',
                 'pattern' => '/^\+998 \((\d{2})\) (\d{3})-(\d{2})-(\d{2})$/',
-                'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_STEP_OSGOR_FORM, self::SCENARIO_SITE_STEP_OSGOP_FORM, self::SCENARIO_SITE_POLICY_MANUAL, self::SCENARIO_SITE_STEP_SHORT_FORM, self::SCENARIO_SITE_STEP_SHORT_FORM_BIRTH],
+                'on' => [self::SCENARIO_SITE_STEP_FORM, self::SCENARIO_SITE_STEP_OSGOR_FORM, self::SCENARIO_SITE_STEP_OSGOP_FORM, self::SCENARIO_SITE_POLICY_MANUAL, self::SCENARIO_SITE_STEP_SHORT_FORM, self::SCENARIO_SITE_STEP_SHORT_FORM_BIRTH, self::SCENARIO_MINIKASKO_FORM],
                 'message' => Yii::t('validation', 'Неверный формат телефона')
             ],
             [
@@ -564,6 +587,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                     self::SCENARIO_SITE_POLICY_MANUAL,               // Policy manual uchun
                     self::SCENARIO_SITE_STEP_SHORT_FORM,               // Policy manual uchun
                     self::SCENARIO_SITE_STEP_SHORT_FORM_BIRTH,               // Policy manual uchun
+                    self::SCENARIO_MINIKASKO_FORM,
                 ]
             ],
             [
@@ -795,7 +819,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      */
     public function _loadDefaultValues()
     {
-        $this->product_type = self::PRODUCT_TYPE_OSGO;
+        $this->product_type = $this->product_type ?: self::PRODUCT_TYPE_OSGO;
         $this->vehicle_type_id = self::DEFAULT_VEHICLE_TYPE;
         $this->_use_territory_id = self::DEFAULT_USE_TERRITORY_REGION;
         $this->region_id = self::DEFAULT_USE_TERRITORY_REGION;
@@ -1173,7 +1197,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public function setAppPhone()
     {
         if (empty($this->app_phone)) {
-            $this->app_phone = (!Yii::$app->user->isGuest && is_numeric(clear_phone_full(Yii::$app->user->identity['username']))) ? '+' . clear_phone_full(Yii::$app->user->identity['username']) : '+998';
+            $this->app_phone = '+998';
         }
     }
 
@@ -1214,6 +1238,9 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      */
     public function calculatePremPrice($driver_items = [], $local = true)
     {
+        if ($this->product_type == self::PRODUCT_MINIKASKO) {
+            return $this->calculatePremPriceNeoMiniKasko();
+        }
         $response = [];
         $prem = $this->amount_uzs ?? 0;
         $company = Company::findOne(['id' => Company::COMPANY_KS]);
@@ -7308,5 +7335,121 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     {
         $returnURL = Url::to(['/policy/check/status', 'h' => _model_encrypt($this)], true);
         return $returnURL;
+    }
+    public static function getNeoMiniKaskoTariffs()
+    {
+        $company = Company::findOne(Company::COMPANY_NEO);
+        if (!$company || empty($company->base_url_api)) {
+            return [];
+        }
+
+        $handBookService = new HandBookIns();
+        $handBookService->setBaseUrl($company->base_url_api);
+        $handBookService->setMethod(HandBookIns::METHOD_MINIKASKO_GET_TARIFFS);
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
+
+        if (!empty($company->login)) {
+            $handBookService->setLogin($company->login);
+            $handBookService->setPassword($company->password);
+        }
+
+        $data = $handBookService->sendRequestIns();
+        if (!empty($data) && is_array($data)) {
+            return $data['tariffs'] ?? ($data['items'] ?? $data);
+        }
+
+        return [];
+    }
+
+    public function calculatePremPriceNeoMiniKasko()
+    {
+        if (!isset($this->tariff_id)) {
+            return [
+                'supported' => false,
+            ];
+        }
+
+        $tariffs = self::getNeoMiniKaskoTariffs();
+        foreach ($tariffs as $t) {
+            if ($t['id'] == $this->tariff_id) {
+                return [
+                    'prem' => $t['price'],
+                    'sum' => $t['liability'],
+                    'supported' => true,
+                ];
+            }
+        }
+
+        return [
+            'supported' => false,
+        ];
+    }
+
+    public function saveInsAnketaMinikasko()
+    {
+        $company = Company::findOne(Company::COMPANY_NEO);
+        if (!$company || empty($company->base_url_api)) {
+            return false;
+        }
+
+        $this->company_id = Company::COMPANY_NEO;
+
+        $handBookService = new HandBookIns();
+        $handBookService->setBaseUrl($company->base_url_api);
+        $handBookService->setMethod(HandBookIns::METHOD_MINIKASKO_CREATE_POLICY);
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_POST);
+        $handBookService->setTimeout(HandBookIns::HTTP_CLIENT_TIMEOUT_MAX);
+
+        if (!empty($company->login)) {
+            $handBookService->setLogin($company->login);
+            $handBookService->setPassword($company->password);
+        }
+
+        $payload = [
+            'begin_date' => date('d.m.Y', strtotime($this->start_date)),
+            'gos_number' => $this->vehicle_gov_number,
+            'tech_sery' => $this->tech_pass_series,
+            'tech_number' => $this->tech_pass_number,
+            'phone_number' => clear_phone_full($this->app_phone),
+            'applicant_pass_seria' => $this->app_pass_sery,
+            'applicant_pass_number' => $this->app_pass_num,
+            'applicant_birthday' => !empty($this->app_birthday) ? date('d.m.Y', strtotime($this->app_birthday)) : "null",
+            'program_id' => $this->tariff_id,
+            'premium' => (int)$this->amount_uzs,
+            'liability' => (int)$this->amount_uzs_otv,
+        ];
+
+        $handBookService->setParams($payload);
+        $data = $handBookService->sendRequestIns();
+
+        // agar JSON string bo‘lsa — arrayga o‘tkazamiz
+        if (!is_array($data)) {
+            $decoded = json_decode($data, true);
+            if (json_last_error() === JSON_ERROR_NONE) {
+                $data = $decoded;
+            }
+        }
+
+        if (!empty($data) && is_array($data) && !empty($data['contract_id'])) {
+            $this->ins_anketa_id = (string)$data['contract_id'];
+            
+            if (!empty($data['order_id'])) {
+                $this->ins_policy_id = (string)$data['order_id'];
+                $this->pay_link_payme = !empty($data['payme']) ? $data['payme'] : null;
+                $this->pay_link_click = !empty($data['click']) ? $data['click'] : null;
+                $this->pay_link_uzum = !empty($data['pay_link_uzum']) ? $data['pay_link_uzum'] : null;
+                $this->pay_link_paynet = !empty($data['pay_link_paynet']) ? $data['pay_link_paynet'] : null;
+            }
+
+            $this->ins_log = json_encode($data);
+            return $this->save(false);
+        }
+
+        if (!empty($data)) {
+            $this->ins_log = is_array($data) ? json_encode($data) : (string)$data;
+            $this->save(false);
+        }
+
+        return false;
     }
 }
