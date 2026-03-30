@@ -1652,7 +1652,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             Company::COMPANY_MY => [
                 self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
                 self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
-                self::PERIOD_20_DAY => Yii::t('policy', '20 дней'),
+//                self::PERIOD_20_DAY => Yii::t('policy', '20 дней'),
             ],
             Company::COMPANY_ALSKOM => [
                 self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
@@ -1661,7 +1661,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             Company::COMPANY_KAFOLAT => [
                 self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
                 self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
-                self::PERIOD_20_DAY => Yii::t('policy', '20 дней'),
+//                self::PERIOD_20_DAY => Yii::t('policy', '20 дней'),
             ],
             Company::COMPANY_SEMURG => [
                 self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
