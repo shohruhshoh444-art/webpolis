@@ -13,13 +13,13 @@ return [
     'controllerNamespace' => 'console\controllers',
     'aliases' => [
         '@bower' => '@vendor/bower-asset',
-        '@npm'   => '@vendor/npm-asset',
+        '@npm' => '@vendor/npm-asset',
     ],
     'controllerMap' => [
         'fixture' => [
             'class' => 'yii\console\controllers\FixtureController',
             'namespace' => 'common\fixtures',
-          ],
+        ],
         'migrate' => [
             'class' => 'yii\console\controllers\MigrateController',
             'migrationNamespaces' => [
@@ -48,6 +48,16 @@ return [
                         'yii\db\Command::execute',
                         'yii\db\Connection::*',
                     ],
+                ],
+                // Balance payment logs — catches ledger backfill and cron-triggered saves
+                [
+                    'class' => 'yii\log\FileTarget',
+                    'levels' => ['info', 'warning', 'error'],
+                    'categories' => ['balance-payment'],
+                    'logFile' => '@runtime/logs/balance-payment.log',
+                    'maxFileSize' => 1024 * 10, // 10MB
+                    'maxLogFiles' => 5,
+                    'logVars' => [],
                 ],
             ],
         ],
