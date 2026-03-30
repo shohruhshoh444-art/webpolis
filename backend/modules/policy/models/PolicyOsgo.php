@@ -1122,8 +1122,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $this->end_date = date('Y-m-d', strtotime("+1 year", strtotime($this->start_date)));
             } elseif ($this->period_id == self::PERIOD_6_MONTH) {
                 $this->end_date = date('Y-m-d', strtotime("+6 months", strtotime($this->start_date)));
-            } elseif ($this->period_id == self::PERIOD_20_DAY) {
-                $this->end_date = date('Y-m-d', strtotime("+20 days", strtotime($this->start_date)));
+            } elseif ($this->period_id == self::PERIOD_2_MONTH) {
+                $this->end_date = date('Y-m-d', strtotime("+2 months", strtotime($this->start_date)));
+            }  elseif ($this->period_id == self::PERIOD_20_DAY) {
+                $this->end_date = date('Y-m-d', strtotime("+15 days", strtotime($this->start_date)));
             } else {
                 $this->end_date = date('Y-m-d', strtotime("+1 year", strtotime($this->start_date)));
             }
@@ -1650,7 +1652,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             Company::COMPANY_MY => [
                 self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
                 self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
-//                self::PERIOD_20_DAY => Yii::t('policy', '20 дней'),
+                self::PERIOD_20_DAY => Yii::t('policy', '20 дней'),
             ],
             Company::COMPANY_ALSKOM => [
                 self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
@@ -1659,6 +1661,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             Company::COMPANY_KAFOLAT => [
                 self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
                 self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
+                self::PERIOD_20_DAY => Yii::t('policy', '20 дней'),
             ],
             Company::COMPANY_SEMURG => [
                 self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
@@ -1667,7 +1670,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             Company::COMPANY_EUROASIA => [
                 self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
                 self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
-//                self::PERIOD_20_DAY => Yii::t('policy', '20 дней'),
             ],
         ];
 
@@ -2064,6 +2066,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public function _getPeriodCoeffList($item = null)
     {
         $arr = [
+            self::PERIOD_20_DAY => 0.2,
+            self::PERIOD_2_MONTH => 0.4,
             self::PERIOD_6_MONTH => 0.7,
             self::PERIOD_12_MONTH => 1,
         ];
