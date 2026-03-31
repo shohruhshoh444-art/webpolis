@@ -1122,8 +1122,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $this->end_date = date('Y-m-d', strtotime("+1 year", strtotime($this->start_date)));
             } elseif ($this->period_id == self::PERIOD_6_MONTH) {
                 $this->end_date = date('Y-m-d', strtotime("+6 months", strtotime($this->start_date)));
-            } elseif ($this->period_id == self::PERIOD_20_DAY) {
-                $this->end_date = date('Y-m-d', strtotime("+20 days", strtotime($this->start_date)));
+            } elseif ($this->period_id == self::PERIOD_2_MONTH) {
+                $this->end_date = date('Y-m-d', strtotime("+2 months", strtotime($this->start_date)));
+            }  elseif ($this->period_id == self::PERIOD_20_DAY) {
+                $this->end_date = date('Y-m-d', strtotime("+15 days", strtotime($this->start_date)));
             } else {
                 $this->end_date = date('Y-m-d', strtotime("+1 year", strtotime($this->start_date)));
             }
@@ -1659,6 +1661,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             Company::COMPANY_KAFOLAT => [
                 self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
                 self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
+//                self::PERIOD_20_DAY => Yii::t('policy', '20 дней'),
             ],
             Company::COMPANY_SEMURG => [
                 self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
@@ -1667,7 +1670,6 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             Company::COMPANY_EUROASIA => [
                 self::PERIOD_12_MONTH => Yii::t('policy', '1 год'),
                 self::PERIOD_6_MONTH => Yii::t('policy', '6 месяцев'),
-//                self::PERIOD_20_DAY => Yii::t('policy', '20 дней'),
             ],
         ];
 
@@ -2064,6 +2066,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     public function _getPeriodCoeffList($item = null)
     {
         $arr = [
+            self::PERIOD_20_DAY => 0.2,
+            self::PERIOD_2_MONTH => 0.4,
             self::PERIOD_6_MONTH => 0.7,
             self::PERIOD_12_MONTH => 1,
         ];
@@ -3223,8 +3227,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $response = $dataResponse;
                 $this->ins_log = json_encode($dataResponse);
                 $this->amount_uzs = $dataResponse['amount'] ?: $this->amount_uzs;
-                $this->ins_anketa_id = $response['contract_id'] ?: null;
-                $this->uuid_fond = $response['UUID'] ?: null;
+                if (empty($this->ins_anketa_id)) {
+                    $this->ins_anketa_id = $response['contract_id'] ?: null;
+                    $this->uuid_fond = $response['UUID'] ?: null;
+                }
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                     if (LOG_DEBUG_SITE) {
@@ -3531,12 +3537,16 @@ class PolicyOsgo extends \yii\db\ActiveRecord
                 $response = $data;
                 $this->ins_log = json_encode($data);
                 $this->amount_uzs = $data['amount'];
-                $this->ins_anketa_id = $response['contract_id'] ?: null;
-                $this->uuid_fond = $response['UUID'] ?: null;
-                $this->pay_link_payme = !empty($response['payme_url']) ? $response['payme_url'] : null;
-                $this->pay_link_click = !empty($response['url']) ? $response['url'] : null;
-                $this->pay_link_uzum = !empty($response['pay_link_uzum']) ? $response['pay_link_uzum'] : null;
-                $this->pay_link_paynet = !empty($response['pay_link_paynet']) ? $response['pay_link_paynet'] : null;
+
+                if (empty($this->ins_anketa_id)) {
+                    $this->ins_anketa_id = $response['contract_id'] ?: null;
+                    $this->uuid_fond = $response['UUID'] ?: null;
+
+                    $this->pay_link_payme = !empty($response['payme_url']) ? $response['payme_url'] : null;
+                    $this->pay_link_click = !empty($response['url']) ? $response['url'] : null;
+                    $this->pay_link_uzum = !empty($response['pay_link_uzum']) ? $response['pay_link_uzum'] : null;
+                    $this->pay_link_paynet = !empty($response['pay_link_paynet']) ? $response['pay_link_paynet'] : null;
+                }
                 if (!$this->save(false)) {
                     _send_error('Policy Osgo model saqlashda xatolik', json_encode(['error' => $this->errors], JSON_UNESCAPED_UNICODE));
                     if (LOG_DEBUG_SITE) {
@@ -4187,8 +4197,11 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             if (!empty($dataResponse['data']['contract_id']) && !empty($dataResponse['data']['policy_id'])) {
                 $response = $dataResponse['data'];
                 $this->ins_log = json_encode($dataResponse);
-                $this->ins_anketa_id = $response['policy_id'] ?: null;
-                $this->ins_policy_id = $response['policy_id'] ?: null;
+
+                if (empty($this->ins_anketa_id)) {
+                    $this->ins_anketa_id = $response['policy_id'] ?: null;
+                    $this->ins_policy_id = $response['policy_id'] ?: null;
+                }
 
                 if ($companyModel->id == Company::COMPANY_EUROASIA) {
                     $params = [
