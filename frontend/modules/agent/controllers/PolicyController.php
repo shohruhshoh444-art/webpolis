@@ -22,7 +22,7 @@ class PolicyController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['osgo','travel','sport','accident','document','eco','tezkor','uztravel','personal','status','gas',],
+                'only' => ['osgo','travel','sport','accident','document','eco','tezkor','uztravel','personal','status','gas','minikasko',],
                 'rules' => [
                     [
 //                        'actions' => ['osgo'],
@@ -355,6 +355,33 @@ class PolicyController extends Controller
             'dataProvider' => $dataProvider,
             'title' => $title,
             'productType' => 'gas',
+        ]);
+    }
+
+    public function actionMinikasko()
+    {
+        $title = Yii::t('menu_items', 'Minikasko');
+        $searchModel = new \frontend\modules\agent\models\search\PolicyOsgoSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams, \backend\modules\policy\models\PolicyOsgo::PRODUCT_MINIKASKO);
+
+        if (Yii::$app->request->get('download_pdf')) {
+            $models = $dataProvider->getModels();
+            $content = $this->renderPartial('policy_pdf', [
+                'models' => $models,
+                'title' => $title,
+                'productType' => 'minikasko',
+            ]);
+
+            $pdf = new \Mpdf\Mpdf();
+            $pdf->WriteHTML($content);
+            return $pdf->Output('Minikasko_Policies_' . date('Y-m-d_H-i-s') . '.pdf', \Mpdf\Output\Destination::INLINE);
+        }
+
+        return $this->render('osgo', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+            'title' => $title,
+            'productType' => 'minikasko',
         ]);
     }
 

@@ -275,7 +275,7 @@ class SMSApiPlayMobile
                 $model->code = empty($content['text']) ? $code : null;
                 $model->type = $this->type;
                 $model->status = !empty($content['status']) ? $content['status'] : Sms::STATUS_NOT_VERIFIED;
-                $model->text = !empty($content['text']) ? $content['text'] : Yii::t('app', '{code} - Your verification code for {appName}', [
+                $model->text = !empty($content['text']) ? $content['text'] : Yii::t('app', "{appName} platformasi uchun bir martalik kod: {code} . Kodni hech kimga bermang.", [
                     'code' => $code,
                     'appName' => Yii::$app->name,
                 ]);
