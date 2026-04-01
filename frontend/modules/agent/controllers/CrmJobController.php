@@ -97,12 +97,16 @@ class CrmJobController extends Controller
         $passiveStatusIds = CrmStatus::find()->select('id')->where(['type' => CrmStatus::TYPE_PASSIVE]);
         $finishedPolicyIds = CrmJobItem::find()->select('policy_id')->where(['crm_status_id' => $passiveStatusIds])->andWhere(['not', ['policy_id' => null]]);
 
+        // Cutoff: allow up to 1 month past expiry, ignore anything older
+        $cutoffDate = date('Y-m-d', strtotime('-1 month'));
+
         /** @var DataPolicy[] $policies */
         $policies = DataPolicy::find()
             ->where(['region_id' => $regionId])
             ->andWhere(['not in', 'id', $lockedPolicyIds])
             ->andWhere(['not in', 'id', $finishedPolicyIds])
-            ->orderBy(['end_date' => SORT_ASC])   // nearest expiry first
+            ->andWhere(['>=', 'end_date', $cutoffDate])   // not expired more than 1 month ago
+            ->orderBy(['end_date' => SORT_ASC])            // nearest expiry first
             ->limit($ordersCount)
             ->all();
 
