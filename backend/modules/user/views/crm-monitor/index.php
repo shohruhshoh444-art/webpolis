@@ -17,7 +17,14 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="crm-monitor-index">
 
-    <small><?= Yii::t('app', 'CRM agents workflow') ?></small>
+    <div class="d-flex justify-content-between align-items-center mb-3" style="margin-bottom:15px;">
+        <small><?= Yii::t('app', 'CRM agents workflow') ?></small>
+        <?= Html::a(
+            '<i class="fa fa-list"></i> ' . Yii::t('app', 'All Job Items'),
+            ['crm-monitor/items'],
+            ['class' => 'btn btn-sm btn-default']
+        ) ?>
+    </div>
 
     <!-- ─── Per-Agent Summary Cards ─────────────────────── -->
     <div class="row">
