@@ -59,19 +59,6 @@ $gridColumns = [
         },
     ],
     [
-        'attribute' => 'product_type',
-        'label' => Yii::t('policy', 'Тип продукта'),
-        'format' => 'raw',
-        'filter' => [
-            PolicyOsgo::PRODUCT_TYPE_OSGO => 'OSGO',
-            PolicyOsgo::PRODUCT_MINIKASKO => 'Minikasko',
-        ],
-        'value' => function (PolicyOsgo $model) {
-            return $model->product_type == PolicyOsgo::PRODUCT_MINIKASKO ? 'Minikasko' : 'OSGO';
-        },
-        'visible' => in_array($productType, [PolicyOsgo::PRODUCT_TYPE_OSGO]),
-    ],
-    [
         'attribute' => 'start_date',
         'format' => 'raw',
         'filter' => \yii\jui\DatePicker::widget([
@@ -89,6 +76,7 @@ $gridColumns = [
     [
         'attribute' => 'end_date',
         'format' => 'raw',
+        'visible' => $productType != PolicyOsgo::PRODUCT_MINIKASKO,
         'filter' => \yii\jui\DatePicker::widget([
             'model' => $searchModel,
             'attribute' => 'end_date',
@@ -134,7 +122,7 @@ $gridColumns = [
         'attribute' => 'app_first_name',
         'label' => Yii::t('policy','Mijoz'),
         'format' => 'raw',
-        'visible' => in_array($productType, [PolicyOsgo::PRODUCT_TYPE_OSGO, PolicyOsgo::PRODUCT_TYPE_OSGOP]),
+        'visible' => in_array($productType, [PolicyOsgo::PRODUCT_TYPE_OSGO, PolicyOsgo::PRODUCT_TYPE_OSGOP, PolicyOsgo::PRODUCT_MINIKASKO]),
         'value' => function (PolicyOsgo $data) {
             $full_str = $data->appFullName;
             return $full_str;
@@ -151,7 +139,7 @@ $gridColumns = [
     [
         'attribute' => 'app_phone',
         'format' => 'raw',
-        'visible' => Yii::$app->user->can('accessAdmin'),
+        'visible' => Yii::$app->user->can('accessAdmin') || $productType == PolicyOsgo::PRODUCT_MINIKASKO,
         'value' => function (PolicyOsgo $data) {
             $full_str = '+'.$data->app_phone;
             return mask_to_phone_format($full_str);
@@ -166,7 +154,7 @@ $gridColumns = [
     [
         'attribute' => 'vehicle_gov_number',
         'format' => 'raw',
-        'visible' => in_array($productType, [PolicyOsgo::PRODUCT_TYPE_OSGO, PolicyOsgo::PRODUCT_TYPE_OSGOP]),
+        'visible' => in_array($productType, [PolicyOsgo::PRODUCT_TYPE_OSGO, PolicyOsgo::PRODUCT_TYPE_OSGOP, PolicyOsgo::PRODUCT_MINIKASKO]),
     ],
     //'tech_pass_series',
     //'tech_pass_number',
