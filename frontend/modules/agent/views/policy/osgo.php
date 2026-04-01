@@ -59,6 +59,19 @@ $gridColumns = [
         },
     ],
     [
+        'attribute' => 'product_type',
+        'label' => Yii::t('policy', 'Тип продукта'),
+        'format' => 'raw',
+        'filter' => [
+            PolicyOsgo::PRODUCT_TYPE_OSGO => 'OSGO',
+            PolicyOsgo::PRODUCT_MINIKASKO => 'Minikasko',
+        ],
+        'value' => function (PolicyOsgo $model) {
+            return $model->product_type == PolicyOsgo::PRODUCT_MINIKASKO ? 'Minikasko' : 'OSGO';
+        },
+        'visible' => in_array($productType, [PolicyOsgo::PRODUCT_TYPE_OSGO]),
+    ],
+    [
         'attribute' => 'start_date',
         'format' => 'raw',
         'filter' => \yii\jui\DatePicker::widget([

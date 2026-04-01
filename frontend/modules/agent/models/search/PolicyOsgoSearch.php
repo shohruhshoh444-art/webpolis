@@ -25,7 +25,7 @@ class PolicyOsgoSearch extends PolicyOsgo
     {
         return [
             [['id', 'region_id', 'period_id', 'driver_limit_id', 'discount_id', 'citizenship_id', 'owner_is_pensioner', 'owner_fy', 'legal_type', 'vehicle_marka_id', 'vehicle_model_id', 'vehicle_type_id', 'vehicle_issue_year', 'ins_anketa_id', 'ins_policy_id', 'status', 'created_by', 'updated_by'], 'integer'],
-            [['policy_series', 'policy_number', 'owner_orgname', 'owner_first_name', 'owner_last_name', 'owner_middle_name', 'owner_birthday', 'owner_pinfl', 'owner_inn', 'owner_pass_sery', 'owner_pass_num', 'owner_pass_issued_by', 'owner_pass_issue_date', 'owner_region', 'owner_district', 'app_first_name', 'app_last_name', 'app_middle_name', 'app_birthday', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_pass_issued_by', 'app_pass_issue_date', 'app_phone', 'app_email', 'app_region', 'app_district', 'app_address', 'app_gender', 'vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'tech_pass_issue_date', 'vehicle_model_name', 'vehicle_body_number', 'vehicle_engine_number', 'source', 'uuid_fond', 'ins_log'], 'safe'],
+            [['policy_series', 'policy_number', 'product_type', 'owner_orgname', 'owner_first_name', 'owner_last_name', 'owner_middle_name', 'owner_birthday', 'owner_pinfl', 'owner_inn', 'owner_pass_sery', 'owner_pass_num', 'owner_pass_issued_by', 'owner_pass_issue_date', 'owner_region', 'owner_district', 'app_first_name', 'app_last_name', 'app_middle_name', 'app_birthday', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_pass_issued_by', 'app_pass_issue_date', 'app_phone', 'app_email', 'app_region', 'app_district', 'app_address', 'app_gender', 'vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'tech_pass_issue_date', 'vehicle_model_name', 'vehicle_body_number', 'vehicle_engine_number', 'source', 'uuid_fond', 'ins_log'], 'safe'],
             [['amount_uzs', 'amount_usd'], 'number'],
             [['owner_is_driver', 'owner_is_applicant'], 'boolean'],
             [['updated_at', 'created_date', 'company_id'], 'safe'],
@@ -54,7 +54,14 @@ class PolicyOsgoSearch extends PolicyOsgo
     {
         $userID = Yii::$app->user->id;
         $query = PolicyOsgo::find()
-            ->andWhere(['created_by' => $userID,'product_type'=>$productType]);
+            ->andWhere(['created_by' => $userID]);
+
+        if ($productType === 'osgo') {
+            $query->andWhere(['product_type' => ['osgo', 'minikasko']]);
+        } else {
+            $query->andWhere(['product_type' => $productType]);
+        }
+        
         $null = new Expression('NULL');
 
         if (!\Yii::$app->user->can('accessAdministrator')) {
@@ -98,6 +105,7 @@ class PolicyOsgoSearch extends PolicyOsgo
             'amount_uzs' => $this->amount_uzs,
             'amount_usd' => $this->amount_usd,
             'policy_osgo.company_id' => $this->company_id,
+            'policy_osgo.product_type' => $this->product_type,
             'region_id' => $this->region_id,
             'period_id' => $this->period_id,
             'driver_limit_id' => $this->driver_limit_id,
