@@ -29,7 +29,7 @@ class PolicyTravelSearch extends PolicyTravel
             [['start_date', 'end_date', 'policy_series', 'policy_number', 'app_name', 'app_birthday', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_phone', 'app_email', 'app_address', 'source'], 'safe'],
             [['amount_uzs', 'amount_usd'], 'number'],
             [['is_family'], 'boolean'],
-            [['payment_type', 'payment_status','created_at', 'dataRange',], 'safe'],
+            [['payment_type', 'payment_status','created_at', 'dateRange',], 'safe'],
         ];
     }
 
@@ -91,7 +91,7 @@ class PolicyTravelSearch extends PolicyTravel
         }
 
         if (!empty($this->dateRange)) {
-            list($this->pickerStartDate, $this->pickerEndDate) = explode(Yii::t('app', ' dan '), $this->dateRange);
+            list($this->pickerStartDate, $this->pickerEndDate) = explode(' dan ', $this->dateRange);
             $query->andFilterWhere([
                 'between', $orderAlias . ".created_at", strtotime($this->pickerStartDate . ' 00:00:00'), strtotime($this->pickerEndDate . ' 23:59:59')
             ]);
