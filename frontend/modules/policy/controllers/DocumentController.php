@@ -7,6 +7,7 @@ use backend\models\page\SourceCounter;
 use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyAccident;
+use backend\modules\policy\models\PolicyAccidentTariff;
 use backend\modules\policy\models\PolicyOsgo;
 use backend\modules\policy\models\PolicyOsgoDriver;
 use backend\modules\policy\models\Provider;
@@ -108,12 +109,19 @@ class DocumentController extends Controller
         // Fetch companies that support accident insurance (shared with document)
         $companies = Company::getCompanyListAccident();
 
-        // Fetch tariffs for all companies to get a unified list of coverage sums for document
+        // Read tariffs from DB (populated nightly by cron job)
         $allTariffs = [];
-        foreach ($companies as $company) {
-            if ($company->id != Company::COMPANY_MY) continue;
-            $companyTariffs = PolicyAccident::_getAccidentTariffsDocument($company->id);
-            if (!empty($companyTariffs)) {
+        $dbTariffs = PolicyAccidentTariff::getByProductCode(PolicyAccident::PRODUCT_DOCUMENT);
+        foreach ($dbTariffs as $tariff) {
+            if (!empty($tariff['insurance_otv'])) {
+                $allTariffs[$tariff['insurance_otv']] = $tariff;
+            }
+        }
+        // Fallback to API if DB is empty
+        if (empty($allTariffs)) {
+            foreach ($companies as $company) {
+                if ($company->id != Company::COMPANY_MY) continue;
+                $companyTariffs = PolicyAccident::_getAccidentTariffsDocument($company->id);
                 foreach ($companyTariffs as $tariff) {
                     if (!empty($tariff['insurance_otv'])) {
                         $allTariffs[$tariff['insurance_otv']] = $tariff;
@@ -121,7 +129,6 @@ class DocumentController extends Controller
                 }
             }
         }
-
         ksort($allTariffs);
 
         $result = null;

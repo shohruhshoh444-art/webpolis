@@ -2228,6 +2228,18 @@ class PolicyAccident extends ActiveRecord
             return self::$_tariffs[$company_id];
         }
 
+        // Try to read from DB first (populated by cron job)
+        $dbCheck = PolicyAccidentTariff::find()
+            ->where(['status' => 1, 'product_code' => self::PRODUCT_ACCIDENT])
+            ->count();
+
+        if ($dbCheck > 0) {
+            $finalPrograms = PolicyAccidentTariff::getByProductCode(self::PRODUCT_ACCIDENT);
+            self::$_tariffs[$company_id] = $finalPrograms;
+            return $finalPrograms;
+        }
+
+        // Fallback: fetch from API and sync to DB
         $handBookService = new HandBookIns();
         $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
         $handBookService->setLogin(Yii::$app->params['myInsuranceLogin']);
@@ -2260,12 +2272,15 @@ class PolicyAccident extends ActiveRecord
                     $model = new PolicyAccidentTariff();
                     $model->ins_id = $api_id;
                 }
-                $model->name = $productCode; // product_code → name
-                $model->value = (float)($item['liability_min'] ?? 0); // liability_min → value
+                $model->name             = $productCode; // legacy field kept for backward compat
+                $model->product_code     = $productCode;
+                $model->product_name_uzb = $item['product_name_uzb'] ?? null;
+                $model->product_name_rus = $item['product_name_rus'] ?? null;
+                $model->value   = (float)($item['liability_min'] ?? 0); // liability_min → value
                 $model->premium = (float)($item['liability_max'] ?? 0); // liability_max → premium
-                $model->status = 1;
-                $model->weight = ++$weight;
-                $model->save();
+                $model->status  = 1;
+                $model->weight  = ++$weight;
+                $model->save(false);
             }
             // Deactivate others
             if (!empty($currentApiIds)) {
@@ -2273,24 +2288,8 @@ class PolicyAccident extends ActiveRecord
             }
         }
 
-        // Return from DB filtered by PRODUCT_ACCIDENT for backward compatibility
-        $dbTariffs = PolicyAccidentTariff::find()
-            ->where(['status' => 1, 'name' => self::PRODUCT_ACCIDENT])
-            ->orderBy(['weight' => SORT_ASC])
-            ->asArray()
-            ->all();
-        $finalPrograms = [];
-        foreach ($dbTariffs as $p) {
-            $finalPrograms[] = [
-                'id' => $p['ins_id'],
-                'insurance_premium' => 0,
-                'insurance_otv' => (int)$p['premium'], // liability_max
-                'liability_min' => (int)$p['value'], // liability_min
-                'liability_max' => (int)$p['premium'], // liability_max
-                'name' => number_format((int)$p['premium'], 0, '.', ' ') . ' UZS',
-                'product_code' => $p['name'],
-            ];
-        }
+        // Return from DB filtered by PRODUCT_ACCIDENT
+        $finalPrograms = PolicyAccidentTariff::getByProductCode(self::PRODUCT_ACCIDENT);
 
         self::$_tariffs[$company_id] = $finalPrograms;
         return $finalPrograms;

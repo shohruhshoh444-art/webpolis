@@ -2,6 +2,10 @@
 
 namespace console\controllers;
 
+use backend\modules\policy\models\Company;
+use backend\modules\policy\models\HandBookIns;
+use backend\modules\policy\models\PolicyAccidentTariff;
+use backend\modules\policy\models\PolicyMinikaskoTariff;
 use console\jobs\BirthdaySmsJob;
 use console\jobs\SyncOsgoJob;
 use Yii;
@@ -138,6 +142,174 @@ class CronController extends Controller
         $message_1 = "Jami $i ta Policy SyncOsgoJob ga joylandi.\n";
         Yii::info($message_1);
         echo $message_1;
+        return 0;
+    }
+
+    /**
+     * Har kecha 00:00 da My Insurance API dan baxtsiz hodisa tarifflarini
+     * olib policy_accident_tariff jadvaliga saqlaydi.
+     *
+     * Cron: 0 0 * * * /path/to/yii cron/sync-accident-tariffs >> /path/to/runtime/logs/cron.log 2>&1
+     */
+    public function actionSyncAccidentTariffs()
+    {
+        $startMsg = "[" . date('Y-m-d H:i:s') . "] Accident tariffs sync boshlandi...\n";
+        echo $startMsg;
+        Yii::info($startMsg, 'cron-accident-tariffs');
+
+        $handBookService = new HandBookIns();
+        $handBookService->setBaseUrl(EBASE_URL_MYINSURANCE);
+        $handBookService->setLogin(Yii::$app->params['myInsuranceLogin']);
+        $handBookService->setPassword(Yii::$app->params['myInsurancePassword']);
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
+        $handBookService->setMethod(HandBookIns::METHOD_ACCIDENT_GET_PRODUCTS);
+
+        $data = $handBookService->sendRequestIns();
+
+        $items = $data['items'] ?? $data;
+
+        if (empty($items) || !is_array($items)) {
+            $errMsg = "API dan ma'lumot kelmadi yoki noto'g'ri format.\n";
+            echo $errMsg;
+            Yii::error($errMsg, 'cron-accident-tariffs');
+            return 1;
+        }
+
+        // Schema refresh to avoid stale column cache
+        try {
+            Yii::$app->db->getSchema()->refresh();
+            Yii::$app->db->getSchema()->refreshTableSchema('policy_accident_tariff');
+        } catch (\Exception $e) {}
+
+        $currentApiIds = [];
+        $synced = 0;
+        $weight = 0;
+
+        foreach ($items as $item) {
+            $productCode = $item['product_code'] ?? ($item['productCode'] ?? '');
+            $api_id = (int)($item['product_id'] ?? ($item['id'] ?? 0));
+            if ($api_id <= 0) continue;
+
+            $currentApiIds[] = $api_id;
+
+            $model = PolicyAccidentTariff::findOne(['ins_id' => $api_id]);
+            if (!$model) {
+                $model = new PolicyAccidentTariff();
+                $model->ins_id = $api_id;
+            }
+            $model->name             = $productCode; // legacy field kept for backward compat
+            $model->product_code     = $productCode;
+            $model->product_name_uzb = $item['product_name_uzb'] ?? null;
+            $model->product_name_rus = $item['product_name_rus'] ?? null;
+            $model->value            = (float)($item['liability_min'] ?? 0); // liability_min
+            $model->premium          = (float)($item['liability_max'] ?? 0); // liability_max
+            $model->status           = 1;
+            $model->weight           = ++$weight;
+
+            if ($model->save(false)) {
+                $synced++;
+            } else {
+                Yii::error("Tariff saqlashda xatolik (ins_id={$api_id}): " . json_encode($model->errors), 'cron-accident-tariffs');
+            }
+        }
+
+        // Deactivate tariffs no longer returned by the API
+        if (!empty($currentApiIds)) {
+            PolicyAccidentTariff::updateAll(
+                ['status' => 0],
+                ['and', ['not in', 'ins_id', $currentApiIds], ['not', ['product_code' => null]]]
+            );
+        }
+
+        $doneMsg = "[" . date('Y-m-d H:i:s') . "] Yakunlandi. Jami {$synced} ta tariff sinxronlashtirildi.\n";
+        echo $doneMsg;
+        Yii::info($doneMsg, 'cron-accident-tariffs');
+
+        return 0;
+    }
+
+    /**
+     * Har kecha 00:00 da Neo API dan MiniKasko tarifflarini
+     * olib policy_minikasko_tariff jadvaliga saqlaydi.
+     *
+     * Cron: 0 0 * * * /path/to/yii cron/sync-minikasko-tariffs >> /path/to/runtime/logs/cron.log 2>&1
+     */
+    public function actionSyncMinikaskoTariffs()
+    {
+        $startMsg = "[" . date('Y-m-d H:i:s') . "] MiniKasko tariffs sync boshlandi...\n";
+        echo $startMsg;
+        Yii::info($startMsg, 'cron-minikasko-tariffs');
+
+        $company = \backend\modules\policy\models\Company::findOne(Company::COMPANY_NEO);
+        if (!$company || empty($company->base_url_api)) {
+            $errMsg = "Neo company topilmadi yoki base_url_api bo'sh.\n";
+            echo $errMsg;
+            Yii::error($errMsg, 'cron-minikasko-tariffs');
+            return 1;
+        }
+
+        $handBookService = new HandBookIns();
+        $handBookService->setBaseUrl($company->base_url_api);
+        $handBookService->setMethod(HandBookIns::METHOD_MINIKASKO_GET_TARIFFS);
+        $handBookService->setMethodRequest(HandBookIns::METHOD_REQUEST_GET);
+
+        if (!empty($company->login)) {
+            $handBookService->setLogin($company->login);
+            $handBookService->setPassword($company->password);
+        }
+
+        $data = $handBookService->sendRequestIns();
+        $tariffs = [];
+        if (!empty($data) && is_array($data)) {
+            $tariffs = $data['tariffs'] ?? ($data['items'] ?? $data);
+        }
+
+        if (empty($tariffs) || !is_array($tariffs)) {
+            $errMsg = "API dan tarifflar kelmadi yoki noto'g'ri format.\n";
+            echo $errMsg;
+            Yii::error($errMsg, 'cron-minikasko-tariffs');
+            return 1;
+        }
+
+        $weight = 0;
+        $synced = 0;
+        $apiIds = [];
+
+        foreach ($tariffs as $t) {
+            $apiId = (int)($t['id'] ?? 0);
+            $apiIds[] = $apiId;
+
+            $model = PolicyMinikaskoTariff::findOne(['api_id' => $apiId]);
+            if (!$model) {
+                $model = new PolicyMinikaskoTariff();
+                $model->api_id = $apiId;
+            }
+            $model->name           = $t['name'] ?? null;
+            $model->color          = $t['color'] ?? null;
+            $model->price          = (int)($t['price'] ?? 0);
+            $model->liability      = (int)($t['liability'] ?? 0);
+            $model->description_uz = $t['description_uz'] ?? null;
+            $model->description_ru = $t['description_ru'] ?? null;
+            $model->description_en = $t['description_en'] ?? null;
+            $model->weight         = ++$weight;
+            $model->status         = 1;
+
+            if ($model->save(false)) {
+                $synced++;
+            } else {
+                Yii::error("MiniKasko tariff saqlashda xatolik (api_id={$apiId}): " . json_encode($model->errors), 'cron-minikasko-tariffs');
+            }
+        }
+
+        // Deactivate tariffs no longer in the API
+        if (!empty($apiIds)) {
+            PolicyMinikaskoTariff::updateAll(['status' => 0], ['not in', 'api_id', $apiIds]);
+        }
+
+        $doneMsg = "[" . date('Y-m-d H:i:s') . "] Yakunlandi. Jami {$synced} ta MiniKasko tariff sinxronlashtirildi.\n";
+        echo $doneMsg;
+        Yii::info($doneMsg, 'cron-minikasko-tariffs');
+
         return 0;
     }
 

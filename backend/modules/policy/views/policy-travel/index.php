@@ -219,7 +219,7 @@ $gridColumns = [
                                 $('#date-range-form').submit();
                             }",
                                 "cancel.daterangepicker" => "function() {
-                                        $('#policyordersearch-daterange').val('');
+                                        $('#policytravelsearch-daterange').val('');
                                         $('#date-range-form').trigger('submit');
                                     }",
                             ],

@@ -12,8 +12,8 @@ use yii\widgets\Breadcrumbs;
 
 AccidentAsset::register($this);
 
-$this->title = !empty($modelPage->name) ? $modelPage->name : Yii::t('policy','ECO SUG\'URTA');
-$this->params['breadcrumbs'][] = !empty($modelPage->name) ? $modelPage->name : Yii::t('policy','ECO SUG\'URTA');
+$this->title = !empty($modelPage->name) ? $modelPage->name : Yii::t('policy','MINI KASKO');
+$this->params['breadcrumbs'][] = !empty($modelPage->name) ? $modelPage->name : Yii::t('policy','MINI KASKO');
 
 $this->params['meta_title'] = !empty($modelPage->meta_title) ? $modelPage->meta_title : null;
 $this->params['meta_type'] = 'page';
