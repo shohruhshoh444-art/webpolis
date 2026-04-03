@@ -149,14 +149,13 @@ class MinikaskoController extends Controller
             if (!empty($model) && empty($model->ins_anketa_id)) {
                 $model->scenario = PolicyOsgo::SCENARIO_MINIKASKO_FORM;
                 $model->product_type = PolicyOsgo::PRODUCT_MINIKASKO;
-                $model->owner_is_applicant = true;
                 $model->start_date = date('d.m.Y', strtotime($model->start_date));
                 $model->end_date = date('d.m.Y', strtotime($model->end_date));
             }
         }
 
         if (empty($model)) {
-            $model = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_MINIKASKO_FORM, 'product_type' => PolicyOsgo::PRODUCT_MINIKASKO, 'owner_is_applicant' => true]);
+            $model = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_MINIKASKO_FORM, 'product_type' => PolicyOsgo::PRODUCT_MINIKASKO,]);
             
             $companyId = Yii::$app->request->get('company_id') ?: Yii::$app->request->get('cid');
             if (!empty($companyId)) {
@@ -333,6 +332,28 @@ class MinikaskoController extends Controller
 
             return $this->redirect(['/payment/payment/index', 'h' => _model_encrypt($model)], 301);
         } else {
+            $session = Yii::$app->session;
+            if (!$session->isActive) $session->open();
+
+            $errorMsg = Yii::t('policy', 'API xatosi yuz berdi. Iltimos, ma\'lumotlarni tekshirib qaytadan urinib ko\'ring.');
+            if (!empty($model->ins_log)) {
+                $logData = json_decode($model->ins_log, true);
+                if (is_array($logData)) {
+                    if (!empty($logData['info']) && is_string($logData['info'])) {
+                        $errorMsg = $logData['info'];
+                    } elseif (!empty($logData['error']['message'])) {
+                        $errorMsg = $logData['error']['message'];
+                    } elseif (!empty($logData['message'])) {
+                        $errorMsg = $logData['message'];
+                    } elseif (!empty($logData['error']) && is_string($logData['error'])) {
+                        $errorMsg = $logData['error'];
+                    }
+                } elseif (is_string($model->ins_log) && trim($model->ins_log) !== '') {
+                    $errorMsg = $model->ins_log;
+                }
+            }
+            $session->addFlash('error', $errorMsg);
+
             return $this->redirect(['minikasko/form', 'h' => _model_encrypt($model)], 301);
         }
     }
