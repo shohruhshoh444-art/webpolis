@@ -6,6 +6,7 @@ use backend\models\page\Pages;
 use backend\models\page\SourceCounter;
 use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\policy\models\PolicyAccident;
+use backend\modules\policy\models\PolicyAccidentTariff;
 use backend\modules\policy\models\Provider;
 use backend\modules\policy\models\Company;
 use backend\modules\telegram\models\BotUser;
@@ -105,21 +106,25 @@ class AccidentController extends Controller
         // Fetch companies that support accident insurance
         $companies = Company::getCompanyListAccident();
 
-        // Fetch tariffs for all companies to get a unified list of coverage sums
+        // Read tariffs from DB (populated nightly by cron job)
         $allTariffs = [];
-        foreach ($companies as $company) {
-            $companyTariffs = PolicyAccident::_getAccidentTariffs($company->id);
-            if (!empty($companyTariffs)) {
+        $dbTariffs = PolicyAccidentTariff::getByProductCode(PolicyAccident::PRODUCT_ACCIDENT);
+        foreach ($dbTariffs as $tariff) {
+            if (!empty($tariff['insurance_otv'])) {
+                $allTariffs[$tariff['insurance_otv']] = $tariff;
+            }
+        }
+        // Fallback to API if DB is empty
+        if (empty($allTariffs)) {
+            foreach ($companies as $company) {
+                $companyTariffs = PolicyAccident::_getAccidentTariffs($company->id);
                 foreach ($companyTariffs as $tariff) {
-                    // Use insurance_otv as key to keep unique coverage sums
                     if (!empty($tariff['insurance_otv'])) {
                         $allTariffs[$tariff['insurance_otv']] = $tariff;
                     }
                 }
             }
         }
-
-        // Resulting list is already sorted by coverage sum via ksort
         ksort($allTariffs);
 
         $result = null;
