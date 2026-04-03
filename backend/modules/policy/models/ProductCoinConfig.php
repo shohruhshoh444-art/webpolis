@@ -15,6 +15,8 @@ use yii\db\ActiveRecord;
  * @property int $product_id Insurance product ID
  * @property int|null $company_id Company ID (null = global)
  * @property int|null $region_id Region ID (null = global)
+ * @property int|null $period_id Period ID (null = global)
+ * @property int|null $tariff_id Tariff ID (null = global)
  * @property int $coin_amount Coins awarded for this product sale
  * @property bool $is_active Whether this config is active
  * @property int $created_at
@@ -51,14 +53,14 @@ class ProductCoinConfig extends ActiveRecord
     {
         return [
             [['product_id', 'coin_amount'], 'required'],
-            [['product_id', 'company_id', 'region_id', 'period_id', 'coin_amount', 'created_at', 'updated_at', 'vehicle_type_id'], 'integer'],
-            [['company_id', 'region_id', 'period_id', 'vehicle_type_id'], 'default'],
+            [['product_id', 'company_id', 'region_id', 'period_id', 'coin_amount', 'created_at', 'updated_at', 'vehicle_type_id', 'tariff_id'], 'integer'],
+            [['company_id', 'region_id', 'period_id', 'vehicle_type_id', 'tariff_id'], 'default'],
             [['is_active'], 'boolean'],
             [['coin_amount'], 'integer', 'min' => 0],
             [['product_id'], 'exist', 'skipOnError' => false, 'targetClass' => InsuranceProduct::className(), 'targetAttribute' => ['product_id' => 'id']],
             [['company_id'], 'exist', 'skipOnError' => false, 'targetClass' => Company::className(), 'targetAttribute' => ['company_id' => 'id']],
             [['region_id'], 'exist', 'skipOnError' => false, 'targetClass' => HandbookFondRegion::className(), 'targetAttribute' => ['region_id' => 'id']],
-            [['product_id', 'company_id', 'region_id', 'period_id', 'vehicle_type_id'], 'unique', 'targetAttribute' => ['product_id', 'company_id', 'region_id', 'period_id', 'vehicle_type_id'], 'message' => 'This combination already exists.'],
+            [['product_id', 'company_id', 'region_id', 'period_id', 'vehicle_type_id', 'tariff_id'], 'unique', 'targetAttribute' => ['product_id', 'company_id', 'region_id', 'period_id', 'vehicle_type_id', 'tariff_id'], 'message' => 'This combination already exists.'],
         ];
     }
 
@@ -73,6 +75,7 @@ class ProductCoinConfig extends ActiveRecord
             'company_id' => Yii::t('model', 'Company'),
             'region_id' => Yii::t('model', 'Region'),
             'period_id' => Yii::t('model', 'Period'),
+            'tariff_id' => Yii::t('model', 'Tariff'),
             'coin_amount' => Yii::t('model', 'Coin Amount'),
             'is_active' => Yii::t('model', 'Active'),
             'created_at' => Yii::t('model', 'Created At'),
@@ -119,7 +122,7 @@ class ProductCoinConfig extends ActiveRecord
      * @param int|null $periodId
      * @return int Coin amount (0 if not configured)
      */
-    public static function getCoinAmount($productId, $companyId = null, $regionId = null, $vehicle_type_id = null, $periodId = null)
+    public static function getCoinAmount($productId, $companyId = null, $regionId = null, $vehicle_type_id = null, $periodId = null, $tariffId= null)
     {
         // This allows NULL values in config to match any company/region
         $query = self::find()
@@ -139,6 +142,12 @@ class ProductCoinConfig extends ActiveRecord
                 ['period_id' => $periodId],
                 ['period_id' => null],
             ])
+            ->andWhere([
+                'or',
+                ['tariff_id' => $tariffId],
+                ['tariff_id' => null],
+            ])
+
             ->orderBy([
                 'company_id' => SORT_DESC, // Specific company ID last (highest priority)
                 'region_id' => SORT_DESC,  // Specific region ID last (highest priority)

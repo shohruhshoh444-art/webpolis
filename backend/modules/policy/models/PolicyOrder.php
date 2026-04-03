@@ -522,9 +522,11 @@ class PolicyOrder extends ActiveRecord
         // Get vehicle_type_id and period_id from policy model if available
         $vehicleTypeId = null;
         $periodId = null;
+        $tariffId = null;
         if ($this->policyModel) {
             $vehicleTypeId = $this->policyModel->vehicle_type_id ?? null;
             $periodId = $this->policyModel->period_id ?? null;
+            $tariffId = $this->policyModel->tariff_id ?? null;
         }
 
         $coinAmount = ProductCoinConfig::getCoinAmount(
@@ -532,7 +534,8 @@ class PolicyOrder extends ActiveRecord
             $this->company_id,
             $this->region_id,
             $vehicleTypeId,
-            $periodId
+            $periodId,
+            $tariffId
         );
 
         if ($coinAmount > 0) {
