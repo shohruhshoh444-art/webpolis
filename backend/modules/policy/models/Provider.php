@@ -2633,7 +2633,7 @@ class Provider
                 $response['vehicle_type_id'] = !empty($data['vehicle_type_id']) ? abs($data['vehicle_type_id']) : null;
 
                 // fondcode 503 - tizimda uzilish
-                if (isset($data['fondcode']) && $data['fondcode'] == 503) {
+                if (isset($data['fondcode']) && ($data['fondcode'] == 503 || $data['fondcode'] == 504)) {
                     // Retry logic - 3 marta urinish
                     if ($retryCount < $maxRetries - 1) {
                         // 0.5 soniya kutib, qayta urinish
