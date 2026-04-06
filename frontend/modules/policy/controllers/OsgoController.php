@@ -335,41 +335,142 @@ class OsgoController extends Controller
 
         if (!empty($h)) {
             $id_model = _model_decrypt($h);
-            $modelClassName = 'backend\modules\policy\models\\' . $id_model['formName'];
-            $model = $modelClassName::findOne($id_model['id']);
-            /* @var $model PolicyOsgo */
-            if (!empty($model) && empty($model->ins_anketa_id)) {
-                $model->scenario = PolicyOsgo::SCENARIO_SITE_STEP_FORM;
-                $model->start_date = date('d.m.Y', strtotime($model->start_date));
-                $model->end_date = date('d.m.Y', strtotime($model->end_date));
+            
+            if (!empty($id_model['formName']) && $id_model['formName'] === 'DataPolicy') {
+                $dataModel = \common\models\data\DataPolicy::findOne($id_model['id']);
+                if ($dataModel) {
+                    $model = new PolicyOsgo(['scenario' => PolicyOsgo::SCENARIO_SITE_STEP_FORM]);
+                    $model->_loadDefaultValues();
 
-                /* @var $modelDrivers_ PolicyOsgoDriver */
-                /* @var $driver PolicyOsgoDriver */
-                $modelDrivers_ = $model->policyOsgoDrivers;
-                if (!empty($modelDrivers_)) {
-                    foreach ($modelDrivers_ as $driver) {
-                        $driver->scenario = PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM;
-                        $driver->driver_limit = $model->driver_limit_id;
-                        $driver->_full_name = $driver->fullName;
-                        $driver->license_issue_date = date('d.m.Y', strtotime($driver->license_issue_date));
-                        $modelDrivers[] = $driver;
+                    // Basic policy info from DataPolicy
+                    $model->policy_series = $dataModel->policy_series;
+                    $model->policy_number = $dataModel->policy_number;
+                    $model->vehicle_gov_number = $dataModel->vehicle_gov_number;
+                    $model->app_phone = $dataModel->app_phone;
+                    $model->driver_limit_id = $dataModel->driver_limit_id;
+                    $model->owner_is_driver = 0;
+
+                    // Set start/end dates
+                    $model->start_date = date('d.m.Y');
+                    $model->setEndDate();
+
+                    // Map vehicle and owner data from DataVehicle relation
+                    if ($dataModel->vehicle) {
+                        $vehicle = $dataModel->vehicle;
+
+                        // Vehicle technical passport info
+                        $model->tech_pass_series = $vehicle->tech_pass_series;
+                        $model->tech_pass_number = $vehicle->tech_pass_number;
+                        if (!empty($vehicle->tech_pass_issue_date)) {
+                            $model->tech_pass_issue_date = date('d.m.Y', strtotime($vehicle->tech_pass_issue_date));
+                        }
+
+                        // Vehicle info
+                        $model->vehicle_model_name = $vehicle->vehicle_model_name;
+                        $model->vehicle_type_id = $vehicle->vehicle_type_id;
+                        $model->vehicle_issue_year = $vehicle->vehicle_issue_year;
+                        $model->vehicle_body_number = $vehicle->vehicle_body_number;
+                        $model->vehicle_engine_number = $vehicle->vehicle_engine_number;
+                        $model->vehicle_owner_type = $vehicle->vehicle_owner_type;
+
+                        // Owner type (legal/fiz)
+                        $model->owner_fy = $vehicle->owner_fy ?? PolicyOsgo::LEGAL_TYPE_FIZ;
+
+                        // Owner organization name (for legal entities)
+                        if ($model->owner_fy == PolicyOsgo::LEGAL_TYPE_YUR) {
+                            $model->owner_orgname = $vehicle->owner_orgname;
+                            $model->owner_inn = $vehicle->owner_pinfl_inn;
+                        } else {
+                            // For individuals, set PINFL
+                            if (!empty($vehicle->owner_pinfl_inn)) {
+                                if (strlen($vehicle->owner_pinfl_inn) === 14 || strlen($vehicle->owner_pinfl_inn) === 16) {
+                                    $model->owner_pinfl = $vehicle->owner_pinfl_inn;
+                                } else {
+                                    $model->owner_inn = $vehicle->owner_pinfl_inn;
+                                }
+                            }
+                        }
+
+                        // Region and district
+                        $model->owner_region = $vehicle->region_id;
+                        $model->owner_district = $vehicle->district_id;
+                        $model->region_id = $vehicle->territory_id;
+                        $model->_use_territory_id = $vehicle->territory_id;
+                    }
+
+                    // Map applicant info from DataPolicy (parsing full name)
+                    if (!empty($dataModel->applicant_name)) {
+                        $nameParts = explode(' ', trim($dataModel->applicant_name));
+                        $model->app_last_name = array_shift($nameParts) ?: '';
+                        $model->app_first_name = array_shift($nameParts) ?: '';
+                        $model->app_middle_name = implode(' ', $nameParts);
+                    }
+
+                    // Insurance amounts
+                    $model->_ins_amount = PolicyOsgo::getCurrentInsuranceSum();
+                    $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
+
+                    // Map drivers from DataSubject relations
+                    $drivers = $dataModel->drivers;
+                    if (!empty($drivers)) {
+                        foreach ($drivers as $driver) {
+                            $modelDrivers[] = new PolicyOsgoDriver([
+                                'scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM,
+                                'driver_limit' => $model->driver_limit_id,
+                                '_full_name' => $driver->getFullName(),
+                                'first_name' => $driver->first_name,
+                                'last_name' => $driver->last_name,
+                                'middle_name' => $driver->middle_name,
+                                'pinfl' => $driver->pinfl_inn,
+                                'pass_sery' => $driver->pass_sery,
+                                'pass_num' => $driver->pass_num,
+                                'license_series' => $driver->license_series,
+                                'license_number' => $driver->license_number,
+                                'birthday' => !empty($driver->birthday) ? date('d.m.Y', strtotime($driver->birthday)) : null,
+                                'license_issue_date' => !empty($driver->license_issue_date) ? date('d.m.Y', strtotime($driver->license_issue_date)) : null,
+                            ]);
+                        }
+                    } else {
+                        $modelDrivers[] = new PolicyOsgoDriver(['scenario' => PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM, 'driver_limit' => $model->driver_limit_id]);
                     }
                 }
-            } elseif (!empty($model) && !empty($model->ins_anketa_id)) {
-                $model->scenario = PolicyOsgo::SCENARIO_SITE_STEP_FORM;
-                $model->start_date = date('d.m.Y');
-                $model->setEndDate();
+            } else {
+                $modelClassName = 'backend\modules\policy\models\\' . $id_model['formName'];
+                $model = $modelClassName::findOne($id_model['id']);
+                /* @var $model PolicyOsgo */
+                if (!empty($model) && empty($model->ins_anketa_id)) {
+                    $model->scenario = PolicyOsgo::SCENARIO_SITE_STEP_FORM;
+                    $model->start_date = date('d.m.Y', strtotime($model->start_date));
+                    $model->end_date = date('d.m.Y', strtotime($model->end_date));
 
-                /* @var $modelDrivers_ PolicyOsgoDriver */
-                /* @var $driver PolicyOsgoDriver */
-                $modelDrivers_ = $model->policyOsgoDrivers;
-                if (!empty($modelDrivers_)) {
-                    foreach ($modelDrivers_ as $driver) {
-                        $driver->scenario = PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM;
-                        $driver->driver_limit = $model->driver_limit_id;
-                        $driver->_full_name = $driver->fullName;
-                        $driver->license_issue_date = date('d.m.Y', strtotime($driver->license_issue_date));
-                        $modelDrivers[] = $driver;
+                    /* @var $modelDrivers_ PolicyOsgoDriver */
+                    /* @var $driver PolicyOsgoDriver */
+                    $modelDrivers_ = $model->policyOsgoDrivers;
+                    if (!empty($modelDrivers_)) {
+                        foreach ($modelDrivers_ as $driver) {
+                            $driver->scenario = PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM;
+                            $driver->driver_limit = $model->driver_limit_id;
+                            $driver->_full_name = $driver->fullName;
+                            $driver->license_issue_date = date('d.m.Y', strtotime($driver->license_issue_date));
+                            $modelDrivers[] = $driver;
+                        }
+                    }
+                } elseif (!empty($model) && !empty($model->ins_anketa_id)) {
+                    $model->scenario = PolicyOsgo::SCENARIO_SITE_STEP_FORM;
+                    $model->start_date = date('d.m.Y');
+                    $model->setEndDate();
+
+                    /* @var $modelDrivers_ PolicyOsgoDriver */
+                    /* @var $driver PolicyOsgoDriver */
+                    $modelDrivers_ = $model->policyOsgoDrivers;
+                    if (!empty($modelDrivers_)) {
+                        foreach ($modelDrivers_ as $driver) {
+                            $driver->scenario = PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM;
+                            $driver->driver_limit = $model->driver_limit_id;
+                            $driver->_full_name = $driver->fullName;
+                            $driver->license_issue_date = date('d.m.Y', strtotime($driver->license_issue_date));
+                            $modelDrivers[] = $driver;
+                        }
                     }
                 }
             }

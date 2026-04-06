@@ -92,7 +92,7 @@ class CrmMonitorController extends Controller
         $jobsProvider = new ActiveDataProvider([
             'query' => CrmJob::find()
                 ->where(['agent_id' => $id])
-                ->with(['crmJobItems.crmStatus', 'crmJobItems.order'])
+                ->with(['crmJobItems.crmStatus', 'crmJobItems.dataPolicy'])
                 ->orderBy(['id' => SORT_DESC]),
             'pagination' => ['pageSize' => 10],
         ]);
@@ -100,6 +100,41 @@ class CrmMonitorController extends Controller
         return $this->render('agent', [
             'agent'        => $agent,
             'jobsProvider' => $jobsProvider,
+        ]);
+    }
+
+    /**
+     * All CRM job items across all agents — explicit flat table view.
+     * URL: /user/crm-monitor/items
+     */
+    public function actionItems()
+    {
+        $query = CrmJobItem::find()
+            ->alias('cji')
+            ->innerJoinWith('job cj')
+            ->joinWith('dataPolicy dp')
+            ->joinWith('crmStatus cs')
+            ->orderBy(['dp.end_date' => SORT_ASC]);
+
+        $dataProvider = new ActiveDataProvider([
+            'query' => $query,
+            'sort' => [
+                'defaultOrder' => ['end_date' => SORT_ASC],
+                'attributes' => [
+                    'end_date' => [
+                        'asc'  => ['dp.end_date' => SORT_ASC],
+                        'desc' => ['dp.end_date' => SORT_DESC],
+                    ],
+                    'job_id'   => ['asc' => ['cji.job_id' => SORT_ASC], 'desc' => ['cji.job_id' => SORT_DESC]],
+                    'agent_id' => ['asc' => ['cj.agent_id' => SORT_ASC], 'desc' => ['cj.agent_id' => SORT_DESC]],
+                    'status'   => ['asc' => ['cj.status' => SORT_ASC], 'desc' => ['cj.status' => SORT_DESC]],
+                ],
+            ],
+            'pagination' => ['pageSize' => 30],
+        ]);
+
+        return $this->render('items', [
+            'dataProvider' => $dataProvider,
         ]);
     }
 }

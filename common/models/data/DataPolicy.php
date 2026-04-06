@@ -181,11 +181,7 @@ class DataPolicy extends ActiveRecord
             }
         }
 
-        // Fallback: open calculate page (user enters vehicle data manually)
-        $params = ['/policy/osgo/calculate'];
-        if ($this->vehicle_gov_number) {
-            $params['gov'] = $this->vehicle_gov_number;
-        }
-        return \yii\helpers\Url::to($params);
+        // Return URL with encrypted DataPolicy, actionForm will extract the rest
+        return \yii\helpers\Url::to(['/policy/osgo/form', 'h' => _model_encrypt($this)]);
     }
 }

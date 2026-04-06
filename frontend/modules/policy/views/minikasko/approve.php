@@ -14,9 +14,9 @@ $this->params['breadcrumbs'][] = $this->title;
 
 ?>
 
-<?php if (!empty($modelPage->image)):?>
+<?php if (!empty($modelPage->image)): ?>
     <?php $this->params['header_bg_image'] = $modelPage->image; ?>
-<?php endif;?>
+<?php endif; ?>
 
 <main class="middle">
     <div class="policy-page">
@@ -26,77 +26,80 @@ $this->params['breadcrumbs'][] = $this->title;
                     <div class="table-responsive">
                         <table class="table table-striped table-bordered detail-view bg-white rounded-4">
                             <thead>
-                                <tr>
-                                    <th colspan="2" class="text-center fs-5 fw-bold bg-light text-dark py-3">
-                                        <?=Yii::t('policy','Ваши данные')?>
-                                    </th>
-                                </tr>
+                            <tr>
+                                <th colspan="2" class="text-center fs-5 fw-bold bg-light text-dark py-3">
+                                    <?= Yii::t('policy', 'Ваши данные') ?>
+                                </th>
+                            </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <th class="fw-bold text-dark">
-                                        <?=Yii::t('policy','Паспорт / ID карта')?>
-                                    </th>
-                                    <td class="text-muted">
-                                        <?= $model->appFullPassNumber; ?>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th class="fw-bold text-dark">
-                                        <?=Yii::t('policy','Номер телефона')?>
-                                    </th>
-                                    <td class="text-muted">
-                                        <?= mask_to_phone_format($model->app_phone); ?>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th class="fw-bold text-dark">
-                                        <?= $model->getAttributeLabel('app_birthday')?>
-                                    </th>
-                                    <td class="text-muted">
-                                        <?= $model->app_birthday; ?>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th class="fw-bold text-dark">
-                                        <?= Yii::t('policy', 'Amal qilish muddati')?>
-                                    </th>
-                                    <td class="text-muted">
-                                        <?= $model->start_date . ' - ' . $model->end_date; ?>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th class="fw-bold text-dark">
-                                        <?= Yii::t('policy', 'Davlat raqami')?>
-                                    </th>
-                                    <td class="text-muted">
-                                        <?= $model->vehicle_gov_number; ?>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th class="fw-bold text-dark">
-                                        <?= Yii::t('policy', 'Tex. pasport')?>
-                                    </th>
-                                    <td class="text-muted">
-                                        <?= $model->tech_pass_series . ' ' . $model->tech_pass_number; ?>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th class="fw-bold text-dark">
-                                        <?= Yii::t('policy', 'Sug\'urta mukofoti')?>
-                                    </th>
-                                    <td class="text-muted fw-bold text-danger">
-                                        <?= number_format($model->amount_uzs, 0, '.', ' ') . ' UZS'; ?>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th class="fw-bold text-dark">
-                                        <?= Yii::t('policy', 'Sug\'urta summasi')?>
-                                    </th>
-                                    <td class="text-muted">
-                                        <?= number_format($model->amount_uzs_otv, 0, '.', ' ') . ' UZS'; ?>
-                                    </td>
-                                </tr>
+                            <tr>
+                                <th class="fw-bold text-dark">
+                                    <?= Yii::t('policy', 'Davlat raqami') ?>
+                                </th>
+                                <td class="text-muted">
+                                    <?= $model->vehicle_gov_number; ?>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="fw-bold text-dark">
+                                    <?= Yii::t('policy', 'Tex. pasport') ?>
+                                </th>
+                                <td class="text-muted">
+                                    <?= $model->tech_pass_series . ' ' . $model->tech_pass_number; ?>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="fw-bold text-dark">
+                                    <?= Yii::t('policy', 'Паспорт / ID карта') ?>
+                                </th>
+                                <td class="text-muted">
+                                    <?= $model->appFullPassNumber; ?>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th class="fw-bold text-dark">
+                                    <?= $model->getAttributeLabel('app_birthday') ?>
+                                </th>
+                                <td class="text-muted">
+                                    <?= date('d.m.Y', strtotime($model->app_birthday)) ?>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="fw-bold text-dark">
+                                    <?= Yii::t('policy', 'Номер телефона') ?>
+                                </th>
+                                <td class="text-muted">
+                                    <?= mask_to_phone_format($model->app_phone); ?>
+                                </td>
+                            </tr>
+
+
+                            <tr>
+                                <th class="fw-bold text-dark">
+                                    <?= Yii::t('policy', 'Sug\'urta mukofoti') ?>
+                                </th>
+                                <td class="text-muted fw-bold text-danger">
+                                    <?= number_format($model->amount_uzs, 0, '.', ' ') . ' UZS'; ?>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="fw-bold text-dark">
+                                    <?= Yii::t('policy', 'Sug\'urta summasi') ?>
+                                </th>
+                                <td class="text-muted">
+                                    <?= number_format($model->amount_uzs_otv, 0, '.', ' ') . ' UZS'; ?>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="fw-bold text-dark">
+                                    <?= Yii::t('policy', 'Polis boshlanish sanasi') ?>
+                                </th>
+                                <td class="text-muted">
+                                    <?= date('d.m.Y', strtotime($model->start_date)) ?>
+                                </td>
+                            </tr>
                             </tbody>
                         </table>
                     </div>

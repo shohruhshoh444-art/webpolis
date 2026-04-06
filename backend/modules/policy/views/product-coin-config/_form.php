@@ -45,6 +45,11 @@ use yii\widgets\ActiveForm;
         ['prompt' => 'Global (All Periods)']
     )->hint('Leave empty for global configuration (applies to all periods)') ?>
 
+    <?= $form->field($model, 'tariff_id')->textInput([
+        'type' => 'number',
+        'placeholder' => 'Enter tariff ID'
+    ])->hint('Leave empty for global configuration (applies to all tariffs)') ?>
+
     <?= $form->field($model, 'coin_amount')->textInput([
         'type' => 'number',
         'min' => 0,

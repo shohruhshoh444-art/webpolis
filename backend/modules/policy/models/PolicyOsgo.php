@@ -29,6 +29,7 @@ use yii\helpers\Url;
 use yii\web\BadRequestHttpException;
 use yii\web\NotFoundHttpException;
 use common\validators\PinflValidator;
+use backend\modules\policy\models\PolicyMinikaskoTariff;
 
 /**
  * This is the model class for table "{{%policy_osgo}}".
@@ -646,7 +647,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             [['status',], 'default', 'value' => self::STATUS_NEW],
             [['amount_uzs', 'amount_usd'], 'number'],
             [['period_id', 'driver_limit_id', 'discount_id', 'citizenship_id', 'legal_type', 'vehicle_model_id', 'vehicle_issue_year', 'ins_anketa_id', 'ins_policy_id', 'status', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
-            [['owner_is_applicant',], 'integer', 'except' => self::SCENARIO_SITE_STEP_OSGOR_FORM],
+            [['owner_is_applicant',], 'integer', 'except' => [self::SCENARIO_SITE_STEP_OSGOR_FORM, self::SCENARIO_MINIKASKO_FORM]],
             [['uuid_fond', 'ins_log'], 'string'],
             [['policy_series', 'policy_number', 'owner_orgname', 'owner_first_name', 'owner_last_name', 'owner_middle_name', 'owner_pinfl', 'owner_inn', 'owner_oked', 'owner_pass_sery', 'owner_pass_num', 'owner_pass_issued_by', 'app_first_name', 'app_last_name', 'app_middle_name', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_pass_issued_by', 'app_phone', 'app_email', 'app_address', 'app_oked', 'app_gender', 'vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'vehicle_model_name', 'vehicle_body_number', 'vehicle_engine_number', 'source'], 'string', 'max' => 255],
 
@@ -7342,6 +7343,13 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     }
     public static function getNeoMiniKaskoTariffs()
     {
+        // DB-first: serve from cache if populated by nightly cron job
+        $dbCount = PolicyMinikaskoTariff::find()->where(['status' => 1])->count();
+        if ($dbCount > 0) {
+            return PolicyMinikaskoTariff::getAllActive();
+        }
+
+        // Fallback: fetch from Neo API and sync to DB
         $company = Company::findOne(Company::COMPANY_NEO);
         if (!$company || empty($company->base_url_api)) {
             return [];
@@ -7358,11 +7366,42 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         }
 
         $data = $handBookService->sendRequestIns();
+        $tariffs = [];
         if (!empty($data) && is_array($data)) {
-            return $data['tariffs'] ?? ($data['items'] ?? $data);
+            $tariffs = $data['tariffs'] ?? ($data['items'] ?? $data);
         }
 
-        return [];
+        // Sync to DB for next requests
+        if (!empty($tariffs) && is_array($tariffs)) {
+            $weight = 0;
+            $apiIds = [];
+            foreach ($tariffs as $t) {
+                $apiId = (int)($t['id'] ?? 0);
+                $apiIds[] = $apiId;
+
+                $model = PolicyMinikaskoTariff::findOne(['api_id' => $apiId]);
+                if (!$model) {
+                    $model = new PolicyMinikaskoTariff();
+                    $model->api_id = $apiId;
+                }
+                $model->name           = $t['name'] ?? null;
+                $model->color          = $t['color'] ?? null;
+                $model->price          = (int)($t['price'] ?? 0);
+                $model->liability      = (int)($t['liability'] ?? 0);
+                $model->description_uz = $t['description_uz'] ?? null;
+                $model->description_ru = $t['description_ru'] ?? null;
+                $model->description_en = $t['description_en'] ?? null;
+                $model->weight         = ++$weight;
+                $model->status         = 1;
+                $model->save(false);
+            }
+            // Deactivate items no longer in API
+            if (!empty($apiIds)) {
+                PolicyMinikaskoTariff::updateAll(['status' => 0], ['not in', 'api_id', $apiIds]);
+            }
+        }
+
+        return $tariffs;
     }
 
     public function calculatePremPriceNeoMiniKasko()

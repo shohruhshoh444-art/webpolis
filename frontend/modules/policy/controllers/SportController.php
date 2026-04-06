@@ -8,6 +8,7 @@ use backend\modules\handbook\models\HandbookFondRegion;
 use backend\modules\policy\models\Company;
 use backend\modules\policy\models\PolicyAccident;
 use backend\modules\policy\models\PolicyAccidentInsurer;
+use backend\modules\policy\models\PolicyAccidentTariff;
 use backend\modules\policy\models\PolicyOsgo;
 use backend\modules\policy\models\PolicySportList;
 use backend\modules\policy\models\PolicySportProgram;
@@ -107,12 +108,19 @@ class SportController extends Controller
         // Fetch companies that support accident insurance (shared with sport)
         $companies = Company::getCompanyListAccident();
 
-        // Fetch tariffs for all companies to get a unified list of coverage sums for sport
+        // Read tariffs from DB (populated nightly by cron job)
         $allTariffs = [];
-        foreach ($companies as $company) {
-            if ($company->id == Company::COMPANY_KS) continue;
-            $companyTariffs = PolicyAccident::_getAccidentTariffsSport($company->id);
-            if (!empty($companyTariffs)) {
+        $dbTariffs = PolicyAccidentTariff::getByProductCode(PolicyAccident::PRODUCT_SPORT);
+        foreach ($dbTariffs as $tariff) {
+            if (!empty($tariff['insurance_otv'])) {
+                $allTariffs[$tariff['insurance_otv']] = $tariff;
+            }
+        }
+        // Fallback to API if DB is empty
+        if (empty($allTariffs)) {
+            foreach ($companies as $company) {
+                if ($company->id == Company::COMPANY_KS) continue;
+                $companyTariffs = PolicyAccident::_getAccidentTariffsSport($company->id);
                 foreach ($companyTariffs as $tariff) {
                     if (!empty($tariff['insurance_otv'])) {
                         $allTariffs[$tariff['insurance_otv']] = $tariff;
@@ -120,7 +128,6 @@ class SportController extends Controller
                 }
             }
         }
-
         ksort($allTariffs);
 
         $result = null;
