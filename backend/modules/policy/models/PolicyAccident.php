@@ -452,6 +452,26 @@ class PolicyAccident extends ActiveRecord
     }
 
     /**
+     * Type Url Array
+     * @param integer|null $type
+     * @return array|string
+     */
+    public static function getTypeUrlArray($type = null)
+    {
+        $array = [
+            self::TYPE_ACCIDENT => 'accident',
+            self::TYPE_DOCUMENT => 'document',
+            self::TYPE_SPORT => 'sport',
+            self::TYPE_ECO => 'eco',
+            self::TYPE_TEZKOR => 'tezkor',
+            self::TYPE_UZTRAVEL => 'uztravel',
+            self::TYPE_PERSONAL => 'personal',
+        ];
+
+        return $type === null ? $array : (isset($array[$type]) ? $array[$type] : null);
+    }
+
+    /**
      * Type Name
      * @return string
      */

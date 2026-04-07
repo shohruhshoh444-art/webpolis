@@ -38,17 +38,15 @@ class PolicyAccidentController extends Controller
      */
     public function actionIndex($type = null)
     {
-        $title = Yii::t('policy', 'Policy Accident');
-        if ($type == PolicyAccident::TYPE_SPORT)
-        {
-            $title = Yii::t('policy', 'Policy Sport');
-        }
-        if ($type == PolicyAccident::TYPE_DOCUMENT)
-        {
-            $title = Yii::t('policy', 'Policy Document');
-        }
         $searchModel = new PolicyAccidentSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams, $type);
+
+        $title = Yii::t('policy', 'Policy Accident');
+        $effectiveType = $searchModel->type ?: $type;
+        if (!empty($effectiveType))
+        {
+            $title = PolicyAccident::getTypeArray($effectiveType) . ' ' . Yii::t('accident', "sug'urta polisi");
+        }
 
         return $this->render('index', [
             'searchModel' => $searchModel,

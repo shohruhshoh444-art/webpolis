@@ -28,6 +28,17 @@ $menu_front_header = Menus::findOne(['key' => 'front_footer', 'status' => Menus:
                                 ['class' => 'd-flex align-items-center column-gap-2']) ?>
                             <p class="fw-medium"><?= Yii::t('frontend', 'Siz hayotingizga ishonch bilan <br> qarang, biz sizni himoya qilamiz.') ?></p>
                         </div>
+
+                        <div class="footer-contact-info mt-3">
+                            <a href="tel:<?= $phone ?>" target="_blank" class="d-block mb-2 text-decoration-none text-dark fw-medium">
+                                <i class="fa fa-phone me-2" style="color: var(--primary-red);"></i> <?= $phone ?>
+                            </a>
+                            <a href="mailto:<?= $email ?>" target="_blank" class="d-block text-decoration-none text-dark fw-medium">
+                                <i class="fa fa-envelope me-2" style="color: var(--primary-red);"></i> <?= $email ?>
+                            </a>
+                        </div>
+
+
                     </div>
                     <div class="col-lg-3 col-md-3 col-sm-5 col-12 mb-5">
                         <?php if ((($menuItems = $menu_front_header->getMenuItemsActive()->all()) !== null)) { ?>

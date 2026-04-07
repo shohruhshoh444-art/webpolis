@@ -59,7 +59,16 @@ $this->title = $title;
                             ?>
                         </div>
                         <div class="col-md-3 d-flex align-items-center">
-                            <a href="<?= Url::to(['/policy/'.$productType.'/calculate']);?>" class="btn mt-2 btn-danger">
+                            <?php 
+                            $btnProductType = $productType;
+                            if (!empty($searchModel->type) && is_scalar($searchModel->type)) {
+                                $mappedType = PolicyAccident::getTypeUrlArray($searchModel->type);
+                                if (is_string($mappedType)) {
+                                    $btnProductType = $mappedType;
+                                }
+                            }
+                            ?>
+                            <a href="<?= Url::to(['/policy/'.$btnProductType.'/calculate']);?>" class="btn mt-2 btn-danger">
                                 <?= Yii::t('frontend', 'Оформить полис') ?>
                             </a>
                         </div>
