@@ -71,13 +71,17 @@ class HandlerController extends Controller
 
         if (!empty($this->request_data['message']['reply_to_message']['message_id']) && !empty($this->request_data['message']['reply_to_message']['from']['id']) && ($this->request_data['message']['reply_to_message']['from']['id'] == $bot_id) && ($contact = Contact::findOne(['message_reply_id' => $this->request_data['message']['reply_to_message']['message_id']])) != null) {
             $message_data = json_decode($contact->message_json, true);
+
+            // sendMessage o'rniga copyMessage parametrlari yig'iladi
             $params = [
-                'chat_id' => $message_data['message']['from']['id'],
-                'reply_to_message_id' => $message_data['message']['message_id'],
-                'text' => $this->request_data['message']['text'],
-                'parse_mode' => 'HTML',
+                'chat_id' => $message_data['message']['from']['id'], // Qabul qiluvchi User
+                'from_chat_id' => $this->request_data['message']['chat']['id'], // Xabar yozilgan guruh ID si
+                'message_id' => $this->request_data['message']['message_id'], // Admin yuborgan (reply qilingan) yangi media xabar ID si
+                'reply_to_message_id' => $message_data['message']['message_id'], // Foydalanuvchining asl xabariga reply bo'lib borishi
             ];
-//            $res = sendTelegramData('sendMessage', $params, $this->bot_token);
+
+            // copyMessage orqali to'liq mediya va matnni nusxalab yuboramiz
+            sendTelegramData('copyMessage', $params, $this->bot_token);
 
             Contact::createNewFormTg($this->modelBotUser, $this->request_data, $contact->id);
             return $params;
