@@ -302,6 +302,19 @@ $gridColumns = [
         },
     ],
     [
+        'attribute' => 'buyer_type',
+        'label' => Yii::t('policy', 'Xaridor turi'),
+        'format' => 'raw',
+        'filter' => \backend\modules\policy\models\PolicyOrder::getBuyerTypeOptions(),
+        'value' => function (PolicyOsgo $model) {
+            $order = $model->policyOrder;
+            if (!empty($order)) {
+                return $order->getBuyerTypeLabel();
+            }
+            return null;
+        },
+    ],
+    [
         'attribute' => 'payment_status',
         'label' => Yii::t('policy', "To'lov holati"),
         'format' => 'raw',

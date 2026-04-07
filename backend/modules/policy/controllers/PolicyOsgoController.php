@@ -358,6 +358,8 @@ class PolicyOsgoController extends Controller
                 'c.name AS company_name',
                 'r.name_ru AS region_short_name',
                 'abt.id AS balance_transaction_id',
+                'po.user_id AS po_user_id',
+                'u2.user_id AS buyer_user_id',
             ])
             ->from(['policy' => PolicyOsgo::tableName()])
             ->leftJoin(['u' => 'user'], 'u.id = policy.created_by')
@@ -365,6 +367,7 @@ class PolicyOsgoController extends Controller
             ->leftJoin(['c' => 'company'], 'c.id = policy.company_id')
             ->leftJoin(['r' => 'handbook_fond_region'], 'r.territory_id = policy.region_id')
             ->leftJoin(['abt' => 'agent_balance_ledger'], "abt.order_id = po.id AND abt.transaction_type = 'spending'")
+            ->leftJoin(['u2' => 'user'], 'u2.id = po.user_id')
             ->where($baseQuery->where)
             ->orderBy($baseQuery->orderBy);
 
@@ -523,6 +526,20 @@ class PolicyOsgoController extends Controller
                 'label' => Yii::t('policy', "To'lov holati"),
                 'value' => function ($row) {
                     return !empty($row['payment_status']) ? PaymentTransaction::getPaymentStatusArray($row['payment_status']) : null;
+                },
+            ],
+            [
+                'attribute' => 'buyer_type',
+                'label' => Yii::t('policy', 'Xaridor turi'),
+                'value' => function ($row) {
+                    // Logic matches PolicyOrder::getBuyerType()
+                    if (empty($row['po_user_id'])) {
+                        return Yii::t('policy', 'Mehmon');
+                    }
+                    if (!empty($row['buyer_user_id'])) {
+                        return Yii::t('policy', 'Agent');
+                    }
+                    return Yii::t('policy', 'Foydalanuvchi');
                 },
             ],
             [
