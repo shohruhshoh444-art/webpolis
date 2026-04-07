@@ -788,7 +788,17 @@ class HandlerController extends Controller
 
             $message = Yii::t('telegram', 'Bizga murojaatni shu bot orqali yozib qoldirishingiz mumkin! 🙂')."\n";
 
-            if ((!empty($this->request_data['message']['text'])) && $this->request_data['message']['text'] != BotUser::BOT_COMMAND_START && ($this->request_data['message']['from']['id'] == $this->request_data['message']['chat']['id'])) {
+
+            // Xabarda matn yoki rasm/video tagidagi yozuv (caption) borligini tekshirib olamiz.
+            // Agar matn ham, caption ham yo'q bo'lsa (masalan oddiy rasm o'zi kelsa), bo'sh qator bo'ladi.
+            $text_or_caption = $this->request_data['message']['text'] ?? $this->request_data['message']['caption'] ?? '';
+
+            // Shart o'zgartirildi: Xabar id'si bor bo'lsa (ya'ni har qanday turdagi xabar kelsa) va u /start buyrug'i bo'lmasa
+            if (
+                isset($this->request_data['message']['message_id']) &&
+                $text_or_caption != BotUser::BOT_COMMAND_START &&
+                ($this->request_data['message']['from']['id'] == $this->request_data['message']['chat']['id'])
+            ) {
                 $message = BotUser::getContactThankYou() ?: Yii::t('telegram', 'Thank you for messages! We will answer soon!')."🙂 \n";
                 Contact::createNewFormTg($this->modelBotUser, $this->request_data);
             }
