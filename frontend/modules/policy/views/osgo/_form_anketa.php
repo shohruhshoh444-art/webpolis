@@ -358,8 +358,10 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                             </div>
                                         </div>
                                     </div>
-                                    <?php if (!empty($model->company_id) && count($model->_getPeriodListByCompany($model->company_id))>1):?>
-<!--                                    --><?php //if (!empty($model->company_id) && is_countable($model->_getPeriodListByCompany($model->company_id)) && count($model->_getPeriodListByCompany($model->company_id)) > 1): ?>
+                                    <?php
+                                    $periodList = !empty($model->company_id) ? $model->_getPeriodListByCompany($model->company_id) : [];
+                                    if (!empty($model->company_id) && is_array($periodList) && count($periodList) > 1):
+                                    ?>
                                         <div class="col-md-12 col-12">
                                             <div class="row">
                                                 <div class="col-12 mt-2">
