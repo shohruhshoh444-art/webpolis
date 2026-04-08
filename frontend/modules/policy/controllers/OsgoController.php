@@ -451,7 +451,7 @@ class OsgoController extends Controller
                             $driver->scenario = PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM;
                             $driver->driver_limit = $model->driver_limit_id;
                             $driver->_full_name = $driver->fullName;
-                            $driver->license_issue_date = date('d.m.Y', strtotime($driver->license_issue_date));
+                            $driver->license_issue_date = !empty($driver->license_issue_date) ? date('d.m.Y', strtotime($driver->license_issue_date)) : null;;
                             $modelDrivers[] = $driver;
                         }
                     }
@@ -468,7 +468,7 @@ class OsgoController extends Controller
                             $driver->scenario = PolicyOsgoDriver::SCENARIO_SITE_STEP_FORM;
                             $driver->driver_limit = $model->driver_limit_id;
                             $driver->_full_name = $driver->fullName;
-                            $driver->license_issue_date = date('d.m.Y', strtotime($driver->license_issue_date));
+                            $driver->license_issue_date = !empty($driver->license_issue_date) ? date('d.m.Y', strtotime($driver->license_issue_date)) : null;;
                             $modelDrivers[] = $driver;
                         }
                     }
@@ -768,7 +768,7 @@ class OsgoController extends Controller
             foreach ($modelDrivers as $key => $modelItem) {
                 if (!empty($modelItem->birthday)) {
                     $modelItem->birthday = date('d.m.Y', strtotime($modelItem->birthday));
-                    $modelItem->license_issue_date = date('d.m.Y', strtotime($modelItem->license_issue_date));
+                    $modelItem->license_issue_date = !empty($modelItem->license_issue_date) ? date('d.m.Y', strtotime($modelItem->license_issue_date)) : null;
                 }
                 $modelDrivers[$key] = $modelItem;
             }
