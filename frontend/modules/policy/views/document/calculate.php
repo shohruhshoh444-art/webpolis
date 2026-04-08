@@ -14,7 +14,7 @@ use yii\widgets\Pjax;
 
 OsgoAsset::register($this);
 
-$this->title = !empty($modelPage->name) ? $modelPage->name : Yii::t('policy', 'Baxtsiz hodisalardan sug\'urtalash');
+$this->title = !empty($modelPage->name) ? $modelPage->name : Yii::t('policy', 'Shaxsiy hujjatlarni sug\'urtalash');
 $this->params['breadcrumbs'][] = $this->title;
 
 ?>
