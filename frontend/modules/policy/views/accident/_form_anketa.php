@@ -98,7 +98,7 @@ if (!empty($tariffs)) {
                                                 'placeholder' => Yii::t('policy', '0000001'),
                                             ])->label($label, ['class' => 'control-label small label-color my-1 ms-2 invisible']) ?>
                                         </div>
-                                        <div class="col-md-2 col-3 series-two-things-right-last-btn">
+                                        <div class="col-md-2 col-3 series-two-things-right-last-btn d-none">
                                             <label class="invisible main-form-label">hide</label>
                                             <button type="button" id="check-applicant"
                                                     class="ms-auto check-button btn btn-danger d-flex align-items-center justify-content-center anketa__check <?= ($model->isNewRecord) ? 'check' : 'clear' ?>">
