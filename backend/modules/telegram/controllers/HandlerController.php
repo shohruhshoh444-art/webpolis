@@ -71,13 +71,17 @@ class HandlerController extends Controller
 
         if (!empty($this->request_data['message']['reply_to_message']['message_id']) && !empty($this->request_data['message']['reply_to_message']['from']['id']) && ($this->request_data['message']['reply_to_message']['from']['id'] == $bot_id) && ($contact = Contact::findOne(['message_reply_id' => $this->request_data['message']['reply_to_message']['message_id']])) != null) {
             $message_data = json_decode($contact->message_json, true);
+
+            // sendMessage o'rniga copyMessage parametrlari yig'iladi
             $params = [
-                'chat_id' => $message_data['message']['from']['id'],
-                'reply_to_message_id' => $message_data['message']['message_id'],
-                'text' => $this->request_data['message']['text'],
-                'parse_mode' => 'HTML',
+                'chat_id' => $message_data['message']['from']['id'], // Qabul qiluvchi User
+                'from_chat_id' => $this->request_data['message']['chat']['id'], // Xabar yozilgan guruh ID si
+                'message_id' => $this->request_data['message']['message_id'], // Admin yuborgan (reply qilingan) yangi media xabar ID si
+                'reply_to_message_id' => $message_data['message']['message_id'], // Foydalanuvchining asl xabariga reply bo'lib borishi
             ];
-//            $res = sendTelegramData('sendMessage', $params, $this->bot_token);
+
+            // copyMessage orqali to'liq mediya va matnni nusxalab yuboramiz
+            sendTelegramData('copyMessage', $params, $this->bot_token);
 
             Contact::createNewFormTg($this->modelBotUser, $this->request_data, $contact->id);
             return $params;
@@ -784,7 +788,17 @@ class HandlerController extends Controller
 
             $message = Yii::t('telegram', 'Bizga murojaatni shu bot orqali yozib qoldirishingiz mumkin! 🙂')."\n";
 
-            if ((!empty($this->request_data['message']['text'])) && $this->request_data['message']['text'] != BotUser::BOT_COMMAND_START && ($this->request_data['message']['from']['id'] == $this->request_data['message']['chat']['id'])) {
+
+            // Xabarda matn yoki rasm/video tagidagi yozuv (caption) borligini tekshirib olamiz.
+            // Agar matn ham, caption ham yo'q bo'lsa (masalan oddiy rasm o'zi kelsa), bo'sh qator bo'ladi.
+            $text_or_caption = $this->request_data['message']['text'] ?? $this->request_data['message']['caption'] ?? '';
+
+            // Shart o'zgartirildi: Xabar id'si bor bo'lsa (ya'ni har qanday turdagi xabar kelsa) va u /start buyrug'i bo'lmasa
+            if (
+                isset($this->request_data['message']['message_id']) &&
+                $text_or_caption != BotUser::BOT_COMMAND_START &&
+                ($this->request_data['message']['from']['id'] == $this->request_data['message']['chat']['id'])
+            ) {
                 $message = BotUser::getContactThankYou() ?: Yii::t('telegram', 'Thank you for messages! We will answer soon!')."🙂 \n";
                 Contact::createNewFormTg($this->modelBotUser, $this->request_data);
             }
