@@ -51,6 +51,18 @@ $this->params['container_class'] = 'about-page';
                 <?= $model->body ?>
             </div>
         </div>
+
+        <div class="flipbook-wrapper" style="width: 100%; height: 800px;">
+            <iframe
+                    src="https://heyzine.com/flip-book/2f68f03287.html"
+                    width="100%"
+                    height="100%"
+                    style="border: none;"
+                    allowfullscreen="true"
+                    scrolling="no">
+            </iframe>
+        </div>
+
         <?php
         $modelItems = $licence->getActivePosts()->orderBy(['weight' => SORT_ASC, 'title' => SORT_ASC])->limit(PostCategories::ACTIVE_CHILD_LIMIT)->all();
         ?>
