@@ -236,15 +236,12 @@ class PolicyAccident extends ActiveRecord
                 'min' => $begin_Date, 'tooSmall' => Yii::t('validation', 'Дата начала страхования не соответствует требованиям'),
                 'max' => $end_Date, 'tooBig' => Yii::t('validation', 'Дата начала страхования не соответствует требованиям'),
             ],
-            [['doc_type', ], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'when' => function($model) {
-                return $model->type == self::TYPE_DOCUMENT;
-            }, 'message' => Yii::t('validation','Необходимо заполнить')],
             [['amount_uzs', 'amount_usd', 'amount_otv_uzs', 'amount_otv_usd'], 'number'],
             [['app_phone'], 'match', 'pattern' => '/^\+998 \((\d{2})\) (\d{3})-(\d{2})-(\d{2})$/',
                 'on' => self::SCENARIO_SITE_STEP_FORM, 'message' => Yii::t('validation','Неверный формат телефона')
             ],
             [['ins_log'], 'string'],
-            [['doc_type', 'type', 'sport_type', 'sport_list', 'osgo_id', 'download_url'], 'safe'],
+            [['type', 'sport_type', 'sport_list', 'osgo_id', 'download_url'], 'safe'],
             [['policy_series', 'policy_number', 'app_first_name', 'app_last_name', 'app_middle_name', 'app_pinfl', 'app_pass_sery', 'app_pass_num', 'app_pass_issued_by', 'app_phone', 'app_email', 'app_address', 'app_gender', 'uuid_ins', 'insured_pinfl', 'insured_pass_sery', 'insured_pass_num', 'insured_birthday', 'insured_last_name', 'insured_first_name', 'insured_middle_name'], 'string', 'max' => 255],
             [['insured_is_applicant'], 'boolean'],
             [['insured_pinfl', 'insured_pass_sery', 'insured_pass_num', 'insured_birthday', 'insured_last_name', 'insured_first_name'], 'required', 'on' => self::SCENARIO_SITE_STEP_FORM, 'when' => function($model) {

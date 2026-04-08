@@ -92,21 +92,6 @@ $this->params['breadcrumbs'][] = $this->title;
                                 </tr>
                                 <tr>
                                     <th class="fw-bold text-dark">
-                                        <?= $model->getAttributeLabel('doc_type')?>
-                                    </th>
-                                    <td class="text-muted">
-                                        <?php
-                                        if (!empty($model->doc_type)) {
-                                            $docTypes = \backend\modules\handbook\models\HandbookDocType::find()->where(['in', 'id', $model->doc_type])->all();
-                                            foreach ($docTypes as $docType) {
-                                                echo $docType->nameLocale . '<br>';
-                                            }
-                                        }
-                                        ?>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th class="fw-bold text-dark">
                                         <?= Yii::t('policy', 'Amal qilish muddati')?>
                                     </th>
                                     <td class="text-muted">

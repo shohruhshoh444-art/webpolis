@@ -294,7 +294,6 @@ class DocumentController extends Controller
                     $model->app_middle_name = mb_strtoupper($model->app_middle_name);
                     $model->app_pass_sery = mb_strtoupper($model->app_pass_sery);
                     $model->app_birthday = date('Y-m-d', strtotime($model->app_birthday));
-                    $model->doc_type = implode(":", $model->doc_type);
 
                     if ($flag = $model->save(false)) {
                         $transaction->commit();
@@ -327,7 +326,7 @@ class DocumentController extends Controller
         if (!empty($model->start_date)) {
             $model->start_date = date('d.m.Y', strtotime($model->start_date));
         }
-        
+
         // Fetch available companies for accident insurance
         $companies = Company::getCompanyListAccident();
         return $this->render('fill_from', [

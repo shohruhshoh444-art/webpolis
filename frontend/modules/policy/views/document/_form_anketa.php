@@ -76,7 +76,7 @@ use yii\widgets\Pjax;
                                                 'placeholder' => '50000000000000',
                                             ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
                                         </div>
-                                        <div class="col-xl-2 col-md-2 col-3 series-btn me-0">
+                                        <div class="col-xl-2 col-md-2 col-3 series-btn me-0 d-none">
                                             <div class="form-group field-policyaccident-app_pass_num required">
                                                 <label class="control-label small label-color my-1 ms-2 invisible">btn</label>
                                                 <button type="button" id="check-applicant"
@@ -218,7 +218,7 @@ use yii\widgets\Pjax;
 
                                 <div class="doc-type-block mt-3">
                                     <div class="row custom-row--xs">
-                                        <div class="col-12">
+                                        <div class="col-12 d-none">
                                             <?php $label = $model->getAttributeLabel('doc_type');?>
                                             <?= $form->field($model, 'doc_type')->checkboxList($model->getDocTypeList(), [
                                                 'class' => 'field__input form-control',
