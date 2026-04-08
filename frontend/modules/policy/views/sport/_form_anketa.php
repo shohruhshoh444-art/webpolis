@@ -67,12 +67,6 @@ use yii\widgets\Pjax;
                                             'placeholder' => Yii::t('policy', '0000001'),
                                         ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
                                     </div>
-                                    <div class="col-md-2 col-3 series-two-things-right-last-btn pt-4">
-                                        <button type="button" id="check-applicant"
-                                                class="ms-auto check-button btn btn-danger d-flex align-items-center justify-content-center anketa__check <?= ($model->isNewRecord) ? 'check' : 'clear' ?>">
-                                            <i class="bi bi-search"></i>
-                                        </button>
-                                    </div>
                                 </div>
                             </div>
                         </div>
