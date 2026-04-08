@@ -289,9 +289,9 @@ class UztravelController extends Controller
                 $model->setRegion();
                 $transaction = \Yii::$app->db->beginTransaction();
                 try {
-                    $model->setEndDate();
                     $model->app_birthday = !empty($model->app_birthday) ? date('Y-m-d', strtotime($model->app_birthday)) : null;
                     $model->start_date = date('Y-m-d', strtotime($model->start_date));
+                    $model->end_date = date('Y-m-d', strtotime($model->end_date));
                     $model->app_phone = clear_phone_full($model->app_phone);
                     $model->app_first_name = mb_strtoupper($model->app_first_name);
                     $model->app_last_name = mb_strtoupper($model->app_last_name);
@@ -428,7 +428,7 @@ class UztravelController extends Controller
             if (!$session->isActive) $session->open();
 
             if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
-                $session_tezkor_applicant = [
+                $session_uztravel_applicant = [
                     'first_name' => !empty($out['FIRST_NAME']) ? $out['FIRST_NAME'] : null,
                     'last_name' => !empty($out['LAST_NAME']) ? $out['LAST_NAME'] : null,
                     'middle_name' => !empty($out['MIDDLE_NAME']) ? $out['MIDDLE_NAME'] : null,
@@ -437,16 +437,16 @@ class UztravelController extends Controller
                     'pass_num' => !empty($items['pass_number']) ? $items['pass_number'] : null,
                 ];
                 if (!empty($out['PINFL'])) {
-                    $session_tezkor_applicant['pinfl'] = $out['PINFL'];
+                    $session_uztravel_applicant['pinfl'] = $out['PINFL'];
                 }
                 if (!empty($out['REGION_ID'])) {
-                    $session_tezkor_applicant['region_id'] = $out['REGION_ID'];
+                    $session_uztravel_applicant['region_id'] = $out['REGION_ID'];
                 }
                 if (!empty($out['DISTRICT_ID'])) {
-                    $session_tezkor_applicant['district_id'] = $out['DISTRICT_ID'];
+                    $session_uztravel_applicant['district_id'] = $out['DISTRICT_ID'];
                 }
                 if (!empty($out['ADDRESS'])) {
-                    $session_tezkor_applicant['app_address'] = $out['ADDRESS'];
+                    $session_uztravel_applicant['app_address'] = $out['ADDRESS'];
                 }
                 $session['session_uztravel_applicant'] = $session_uztravel_applicant;
             }

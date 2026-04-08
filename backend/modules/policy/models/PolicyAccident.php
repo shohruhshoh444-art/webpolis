@@ -367,9 +367,7 @@ class PolicyAccident extends ActiveRecord
         $this->start_date = date('d.m.Y', time());
         $this->setEndDate();
         $this->end_date = date('d.m.Y', strtotime($this->end_date));
-
-        $this->app_phone = (!Yii::$app->user->isGuest && is_numeric(clear_phone_full(Yii::$app->user->identity['username']))) ? Yii::$app->user->identity['username'] : $phone_def;
-
+        
     }
 
     /**
@@ -2536,7 +2534,6 @@ class PolicyAccident extends ActiveRecord
         ];
 
         if ($this->type == self::TYPE_UZTRAVEL) {
-            $this->setEndDate();
             $data['details']['startDate'] = !empty($this->start_date) ? date('d.m.Y', strtotime($this->start_date)) : date('d.m.Y');
             $data['details']['endDate'] = !empty($this->end_date) ? date('d.m.Y', strtotime($this->end_date)) : date('d.m.Y', strtotime("+1 year"));
             $data['details']['days'] = (int)$this->days;

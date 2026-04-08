@@ -64,7 +64,7 @@ use yii\widgets\Pjax;
                                             <?= $form->field($model, 'app_pass_num', ['options' => ['class' => 'form-group']])->textInput([
                                                 'maxlength' => 7,
                                                 'readonly' => !empty($model->app_pass_num),
-                                                'class' => 'field__input form-control only_number on-change-app-info',
+                                                'class' => 'field__input form-control only_number',
                                                 'placeholder' => Yii::t('policy', '0000001'),
                                             ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
                                         </div>
@@ -72,7 +72,7 @@ use yii\widgets\Pjax;
                                             <?php $label = Yii::t('policy', 'JSHSHIR'); ?>
                                             <?= $form->field($model, 'app_pinfl', ['options' => ['class' => 'form-group']])->textInput([
                                                 'maxlength' => 14,
-                                                'class' => 'field__input form-control only_number on-change-app-info',
+                                                'class' => 'field__input form-control only_number',
                                                 'placeholder' => '50000000000000',
                                             ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
                                         </div>
@@ -239,7 +239,7 @@ use yii\widgets\Pjax;
                                                     'maxlength' => 10,
                                                     'autocomplete' => 'off',
                                                     'id' => 'policyaccident-end_date',
-                                                    'class' => 'field__input  form-control mask-date',
+                                                    'class' => 'field__input form-control mask-date',
                                                     'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
                                                 ])->label($label, ['class' => 'control-label small label-color my-1 ms-2']) ?>
                                         </div>
