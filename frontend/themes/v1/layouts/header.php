@@ -144,7 +144,7 @@ $marqueeText = $latestPost ? $latestPost->title : '';
                         Settings::getLogoValue(),
                         ['class' => 'header-nav-logo me-3', 'alt' => 'logo']
                     ),
-                    [isAgentModule() ? Url::to("/agent/dashboard") : Yii::$app->homeUrl],
+                    [ Yii::$app->homeUrl],
                     ['class' => 'd-flex align-items-center column-gap-2']
                 ) ?>
             </div>

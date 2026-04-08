@@ -375,7 +375,11 @@ class Contact extends \yii\db\ActiveRecord
         $model->tg_bot_user_id = $botUser->id;
         $model->full_name = $botUser->fullName;
         $model->phone = $botUser->phone;
-        $model->message = $tg_data['message']['text'];
+
+        // Xabar textini yoki media kelsa captionni olamiz, hech narsa bo'lmasa default matn
+        $text = $tg_data['message']['text'] ?? $tg_data['message']['caption'] ?? 'Biriktirilgan fayl/media';
+        $model->message = $text;
+
         $model->message_json = json_encode($tg_data,JSON_UNESCAPED_UNICODE);
         $model->status = self::STATUS_NEW;
         if ($model->save()) {
@@ -457,6 +461,23 @@ class Contact extends \yii\db\ActiveRecord
                 'text' => $text,
                 'parse_mode' => 'HTML'
             ],$bot_token,'contact_'.$this->type, true);
+
+            // YANGI QO'SHILADIGAN QISM: Foydalanuvchining asl xabarini guruhga nusxalash
+            if (!empty($this->message_json)) {
+                $original_data = json_decode($this->message_json, true);
+                if (!empty($original_data['message']['message_id'])) {
+                    $copyRes = sendTelegramData('copyMessage', [
+                        'chat_id' => $this->bot_group_chat_id,
+                        'from_chat_id' => $original_data['message']['chat']['id'],
+                        'message_id' => $original_data['message']['message_id'],
+                    ], $bot_token);
+
+                    // Endi admin aynan media/asl xabarga reply qiladi, shuning uchun ID ni yangilaymiz
+                    if (!empty($copyRes['result']['message_id'])) {
+                        $res['result']['message_id'] = $copyRes['result']['message_id'];
+                    }
+                }
+            }
 
             if (!empty($this->tg_bot_user_id) && !empty($res['result']['message_id'])) {
                 if (!$this->updateAttributes([

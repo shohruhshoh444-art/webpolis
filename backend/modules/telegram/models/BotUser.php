@@ -73,7 +73,7 @@ class BotUser extends \yii\db\ActiveRecord
     const PREFIX_ICON_SETTINGS = '⚙';
     const PREFIX_ICON_MY_POLICY = '💾';
     const PREFIX_ICON_MY_REFERRAL = '🔗';
-    const PREFIX_ICON_CONTACT = '☎';
+    const PREFIX_ICON_CONTACT = '💬';
     const PREFIX_ICON_CLAIM = '⚠';
     const PREFIX_ICON_SETTINGS_LANGUAGE = '🌎';
     const PREFIX_ICON_SETTINGS_PHONE = '📞';
