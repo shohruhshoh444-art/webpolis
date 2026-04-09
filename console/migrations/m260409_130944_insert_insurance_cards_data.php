@@ -9,14 +9,24 @@ class m260409_130944_insert_insurance_cards_data extends Migration
      */
     public function safeUp()
     {
-        $category = \backend\models\post\PostCategories::findOne(['key' => \backend\models\post\PostCategories::KEY_INSURANCE_CARDS]);
+        $categoryKey = 'insurance_cards';
+        $category = (new \yii\db\Query())
+            ->from('{{%post_categories}}')
+            ->where(['key' => $categoryKey])
+            ->one();
+
         if (!$category) {
-            $category = new \backend\models\post\PostCategories();
-            $category->key = \backend\models\post\PostCategories::KEY_INSURANCE_CARDS;
-            $category->name = 'insurance-cards';
-            $category->slug = 'insurance-cards';
-            $category->status = \backend\models\post\PostCategories::STATUS_ACTIVE;
-            $category->save();
+            $this->insert('{{%post_categories}}', [
+                'key' => $categoryKey,
+                'name' => 'Sug\'urta kartalari',
+                'slug' => 'sugurta-kartalari',
+                'status' => 1, // STATUS_ACTIVE
+                'created_at' => time(),
+                'updated_at' => time(),
+            ]);
+            $categoryId = $this->db->getLastInsertID();
+        } else {
+            $categoryId = $category['id'];
         }
 
         $posts = [
@@ -51,43 +61,42 @@ class m260409_130944_insert_insurance_cards_data extends Migration
         ];
 
         foreach ($posts as $index => $postData) {
-            $post = \backend\models\post\Posts::findOne(['slug' => $postData['slug']]);
-            if (!$post) {
-                $post = new \backend\models\post\Posts();
-                $post->category_id = $category->id;
-                $post->title = $postData['title'];
-                $post->summary = $postData['summary'];
-                $post->slug = $postData['slug'];
-                $post->status = \backend\models\post\Posts::STATUS_ACTIVE;
-                $post->weight = $index;
-                $post->image = $postData['image']; 
-                $post->url = $postData['url'];
-                $post->save();
+            $exists = (new \yii\db\Query())
+                ->from('{{%posts}}')
+                ->where(['slug' => $postData['slug']])
+                ->exists();
+
+            if (!$exists) {
+                $this->insert('{{%posts}}', [
+                    'category_id' => $categoryId,
+                    'title' => $postData['title'],
+                    'summary' => $postData['summary'],
+                    'slug' => $postData['slug'],
+                    'status' => 1, // STATUS_ACTIVE
+                    'weight' => $index,
+                    'image' => $postData['image'],
+                    'url' => $postData['url'],
+                    'created_at' => time(),
+                    'updated_at' => time(),
+                ]);
             }
         }
     }
 
+    /**
+     * {@inheritdoc}
+     */
     public function safeDown()
     {
-        $category = \backend\models\post\PostCategories::findOne(['key' => \backend\models\post\PostCategories::KEY_INSURANCE_CARDS]);
+        $categoryKey = 'insurance_cards';
+        $category = (new \yii\db\Query())
+            ->from('{{%post_categories}}')
+            ->where(['key' => $categoryKey])
+            ->one();
+
         if ($category) {
-            \backend\models\post\Posts::deleteAll(['category_id' => $category->id]);
-            $category->delete();
+            $this->delete('{{%posts}}', ['category_id' => $category['id']]);
+            $this->delete('{{%post_categories}}', ['id' => $category['id']]);
         }
     }
-
-    /*
-    // Use up()/down() to run migration code without a transaction.
-    public function up()
-    {
-
-    }
-
-    public function down()
-    {
-        echo "m260409_130944_insert_insurance_cards_data cannot be reverted.\n";
-
-        return false;
-    }
-    */
 }
