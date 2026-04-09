@@ -102,6 +102,7 @@ class PostCategories extends ActiveRecord
     const KEY_DATA_PERSON = 'data_person';
 
     const KEY_UPDATE_USER = 'update_user';
+    const KEY_INSURANCE_CARDS = 'insurance_cards';
 
 
     const ACTIVE_CHILD_LIMIT = 4;

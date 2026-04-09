@@ -75,6 +75,7 @@ if ($faqCategory) {
 <?= $this->render('inc/_block_about_us', [
     'companies' => $companies,
     'faqHtml' => $faqHtml,
+    'insurance_cards' => $insurance_cards ?? null,
 ]) ?>
 
 <?php if (!empty($videos)): ?>

@@ -253,6 +253,7 @@ class SiteController extends Controller
             'comments' => Comments::_getHomeCommentItems(),
             'latest_news' => PostCategories::getItemByKey(PostCategories::KEY_NEWS),
             'how_services' => PostCategories::getItemByKey(PostCategories::KEY_HOW_SERVICE),
+            'insurance_cards' => PostCategories::getItemByKey(PostCategories::KEY_INSURANCE_CARDS),
             'modelOsgo' => $modelOsgo,
             'companies' => $companies,
             'result' => $result,
