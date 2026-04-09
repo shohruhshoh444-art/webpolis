@@ -99,3 +99,20 @@
     height: 1.25rem;
     margin-right: 0.5rem;
 }
+.help-block.help-block-error {
+    color: #e31e24;
+    font-size: 0.8rem;
+    margin-top: 0.4rem;
+    padding-left: 0.25rem;
+    line-height: 1.4;
+    font-weight: 500;
+}
+.form-group.has-error .field__input {
+    border-color: #e31e24 !important;
+    background-image: none;
+}
+/* Override rogue position:fixed rule on tech_pass_series error message */
+.form-group.field-policyosgo-tech_pass_series .help-block {
+    position: static !important;
+    margin-top: 0.1rem !important;
+}
