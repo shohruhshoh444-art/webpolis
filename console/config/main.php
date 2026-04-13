@@ -36,7 +36,7 @@ return [
     'components' => [
         'cache' => [
             'class' => 'yii\caching\FileCache',
-            'keyPrefix' => 'advanced_console_cache', // qo‘shib qo‘yish kerak
+            'keyPrefix' => 'advanced_console_wp_cache', // qo‘shib qo‘yish kerak
         ],
         'log' => [
             'targets' => [

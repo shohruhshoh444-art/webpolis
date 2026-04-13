@@ -1194,12 +1194,10 @@ class HandlerController extends Controller
         $model = new BotUser();
         if (Yii::$app->user->can('administrator')) {
             if (Yii::$app->request->post() && $model->load(Yii::$app->request->post())) {
-                $baseUrl = 'https://kapitalsugurta.uz';
-                $url = Url::to(['/telegram/handler/index']);
                 $fullUrl = $model->base_url;
                 $params = [
                     'url' => $fullUrl,
-                    'secret_token' => Yii::$app->request->cookieValidationKey,
+                    'secret_token' => $this->validation_key,
                 ];
                 Yii::warning($params);
                 $res = sendTelegramData('setWebhook', $params, $this->bot_token);

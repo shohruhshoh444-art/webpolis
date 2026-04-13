@@ -12,7 +12,7 @@ window.addEventListener("load", function (eventObject) {
 });
 
 function showGlobalLoader() {
-    overlay.show().css('display', 'flex');
+    overlay.show().css('display', 'flex').css('opacity',0.7);
 }
 
 function hideGlobalLoader() {
