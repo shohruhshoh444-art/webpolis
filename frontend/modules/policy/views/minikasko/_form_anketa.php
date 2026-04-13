@@ -31,9 +31,9 @@ $this->registerCssFile($minikasko_css_path[1]);
                 <!-- Section 1: Vehicle Details -->
                 <div class="mb-5">
                     <h5 class="section-title"><?= Yii::t('policy', 'Avtomobil ma\'lumotlari'); ?></h5>
-                    <div class="row g-3">
+                    <div class="row g-3 align-items-start">
                         <div class="col-md-4">
-                            <?= $form->field($model, 'vehicle_gov_number')->textInput([
+                            <?= $form->field($model, 'vehicle_gov_number', ['options' => ['class' => 'form-group']])->textInput([
                                 'maxlength' => 9,
                                 'class' => 'field__input form-control',
                                 'oninput' => 'this.value = this.value.toUpperCase()',
@@ -41,7 +41,7 @@ $this->registerCssFile($minikasko_css_path[1]);
                             ])->label(Yii::t('policy', 'Davlat raqami'), ['class' => 'control-label']) ?>
                         </div>
                         <div class="col-md-4 col-6">
-                            <?= $form->field($model, 'tech_pass_series')->textInput([
+                            <?= $form->field($model, 'tech_pass_series', ['options' => ['class' => 'form-group']])->textInput([
                                 'maxlength' => 3,
                                 'class' => 'field__input form-control',
                                 'oninput' => 'this.value = this.value.toUpperCase()',
@@ -49,7 +49,7 @@ $this->registerCssFile($minikasko_css_path[1]);
                             ])->label(Yii::t('policy', 'Tex. pasport seriyasi'), ['class' => 'control-label']) ?>
                         </div>
                         <div class="col-md-4 col-6">
-                            <?= $form->field($model, 'tech_pass_number')->textInput([
+                            <?= $form->field($model, 'tech_pass_number', ['options' => ['class' => 'form-group']])->textInput([
                                 'maxlength' => 7,
                                 'class' => 'field__input form-control only_number',
                                 'placeholder' => '1234567'
@@ -61,10 +61,10 @@ $this->registerCssFile($minikasko_css_path[1]);
                 <!-- Section 2: Applicant Information -->
                 <div class="mb-5">
                     <h5 class="section-title"><?= Yii::t('policy', 'Shaxsiy ma\'lumotlar'); ?></h5>
-                    <div class="row g-3 align-items-end">
+                    <div class="row g-3 align-items-start">
                         <div class="col-md-4 col-6">
                             <?php $label = $model->getAttributeLabel('app_birthday'); ?>
-                            <?= $form->field($model, 'app_birthday', ['options' => ['class' => 'form-group m-0']])
+                            <?= $form->field($model, 'app_birthday', ['options' => ['class' => 'form-group']])
                                 ->textInput([
                                     'maxlength' => true,
                                     'readonly' => !empty($model->app_birthday),
@@ -75,7 +75,7 @@ $this->registerCssFile($minikasko_css_path[1]);
                         </div>
                         <div class="col-md-4 col-6">
                             <?php $label = Yii::t('policy', 'Seriya'); ?>
-                            <?= $form->field($model, 'app_pass_sery', ['options' => ['class' => 'form-group m-0']])->textInput([
+                            <?= $form->field($model, 'app_pass_sery', ['options' => ['class' => 'form-group']])->textInput([
                                 'maxlength' => 2,
                                 'autocomplete' => 'off',
                                 'readonly' => !empty($model->app_pass_sery),
@@ -86,7 +86,7 @@ $this->registerCssFile($minikasko_css_path[1]);
                         </div>
                         <div class="col-md-4 col-6">
                             <?php $label = Yii::t('policy', 'Raqam'); ?>
-                            <?= $form->field($model, 'app_pass_num', ['options' => ['class' => 'form-group m-0']])->textInput([
+                            <?= $form->field($model, 'app_pass_num', ['options' => ['class' => 'form-group']])->textInput([
                                 'maxlength' => 7,
                                 'readonly' => !empty($model->app_pass_num),
                                 'class' => 'field__input form-control only_number on-change-app-info',

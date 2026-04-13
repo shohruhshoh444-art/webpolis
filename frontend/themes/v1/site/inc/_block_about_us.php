@@ -6,6 +6,7 @@ use backend\models\post\PostCategories;
 
 /* @var $model \backend\models\parts\HtmlParts */
 /* @var $faqHtml string */
+/* @var $insurance_cards \backend\models\post\PostCategories */
 
 ?>
     <section class="about">
@@ -80,76 +81,7 @@ use backend\models\post\PostCategories;
             </div>
         </div>
     </section>
-
-    <section class="all-insurance">
-
-            <div class="container-fluid container-lg all-insuranse-cards">
-                <div class="row g-xl-5 g-4 g-0 justify-content-center">
-                    <div class="col-xl-6 col-lg-8 col-md-11 col-11">
-                        <div class="all-insurance-card  p-4 d-md-flex align-items-center">
-                            <div class="all-description d-flex flex-column align-items-center align-items-md-start">
-                                <h3 class="fw-bold text-center text-md-start"><?= Yii::t('frontend', 'Avtomobil sug‘urtasi') ?></h3>
-                                <p class="fw-normal mb-4 text-center text-md-start"><?= Yii::t('frontend', 'Agar haydovchi yoʻl
-                                    avtotransport hodisasi sodir boʻlgan holda, jabrlangan koʻrinishdagi
-                                    shikastlanish uchun hamyonidan toʻlashga majbur boʻlmaydi. Zararni sug\'urta
-                                    kompaniyasi qoplab beradi.') ?></p>
-                                <button class="fw-medium"><?= Yii::t('frontend', 'Batafsil') ?></button>
-                            </div>
-
-                            <div class="card-all-image d-flex justify-content-center">
-                                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/avto-all-image.png"
-                                     class="" alt="">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-xl-6 col-lg-8 col-md-11 col-11">
-                        <div class="all-insurance-card  p-4 d-md-flex align-items-center">
-                            <div class="all-description d-flex flex-column align-items-center align-items-md-start">
-                                <h3 class="fw-bold text-center text-md-start"><?= Yii::t('frontend', 'Sayohat sug\'urtasi') ?></h3>
-                                <p class="fw-normal mb-4 text-center text-md-start"><?= Yii::t('frontend', 'Qayerga borishingizdan qat’i
-                                    nazar, WebPolis sayohat sug‘urtasi sizni noxush ahvol, sog‘liq muammolari yoki
-                                    bekor bo‘lgan rejslardan himoya qiladi. Barcha xavflarni bizga topshiring — siz
-                                    esa sayohatingizdan zavq oling!') ?></p>
-                                <button class="fw-medium"><?= Yii::t('frontend', 'Batafsil') ?></button>
-                            </div>
-
-                            <div class="card-all-image d-flex justify-content-center">
-                                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/travel-all-image.png"
-                                     class="" alt="">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-xl-6 col-lg-8 col-md-11 col-11">
-                        <div class="all-insurance-card  p-4 d-md-flex align-items-center">
-                            <div class="all-description d-flex flex-column align-items-center align-items-md-start">
-                                <h3 class="fw-bold text-center text-md-start"><?= Yii::t('frontend', 'Shaxsiy hujjatlarni sug‘urtalash') ?></h3>
-                                <p class="fw-normal mb-4 text-center text-md-start"><?= Yii::t('frontend', 'Hujjatlarning yo‘qolishi, o‘g‘irlanishi, talon-toroj qilinishi, bosqin, oqibatida butunlay yo‘q qilinishi holatlarida sug‘urta himoyasi yuzaga kelgan yo‘qotishlarni qoplaydi.') ?></p>
-                                <button class="fw-medium"><?= Yii::t('frontend', 'Batafsil') ?></button>
-                            </div>
-
-                            <div class="card-all-image d-flex justify-content-center">
-                                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/document2.png"
-                                     class="" alt="">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-xl-6 col-lg-8 col-md-11 col-11">
-                        <div class="all-insurance-card  p-4 d-md-flex align-items-center">
-                            <div class="all-description d-flex flex-column align-items-center align-items-md-start">
-                                <h3 class="fw-bold mb-4 text-center text-md-start"><?= Yii::t('frontend', 'Sug‘urta orqali qancha tejashingiz mumkinligini ko‘ring') ?></h3>
-                                <button class="fw-medium"><?= Yii::t('frontend', 'Batafsil') ?></button>
-                            </div>
-
-                            <div class="card-all-image d-flex justify-content-center">
-                                <img src="<?= Yii::getAlias('@web') ?>/themes/v1/assets/image/safe-all-image.png"
-                                     class="fit" alt="">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-    </section>
+    <?= $this->render('_block_insurance_cards', ['insurance_cards' => $insurance_cards ?? null]) ?>
 
     <section class="complete">
         <div class="container-fluid container-lg d-flex align-items-center justify-content-center">

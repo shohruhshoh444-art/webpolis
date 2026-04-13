@@ -381,10 +381,12 @@ $model->_ins_docs_amount = PolicyOsgo::INSURANCE_DOCS_SUM;
                                                                     'placeholder' => Yii::t('policy', 'dd.mm.yyyy')
                                                             ])->label($label, ['class' => 'control-label main-form-label small label-color my-1 ms-2 ']) ?>
                                                 </div>
-                                                <div class="col-12 mt-3">
-                                                    <a href="javascript:void(0);" class="toggle-license-block text-danger text-decoration-underline mb-2 d-inline-block">
-                                                        <?= Yii::t('policy', 'Haydovchilik guvohnomasini to\'ldirish majburiy emas') ?>
-                                                    </a>
+                                                <div class="col-12 mt-3 mb-2">
+                                                    <label class="checkbox d-inline-flex align-items-center mb-0 cursor-pointer">
+                                                        <input type="checkbox" class="toggle-license-checkbox">
+                                                        <i class="ml-05"></i>
+                                                        <span class="text-danger text-decoration-underline ms-2"><?= Yii::t('policy', 'Haydovchilik guvohnomasini to\'ldirish (majburiy emas)') ?></span>
+                                                    </label>
                                                 </div>
                                                 <div class="row driver-license-info license-block d-none">
                                                     <div class="col-lg-7 col-12 field">
@@ -631,10 +633,13 @@ $(function() {
         }
     });
 
-    $(document).on('click', '.toggle-license-block', function(e) {
-        e.preventDefault();
+    $(document).on('change', '.toggle-license-checkbox', function(e) {
         var \$item = $(this).closest('.item-driver');
-        \$item.find('.license-block').toggleClass('d-none');
+        if ($(this).is(':checked')) {
+            \$item.find('.license-block').removeClass('d-none');
+        } else {
+            \$item.find('.license-block').addClass('d-none');
+        }
     });
 
     // Phone validation

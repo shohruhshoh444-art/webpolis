@@ -238,7 +238,7 @@ button.check-button.clear svg.clear-icon{
     width: auto;
     display: block;
     white-space: nowrap;
-    margin-top: 16px;
+    /*margin-top: 16px;*/
 }
 input[readonly] {
     background-color: var(--bs-form-control-disabled-bg);;
