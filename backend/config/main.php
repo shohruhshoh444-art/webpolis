@@ -98,7 +98,17 @@ return [
                     'logFile' => '@runtime/logs/coin-system.log',
                     'maxFileSize' => 1024 * 10, // 10MB
                     'maxLogFiles' => 5,
-                ]
+                ],
+                // Balance payment logs — catches Payme/Click webhook and CheckPolicy cron saves
+                [
+                    'class' => 'yii\log\FileTarget',
+                    'levels' => ['info', 'warning', 'error'],
+                    'categories' => ['balance-payment'],
+                    'logFile' => '@runtime/logs/balance-payment.log',
+                    'maxFileSize' => 1024 * 10, // 10MB
+                    'maxLogFiles' => 5,
+                    'logVars' => [],
+                ],
             ],
         ],
         'languagepicker' => [

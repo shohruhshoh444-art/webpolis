@@ -248,4 +248,24 @@ class HandbookFondRegion extends \yii\db\ActiveRecord
 
         return $data;
     }
+
+    /**
+     * Get list by territory_id for DataPolicy region mapping.
+     * @return array
+     */
+    public static function getTerritoryListForRegion()
+    {
+        $name_field = 'name_' . _lang();
+
+        return ArrayHelper::map(
+            self::find()
+                ->where(['status' => self::STATUS_ACTIVE])
+                ->andWhere(['IS NOT', 'territory_id', new Expression('NULL')])
+                ->orderBy(['territory_id' => SORT_ASC])
+                ->asArray()
+                ->all(),
+            'territory_id',
+            $name_field
+        );
+    }
 }
