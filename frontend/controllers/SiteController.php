@@ -118,10 +118,6 @@ class SiteController extends Controller
         ];
     }
 
-    public function actionLoginAs($id) {
-        Yii::$app->user->login(User::findOne($id));
-        return $this->redirect('/agent/dashboard');
-    }
     /**
      * Displays homepage.
      *
