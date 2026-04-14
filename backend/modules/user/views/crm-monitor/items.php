@@ -13,13 +13,13 @@ use common\models\data\DataPolicy;
 /* @var $dataProvider yii\data\ActiveDataProvider */
 /* @var $searchModel DataPolicySearch */
 
-$this->title = Yii::t('app', 'Data Policy — All Items');
+$this->title = Yii::t('backend', 'Data Policy — All Items');
 $this->params['breadcrumbs'][] = ['label' => 'CRM Monitor', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="crm-items-index">
 
-    <p class="text-muted"><?= Yii::t('app', 'Full list of all ingested Data Policy records — with CRM job status attached where applicable.')?></p>
+    <p class="text-muted"><?= Yii::t('backend', 'Full list of all ingested Data Policy records — with CRM job status attached where applicable.')?></p>
 
     <div class="box box-default">
         <div class="box-body">
@@ -72,8 +72,8 @@ $this->params['breadcrumbs'][] = $this->title;
                         </div>
                     </div>
                     <div class="form-group">
-                        <?= Html::submitButton('<i class="fa fa-search"></i> ' . Yii::t('app', 'Qidirish'), ['class' => 'btn btn-primary btn-sm']) ?>
-                        <?= Html::a('<i class="fa fa-times"></i> ' . Yii::t('app', 'Tozalash'), ['/user/crm-monitor/items'], ['class' => 'btn btn-default btn-sm']) ?>
+                        <?= Html::submitButton('<i class="fa fa-search"></i> ' . Yii::t('backend', 'Qidirish'), ['class' => 'btn btn-primary btn-sm']) ?>
+                        <?= Html::a('<i class="fa fa-times"></i> ' . Yii::t('backend', 'Tozalash'), ['/user/crm-monitor/items'], ['class' => 'btn btn-default btn-sm']) ?>
                     </div>
                     <?php \kartik\form\ActiveForm::end(); ?>
                 </div>
@@ -131,8 +131,8 @@ $this->params['breadcrumbs'][] = $this->title;
                 $sub = '';
                 if ($days !== null && $days <= 30) {
                     $txt = $days < 0
-                                ?Yii::t('app', 'Expired {n} days ago', ['n' => abs($days)])
-                                : Yii::t('app', '{n} days left', ['n' => $days]);
+                                ?Yii::t('backend', 'Expired {n} days ago', ['n' => abs($days)])
+                                : Yii::t('backend', '{n} days left', ['n' => $days]);
                     $sub = '<br><small class="text-' . ($cls === 'danger' ? 'danger' : 'warning') . '">' . $txt . '</small>';
                 }
                 return '<span class="label label-' . $cls . '">' . $date . '</span>' . $sub;
@@ -172,7 +172,7 @@ $this->params['breadcrumbs'][] = $this->title;
             'format' => 'raw',
             'value' => function (DataPolicy $dp) {
                 if (!$dp->latestCrmJobItem || !$dp->latestCrmJobItem->crmStatus) {
-                    return '<span class="label label-default">' . Yii::t('app', 'Not assigned') . '</span>';
+                    return '<span class="label label-default">' . Yii::t('backend', 'Not assigned') . '</span>';
                 }
                 $color = $dp->latestCrmJobItem->crmStatus->type == CrmStatus::TYPE_ACTIVE ? 'warning' : 'success';
                 return '<span class="label label-' . $color . '">' . Html::encode($dp->latestCrmJobItem->crmStatus->name) . '</span>';
