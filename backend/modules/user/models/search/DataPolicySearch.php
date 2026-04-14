@@ -55,11 +55,23 @@ class DataPolicySearch extends Model
         $query = DataPolicy::find()
             ->select(['data_policy.*', 'crm_job_item.crm_status_id'])
             ->leftJoin('crm_job_item', 'crm_job_item.policy_id = data_policy.id')
-            ->leftJoin('handbook_fond_region', 'handbook_fond_region.territory_id = data_policy.region_id')
-            ->orderBy(['data_policy.end_date' => SORT_DESC, 'data_policy.id' => SORT_DESC]);
+            ->leftJoin('handbook_fond_region', 'handbook_fond_region.territory_id = data_policy.region_id');
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
+            'sort' => [
+                'defaultOrder' => ['data_policy.end_date' => SORT_DESC, 'data_policy.id' => SORT_DESC],
+                'attributes' => [
+                    'end_date' => [
+                        'asc' => ['data_policy.end_date' => SORT_ASC],
+                        'desc' => ['data_policy.end_date' => SORT_DESC],
+                    ],
+                    'id' => [
+                        'asc' => ['data_policy.id' => SORT_ASC],
+                        'desc' => ['data_policy.id' => SORT_DESC],
+                    ],
+                ],
+            ],
             'pagination' => [
                 'pageSize' => 30,
             ],
