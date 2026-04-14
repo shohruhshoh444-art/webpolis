@@ -6,6 +6,9 @@ use Yii;
 use yii\db\ActiveRecord;
 use yii\behaviors\TimestampBehavior;
 use yii\behaviors\BlameableBehavior;
+use common\models\crm\CrmJobItem;
+use common\models\crm\CrmStatus;
+use backend\modules\handbook\models\HandbookFondRegion;
 
 /**
  * ActiveRecord for `data_policy` table.
@@ -116,6 +119,36 @@ class DataPolicy extends ActiveRecord
     {
         return $this->hasMany(DataSubject::class, ['id' => 'subject_id'])
             ->via('policyDrivers');
+    }
+
+    /**
+     * Latest CRM job item for this policy (for CRM status display).
+     */
+    public function getLatestCrmJobItem(): \yii\db\ActiveQuery
+    {
+        return $this->hasOne(CrmJobItem::class, ['policy_id' => 'id'])
+            ->orderBy(['id' => SORT_DESC]);
+    }
+
+    /**
+     * Region (territory) relation.
+     */
+    public function getRegion(): \yii\db\ActiveQuery
+    {
+        return $this->hasOne(HandbookFondRegion::class, ['territory_id' => 'region_id']);
+    }
+
+    /**
+     * Get latest CRM status for this policy (helper method for view display).
+     */
+    public function getCrmStatusLabel(): ?string
+    {
+        $item = $this->latestCrmJobItem;
+        if (!$item || !$item->crmStatus) {
+            return null;
+        }
+        $color = $item->crmStatus->type == CrmStatus::TYPE_ACTIVE ? 'warning' : 'success';
+        return '<span class="label label-' . $color . '">' . htmlspecialchars($item->crmStatus->name) . '</span>';
     }
 
     // ─── Helpers ──────────────────────────────────────────────────────────────

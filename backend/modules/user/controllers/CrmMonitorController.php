@@ -7,7 +7,9 @@ use yii\web\Controller;
 use common\models\crm\CrmJob;
 use common\models\crm\CrmJobItem;
 use common\models\crm\CrmStatus;
+use common\models\data\DataPolicy;
 use common\models\User;
+use backend\modules\user\models\search\DataPolicySearch;
 use yii\data\ActiveDataProvider;
 
 /**
@@ -104,36 +106,17 @@ class CrmMonitorController extends Controller
     }
 
     /**
-     * All CRM job items across all agents — explicit flat table view.
+     * All DataPolicy items with CRM status — listing all ingested policies
+     * with CRM job item status attached.
      * URL: /user/crm-monitor/items
      */
     public function actionItems()
     {
-        $query = CrmJobItem::find()
-            ->alias('cji')
-            ->innerJoinWith('job cj')
-            ->joinWith('dataPolicy dp')
-            ->joinWith('crmStatus cs')
-            ->orderBy(['dp.end_date' => SORT_ASC]);
-
-        $dataProvider = new ActiveDataProvider([
-            'query' => $query,
-            'sort' => [
-                'defaultOrder' => ['end_date' => SORT_ASC],
-                'attributes' => [
-                    'end_date' => [
-                        'asc'  => ['dp.end_date' => SORT_ASC],
-                        'desc' => ['dp.end_date' => SORT_DESC],
-                    ],
-                    'job_id'   => ['asc' => ['cji.job_id' => SORT_ASC], 'desc' => ['cji.job_id' => SORT_DESC]],
-                    'agent_id' => ['asc' => ['cj.agent_id' => SORT_ASC], 'desc' => ['cj.agent_id' => SORT_DESC]],
-                    'status'   => ['asc' => ['cj.status' => SORT_ASC], 'desc' => ['cj.status' => SORT_DESC]],
-                ],
-            ],
-            'pagination' => ['pageSize' => 30],
-        ]);
+        $searchModel = new DataPolicySearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
         return $this->render('items', [
+            'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
         ]);
     }
