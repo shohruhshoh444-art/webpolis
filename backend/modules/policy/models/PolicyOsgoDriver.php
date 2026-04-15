@@ -379,5 +379,49 @@ class PolicyOsgoDriver extends \yii\db\ActiveRecord
         ];
     }
 
+    public static function loadValuesShortApi(array $driver): array
+    {
+        // Tug'ilgan sana: driver_birthday > birthdate
+        $birthdayRaw = !empty($driver['driver_birthday'])
+            ? $driver['driver_birthday']
+            : ($driver['birthdate'] ?? null);
+
+        $birthday = null;
+        if (!empty($birthdayRaw)) {
+            $ts       = strtotime($birthdayRaw);
+            $birthday = ($ts !== false) ? date('Y-m-d', $ts) : null;
+        }
+
+        // Guvohnoma berilgan sana: d.m.Y yoki Y-m-d
+        $licIssueDateRaw = $driver['licenseIssueDate'] ?? null;
+        $licIssueDate    = null;
+        if (!empty($licIssueDateRaw)) {
+            $ts           = strtotime($licIssueDateRaw);
+            $licIssueDate = ($ts !== false) ? date('Y-m-d', $ts) : null;
+        }
+
+        return [
+            // Passport
+            'pass_sery'          => !empty($driver['pass_seria'])   ? mb_strtoupper($driver['pass_seria'])  : null,
+            'pass_num'           => $driver['pass_number']          ?? null,
+            'birthday'           => $birthday,
+
+            // Haydovchilik guvohnomasi
+            'license_series'     => !empty($driver['licenseSeria']) ? mb_strtoupper($driver['licenseSeria']) : null,
+            'license_number'     => $driver['licenseNumber']        ?? null,
+            'license_issue_date' => $licIssueDate,
+
+            // Qarindoshlik (cheklangan polis uchun)
+            'relationship_id'    => isset($driver['relative']) ? (int)$driver['relative'] : null,
+
+            // Qolgan ma'lumotlar provayderdan olindi — null
+            'first_name'         => null,
+            'last_name'          => null,
+            'middle_name'        => null,
+            'pinfl'              => null,
+            'resident_id'        => self::RESIDENT_UZB,
+        ];
+    }
+
 
 }

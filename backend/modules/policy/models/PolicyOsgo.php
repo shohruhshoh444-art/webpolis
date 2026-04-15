@@ -195,6 +195,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
 
     const SCENARIO_SITE_API = 'api';
 
+    const SCENARIO_SITE_SHORT_API = 'short_api';
+
     const DOCUMENT_ADD_FOR_LIMIT = false;
 
     const RENEW_IS_ENABLED = false;
@@ -428,6 +430,29 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         $end_Date = ($this->isNewRecord) ? date('d.m.Y', strtotime("+{$start_day_max} days", time())) : date('d.m.Y', strtotime($this->end_date));
 
         return [
+
+            [
+                [
+                    'vehicle_gov_number',
+                    'tech_pass_series',
+                    'tech_pass_number',
+                    'owner_pass_sery',
+                    'owner_pass_num',
+                    'owner_birthday',
+                    'app_pass_sery',
+                    'app_pass_num',
+                    'app_birthday',
+                    'app_phone',
+                    'amount_uzs',
+                    'start_date',
+                    'driver_limit_id',
+                    'period_id',
+                ],
+                'required',
+                'on'      => self::SCENARIO_SITE_SHORT_API,
+                'message' => Yii::t('validation', 'Необходимо заполнить'),
+            ],
+
             [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'driver_limit_id',], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC_FRONT, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['vehicle_type_id', '_use_territory_id', 'region_id', 'period_id', 'driver_limit_id', 'start_date', 'end_date',], 'required', 'on' => self::SCENARIO_SITE_STEP_CALC, 'message' => Yii::t('validation', 'Необходимо заполнить')],
             [['vehicle_gov_number', 'tech_pass_series', 'tech_pass_number', 'tech_pass_issue_date', 'vehicle_model_name', 'vehicle_issue_year', 'driver_limit_id', 'vehicle_body_number', 'vehicle_engine_number', 'vehicle_type_id', 'region_id', 'owner_fy', 'owner_birthday', 'owner_first_name', 'owner_last_name', 'owner_middle_name', 'owner_region', 'owner_district', 'app_phone', 'company_id', 'amount_uzs', 'start_date'], 'required', 'on' => self::SCENARIO_SITE_API, 'message' => Yii::t('validation', 'Необходимо заполнить')],
@@ -7021,6 +7046,213 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         ];
     }
 
+
+    public static function loadValuesShortApi(array $params): array
+    {
+        $details      = $params['details']      ?? [];
+        $tech         = $params['techPassport'] ?? [];
+        $ownerPerson  = $params['owner']['person'] ?? [];
+        $applicant    = $params['applicant']    ?? [];
+
+        // Applicant, agar ma'lumot kelsa, yoki owner ma'lumotlaridan olinadi
+        $appBirthday  = !empty($applicant['birthdate'])   ? $applicant['birthdate']   : ($ownerPerson['birthdate']   ?? null);
+        $appPassSery  = !empty($applicant['pass_seria'])  ? $applicant['pass_seria']  : ($ownerPerson['pass_seria']  ?? null);
+        $appPassNum   = !empty($applicant['pass_number']) ? $applicant['pass_number'] : ($ownerPerson['pass_number'] ?? null);
+
+        // Haydovchilar soni: number_drivers_id → driver_limit_id
+        // Agar null yoki kelmaganda DRIVER_UNLIMITED
+        $driverLimitId = isset($details['number_drivers_id'])
+            ? (int)$details['number_drivers_id']
+            : self::DRIVER_UNLIMITED;
+
+        // start_date: d.m.Y yoki Y-m-d formatlarni qabul qiladi
+        $rawStartDate = $details['start_date'] ?? null;
+        $startDate    = null;
+        if (!empty($rawStartDate)) {
+            $ts        = strtotime($rawStartDate);
+            $startDate = ($ts !== false) ? date('Y-m-d', $ts) : null;
+        }
+
+        return [
+            // Kompaniya
+            'company_id'         => $details['company_id'] ?? null,
+
+            // Mashina
+            'vehicle_gov_number' => !empty($tech['govNumber'])   ? mb_strtoupper($tech['govNumber'])   : null,
+            'tech_pass_series'   => !empty($tech['tech_sery'])   ? mb_strtoupper($tech['tech_sery'])   : null,
+            'tech_pass_number'   => $tech['tech_number']         ?? null,
+
+            // Egasi (owner) — faqat passport ma'lumotlari
+            'owner_birthday'     => !empty($ownerPerson['birthdate'])
+                ? date('Y-m-d', strtotime($ownerPerson['birthdate']))
+                : null,
+            'owner_pass_sery'    => !empty($ownerPerson['pass_seria'])
+                ? mb_strtoupper($ownerPerson['pass_seria'])
+                : null,
+            'owner_pass_num'     => $ownerPerson['pass_number'] ?? null,
+
+            // owner_first/last/middle_name - provayderdan keladi, shuning uchun null
+            'owner_first_name'   => null,
+            'owner_last_name'    => null,
+            'owner_middle_name'  => null,
+            'owner_pinfl'        => null,
+            'owner_fy'           => self::LEGAL_TYPE_FIZ, // default: jismoniy shaxs
+            'owner_region'       => null,
+            'owner_district'     => null,
+            'owner_is_pensioner' => self::DISCOUNT_TYPE_NO,
+
+            // is_applicant - applicant owner bilan bir xilmi?
+            'owner_is_applicant' => (
+                $appPassSery  === ($ownerPerson['pass_seria']  ?? null) &&
+                $appPassNum   === ($ownerPerson['pass_number'] ?? null)
+            ) ? 1 : 0,
+
+            // Ariza beruvchi (applicant)
+            'app_birthday'       => !empty($appBirthday)
+                ? date('Y-m-d', strtotime($appBirthday))
+                : null,
+            'app_pass_sery'      => !empty($appPassSery) ? mb_strtoupper($appPassSery) : null,
+            'app_pass_num'       => $appPassNum,
+            'app_first_name'     => null,
+            'app_last_name'      => null,
+            'app_middle_name'    => null,
+            'app_pinfl'          => null,
+            'app_region'         => null,
+            'app_district'       => null,
+            'app_phone'          => !empty($details['phone_number'])
+                ? clear_phone_full($details['phone_number'])
+                : null,
+
+            // Polisning asosiy ma'lumotlari
+            'start_date'         => $startDate,
+            'period_id'          => $details['period_id']  ?? self::PERIOD_12_MONTH,
+            'driver_limit_id'    => $driverLimitId,
+            'amount_uzs'         => $details['amount_uzs'] ?? null,
+            'discount_id'        => self::DEFAULT_DISCOUNT,
+
+            // Mashina identifikatori sahifalardan avtomatik keladi — null
+            'vehicle_marka_id'   => null,
+            'vehicle_model_id'   => null,
+            'vehicle_model_name' => null,
+            'vehicle_type_id'    => null,
+            'vehicle_issue_year' => null,
+            'region_id'          => null,
+        ];
+    }
+
+
+    /**
+     * Short API uchun: driver modellarini saqlash va saveInsAnketa() ga yuborish.
+     *
+     * @param PolicyOsgoDriver[] $driverModels  — tayyor, load qilingan driver modellari
+     * @param array              $params         — original so'rov (log uchun)
+     * @return array { success: bool, error_message?: mixed, error_code?: string }
+     * @throws \yii\db\Exception
+     */
+    public function _saveForApiShort(array $driverModels = [], array $params = []): array
+    {
+        $transaction = Yii::$app->db->beginTransaction();
+
+        // 1. Vaqt va narxni hisoblash
+        $this->setEndDate();
+
+        // 2. Validate PolicyOsgo
+        if (!$this->validate()) {
+            debuggerTelegram(
+                'short osago create validate error',
+                $this->attributes,
+                $this->errors
+            );
+            return [
+                'success'       => false,
+                'error_message' => $this->errors,
+                'error_code'    => 'osgo',
+            ];
+        }
+
+        // 3. start_date ni Y-m-d ga keltirish
+        if (!empty($this->start_date)) {
+            $this->start_date = date('Y-m-d', strtotime($this->start_date));
+        }
+
+        // 4. PolicyOsgo saqlash
+        if (!$this->save(false)) {
+            debuggerTelegram(
+                'short osago save error',
+                $this->attributes,
+                $this->errors
+            );
+            $transaction->rollBack();
+            return [
+                'success'       => false,
+                'error_message' => $this->errors,
+                'error_code'    => 'osgo',
+            ];
+        }
+
+        // 5. Cheklangan polis uchun haydovchi talab qilinadi
+        if (empty($driverModels) && $this->driver_limit_id == self::DRIVER_LIMITED) {
+            $transaction->rollBack();
+            return [
+                'success'       => false,
+                'error_message' => Yii::t('policy', 'Drivers must be required for limited policy'),
+                'error_code'    => 'osgo',
+            ];
+        }
+
+        // 6. Driver modellarini validate va saqlash
+        $flag    = true;
+        $errMess = [];
+        foreach ($driverModels as $driverModel) {
+            /** @var PolicyOsgoDriver $driverModel */
+            $driverModel->policy_osgo_id = $this->id;
+
+            if (!$driverModel->validate()) {
+                debuggerTelegram(
+                    'short osago driver validate error',
+                    $driverModel->attributes,
+                    $driverModel->errors
+                );
+                $flag    = false;
+                $errMess = $driverModel->errors;
+                break;
+            }
+
+            if (!$driverModel->save(false)) {
+                debuggerTelegram(
+                    'short osago driver save error',
+                    $driverModel->attributes,
+                    $driverModel->errors
+                );
+                $flag    = false;
+                $errMess = $driverModel->errors;
+                break;
+            }
+        }
+
+        if (!$flag) {
+            $transaction->rollBack();
+            return [
+                'success'       => false,
+                'error_message' => $errMess,
+                'error_code'    => 'driver',
+            ];
+        }
+
+        // 7. saveInsAnketa — provayderga yuborish
+        $this->refresh();
+        if ($this->saveInsAnketa()) {
+            $transaction->commit();
+            return ['success' => true];
+        }
+
+        $transaction->rollBack();
+        return [
+            'success'       => false,
+            'error_message' => Yii::t('policy', 'Xatolik yuz berdi, qayta urinib ko\'ring'),
+            'error_code'    => 'handbook',
+        ];
+    }
 
     /**
      * @throws Exception
