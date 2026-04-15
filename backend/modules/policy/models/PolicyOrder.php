@@ -176,6 +176,63 @@ class PolicyOrder extends ActiveRecord
     }
 
     /**
+     * Returns the buyer type key
+     * - guest: user_id is null (Mehmon)
+     * - agent: user_id exists and user.user_id exists (Agent)
+     * - registered: user_id exists and user.user_id is null (Foydalanuvchi)
+     * @return string
+     */
+    public function getBuyerType()
+    {
+        // If user_id is null, it's a guest user
+        if (empty($this->user_id)) {
+            return 'guest';
+        }
+
+        // Load user if not already loaded
+        $user = $this->user;
+        if (empty($user)) {
+            return 'guest';
+        }
+
+        // If user.user_id exists, user was created by someone (agent)
+        if (!empty($user->user_id)) {
+            return 'agent';
+        }
+
+        // Otherwise it's a registered user (self-registered, no parent)
+        return 'registered';
+    }
+
+    /**
+     * Returns the buyer type label for display
+     * @return string
+     */
+    public function getBuyerTypeLabel()
+    {
+        $labels = [
+            'guest' => Yii::t('policy', 'Mehmon'),
+            'agent' => Yii::t('policy', 'Agent'),
+            'registered' => Yii::t('policy', 'Foydalanuvchi'),
+        ];
+
+        return $labels[$this->getBuyerType()] ?? $this->getBuyerType();
+    }
+
+    /**
+     * Get buyer type options for filter dropdown
+     * @return array
+     */
+    public static function getBuyerTypeOptions()
+    {
+        return [
+            'guest' => Yii::t('policy', 'Mehmon'),
+            'agent' => Yii::t('policy', 'Agent'),
+            'registered' => Yii::t('policy', 'Foydalanuvchi'),
+        ];
+    }
+
+    /**
      * @return \yii\db\ActiveQuery
      */
     public function getPolicyModel()

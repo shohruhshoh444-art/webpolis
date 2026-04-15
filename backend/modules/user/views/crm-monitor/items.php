@@ -7,62 +7,113 @@ use common\models\crm\CrmJob;
 use common\models\crm\CrmJobItem;
 use common\models\crm\CrmStatus;
 use backend\modules\handbook\models\HandbookFondRegion;
+use common\models\data\DataPolicy;
 
 /* @var $this yii\web\View */
 /* @var $dataProvider yii\data\ActiveDataProvider */
+/* @var $searchModel DataPolicySearch */
 
-$this->title = Yii::t('app', 'CRM — All Job Items');
+$this->title = Yii::t('backend', 'Data Policy — All Items');
 $this->params['breadcrumbs'][] = ['label' => 'CRM Monitor', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="crm-items-index">
 
-    <p class="text-muted"><?= Yii::t('app', 'Full flat list of every CRM job item — showing which job and which agent each one belongs to.')?></p>
+    <p class="text-muted"><?= Yii::t('backend', 'Full list of all ingested Data Policy records — with CRM job status attached where applicable.')?></p>
+
+    <div class="box box-default">
+        <div class="box-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <?php
+                    $form = \kartik\form\ActiveForm::begin([
+                        'type' => \kartik\form\ActiveForm::TYPE_INLINE,
+                        'method' => 'get',
+                        'options' => ['class' => 'form-inline'],
+                        'action' => ['/user/crm-monitor/items'],
+                    ]);
+                    ?>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <?= $form->field($searchModel, 'dateRange')->widget(\kartik\daterange\DateRangePicker::class, [
+                                'pluginOptions' => [
+                                    'format' => 'dd.mm.yyyy',
+                                    'separator' => ' dan ',
+                                ],
+                                'options' => ['class' => 'form-control', 'placeholder' => 'Davr'],
+                            ]) ?>
+                        </div>
+                        <div class="col-md-3">
+                            <?= $form->field($searchModel, 'policy_series')->textInput(['placeholder' => 'Seria', 'class' => 'form-control']) ?>
+                        </div>
+                        <div class="col-md-3">
+                            <?= $form->field($searchModel, 'policy_number')->textInput(['placeholder' => 'Raqam', 'class' => 'form-control']) ?>
+                        </div>
+                        <div class="col-md-3">
+                            <?= $form->field($searchModel, 'applicant_name')->textInput(['placeholder' => 'Murojat qiluvchi', 'class' => 'form-control']) ?>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <?= $form->field($searchModel, 'app_phone')->textInput(['placeholder' => 'Telefon', 'class' => 'form-control']) ?>
+                        </div>
+                        <div class="col-md-3">
+                            <?= $form->field($searchModel, 'vehicle_gov_number')->textInput(['placeholder' => 'Avtomobil raqami', 'class' => 'form-control']) ?>
+                        </div>
+                        <div class="col-md-3">
+                            <?= $form->field($searchModel, 'region_id')->dropDownList(\backend\modules\handbook\models\HandbookFondRegion::getTerritoryListForRegion(), ['prompt' => 'Viloyat...', 'class' => 'form-control']) ?>
+                        </div>
+                        <div class="col-md-3">
+                            <?= $form->field($searchModel, 'crmStatus')->dropDownList([
+                                '' => 'CRM status...',
+                                'assigned' => 'Biriktirilgan',
+                                'unassigned' => 'Biriktirilmagan',
+                            ], ['prompt' => 'CRM holati...', 'class' => 'form-control']) ?>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <?= Html::submitButton('<i class="fa fa-search"></i> ' . Yii::t('backend', 'Qidirish'), ['class' => 'btn btn-primary btn-sm']) ?>
+                        <?= Html::a('<i class="fa fa-times"></i> ' . Yii::t('backend', 'Tozalash'), ['/user/crm-monitor/items'], ['class' => 'btn btn-default btn-sm']) ?>
+                    </div>
+                    <?php \kartik\form\ActiveForm::end(); ?>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <?php Pjax::begin(); ?>
     <?= GridView::widget([
-    'dataProvider' => $dataProvider,
-    'tableOptions' => ['class' => 'table table-bordered table-hover table-condensed'],
-    'columns' => [
+        'dataProvider' => $dataProvider,
+        'tableOptions' => ['class' => 'table table-bordered table-hover table-condensed'],
+        'pager' => [
+            'class' => '\yii\widgets\LinkPager',
+            'maxButtonCount' => 5,
+            'options' => [
+                'class' => 'pagination pagination-sm',
+                'style' => 'margin-top: 10px;',
+            ],
+        ],
+        'columns' => [
         ['class' => 'yii\grid\SerialColumn'],
 
-        // Agent
+        // Policy series/number
         [
-            'label' => Yii::t('app', 'Agent'),
+            'label' => Yii::t('app', 'Policy'),
             'format' => 'raw',
-            'value' => function (CrmJobItem $m) {
-                $agent = $m->job ? $m->job->agent : null;
-                if (!$agent)
-                    return '<span class="text-muted">—</span>';
-                $name = $agent->getFullName() ?: $agent->username;
+            'value' => function (DataPolicy $dp) {
                 return Html::a(
-                            Html::encode($name),
-                            ['/user/crm-monitor/agent', 'id' => $agent->id],
+                            Html::encode($dp->getPolicyFullNumber()),
+                            ['view', 'id' => $dp->id],
                             ['class' => 'text-primary']
                         );
             },
         ],
 
-        // Job
+        // Applicant name
         [
-            'label' => Yii::t('app', 'Job #'),
-            'attribute' => 'job_id',
-            'format' => 'raw',
-            'value' => function (CrmJobItem $m) {
-                if (!$m->job)
-                    return '#' . $m->job_id;
-                $badge = $m->job->status == CrmJob::STATUS_ACTIVE
-                            ? '<span class="label label-success">' . Yii::t('app', 'Active') . '</span>'
-                            : '<span class="label label-default">' . Yii::t('app', 'Closed') . '</span>';
-                return '#' . $m->job_id . ' ' . $badge;
-            },
-        ],
-
-        // Policy series/number
-        [
-            'label' => Yii::t('app', 'Policy'),
-            'value' => function (CrmJobItem $m) {
-                return $m->dataPolicy ? $m->dataPolicy->getPolicyFullNumber() : '—';
+            'label' => Yii::t('app', 'Applicant'),
+            'value' => function (DataPolicy $dp) {
+                return $dp->applicant_name ?: '—';
             },
         ],
 
@@ -71,9 +122,8 @@ $this->params['breadcrumbs'][] = $this->title;
             'label' => Yii::t('app', 'End Date'),
             'attribute' => 'end_date',
             'format' => 'raw',
-            'value' => function (CrmJobItem $m) {
-                $dp = $m->dataPolicy;
-                if (!$dp || !$dp->end_date)
+            'value' => function (DataPolicy $dp) {
+                if (!$dp->end_date)
                     return '<span class="text-muted">—</span>';
                 $cls = $dp->getExpiryLabelClass();
                 $days = $dp->getDaysUntilExpiry();
@@ -81,8 +131,8 @@ $this->params['breadcrumbs'][] = $this->title;
                 $sub = '';
                 if ($days !== null && $days <= 30) {
                     $txt = $days < 0
-                                ?Yii::t('app', 'Expired {n} days ago', ['n' => abs($days)])
-                                : Yii::t('app', '{n} days left', ['n' => $days]);
+                                ?Yii::t('backend', 'Expired {n} days ago', ['n' => abs($days)])
+                                : Yii::t('backend', '{n} days left', ['n' => $days]);
                     $sub = '<br><small class="text-' . ($cls === 'danger' ? 'danger' : 'warning') . '">' . $txt . '</small>';
                 }
                 return '<span class="label label-' . $cls . '">' . $date . '</span>' . $sub;
@@ -92,27 +142,26 @@ $this->params['breadcrumbs'][] = $this->title;
         // Phone
         [
             'label' => Yii::t('app', 'Phone'),
-            'value' => function (CrmJobItem $m) {
-                return $m->dataPolicy ? ($m->dataPolicy->app_phone ?: '—') : '—';
+            'value' => function (DataPolicy $dp) {
+                return $dp->app_phone ?: '—';
             },
         ],
 
         // Vehicle gov number
         [
             'label' => Yii::t('app', 'Vehicle'),
-            'value' => function (CrmJobItem $m) {
-                return $m->dataPolicy ? ($m->dataPolicy->vehicle_gov_number ?: '—') : '—';
+            'value' => function (DataPolicy $dp) {
+                return $dp->vehicle_gov_number ?: '—';
             },
         ],
 
         // Region
         [
             'label' => Yii::t('app', 'Region'),
-            'value' => function (CrmJobItem $m) {
-                $dp = $m->dataPolicy;
-                if (!$dp || !$dp->region_id)
+            'value' => function (DataPolicy $dp) {
+                if (!$dp->region_id)
                     return '—';
-                $rg = HandbookFondRegion::find()->where(['ins_id' => $dp->region_id])->one();
+                $rg = $dp->region;
                 return $rg ? $rg->name_uz : $dp->region_id;
             },
         ],
@@ -121,36 +170,20 @@ $this->params['breadcrumbs'][] = $this->title;
         [
             'label' => Yii::t('app', 'Status'),
             'format' => 'raw',
-            'value' => function (CrmJobItem $m) {
-                if (!$m->crmStatus) {
-                    return '<span class="label label-default">' . Yii::t('app', 'Not assigned') . '</span>';
+            'value' => function (DataPolicy $dp) {
+                if (!$dp->latestCrmJobItem || !$dp->latestCrmJobItem->crmStatus) {
+                    return '<span class="label label-default">' . Yii::t('backend', 'Not assigned') . '</span>';
                 }
-                $color = $m->crmStatus->type == CrmStatus::TYPE_ACTIVE ? 'warning' : 'success';
-                return '<span class="label label-' . $color . '">' . Html::encode($m->crmStatus->name) . '</span>';
+                $color = $dp->latestCrmJobItem->crmStatus->type == CrmStatus::TYPE_ACTIVE ? 'warning' : 'success';
+                return '<span class="label label-' . $color . '">' . Html::encode($dp->latestCrmJobItem->crmStatus->name) . '</span>';
             },
-        ],
-
-        // Comment
-        [
-            'label' => Yii::t('app', 'Comment'),
-            'value' => 'comment',
-        ],
-
-        // Updated
-        [
-            'label' => Yii::t('app', 'Updated'),
-            'format' => 'datetime',
-            'value' => 'updated_at',
         ],
 
         // Renew
         [
             'label' => '',
             'format' => 'raw',
-            'value' => function (CrmJobItem $m) {
-                $dp = $m->dataPolicy;
-                if (!$dp)
-                    return '';
+            'value' => function (DataPolicy $dp) {
                 return Html::a(
                             '<i class="fa fa-refresh"></i> ' . Yii::t('app', 'Renew'),
                             $dp->getRenewUrl(),
@@ -163,3 +196,4 @@ $this->params['breadcrumbs'][] = $this->title;
     <?php Pjax::end(); ?>
 
 </div>
+
