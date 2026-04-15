@@ -3457,7 +3457,7 @@ class PolicyOsgo extends \yii\db\ActiveRecord
             'insurancePremium' => $this->amount_uzs,
             'sumInsured' => PolicyOsgo::getCurrentInsuranceSum(),
             'useTerritoryId' => $this->_getUseTerritoryId(),
-            'commission' => '10000',
+            'commission' => '0',
             'insurancePremiumPaidToInsurer' => $this->amount_uzs,
             'contractTermConclusionId' => $this->getTermConclusionIdPeriodNapp(),
             'seasonalInsuranceId' => $this->getPeriodNapp(),
