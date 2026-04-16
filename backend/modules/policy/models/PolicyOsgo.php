@@ -5439,6 +5439,10 @@ class PolicyOsgo extends \yii\db\ActiveRecord
      */
     public function getDownloadPolicyPdfLocalUrl($is_mobile = false)
     {
+        if ($this->product_type == self::PRODUCT_MINIKASKO && !empty($this->download_url)) {
+            return $this->download_url;
+        }
+
         if (!empty($this->policy_series) && !empty($this->policy_series)) {
             if ($is_mobile) {
                 $path = Url::to(['/policy/check/downloadp', 'h' => $this->uuid_fond]);
