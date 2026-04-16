@@ -106,6 +106,34 @@ $columns = array_merge($columns, [
         'format' => ['decimal', 2],
     ],
     [
+        'label' => Yii::t('model', 'Hisobdan oldin'),
+        'value' => function ($model) {
+            return isset($model['balance_start']) ? $model['balance_start'] : 0;
+        },
+        'format' => ['decimal', 2],
+    ],
+    [
+        'label' => Yii::t('model', 'Kirim (balance)'),
+        'value' => function ($model) {
+            return isset($model['earnings']) ? $model['earnings'] : 0;
+        },
+        'format' => ['decimal', 2],
+    ],
+    [
+        'label' => Yii::t('model', 'Chiqim (balance)'),
+        'value' => function ($model) {
+            return isset($model['spending']) ? $model['spending'] : 0;
+        },
+        'format' => ['decimal', 2],
+    ],
+    [
+        'label' => Yii::t('model', 'Hisobdan keyin'),
+        'value' => function ($model) {
+            return isset($model['balance_end']) ? $model['balance_end'] : 0;
+        },
+        'format' => ['decimal', 2],
+    ],
+    [
         'attribute' => 'total_earning',
         'label' => Yii::t('model', 'Jami agentlik ulishi (so`m)'),
         'format' => ['decimal', 2],
