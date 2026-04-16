@@ -263,6 +263,33 @@ class AgentBalanceTransaction extends ActiveRecord
     }
 
     /**
+     * Get user's balance at a specific date
+     * @param int $userId
+     * @param int|null $dateTo timestamp
+     * @return float
+     */
+    public static function getUserCurrentBalanceWithDate($userId, $dateTo = null)
+    {
+        $query = self::find()
+            ->where(['user_id' => $userId]);
+
+        if ($dateTo) {
+            $query->andWhere(['<=', 'created_at', $dateTo]);
+        }
+
+        $lastTransaction = $query
+            ->orderBy(['created_at' => SORT_DESC, 'id' => SORT_DESC])
+            ->one();
+
+        if ($lastTransaction) {
+            return (float) $lastTransaction->balance_after;
+        }
+
+        // No transactions before this date
+        return 0;
+    }
+
+    /**
      * Get user transactions for a date range
      * @param int $userId
      * @param int|null $dateFrom timestamp
