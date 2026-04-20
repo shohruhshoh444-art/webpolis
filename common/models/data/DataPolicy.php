@@ -47,6 +47,14 @@ class DataPolicy extends ActiveRecord
     /**
      * {@inheritdoc}
      */
+    public function formName()
+    {
+        return 'DataPolicy';
+    }
+
+    /**
+     * {@inheritdoc}
+     */
     public function behaviors(): array
     {
         return [
@@ -135,7 +143,7 @@ class DataPolicy extends ActiveRecord
      */
     public function getRegion(): \yii\db\ActiveQuery
     {
-        return $this->hasOne(HandbookFondRegion::class, ['territory_id' => 'region_id']);
+        return $this->hasOne(HandbookFondRegion::class, ['ins_id' => 'region_id']);
     }
 
     /**

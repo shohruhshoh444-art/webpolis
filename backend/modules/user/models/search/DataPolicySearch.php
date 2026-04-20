@@ -50,7 +50,8 @@ class DataPolicySearch extends Model
             ->alias('dp')
             ->select(['dp.*', 'crm_job_item.crm_status_id'])
             ->leftJoin('crm_job_item', 'crm_job_item.policy_id = dp.id')
-            ->leftJoin('handbook_fond_region', 'handbook_fond_region.territory_id = dp.region_id');
+            ->leftJoin('handbook_fond_region', 'handbook_fond_region.ins_id = dp.region_id');
+
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,

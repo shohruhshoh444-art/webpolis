@@ -3,6 +3,7 @@
 namespace backend\modules\policy\models\search;
 
 use backend\modules\policy\models\PolicyOrder;
+use backend\modules\user\models\AgentBalanceTransaction;
 use common\library\payment\models\PaymentTransaction;
 use common\models\User;
 use yii\base\Model;
@@ -110,6 +111,27 @@ class AgentEarningsSearch extends Model
                     'payment_status' => PaymentTransaction::STATUS_PAYMENT_PAID,
                 ])
                 ->sum('total_amount');
+
+            $userId = $row['agent_id'];
+            if (!empty($this->date_range)) {
+                $separator = Yii::t('app', ' dan ');
+                if (strpos($this->date_range, $separator) === false) {
+                    $separator = ' - ';
+                }
+                list($startDateStr, $endDateStr) = explode($separator, $this->date_range);
+                $startDate = strtotime($startDateStr . ' 00:00:00');
+                $endDate = strtotime($endDateStr . ' 23:59:59');
+
+                $data[$key]['balance_start'] = AgentBalanceTransaction::getUserCurrentBalanceWithDate($userId, $startDate - 1);
+                $data[$key]['earnings'] = User::getTotalEarnings($userId, $startDate, $endDate);
+                $data[$key]['spending'] = User::getTotalSpending($userId, $startDate, $endDate);
+                $data[$key]['balance_end'] = $data[$key]['balance_start'] + $data[$key]['earnings'] - $data[$key]['spending'];
+            } else {
+                $data[$key]['balance_start'] = AgentBalanceTransaction::getUserCurrentBalance($userId);
+                $data[$key]['earnings'] = 0;
+                $data[$key]['spending'] = 0;
+                $data[$key]['balance_end'] = $data[$key]['balance_start'];
+            }
         }
 
         return new ArrayDataProvider([
