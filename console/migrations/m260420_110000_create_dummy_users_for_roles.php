@@ -41,18 +41,19 @@ class m260420_110000_create_dummy_users_for_roles extends Migration
                 $auth->add($role);
             }
 
-            foreach ($permissions as $permName) {
-                // 2. Create permission if NOT exists
-                $perm = $auth->getPermission($permName);
-                if (!$perm) {
-                    $perm = $auth->createPermission($permName);
-                    $perm->description = 'Permission ' . $permName;
-                    $auth->add($perm);
+            foreach ($permissions as $itemName) {
+                // 2. Fetch permission or role if exists
+                $item = $auth->getPermission($itemName) ?: $auth->getRole($itemName);
+                
+                if (!$item) {
+                    $item = $auth->createPermission($itemName);
+                    $item->description = 'Permission ' . $itemName;
+                    $auth->add($item);
                 }
 
-                // 3. Link permission to role if NOT linked
-                if (!$auth->hasChild($role, $perm)) {
-                    $auth->addChild($role, $perm);
+                // 3. Link permission/role to role if NOT linked
+                if (!$auth->hasChild($role, $item)) {
+                    $auth->addChild($role, $item);
                 }
             }
         }
