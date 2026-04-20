@@ -64,7 +64,7 @@ $gridColumns = [
         'attribute' => 'status',
         'label' => Yii::t('model', 'Status'),
         'value' => function (PolicyOsgo $data) {
-            return PolicyOsgo::getStatusName($data->status);
+            return $data->getStatusName();
         },
         'format' => 'raw',
 
