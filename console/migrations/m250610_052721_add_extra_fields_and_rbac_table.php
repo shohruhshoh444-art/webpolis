@@ -22,7 +22,7 @@ class m250610_052721_add_extra_fields_and_rbac_table extends Migration
      */
     public function safeUp()
     {
-        // User jadvaliga yangi kolonkalar qo'shamiz
+        // User jadvaliga yangi kolonka qo`shamiz - tug`ilgan sana (birth_date) va joylashuv (latitude, longitude) va passport ma'lumotlari (pass_series, pass_number)  
         $this->addColumn('{{%user}}', 'birth_date', $this->date()->null()->comment('Tug\'ilgan sana'));
         // Latitude - kenglik (-90 dan +90 gacha)
         $this->addColumn('{{%user}}', 'latitude', $this->decimal(10, 8)->null()->comment('Kenglik (Latitude)'));

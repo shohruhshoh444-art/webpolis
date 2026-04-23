@@ -22,8 +22,8 @@ return [
             'channel' => 'default',
             'tableName' => '{{%queue}}',
             'mutex' => \yii\mutex\PgsqlMutex::class,
-            'ttr' => 3600,       // HAR BIR JOB uchun default
-            'attempts' => 3,     // Retry soni
+            'ttr' => 3600,      
+            'attempts' => 3,    
         ],
         'i18n' => [
             'translations' => [

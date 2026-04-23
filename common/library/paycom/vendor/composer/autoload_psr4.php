@@ -7,4 +7,5 @@ $baseDir = dirname($vendorDir);
 
 return array(
     'Paycom\\' => array($baseDir . '/Paycom'),
+    'yii\\httpclient\\' => array($vendorDir . '/yiisoft/yii2-httpclient/src'),
 );

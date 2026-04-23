@@ -12,6 +12,7 @@ use backend\modules\policy\models\PolicyOrder;
 use backend\modules\user\models\UserFiles;
 use backend\modules\user\models\UserProduct;
 use backend\models\insurance\InsuranceProduct;
+use backend\modules\policy\models\PolicyOsgo;
 use backend\modules\user\models\AgentBalanceTransaction;
 use backend\services\ProductAnalyticsService;
 use common\library\payment\models\PaymentTransaction;
@@ -22,34 +23,68 @@ use yii\data\ActiveDataProvider;
 use yii\db\Query;
 use yii\filters\AccessControl;
 use yii\web\Controller;
+use yii\web\NotFoundHttpException;
 
 class DashboardController extends Controller
 {
     /**
      * {@inheritdoc}
      */
+
+
+    // ... boshqa modellar
+
+    // Controller ichida:
+
+    public $layout = '@frontend/themes/v1/layouts/main-agent';
+
     public function behaviors()
     {
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['index'],
                 'rules' => [
                     [
-                        //                        'actions' => ['osgo'],
                         'allow' => true,
-                        'roles' => ['@'],
+                        'roles' => ['@'], // Hamma login qilganlarga ruxsat
                     ],
                 ],
             ],
         ];
     }
 
-    public $layout = '@frontend/themes/v1/layouts/main-agent';
     public function actionProfile()
     {
-        return $this->render('profile');
+        $userId = Yii::$app->user->id;
+        
+        $searchModel = new \yii\base\DynamicModel(['dateRange']);
+        $searchModel->addRule('dateRange', 'string');
+
+        return $this->render('profile', [
+            'model' => $this->findModel($userId),
+            'searchModel' => $searchModel,
+            'osagoProvider' => new ActiveDataProvider([
+                'query' => PolicyOsgo::find()->where(['created_by' => $userId])
+            ]),
+            'kaskoProvider' => new ActiveDataProvider([
+                'query' => PolicyOsgo::find()->where(['id' => -1])
+            ]),
+            'travelProvider' => new ActiveDataProvider([
+                'query' => PolicyOsgo::find()->where(['id' => -1])
+            ]),
+            'data_agent' => [], 
+            'companies' => [],
+        ]);
     }
+
+    protected function findModel($id)
+    {
+        if (($model = User::findOne($id)) !== null) {
+            return $model;
+        }
+        throw new NotFoundHttpException('Sahifa topilmadi.');
+    }
+
     public function actionIndex()
     {
         $userID = Yii::$app->user->id;
@@ -65,9 +100,8 @@ class DashboardController extends Controller
             return $this->redirect('/agent/crm-job');
         }
 
-        // 🔧 CHART QISMI: Date range handling
         $range = Yii::$app->request->get('range');
-        $granularity = Yii::$app->request->get('granularity', 'day'); // day|week|month
+        $granularity = Yii::$app->request->get('granularity', 'day'); 
 
         $from = $to = null;
         $range_val = '';

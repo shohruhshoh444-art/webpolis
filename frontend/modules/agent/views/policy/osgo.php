@@ -141,7 +141,7 @@ $gridColumns = [
         'format' => 'raw',
         'visible' => Yii::$app->user->can('accessAdmin') || $productType == PolicyOsgo::PRODUCT_MINIKASKO,
         'value' => function (PolicyOsgo $data) {
-            $full_str = '+'.$data->app_phone;
+            $full_str = '+'.$data->app_pho;
             return mask_to_phone_format($full_str);
         },
     ],

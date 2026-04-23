@@ -58,16 +58,16 @@ class SignupForm extends Model
         return [
             [['username'], 'trim'],
             [['username'], 'unique', 'targetClass' => '\common\models\User', 'filter' => ['status' => User::STATUS_ACTIVE], 'on' => self::SCENARIO_REGSITER],
-//            [['username'], 'match', 'pattern' => '/^[A-Za-z0-9_]+$/u'],
-//            [['username', 'first_name', 'last_name'], 'required'],
-            [['username', 'first_name', 'last_name'], 'string', 'min' => 2, 'max' => 32,'on' => self::SCENARIO_DEFAULT],
-            [['username', 'full_name'], 'string', 'min' => 3, 'max' => 64,'on' => self::SCENARIO_REGSITER],
+            //            [['username'], 'match', 'pattern' => '/^[A-Za-z0-9_]+$/u'],
+            //            [['username', 'first_name', 'last_name'], 'required'],
+            [['username', 'first_name', 'last_name'], 'string', 'min' => 2, 'max' => 32, 'on' => self::SCENARIO_DEFAULT],
+            [['username', 'full_name'], 'string', 'min' => 3, 'max' => 64, 'on' => self::SCENARIO_REGSITER],
 
-//            [['email'], 'trim'],
-//            [['email'], 'required'],
-//            [['email'], 'email'],
-//            [['email'], 'string', 'max' => 64],
-//            [['email'], 'unique', 'targetClass' => '\common\models\User'],
+            //            [['email'], 'trim'],
+            //            [['email'], 'required'],
+            //            [['email'], 'email'],
+            //            [['email'], 'string', 'max' => 64],
+            //            [['email'], 'unique', 'targetClass' => '\common\models\User'],
 
             [['password', 'password_repeat'], 'required', 'on' => self::SCENARIO_REGSITER],
             [['password'], 'string', 'min' => 6],
@@ -79,14 +79,15 @@ class SignupForm extends Model
             [['location_id'], 'integer'],
             [['phone'], 'required', 'on' => self::SCENARIO_REGSITER],
             [['phone', 'address'], 'string', 'max' => 255],
-            [['phone'], 'match', 'pattern' => '/^\+998 (\d{2})-(\d{3})-(\d{4})$/', 'on' => self::SCENARIO_REGSITER],
+            ['phone', 'match', 'pattern' => '/^\+998 \d{2}-\d{3}-\d{4}$/', 'message' => 'Telefon raqami formati noto‘g‘ri.'],
 
-            [['code', ], 'trim'],
+
+            [['code',], 'trim'],
             [['code'], 'string', 'max' => 5],
             ['code', 'validateVerifyCode', 'on' => self::SCENARIO_VERIFICATION],
-            [['code', ], 'required', 'on' => self::SCENARIO_VERIFICATION],
+            [['code',], 'required', 'on' => self::SCENARIO_VERIFICATION],
 
-//            ['verify_code', 'captcha'],
+            //            ['verify_code', 'captcha'],
             ['offer', 'boolean'],
             ['offer', 'required', 'requiredValue' => true, 'message' => Yii::t('model', 'Это поле обязательно для заполнения.'), 'on' => self::SCENARIO_REGSITER],
         ];
@@ -150,13 +151,13 @@ class SignupForm extends Model
             $currentTime = time();
             $deadLineTime = strtotime("+{$countDown} second", strtotime($sms->created_at));
             /** @var $sms SMS */
-            if ($deadLineTime > $currentTime){
+            if ($deadLineTime > $currentTime) {
                 SMSApiPlayMobile::smsVerified($condition);
-            }else{
-                $this->addError($attribute,Yii::t('frontend','Время проверки истекло.'));
+            } else {
+                $this->addError($attribute, Yii::t('frontend', 'Время проверки истекло.'));
             }
         } else {
-            $this->addError($attribute, Yii::t('frontend','Неверный код подтверждения.'));
+            $this->addError($attribute, Yii::t('frontend', 'Неверный код подтверждения.'));
         }
     }
 
@@ -172,16 +173,15 @@ class SignupForm extends Model
         if (!$this->validate()) {
             return null;
         }
-        $fullName = explode(' ',$this->full_name);
-        if (($user = User::find()->andWhere(['not in','status',[User::STATUS_ACTIVE]])->andWhere(['username'=>$this->username])->one()) === null)
-        {
+        $fullName = explode(' ', $this->full_name);
+        if (($user = User::find()->andWhere(['not in', 'status', [User::STATUS_ACTIVE]])->andWhere(['username' => $this->username])->one()) === null) {
             $user = new User();
         }
         $user->username = $this->username;
         $user->email = $this->email;
         $user->first_name = !empty($fullName[1]) ? $fullName[1] : null;
         $user->last_name = !empty($fullName[0]) ? $fullName[0] : null;
-        $user->middle_name = !empty($fullName[2]) ? $fullName[2]. (!empty($fullName[3]) ? ' '.$fullName[3] : '' ) : null;
+        $user->middle_name = !empty($fullName[2]) ? $fullName[2] . (!empty($fullName[3]) ? ' ' . $fullName[3] : '') : null;
         $user->image = $this->image;
         $user->phone = clear_phone_full($this->phone);
         $user->address = $this->address;
@@ -211,12 +211,12 @@ class SignupForm extends Model
             $message .= "\nLine: " . $e->getLine();
             _send_error($title, $message, $e);
             Yii::$app->session->addFlash('error', $title);
-//            Yii::$app->session->addFlash('error', $message);
+            //            Yii::$app->session->addFlash('error', $message);
             $message = [
                 $title,
                 Yii::t('app', 'Пожалуйста попробуйте позже'),
             ];
-//            Yii::$app->session->addFlash('error', $message);
+            //            Yii::$app->session->addFlash('error', $message);
             $user->delete();
             return false;
         }
@@ -248,12 +248,12 @@ class SignupForm extends Model
             $message .= "\nLine: " . $e->getLine();
             _send_error($title, $message, $e);
             Yii::$app->session->addFlash('error', $title);
-//            Yii::$app->session->addFlash('error', $message);
+            //            Yii::$app->session->addFlash('error', $message);
             $message = [
                 $title,
                 Yii::t('app', 'Пожалуйста попробуйте позже'),
             ];
-//            Yii::$app->session->addFlash('error', $message);
+            //            Yii::$app->session->addFlash('error', $message);
             $user->delete();
             return false;
         }

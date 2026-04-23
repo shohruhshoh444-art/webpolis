@@ -97,6 +97,11 @@ class User extends ActiveRecord implements IdentityInterface
     public $github;
     public $google;
     public $facebook;
+    public $new_password;
+    public $confirm_password;
+    public $firstname;
+    public $lastname;
+    public $app_phone;
 
 
     /**
@@ -123,6 +128,10 @@ class User extends ActiveRecord implements IdentityInterface
     public function rules()
     {
         return [
+            [['username', 'email'], 'required'],
+            [['firstname', 'lastname', 'app_phone'], 'string'],
+            ['new_password', 'string', 'min' => 6],
+            ['confirm_password', 'compare', 'compareAttribute' => 'new_password'],
             ['status', 'default', 'value' => self::STATUS_INACTIVE],
             ['status', 'in', 'range' => [self::STATUS_ACTIVE, self::STATUS_INACTIVE, self::STATUS_DELETED]],
             ['balance_payment_available', 'integer', 'when' => function ($model) {

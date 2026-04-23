@@ -133,12 +133,17 @@ class PolicyOsgoController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
+        $oldPhone = $model->app_phone; // Eski raqamni eslab qolamiz
 
         if ($model->load(Yii::$app->request->post())) {
+
+            // AGAR yangi kiritilgan raqam bo'sh bo'lsa, eski raqamni qaytaramiz
+            if (empty($model->app_phone)) {
+                $model->app_phone = $oldPhone;
+            }
+
             if ($model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);
-            } else {
-                dd($model->errors);
             }
         }
 
@@ -146,6 +151,7 @@ class PolicyOsgoController extends Controller
             'model' => $model,
         ]);
     }
+
 
     /**
      * Deletes an existing PolicyOsgo model.
@@ -614,14 +620,14 @@ class PolicyOsgoController extends Controller
     {
 
 
-//        $id_model = _model_decrypt($h);
-//        if (empty($id_model['id']) || empty($id_model['formName'])) {
-//            throw new NotFoundHttpException(Yii::t('policy', 'Policy not found'));
-//        }
-//
-//        $modelClassName = 'backend\modules\policy\models\\' . $id_model['formName'];
-//        /* @var $model PolicyOsgo */
-//        $model = $modelClassName::findOne($id_model['id']);
+        //        $id_model = _model_decrypt($h);
+        //        if (empty($id_model['id']) || empty($id_model['formName'])) {
+        //            throw new NotFoundHttpException(Yii::t('policy', 'Policy not found'));
+        //        }
+        //
+        //        $modelClassName = 'backend\modules\policy\models\\' . $id_model['formName'];
+        //        /* @var $model PolicyOsgo */
+        //        $model = $modelClassName::findOne($id_model['id']);
         $model = PolicyOsgo::findOne($id);
 
         if (empty($model)) {
@@ -705,6 +711,4 @@ class PolicyOsgoController extends Controller
             Yii::$app->session->setFlash('error', Yii::t('policy', 'Payment failed'));
         }
     }
-
-
 }

@@ -119,34 +119,36 @@ class CustomerController extends Controller
      * Signs user up.
      * @return mixed
      */
-    public function actionSignup()
-    {
-//        return $this->redirect(['/customer/login']);
+  public function actionSignup()
+{
+    $model = new SignupForm();
+    $model->scenario = SignupForm::SCENARIO_REGSITER;
 
-        $model = new SignupForm(['scenario' => SignupForm::SCENARIO_REGSITER,]);
-        if ($model->load(Yii::$app->request->post())) {
-            if ($user = $model->signup()) {
+    if ($model->load(Yii::$app->request->post())) {
+        // 1. Foydalanuvchini bazaga saqlaymiz
+        if ($user = $model->signup()) {
+            
+            // 2. STATUS_ACTIVE (10) ekanligiga ishonch hosil qilamiz
+            $user->status = 10; 
+            $user->save(false);
 
-                $session = Yii::$app->session;
-                if (!$session->isActive) $session->open();
-
-                if (($sms = $model->sendSMS($user))) {
-                    Yii::$app->session->addFlash('success', Yii::t('frontend','Ko\'rsatilgan raqamga tasdiqlash kodini yubordik'));
-                    return $this->redirect(['confirm-phone', 'p' => $user->phone], 301);
-                } else {
-                    Yii::$app->session->addFlash('error', Yii::t('frontend','Kechirasiz ko\'rsatilgan raqamga tasdiqlash kodini yuborish imkoni bo\'lmadi'));
-                }
-            } else {
-                Yii::$app->session->addFlash('error', _generate_error($model->errors));
-
+            // 3. Avtomatik login qilamiz
+            if (Yii::$app->getUser()->login($user)) {
+                Yii::$app->session->addFlash('success', 'Muvaffaqiyatli ro‘yxatdan o‘tdingiz!');
+                return $this->goHome(); // Bosh sahifaga yuboramiz
             }
+        } else {
+            // Xatoliklarni ko'rsatish (avvalgi tuzatganimizdek)
+            $firstError = current($model->getFirstErrors());
+            Yii::$app->session->addFlash('error', $firstError);
         }
-
-        return $this->render('signup', [
-            'model' => $model,
-            'offerText' => Settings::getSettingValue('offer_text'),
-        ]);
     }
+
+    return $this->render('signup', [
+        'model' => $model,
+        'offerText' => Settings::getSettingValue('offer_text'),
+    ]);
+}
 
     /**
      * Signup with Email Confirmation.
@@ -169,14 +171,15 @@ class CustomerController extends Controller
 
                 if ($user->save()) {
                     Yii::$app->getUser()->login($user);
-                    Yii::$app->getSession()->addFlash('success', Yii::t('frontend','Tabriklaymiz! Siz omadli ro\'yxatdan o\'tdingiz.'));
+                    Yii::$app->getSession()->addFlash('success', Yii::t('frontend', 'Tabriklaymiz! Siz omadli ro\'yxatdan o\'tdingiz.'));
                     return $this->goHome();
                 } else {
                     Yii::$app->session->addFlash('error', _generate_error($model->errors));
-                    Yii::$app->getSession()->addFlash('error', Yii::t('frontend','Xatolik yuz berdi'));
+                    Yii::$app->getSession()->addFlash('error', Yii::t('frontend', 'Xatolik yuz berdi'));
                 }
             } else {
-                Yii::$app->session->addFlash('error', _generate_error($model->errors));
+                $firstError = current($model->getFirstErrors());
+                Yii::$app->session->addFlash('error', $firstError);
             }
 
             return $this->render('confirm', [

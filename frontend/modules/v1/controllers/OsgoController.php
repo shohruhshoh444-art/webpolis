@@ -69,6 +69,21 @@ class OsgoController extends ActiveController
 
         return $behaviors;
     }
+public function actionUpdate($id)
+{
+    $model = $this->findModel($id); // Bazadan polisni topish
+
+    if ($model->load(Yii::$app->request->post()) && $model->save()) {
+        Yii::$app->session->setFlash('success', "Polis muvaffaqiyatli yangilandi.");
+        return $this->redirect(['view', 'id' => $model->id]);
+    }
+
+    return $this->render('update', [
+        'model' => $model,
+    ]);
+}
+
+
 
     protected function verbs(): array
     {

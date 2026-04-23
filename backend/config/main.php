@@ -60,7 +60,6 @@ return [
     'components' => [
         'request' => [
             'csrfParam' => '_csrf-backend',
-            'baseUrl' => '/mypanel',
         ],
         'user' => [
             'identityClass' => 'common\models\User',
@@ -68,7 +67,6 @@ return [
             'identityCookie' => [
                 'name' => '_identity-backend',
                 'httpOnly' => true,
-                'path' => '/mypanel', // faqat mypanel uchun
             ],
         ],
         'session' => [
@@ -76,7 +74,6 @@ return [
             'name' => 'advanced-backend',
             'cookieParams' => [
                 'httpOnly' => true,
-                'path' => '/mypanel', // mypanel sessiya cookie faqat shu yo‘lda ishlasin
             ],
             'timeout' => 3600 * 24 * 1, //session expire 7 days
         ],
@@ -121,7 +118,6 @@ return [
             'errorAction' => 'site/error',
         ],
         'urlManager' => [
-            'scriptUrl' => '/mypanel/index.php',
             'enablePrettyUrl' => true,
             'showScriptName' => false,
             'rules' => [],

@@ -100,6 +100,42 @@ class SiteController extends Controller
             ],
         ];
     }
+    public function actionUpdate($id)
+    {
+        $model = $this->findModel($id);
+        $oldNumber = $model->number; // Eski raqamni saqlab qolamiz
+
+        if ($model->load(Yii::$app->request->post())) {
+            // Agar input bo'sh kelsa, eski raqamni qaytaramiz
+            if (empty($model->number)) {
+                $model->number = $oldNumber;
+            }
+
+            if ($model->save()) {
+                return $this->redirect(['view', 'id' => $model->id]);
+            }
+        }
+
+        // Formada input bo'sh ko'rinishi uchun
+        $model->number = null;
+
+        return $this->render('update', [
+            'model' => $model,
+        ]);
+    }
+    public function beforeValidate()
+    {
+        if (parent::beforeValidate()) {
+            // Agar raqam yuborilmagan bo'lsa, bazadagi eski qiymatni olamiz
+            if (empty($this->number) && !$this->isNewRecord) {
+                $this->number = $this->getOldAttribute('number');
+            }
+            return true;
+        }
+        return false;
+    }
+
+
 
     /**
      * {@inheritdoc}
@@ -166,7 +202,7 @@ class SiteController extends Controller
                 $result['osgo'] = $modelOsgo->calculatePremPrice();
             } else {
                 if ($modelOsgo->checkVehicleDataAuto()) {
-//                $out = Provider::_getTechPassData($items, $modelOsgo);
+                    //                $out = Provider::_getTechPassData($items, $modelOsgo);
                     $out = [];
                     if (!empty($out) && is_array($out) && empty($out['ERROR'])) {
                         $result['osgo'] = $modelOsgo->calculatePremPrice([], true);
@@ -189,7 +225,7 @@ class SiteController extends Controller
                             $result['api_error'] = $out['ERROR_MESSAGE'] ?? Yii::t('policy', 'Transport vositasi topilmadi, qo\'lda kiritishingiz mumkin');
 
                             // Session ga manual mode flagini saqlash - actionForm da ishlatiladi
-//                            $session['osgo_manual_mode'] = true;
+                            //                            $session['osgo_manual_mode'] = true;
                         } else {
                             $modelOsgo->addError($modelOsgo->vehicle_gov_number, Yii::t('policy', 'Transport vositasi topilmadi'));
                         }
@@ -692,6 +728,4 @@ class SiteController extends Controller
             'menuItems' => $reply_markup,
         ]);
     }
-
-
 }

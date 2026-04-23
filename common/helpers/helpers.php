@@ -1,5 +1,20 @@
 <?php
 
+if (!function_exists('is_mobile_app')) {
+    function is_mobile_app() {
+        // Hozircha false qaytaramiz, sayt ishlashi uchun
+        return false;
+    }
+}
+
+/**
+ * Hozirgi vaqtni qaytaruvchi funksiya
+ */
+if (!function_exists('_date_current')) {
+    function _date_current() {
+        return date('Y-m-d H:i:s');
+    }
+}
 define("MAIN_DOMAIN_NAME", "WEBPOLIS.uz");
 define("LOCAL_DOMAIN_NAME", "webpolisi.lc");
 

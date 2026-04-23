@@ -419,6 +419,8 @@ class PolicyOsgo extends \yii\db\ActiveRecord
         return $behaviors;
     }
 
+
+
     /**
      * {@inheritdoc}
      */
@@ -4963,41 +4965,49 @@ class PolicyOsgo extends \yii\db\ActiveRecord
     /**
      * @inheritdoc
      */
-    public function beforeSave($insert)
-    {
-        if (!parent::beforeSave($insert)) {
-            return false;
-        }
-        $this->vehicle_gov_number = preg_replace('/\s+/', '', $this->vehicle_gov_number);
-        if (!empty($this->owner_inn)) {
-            $this->owner_inn = preg_replace('/\s+/', '', $this->owner_inn);
-        }
-        if (!empty($this->app_inn)) {
-            $this->app_inn = preg_replace('/\s+/', '', $this->app_inn);
-        }
-
-        if ($insert && empty($this->ref_user_id)) {
-
-            // REFERRAL USERNI ANIQLASH
-            $session = Yii::$app->session;
-            $cookie = Yii::$app->request->cookies->get('source_promo_id');
-            if (!empty($session['source_promo_id']['number'])) {
-                $this->ref_user_id = $session['source_promo_id']['number'];
-            } elseif ($cookie !== null) {
-                $this->ref_user_id = $cookie->value;
-            } elseif (!empty($this->bot_user_id)) {
-                // BotUser modelini topamiz
-                $botUser = BotUser::findOne($this->bot_user_id);
-                if (!empty($botUser->ref_user_id)) {
-                    // Bot user referral bo'lsa uni ref user ga beramiz
-                    $this->ref_user_id = $botUser->ref_user_id;
-                }
-            }
-            // REFERRAL USER END
-        }
-
-        return true;
+public function beforeSave($insert)
+{
+    if (!parent::beforeSave($insert)) {
+        return false;
     }
+
+    // --- TELEFON RAQAMNI TOZALASH MANTIQI ---
+    // Agar bu yangilash (update) bo'lsa va agent raqamni kiritmasdan bo'sh qoldirgan bo'lsa
+    if (!$insert && empty($this->app_phone)) {
+        // Bazadagi eski raqamni saqlab qolamiz, o'chib ketmasligi uchun
+        $this->app_phone = $this->getOldAttribute('app_phone');
+    }
+    // ---------------------------------------
+
+    $this->vehicle_gov_number = preg_replace('/\s+/', '', $this->vehicle_gov_number);
+    if (!empty($this->owner_inn)) {
+        $this->owner_inn = preg_replace('/\s+/', '', $this->owner_inn);
+    }
+    if (!empty($this->app_inn)) {
+        $this->app_inn = preg_replace('/\s+/', '', $this->app_inn);
+    }
+
+    if ($insert && empty($this->ref_user_id)) {
+        // REFERRAL USERNI ANIQLASH
+        $session = Yii::$app->session;
+        $cookie = Yii::$app->request->cookies->get('source_promo_id');
+        if (!empty($session['source_promo_id']['number'])) {
+            $this->ref_user_id = $session['source_promo_id']['number'];
+        } elseif ($cookie !== null) {
+            $this->ref_user_id = $cookie->value;
+        } elseif (!empty($this->bot_user_id)) {
+            // BotUser modelini topamiz
+            $botUser = BotUser::findOne($this->bot_user_id);
+            if (!empty($botUser->ref_user_id)) {
+                // Bot user referral bo'lsa uni ref user ga beramiz
+                $this->ref_user_id = $botUser->ref_user_id;
+            }
+        }
+        // REFERRAL USER END
+    }
+
+    return true;
+}
 
 
     /**

@@ -31,7 +31,7 @@ $this->registerCss($css);
             <h3 class="title mb-2"><?= Html::encode($this->title) ?></h3>
             <p class="mt-2 small text-muted">
                 <?php echo Yii::t('frontend', '{phone} - raqamga tasdiqlash kodini yubordik', [
-                    'phone' => mask_to_phone_format($model->phone)
+                    'phone' => $model->phone
                 ])?>
             </p>
             <?php $form = ActiveForm::begin(['id' => 'login-form']); ?>
@@ -51,7 +51,7 @@ $this->registerCss($css);
                              style="position: absolute; top: 50%; right: 12px; transform: translateY(-50%);">
                         </div>
                         <input type="hidden" value="<?= SignupForm::COUNT_DOWN_TIME ?>" id="count-down">
-                        <input type="hidden" value="<?= _data_encrypt($model->phone) ?>" id="user-phone">
+                       <input type="hidden" value="<?= base64_encode($model->phone) ?>" id="user-phone">
                         <input type="hidden" value="<?= '/customer/resend' ?>" id="send-url">
                     </div>
                     <div class="form-group mt-4">
